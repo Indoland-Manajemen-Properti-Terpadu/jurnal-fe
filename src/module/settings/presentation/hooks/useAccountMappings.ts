@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
+import { describeApiError } from '@/lib/http/apiError';
 import {
   fetchAccountMappings,
   seedAccountMappings,
@@ -65,7 +66,7 @@ export const useUpdateAccountMapping = () => {
 };
 
 export const useUpdateAccountMappingBatch = () => {
-  const { t: st } = useTranslation('settings');
+  const { t: st, currentLanguage } = useTranslation('settings');
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (mappings: Array<{ id: string; account: string }>) =>
@@ -78,11 +79,20 @@ export const useUpdateAccountMappingBatch = () => {
         message: st('notify.mapping.batchSaved'),
       });
     },
-    onError: () => {
+    onError: (error) => {
+      const fallback = st('notify.mapping.batchFailed');
       notifications.show({
         color: 'red',
         title: st('notify.failure'),
-        message: st('notify.mapping.batchFailed'),
+        message: describeApiError(error, currentLanguage, {
+          rejected: fallback,
+          forbidden: fallback,
+          validation: fallback,
+          unauthorized: fallback,
+          notFound: fallback,
+          network: fallback,
+          generic: fallback,
+        }),
       });
     },
   });
