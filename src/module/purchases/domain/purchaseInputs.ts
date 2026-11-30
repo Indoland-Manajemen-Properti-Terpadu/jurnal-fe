@@ -30,7 +30,8 @@ export interface GoodsReceiptInput {
   transactionDate: string;
   /** Required when more than one warehouse is active and the order has stocked goods. */
   warehouse?: string;
-  deliveryNote?: string;
+  /** Vendor delivery note for goods, or the BAPP number for services. */
+  deliveryNote: string;
   memo?: string;
   items: { purchaseOrderItem: string; receivedQty: number; rejectedQty?: number }[];
   /** The signed BAPP (1 to 5 files); a service receipt is then sent as multipart. */

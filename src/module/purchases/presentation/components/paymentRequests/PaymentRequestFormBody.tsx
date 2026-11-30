@@ -28,7 +28,6 @@ import { detailPath } from '@/module/purchases/presentation/components/hub/docum
 import { PaymentRequestAmountFields } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestAmountFields';
 import { PaymentRequestProformaFiles } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestProformaFiles';
 import { paymentRequestSteps } from '@/module/purchases/presentation/components/paymentRequests/paymentRequestSteps';
-import { DateField } from '@/module/purchases/presentation/components/requests/DateField';
 import { FormFrame } from '@/module/purchases/presentation/components/shared/FormFrame';
 import {
   SupplierMultiSelect,
@@ -38,7 +37,7 @@ import { ChoiceCard } from '@/module/purchases/presentation/components/shared/wi
 import { WizardActionBar } from '@/module/purchases/presentation/components/shared/wizard/WizardActionBar';
 import { WizardCard } from '@/module/purchases/presentation/components/shared/wizard/WizardCard';
 import { WizardStepper } from '@/module/purchases/presentation/components/shared/wizard/WizardStepper';
-import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
+import { formatAmount, todayIso } from '@/module/purchases/presentation/components/shared/format';
 import {
   useCreatePaymentRequest,
   useCreatePaymentRequestWithAttachments,
@@ -140,18 +139,22 @@ export const PaymentRequestFormBody = ({
   const submit = async () => {
     if (hasPaymentRequestErrors(errors) || !hasVendor) {
       setShowErrors(true);
-      setStep(!hasVendor ? 0 : errors.date ? 2 : 1);
+      setStep(!hasVendor ? 0 : 1);
       return;
     }
     try {
+      const transactionDate = editing?.date ?? todayIso();
       const doc = editing
-        ? await update.mutateAsync({ id: editing.id, input: toPaymentRequestUpdate(values) })
+        ? await update.mutateAsync({
+            id: editing.id,
+            input: toPaymentRequestUpdate(values, transactionDate),
+          })
         : isAdvance && proformaFiles.length > 0
           ? await createWithAttachments.mutateAsync({
-              input: toPaymentRequestInput(values),
+              input: toPaymentRequestInput(values, transactionDate),
               files: proformaFiles,
             })
-          : await create.mutateAsync(toPaymentRequestInput(values));
+          : await create.mutateAsync(toPaymentRequestInput(values, transactionDate));
       if (editing && isAdvance && proformaFiles.length > 0) {
         try {
           await upload.mutateAsync({ target: 'paymentRequest', id: doc.id, files: proformaFiles });
@@ -188,7 +191,7 @@ export const PaymentRequestFormBody = ({
       !errors.advance &&
       Object.keys(errors.bills).length === 0 &&
       Object.keys(errors.vendors).length === 0,
-    !errors.date,
+    true,
   ];
   const next = () => {
     if (!stepOk[step]) {
@@ -372,17 +375,6 @@ export const PaymentRequestFormBody = ({
           footer={bar}
         >
           <Grid gutter="md">
-            <Grid.Col span={{ base: 12, sm: 6 }}>
-              <DateField
-                withAsterisk
-                label={t('paymentRequests.form.date')}
-                value={values.date}
-                onChange={(value) => patch({ date: value })}
-                error={
-                  showErrors && errors.date ? t('paymentRequests.form.dateRequired') : undefined
-                }
-              />
-            </Grid.Col>
             <Grid.Col span={12}>
               <Textarea
                 radius="md"

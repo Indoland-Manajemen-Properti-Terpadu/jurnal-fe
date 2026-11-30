@@ -165,7 +165,8 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
                 <Grid.Col span={{ base: 12, sm: 6 }}>
                   <TextInput
                     radius="md"
-                    withAsterisk={order.isService}
+                    required
+                    withAsterisk
                     label={t(
                       order.isService
                         ? 'receipts.form.deliveryNoteService'
@@ -181,7 +182,11 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
                     onChange={(event) => patch({ deliveryNote: event.currentTarget.value })}
                     error={
                       showErrors && errors.deliveryNote
-                        ? t('receipts.form.deliveryNoteServiceRequired')
+                        ? t(
+                            order.isService
+                              ? 'receipts.form.deliveryNoteServiceRequired'
+                              : 'receipts.form.deliveryNoteRequired'
+                          )
                         : undefined
                     }
                   />

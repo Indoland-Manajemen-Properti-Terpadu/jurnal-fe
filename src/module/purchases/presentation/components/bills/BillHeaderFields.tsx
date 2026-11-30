@@ -38,6 +38,7 @@ export const BillHeaderFields = ({
 }: Readonly<BillHeaderFieldsProps>) => {
   const { t } = useTranslation('purchases');
   const isManual = source === 'MANUAL';
+  const needsInvoiceTotal = source === 'RECEIPT';
   const tags = useTagOptions();
   const error = (key: keyof BillFormValues) =>
     showErrors && errors.fields[key] ? t(`bills.form.error.${errors.fields[key]}`) : undefined;
@@ -133,32 +134,28 @@ export const BillHeaderFields = ({
       )}
       {isManual && adjustment('discountKind', 'discountValue', t('bills.form.discount'))}
       {adjustment('withholdingKind', 'withholdingValue', t('bills.form.withholding'))}
-      <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
-        <NumberInput
-          radius="md"
-          withAsterisk={source === 'RECEIPT'}
-          label={
-            isManual
-              ? t('bills.form.vendorInvoiceTotal')
-              : t('bills.form.vendorInvoiceTotalComparison')
-          }
-          description={
-            source === 'RECEIPT'
-              ? t('bills.form.vendorInvoiceTotalReceiptHint')
-              : isManual
-                ? t('bills.form.vendorInvoiceTotalManualHint')
-                : t('bills.form.vendorInvoiceTotalOptionalHint')
-          }
-          inputWrapperOrder={[...hintBelow]}
-          prefix="Rp "
-          min={0}
-          allowNegative={false}
-          {...MONEY}
-          value={values.vendorInvoiceTotal}
-          onChange={(value) => onChange('vendorInvoiceTotal', value === '' ? '' : Number(value))}
-          error={error('vendorInvoiceTotal')}
-        />
-      </Grid.Col>
+      {(isManual || needsInvoiceTotal) && (
+        <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
+          <NumberInput
+            radius="md"
+            withAsterisk={needsInvoiceTotal}
+            label={t('bills.form.vendorInvoiceTotal')}
+            description={
+              needsInvoiceTotal
+                ? t('bills.form.vendorInvoiceTotalReceiptHint')
+                : t('bills.form.vendorInvoiceTotalManualHint')
+            }
+            inputWrapperOrder={[...hintBelow]}
+            prefix="Rp "
+            min={0}
+            allowNegative={false}
+            {...MONEY}
+            value={values.vendorInvoiceTotal}
+            onChange={(value) => onChange('vendorInvoiceTotal', value === '' ? '' : Number(value))}
+            error={error('vendorInvoiceTotal')}
+          />
+        </Grid.Col>
+      )}
       {withholding && (
         <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
           <TextInput

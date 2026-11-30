@@ -26,7 +26,7 @@ describe('BillHeaderFields', () => {
       'data-required',
       'true'
     );
-    expect(screen.getByText(/Total invoice vendor/, { selector: 'label' })).toHaveAttribute(
+    expect(screen.getByText(/Total faktur vendor/, { selector: 'label' })).toHaveAttribute(
       'data-required',
       'true'
     );
@@ -48,11 +48,10 @@ describe('BillHeaderFields', () => {
       'data-required',
       'true'
     );
-    expect(screen.getByText(/Total invoice vendor/, { selector: 'label' })).not.toHaveAttribute(
-      'data-required',
-      'true'
-    );
-    expect(screen.getByText(/Opsional\. Hanya untuk mencocokkan/i)).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Total invoice vendor|Total faktur vendor/, { selector: 'label' })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Hanya untuk mencocokkan/i)).not.toBeInTheDocument();
 
     rerender(
       <BillHeaderFields

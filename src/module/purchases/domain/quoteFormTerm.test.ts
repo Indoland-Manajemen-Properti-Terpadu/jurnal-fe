@@ -99,3 +99,23 @@ describe('custom installment percents', () => {
     expect(percentTotal([])).toBe(0);
   });
 });
+
+describe('single-billing retention defaults', () => {
+  it('keeps zero defaults visible in the form and sends them as overrides', () => {
+    const singleRetention = term({
+      billingSplit: 'single',
+      hasRetention: true,
+      defaultRetentionPercent: 0,
+      defaultMaintenanceMonths: 0,
+    });
+    const form = withTermDefaults(valid(), singleRetention);
+
+    expect(form.retentionPercent).toBe(0);
+    expect(form.maintenanceMonths).toBe(0);
+    expect(toQuoteInput(form, singleRetention).termOverrides).toEqual({
+      dueDays: 30,
+      retentionPercent: 0,
+      maintenanceMonths: 0,
+    });
+  });
+});
