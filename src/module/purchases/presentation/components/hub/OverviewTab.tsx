@@ -47,7 +47,7 @@ import {
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
 
-const VISIBLE_ROWS = 12;
+const VISIBLE_ROWS = 10;
 type SeverityFilter = 'all' | 'stale' | 'warn' | 'ok';
 
 const ActionRow = ({
@@ -71,9 +71,8 @@ const ActionRow = ({
       className={classes.row}
       data-severity={action.severity ?? 'ok'}
     >
-      <span className={classes.bar} aria-hidden />
       <div className={classes.main}>
-        <Text size="md" fw={600} lh={1.3}>
+        <Text size="sm" fw={600} lh={1.3}>
           {title}
         </Text>
         <Text size="xs" c="primary.7" fw={600}>
@@ -180,10 +179,12 @@ export const OverviewTab = ({
       <div>
         {actions && actions.late > 0 && oldest && (
           <Alert
-            m="lg"
-            color="yellow"
+            mx="lg"
+            mb="md"
+            color="red"
             variant="light"
             radius="md"
+            className={classes.lateAlert}
             icon={<IconAlertTriangle size={18} />}
             title={t('hub.overview.lateAlertTitle', { count: actions.late })}
           >
@@ -196,6 +197,7 @@ export const OverviewTab = ({
         )}
         <div className={classes.filters}>
           <SegmentedControl
+            fullWidth
             aria-label={t('hub.overview.filterActions')}
             value={severity}
             onChange={(value) => {
@@ -250,7 +252,7 @@ export const OverviewTab = ({
         <ReleaseRetentionDialog purchaseOrderId={releasing} onClose={() => setReleasing(null)} />
       )}
       {summary && <PipelineStrip summary={summary} canOpen={canOpen} onOpen={onOpen} />}
-      <Grid gutter="lg" align="flex-start">
+      <Grid gutter="md" align="flex-start">
         <Grid.Col span={{ base: 12, lg: summary ? 8 : 12 }}>
           <Stack gap="lg">
             <div id="purchase-actions">
@@ -260,13 +262,6 @@ export const OverviewTab = ({
                 flush
                 title={t('hub.overview.workTitle')}
                 subtitle={t('hub.overview.workSubtitle')}
-                action={
-                  actions && actions.late > 0 ? (
-                    <Text size="xs" c="red.7" fw={600}>
-                      {t('hub.overview.lateBadge', { count: actions.late })}
-                    </Text>
-                  ) : undefined
-                }
               >
                 {body()}
               </SectionCard>

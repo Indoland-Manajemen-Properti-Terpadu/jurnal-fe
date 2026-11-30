@@ -3,11 +3,15 @@ import { useTranslation } from '@/i18n';
 import type { AgingBucket } from '@/module/purchases/domain/dashboard';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
-import {
-  AGING_COLOR,
-  Legend,
-  SegmentBar,
-} from '@/module/purchases/presentation/components/shared/visuals';
+import { Legend, SegmentBar } from '@/module/purchases/presentation/components/shared/visuals';
+
+const DASHBOARD_AGING_COLOR = {
+  current: 'var(--mantine-color-green-6)',
+  days1to30: 'var(--mantine-color-yellow-6)',
+  days31to60: 'var(--mantine-color-orange-6)',
+  days61to90: 'var(--mantine-color-red-4)',
+  over90: 'var(--mantine-color-red-6)',
+};
 
 interface AgingCardProps {
   buckets: AgingBucket[];
@@ -29,7 +33,7 @@ export const AgingCard = ({ buckets }: Readonly<AgingCardProps>) => {
         segments={buckets.map((bucket) => ({
           key: bucket.key,
           value: bucket.amount,
-          color: AGING_COLOR[bucket.key],
+          color: DASHBOARD_AGING_COLOR[bucket.key],
         }))}
       />
       <Legend
@@ -37,7 +41,7 @@ export const AgingCard = ({ buckets }: Readonly<AgingCardProps>) => {
           key: bucket.key,
           label: t(`hub.overview.aging.${bucket.key}`),
           value: formatAmount(bucket.amount),
-          color: AGING_COLOR[bucket.key],
+          color: DASHBOARD_AGING_COLOR[bucket.key],
         }))}
       />
     </SectionCard>
