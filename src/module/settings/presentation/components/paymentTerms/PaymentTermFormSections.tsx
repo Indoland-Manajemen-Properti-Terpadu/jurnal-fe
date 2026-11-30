@@ -243,7 +243,6 @@ export function PaymentTermDueSection({ form }: Readonly<Props>) {
   );
 }
 
-/** Retention only exists for billing in several installments. */
 export function PaymentTermRetentionSection({ form }: Readonly<Props>) {
   const { t: st } = useTranslation('settings');
   const visible = visiblePaymentTermFields(form.values);

@@ -93,7 +93,7 @@ describe('<PaymentTermFormPage />', () => {
   afterEach(() => act(() => useI18nStore.getState().setLanguage('id')));
 
   describe('add', () => {
-    it('starts with the fields of a plain term only', async () => {
+    it('starts with the fields of a plain term and optional retention', async () => {
       renderPage();
 
       expect(
@@ -103,7 +103,7 @@ describe('<PaymentTermFormPage />', () => {
       expect(screen.queryByRole('textbox', { name: /Uang muka \(%\)/ })).not.toBeInTheDocument();
       expect(screen.queryByRole('textbox', { name: /Jumlah termin/ })).not.toBeInTheDocument();
       expect(screen.queryByRole('textbox', { name: /Jumlah periode/ })).not.toBeInTheDocument();
-      expect(screen.queryByRole('switch', { name: /Ada retensi/ })).not.toBeInTheDocument();
+      expect(screen.getByRole('switch', { name: /Ada retensi/ })).toBeVisible();
       expect(screen.queryByText(/dipakai \d+ dokumen/i)).not.toBeInTheDocument();
     });
 
@@ -230,7 +230,7 @@ describe('<PaymentTermFormPage />', () => {
       );
     });
 
-    it('does not send what was filled for a mechanism that was then switched away from', async () => {
+    it('keeps retention when changing from several installments to single billing', async () => {
       http.post.mockResolvedValue({ data: { data: { id: 'new' } } });
       const user = userEvent.setup();
       renderPage();
@@ -248,6 +248,9 @@ describe('<PaymentTermFormPage />', () => {
         expect(http.post).toHaveBeenCalledWith('/v1/settings/payment-terms', {
           ...plainPayload,
           name: 'Net 30',
+          hasRetention: true,
+          defaultRetentionPercent: 5,
+          defaultMaintenanceMonths: 6,
         })
       );
     });
