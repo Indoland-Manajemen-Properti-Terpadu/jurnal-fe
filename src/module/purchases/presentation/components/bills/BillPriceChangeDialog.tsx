@@ -17,7 +17,6 @@ interface BillPriceChangeDialogProps {
   orderNumber: string;
   orderItems: PriceChangeOrderItem[];
   invoiceNumber: string;
-  invoiceTotal: number | '';
   orderLoading: boolean;
   orderError: boolean;
   loading: boolean;
@@ -38,7 +37,6 @@ export const BillPriceChangeDialog = ({
   orderNumber,
   orderItems,
   invoiceNumber,
-  invoiceTotal,
   orderLoading,
   orderError,
   loading,
@@ -49,6 +47,7 @@ export const BillPriceChangeDialog = ({
   const { t } = useTranslation('purchases');
   const [proposedPrices, setProposedPrices] = useState<PriceChangeFormValues['proposedPrices']>({});
   const [reason, setReason] = useState('');
+  const [invoiceTotal, setInvoiceTotal] = useState<number | ''>('');
   const items = useMemo(() => openPriceChangeItems(orderItems), [orderItems]);
   const values: PriceChangeFormValues = {
     proposedPrices,
@@ -62,6 +61,7 @@ export const BillPriceChangeDialog = ({
     if (opened) {
       setProposedPrices({});
       setReason('');
+      setInvoiceTotal('');
     }
   }, [opened]);
 
@@ -164,6 +164,26 @@ export const BillPriceChangeDialog = ({
             </Table>
           </Table.ScrollContainer>
         )}
+        <NumberInput
+          label={t('bills.priceChange.invoiceTotal')}
+          description={t('bills.priceChange.invoiceTotalHint')}
+          required
+          prefix="Rp "
+          min={0}
+          allowNegative={false}
+          {...MONEY}
+          value={invoiceTotal}
+          onChange={(value) => setInvoiceTotal(value === '' ? '' : Number(value))}
+          error={
+            errors.vendorInvoiceTotal
+              ? t(
+                  errors.vendorInvoiceTotal === 'required'
+                    ? 'bills.priceChange.invoiceTotalRequired'
+                    : 'bills.priceChange.invoiceTotalInvalid'
+                )
+              : undefined
+          }
+        />
         <Textarea
           label={t('bills.priceChange.reason')}
           placeholder={t('bills.priceChange.reasonPlaceholder')}
@@ -184,11 +204,6 @@ export const BillPriceChangeDialog = ({
         {errors.items && (
           <Text size="sm" c="red.7">
             {t('bills.priceChange.changedItemRequired')}
-          </Text>
-        )}
-        {errors.vendorInvoiceTotal && (
-          <Text size="sm" c="red.7">
-            {t('bills.priceChange.invoiceTotalRequired')}
           </Text>
         )}
         {errors.vendorInvoiceNumber && (

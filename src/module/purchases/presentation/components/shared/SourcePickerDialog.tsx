@@ -7,6 +7,7 @@ import {
   Stack,
   Text,
   TextInput,
+  ThemeIcon,
   UnstyledButton,
 } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
@@ -40,6 +41,7 @@ interface SourcePickerDialogProps {
   /** Called with the typed words after a short pause, to search on the server. */
   onSearch: (search: string) => void;
   onPick: (id: string) => void;
+  size?: string | number;
 }
 
 /**
@@ -58,6 +60,8 @@ export const SourcePickerDialog = ({
   isError,
   onSearch,
   onPick,
+  size = 'min(640px, 94vw)',
+  icon: HeaderIcon,
 }: Readonly<SourcePickerDialogProps>) => {
   const { t } = useTranslation('purchases');
   const [input, setInput] = useState('');
@@ -72,9 +76,27 @@ export const SourcePickerDialog = ({
     <ModalFrame
       opened={opened}
       onClose={onClose}
-      size="min(640px, 94vw)"
-      title={title}
-      description={description}
+      size={size}
+      title={
+        HeaderIcon ? (
+          <Group gap="sm" wrap="nowrap" align="flex-start">
+            <ThemeIcon size={40} radius="md" color="primary" variant="light">
+              <HeaderIcon size={20} />
+            </ThemeIcon>
+            <Stack gap={4}>
+              <Text fw={600} fz={17} c="dark.9" lh={1.3}>
+                {title}
+              </Text>
+              <Text size="sm" c="dimmed" lh={1.5} fw={400}>
+                {description}
+              </Text>
+            </Stack>
+          </Group>
+        ) : (
+          title
+        )
+      }
+      description={HeaderIcon ? undefined : description}
       scrollBody
       headerExtra={
         <TextInput

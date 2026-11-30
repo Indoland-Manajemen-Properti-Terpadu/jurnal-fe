@@ -40,9 +40,6 @@ export const useBillPriceChange = (
   const gate = billPriceChangeGate({
     source,
     orderIds,
-    vendorInvoiceTotal: values.vendorInvoiceTotal,
-    previewTotal: pricing.preview?.total,
-    previewPrecision: pricing.preview?.precision,
     previewReady: pricing.previewReady,
     priceChangePending,
   });

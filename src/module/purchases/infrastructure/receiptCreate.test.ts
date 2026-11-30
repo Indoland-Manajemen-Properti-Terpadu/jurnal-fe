@@ -28,6 +28,7 @@ describe('createReceipt', () => {
     const input = {
       purchaseOrder: 'po1',
       transactionDate: '2026-11-24',
+      deliveryNote: 'SJ-0012',
       items: [{ purchaseOrderItem: 'i1', receivedQty: 2 }],
     };
 

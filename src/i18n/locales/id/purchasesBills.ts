@@ -51,9 +51,6 @@ export const purchasesBills = {
     vendorInvoiceTotal: 'Total faktur vendor',
     vendorInvoiceTotalReceiptHint: 'Wajib saat verifikasi untuk tagihan dari penerimaan.',
     vendorInvoiceTotalManualHint: 'Menjadi total faktur vendor untuk tagihan manual ini.',
-    vendorInvoiceTotalOptionalHint:
-      'Opsional. Hanya untuk mencocokkan dengan hitungan sistem; tidak menjadi nominal tagihan.',
-    vendorInvoiceTotalComparison: 'Total invoice vendor (pembanding)',
     date: 'Tanggal faktur',
     dueDate: 'Jatuh tempo',
     dueDateHint: 'Kosongkan agar mengikuti termin bayar.',
@@ -117,15 +114,8 @@ export const purchasesBills = {
     notEditableDescription: 'Faktur hanya bisa diubah selama masih berstatus draf.',
   },
   priceChange: {
-    mismatchTitle: 'Total invoice berbeda dari PO/SPK',
-    mismatchBody:
-      'Total vendor {vendor} berbeda dari pratinjau sistem {system}. Ajukan perubahan harga sebelum menyimpan faktur.',
-    splitTitle: 'Buat faktur terpisah untuk tiap PO/SPK',
-    splitBody:
-      'Perubahan harga hanya berlaku untuk satu PO/SPK. Pisahkan dokumen sumber sebelum mengajukan perubahan.',
-    unknownTitle: 'Total belum bisa dibandingkan',
-    unknownBody:
-      'Pratinjau tidak mengirim presisi pembanding yang valid. Muat ulang sebelum menyimpan.',
+    splitTitle: 'Ajukan perubahan harga per PO/SPK',
+    splitBody: 'Pilih satu sumber PO/SPK dalam satu tagihan untuk mengajukan perubahan harga.',
     pendingTitle: 'Perubahan harga menunggu persetujuan',
     pendingBody:
       'Pengajuan untuk {orderNumber} masih menunggu {approver}. Faktur belum bisa disimpan.',
@@ -149,8 +139,10 @@ export const purchasesBills = {
     reasonRequired: 'Alasan pengajuan wajib diisi.',
     reasonTooLong: 'Alasan maksimal 2.000 karakter.',
     invoiceNumberTooLong: 'Nomor invoice maksimal 100 karakter.',
-    invoiceTotalRequired: 'Isi total invoice vendor terlebih dahulu.',
+    invoiceTotalRequired: 'Isi total invoice vendor pada pengajuan perubahan harga.',
     invoiceTotalInvalid: 'Total invoice vendor tidak valid.',
+    invoiceTotalHint:
+      'Nilai ini menjadi konteks permintaan perubahan harga dan tidak membandingkan total tagihan dengan PO/SPK.',
     itemPriceInvalid: 'Harga usulan tidak boleh negatif.',
     changedItemRequired: 'Ubah harga minimal satu item yang masih terbuka.',
     queueTitle: 'Persetujuan perubahan harga',

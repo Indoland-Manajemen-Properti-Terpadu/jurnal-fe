@@ -149,11 +149,14 @@ describe('toBillInput', () => {
     });
   });
 
-  it('sends a vendor total only to the PO preview, never to the saved PO bill', () => {
+  it('uses the invoice total for receipts, but not as a PO/SPK comparison', () => {
     const form = { ...valid(), vendorInvoiceTotal: 1733200 };
     expect(toBillInput('ORDER', form, [doc('o1')], false)).not.toHaveProperty('vendorInvoiceTotal');
-    expect(toBillPreviewInput('ORDER', form, [doc('o1')], false)).toMatchObject({
-      source: 'ORDER',
+    expect(toBillPreviewInput('ORDER', form, [doc('o1')], false)).not.toHaveProperty(
+      'vendorInvoiceTotal'
+    );
+    expect(toBillPreviewInput('RECEIPT', form, [doc('r1')], false)).toMatchObject({
+      source: 'RECEIPT',
       vendorInvoiceTotal: 1733200,
     });
     expect(toBillInput('MANUAL', { ...form, vendorId: 'v1' }, [], false)).toHaveProperty(

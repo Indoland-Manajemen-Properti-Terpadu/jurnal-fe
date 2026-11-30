@@ -124,7 +124,7 @@ export const validateReceipt = (
   const noQuantity = !lines.some((line) => (values.quantities[line.itemId] ?? 0) > QTY_EPSILON);
   const warehouse = needsWarehouse(order, lines, values, activeWarehouses) && !values.warehouseId;
   const service = Boolean(order.isService);
-  const deliveryNote = service && !values.deliveryNote.trim();
+  const deliveryNote = !values.deliveryNote.trim();
   const files = service && values.files.length === 0;
   return { date, noQuantity, warehouse, deliveryNote, files, overIds };
 };
@@ -141,7 +141,7 @@ export const toReceiptInput = (values: ReceiptFormValues, orderId: string): Good
   purchaseOrder: orderId,
   transactionDate: values.date,
   ...(values.warehouseId ? { warehouse: values.warehouseId } : {}),
-  ...(values.deliveryNote.trim() ? { deliveryNote: values.deliveryNote.trim() } : {}),
+  deliveryNote: values.deliveryNote.trim(),
   ...(values.memo.trim() ? { memo: values.memo.trim() } : {}),
   ...(values.files.length > 0 ? { attachments: values.files } : {}),
   items: Object.entries(values.quantities)

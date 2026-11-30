@@ -17,11 +17,11 @@ import {
 } from '@/module/purchases/domain/paymentRequest';
 
 const settlement = (amounts: Record<string, number>) => ({
-  ...emptyPaymentRequestForm('SETTLEMENT', '2026-11-21'),
+  ...emptyPaymentRequestForm('SETTLEMENT'),
   amounts,
 });
 const advance = (over: object = {}) => ({
-  ...emptyPaymentRequestForm('DP', '2026-11-21'),
+  ...emptyPaymentRequestForm('DP'),
   purchaseOrderId: 'po1',
   advanceAmount: 1000 as number | '',
   ...over,
@@ -137,9 +137,9 @@ describe('advance validation', () => {
 
 describe('payload', () => {
   it('builds a settlement from the chosen bills', () => {
-    expect(toPaymentRequestInput(settlement({ b1: 10, b2: 20 }))).toEqual({
+    expect(toPaymentRequestInput(settlement({ b1: 10, b2: 20 }), '2026-11-30')).toEqual({
       kind: 'SETTLEMENT',
-      transactionDate: '2026-11-21',
+      transactionDate: '2026-11-30',
       items: [
         { bill: 'b1', amount: 10 },
         { bill: 'b2', amount: 20 },
@@ -148,9 +148,9 @@ describe('payload', () => {
   });
 
   it('builds an advance with its order and account', () => {
-    expect(toPaymentRequestInput(advance({ advanceAccountId: 'acc' }))).toEqual({
+    expect(toPaymentRequestInput(advance({ advanceAccountId: 'acc' }), '2026-11-30')).toEqual({
       kind: 'DP',
-      transactionDate: '2026-11-21',
+      transactionDate: '2026-11-30',
       purchaseOrder: 'po1',
       amount: 1000,
       advanceAccount: 'acc',
@@ -158,9 +158,10 @@ describe('payload', () => {
   });
 
   it('never sends the kind or the order on update, which the server rejects', () => {
-    const update = toPaymentRequestUpdate(advance({ memo: ' ubah ' }));
+    const update = toPaymentRequestUpdate(advance({ memo: ' ubah ' }), '2026-11-30');
     expect(update).not.toHaveProperty('kind');
     expect(update).not.toHaveProperty('purchaseOrder');
+    expect(update.transactionDate).toBe('2026-11-30');
     expect(update.memo).toBe('ubah');
   });
 });
@@ -186,13 +187,13 @@ describe('settlement with several vendors', () => {
   const billVendor = { b1: 'v1', b2: 'v1', b3: 'v2' };
   const limits = { requestable: { b1: 100, b2: 200, b3: 300 }, billVendor };
   const multi = (amounts: Record<string, number>, vendorIds: string[]) => ({
-    ...emptyPaymentRequestForm('SETTLEMENT', '2026-11-25'),
+    ...emptyPaymentRequestForm('SETTLEMENT'),
     amounts,
     vendorIds,
   });
 
   it('sends the chosen vendors next to the bills, as the service takes them', () => {
-    const input = toPaymentRequestInput(multi({ b1: 100, b3: 300 }, ['v1', 'v2']));
+    const input = toPaymentRequestInput(multi({ b1: 100, b3: 300 }, ['v1', 'v2']), '2026-11-30');
 
     expect(input.vendors).toEqual(['v1', 'v2']);
     expect(input.items).toEqual([
@@ -202,11 +203,13 @@ describe('settlement with several vendors', () => {
   });
 
   it('keeps the vendors in an update too', () => {
-    expect(toPaymentRequestUpdate(multi({ b1: 100 }, ['v1'])).vendors).toEqual(['v1']);
+    expect(toPaymentRequestUpdate(multi({ b1: 100 }, ['v1']), '2026-11-30').vendors).toEqual([
+      'v1',
+    ]);
   });
 
   it('does not send vendors for an advance request', () => {
-    expect(toPaymentRequestInput(advance())).not.toHaveProperty('vendors');
+    expect(toPaymentRequestInput(advance(), '2026-11-30')).not.toHaveProperty('vendors');
   });
 
   it('asks for at least one bill of every vendor that was chosen', () => {
