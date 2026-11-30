@@ -73,17 +73,14 @@ export const QuoteTermSection = ({
         error={error('paymentTermId')}
       />
       {term &&
-        (term.paymentLabel ||
+        ((term.paymentLabel && !fields.advance) ||
           term.billingLabel ||
           term.dueLabel ||
-          fields.advance ||
           fields.installments ||
           fields.retention) && (
           <Text size="xs" c="dimmed">
             {[
-              fields.advance
-                ? `${t('procurement.quote.advancePercent')} ${values.advancePercent === '' ? '—' : `${values.advancePercent}%`}`
-                : term.paymentLabel,
+              fields.advance ? null : term.paymentLabel,
               fields.installments
                 ? `${t('procurement.quote.installments')}: ${values.installments === '' ? '—' : values.installments}`
                 : term.billingLabel,

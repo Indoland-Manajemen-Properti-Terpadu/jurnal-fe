@@ -78,29 +78,25 @@ export const TermScheduleTable = ({ schedule }: Readonly<TermScheduleTableProps>
                 </Table.Td>
               </Table.Tr>
             ))}
-            {hasAdvance &&
-              [
-                ['advanceTotal', schedule.advancePercent, schedule.advanceAmount],
-                ['afterAdvance', schedule.afterAdvancePercent, schedule.afterAdvanceAmount],
-              ].map(([key, percent, amount]) => (
-                <Table.Tr key={key} bg="var(--jurnal-color-surface-muted)">
-                  <Table.Td>
-                    <Text size="sm" fw={600}>
-                      {t(`procurement.detail.schedule.${key}`)}
-                    </Text>
-                  </Table.Td>
-                  <Table.Td ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                    <Text size="sm" fw={600}>
-                      {percent}%
-                    </Text>
-                  </Table.Td>
-                  <Table.Td ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                    <Text size="sm" fw={600}>
-                      {formatAmount(Number(amount))}
-                    </Text>
-                  </Table.Td>
-                </Table.Tr>
-              ))}
+            {hasAdvance && (
+              <Table.Tr key="afterAdvance" bg="var(--jurnal-color-surface-muted)">
+                <Table.Td>
+                  <Text size="sm" fw={600}>
+                    {t('procurement.detail.schedule.afterAdvance')}
+                  </Text>
+                </Table.Td>
+                <Table.Td ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  <Text size="sm" fw={600}>
+                    {schedule.afterAdvancePercent}%
+                  </Text>
+                </Table.Td>
+                <Table.Td ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  <Text size="sm" fw={600}>
+                    {formatAmount(schedule.afterAdvanceAmount)}
+                  </Text>
+                </Table.Td>
+              </Table.Tr>
+            )}
             <Table.Tr>
               <Table.Td>
                 <Text size="sm" fw={700}>
