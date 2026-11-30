@@ -17,6 +17,7 @@ import type {
   SendOrderInput,
 } from '@/module/purchases/domain/purchaseInputs';
 import { toApiError } from '@/lib/http/apiError';
+import { cancelOrderAdvance } from '@/module/purchases/infrastructure/purchaseAdvanceApi';
 import * as api from '@/module/purchases/infrastructure/purchaseApi';
 import { purchaseKeys } from '@/module/purchases/presentation/hooks/purchaseKeys';
 import { usePurchaseNotifier } from '@/module/purchases/presentation/hooks/usePurchaseNotifier';
@@ -113,6 +114,12 @@ export const useCloseOrder = () =>
   useAction('closed', ({ id, note }: WithId & { note: string }) => api.closeOrder(id, note));
 export const useVoidOrder = () =>
   useAction('voided', ({ id, reason }: WithReason) => api.voidOrder(id, reason));
+export const useCancelOrderAdvance = () =>
+  useAction(
+    'cancelled',
+    ({ orderId, requestId, reason }: { orderId: string; requestId: string; reason: string }) =>
+      cancelOrderAdvance(orderId, requestId, reason)
+  );
 
 /* ---------- Goods receipt ---------- */
 export const useCreateReceipt = (onDone?: (doc: WithId & Doc) => void) =>

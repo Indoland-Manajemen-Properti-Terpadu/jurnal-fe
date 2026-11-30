@@ -147,6 +147,8 @@ export const purchasesPaymentRequests = {
     itemsSubtitle: 'Jumlah yang diajukan untuk tiap faktur',
     advanceTitle: 'Uang Muka',
     advanceSubtitle: 'Diajukan dari PO/SPK',
+    advanceCancellationWarning:
+      'DP tidak dapat dibatalkan jika PO/SPK pernah difakturkan atau sudah dibayar.',
     advanceApplied: 'Sudah dipotong ke faktur: {amount}',
     col: {
       vendor: 'Vendor',

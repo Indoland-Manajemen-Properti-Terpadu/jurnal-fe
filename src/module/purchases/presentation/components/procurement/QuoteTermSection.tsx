@@ -34,6 +34,11 @@ export const QuoteTermSection = ({
   const { t } = useTranslation('purchases');
   const term = terms.find((candidate) => candidate.id === values.paymentTermId);
   const fields = termFields(term);
+  const termLabels = [
+    fields.advance ? '' : term?.paymentLabel,
+    term?.billingLabel,
+    term?.dueLabel,
+  ].filter(Boolean);
   const data = terms.map((option) => ({ value: option.id, label: option.name }));
   if (values.paymentTermId && !term && currentTermName) {
     data.unshift({ value: values.paymentTermId, label: currentTermName });
@@ -72,9 +77,9 @@ export const QuoteTermSection = ({
         }
         error={error('paymentTermId')}
       />
-      {term && (term.paymentLabel || term.billingLabel || term.dueLabel) && (
+      {termLabels.length > 0 && (
         <Text size="xs" c="dimmed">
-          {[term.paymentLabel, term.billingLabel, term.dueLabel].filter(Boolean).join(' · ')}
+          {termLabels.join(' · ')}
         </Text>
       )}
       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">

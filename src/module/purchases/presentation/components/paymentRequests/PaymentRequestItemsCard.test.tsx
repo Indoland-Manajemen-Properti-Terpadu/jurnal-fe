@@ -53,4 +53,14 @@ describe('PaymentRequestItemsCard', () => {
 
     expect(screen.queryByRole('columnheader', { name: 'Vendor' })).not.toBeInTheDocument();
   });
+
+  it('explains why an advance cannot be cancelled after billing or payment', () => {
+    renderCard(doc({ kind: 'DP' }));
+
+    expect(
+      screen.getByText(
+        'DP tidak dapat dibatalkan jika PO/SPK pernah difakturkan atau sudah dibayar.'
+      )
+    ).toBeInTheDocument();
+  });
 });

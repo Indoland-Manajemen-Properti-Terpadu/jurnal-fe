@@ -5,10 +5,12 @@ import type {
   BillFormValues,
   AdjustmentKind,
 } from '@/module/purchases/domain/billForm';
+import type { BillSource } from '@/module/purchases/domain/purchaseDocuments';
 import { DateField } from '@/module/purchases/presentation/components/requests/DateField';
 import { useTagOptions } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
 
 interface BillHeaderFieldsProps {
+  source: BillSource;
   values: BillFormValues;
   errors: BillFormErrors;
   showErrors: boolean;
@@ -27,6 +29,7 @@ const KINDS: AdjustmentKind[] = ['none', 'percentage', 'nominal'];
 
 /** The vendor's invoice numbers and total, the dates, the discount, the PPh withholding, tags and note. */
 export const BillHeaderFields = ({
+  source,
   values,
   errors,
   showErrors,
@@ -87,6 +90,8 @@ export const BillHeaderFields = ({
         <TextInput
           radius="md"
           label={t('bills.form.vendorInvoiceNumber')}
+          description={t('bills.form.vendorInvoiceNumberHint')}
+          withAsterisk
           placeholder={t('bills.form.vendorInvoiceNumberPlaceholder')}
           value={values.vendorInvoiceNumber}
           onChange={(event) => onChange('vendorInvoiceNumber', event.currentTarget.value)}
@@ -128,7 +133,12 @@ export const BillHeaderFields = ({
         <NumberInput
           radius="md"
           label={t('bills.form.vendorInvoiceTotal')}
-          description={t('bills.form.vendorInvoiceTotalHint')}
+          description={t(
+            source === 'RECEIPT'
+              ? 'bills.form.vendorInvoiceTotalReceiptHint'
+              : 'bills.form.vendorInvoiceTotalOptionalHint'
+          )}
+          withAsterisk={source === 'RECEIPT'}
           inputWrapperOrder={[...hintBelow]}
           prefix="Rp "
           min={0}

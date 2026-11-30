@@ -88,13 +88,13 @@ describe('TermScheduleTable', () => {
     expect(screen.queryByText('Sekali bayar')).not.toBeInTheDocument();
   });
 
-  it('puts the advance first, then the terms, then a total for the advance and one for the rest', () => {
+  it('shows the advance once and keeps the total for terms after it', () => {
     render(<TermScheduleTable schedule={withAdvance} />);
 
     const labels = screen.getAllByRole('row').map((tr) => tr.textContent ?? '');
     expect(labels[1]).toContain('Uang muka 20%');
     expect(labels[2]).toContain('Termin 1 dari 3');
-    expect(screen.getByText('DP')).toBeInTheDocument();
+    expect(screen.queryByText('DP')).not.toBeInTheDocument();
     expect(screen.getByText('Termin setelah DP')).toBeInTheDocument();
     expect(screen.getByText('80%')).toBeInTheDocument();
   });

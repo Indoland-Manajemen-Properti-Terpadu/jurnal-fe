@@ -302,6 +302,7 @@ export const BillFormBody = ({
           }
         >
           <BillHeaderFields
+            source={source}
             values={values}
             errors={errors}
             showErrors={showErrors}
@@ -352,13 +353,18 @@ export const BillFormBody = ({
           footer={bar(false)}
         >
           <BillHeaderFields
+            source={source}
             values={values}
             errors={errors}
             showErrors={showErrors}
             dueHint={dueHint}
             onChange={set}
           />
-          <BillFileFields files={files} onChange={setFiles} />
+          <BillFileFields
+            files={files}
+            onChange={setFiles}
+            taxRequired={(preview?.taxAmount ?? estimate.tax) > 0}
+          />
         </WizardCard>
       )}
 
