@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { billNewFilesMissing } from '@/module/purchases/domain/billVerify';
-import {
-  IconDeviceFloppy,
-  IconFileInvoice,
-  IconListDetails,
-  IconRosetteDiscountCheck,
-} from '@tabler/icons-react';
+import { billNewDataStepReady, billNewFilesMissing } from '@/module/purchases/domain/billVerify';
+import { IconCheckbox, IconFileInvoice } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import {
@@ -21,6 +15,8 @@ import {
   type BillFormValues,
 } from '@/module/purchases/domain/billForm';
 import {
+  advanceBillSource,
+  dueDateFor,
   type BillQuantities,
   type BillSourceDoc,
   type PickedSource,
@@ -34,25 +30,18 @@ import type {
 import { toPurchaseError } from '@/module/purchases/infrastructure/purchaseErrors';
 import type { BillFiles } from '@/module/purchases/presentation/components/bills/BillFileFields';
 import { BillDataStep } from '@/module/purchases/presentation/components/bills/BillDataStep';
+import { BillItemsStep } from '@/module/purchases/presentation/components/bills/BillItemsStep';
 import { BillDraftHeaderForm } from '@/module/purchases/presentation/components/bills/BillDraftHeaderForm';
-import { BillManualLines } from '@/module/purchases/presentation/components/bills/BillManualLines';
 import { BillVarianceDialog } from '@/module/purchases/presentation/components/bills/BillVarianceDialog';
 import { effectiveVendor } from '@/module/purchases/presentation/components/bills/BillSourcePicker';
-import {
-  BillEstimateSummary,
-  BillPickedItems,
-} from '@/module/purchases/presentation/components/bills/BillPickedItems';
 import { BillSourceStep } from '@/module/purchases/presentation/components/bills/BillSourceStep';
 import { useBillPricing } from '@/module/purchases/presentation/components/bills/useBillPricing';
 import { useBillPriceChange } from '@/module/purchases/presentation/components/bills/useBillPriceChange';
-import { BillPriceChangeDialog } from '@/module/purchases/presentation/components/bills/BillPriceChangeDialog';
-import { BillPriceChangeState } from '@/module/purchases/presentation/components/bills/BillPriceChangeState';
+import { BillPriceChangeDialogContainer } from '@/module/purchases/presentation/components/bills/BillPriceChangeDialogContainer';
 import { BillWizardSteps } from '@/module/purchases/presentation/components/bills/BillWizardSteps';
-import { useBillDueHint } from '@/module/purchases/presentation/components/bills/useBillDueHint';
 import { useUpdateBill } from '@/module/purchases/presentation/components/bills/useUpdateBill';
 import { FormFrame } from '@/module/purchases/presentation/components/shared/FormFrame';
 import { WizardActionBar } from '@/module/purchases/presentation/components/shared/wizard/WizardActionBar';
-import { WizardCard } from '@/module/purchases/presentation/components/shared/wizard/WizardCard';
 import {
   useCreateBill,
   useUploadBillFiles,
@@ -66,7 +55,7 @@ export interface BillFormBodyProps {
   existing?: PurchaseBill;
   initialSource: BillSource;
   /** Documents to pick when the page opens (from an order or a receipt). */
-  preselect: { receipt?: string; order?: string };
+  preselect: { receipt?: string; order?: string; advance?: boolean };
 }
 
 export const BillFormBody = ({
@@ -74,7 +63,7 @@ export const BillFormBody = ({
   initialSource,
   preselect,
 }: Readonly<BillFormBodyProps>) => {
-  const { t, currentLanguage } = useTranslation('purchases');
+  const { t } = useTranslation('purchases');
   const navigate = useNavigate();
   const [source, setSource] = useState<BillSource>(existing?.source ?? initialSource);
   const [picked, setPicked] = useState<BillSourceDoc[]>([]);
@@ -156,7 +145,9 @@ export const BillFormBody = ({
     const found = sources.data.find(
       (doc) => doc.id === wanted || doc.orderId === wanted || (source === 'ORDER' && doc.selected)
     );
-    if (found) setPicked([found]);
+    if (found) {
+      setPicked([source === 'ORDER' && found.hasAdvance ? advanceBillSource(found) : found]);
+    }
     // Only the first load of the ready documents preselects; later picks are the person's own.
   }, [wanted, sources.data]);
 
@@ -214,11 +205,20 @@ export const BillFormBody = ({
     create.mutate(toBillInput(source, values, picked, false, quantities));
   };
 
-  const dueHint = useBillDueHint(picked, values.date, currentLanguage);
+  const calculatedDueDate =
+    pricing.preview?.dueDate ??
+    (picked[0] ? dueDateFor(picked[0], values.date) || undefined : undefined);
 
   const stepOk = [
     source === 'MANUAL' ? Boolean(values.vendorId) : !pickError,
-    !hasHeaderErrors,
+    billNewDataStepReady(
+      values.vendorInvoiceNumber,
+      values.date,
+      files.invoice.length,
+      files.tax.length,
+      preview?.taxAmount ?? estimate.tax,
+      hasHeaderErrors
+    ),
     true,
   ];
   const next = () => {
@@ -238,17 +238,10 @@ export const BillFormBody = ({
       onCancel={cancel}
       onBack={() => setStep(step - 1)}
       onNext={next}
-      nextDisabled={step === 0 && !existing && source !== 'MANUAL' && picked.length === 0}
-      secondary={{
-        label: t('common.saveDraft'),
-        icon: <IconDeviceFloppy size={16} />,
-        onClick: () => save(false),
-        loading: pending && !verifyAfterRef.current,
-        disabled: saveBlocked,
-      }}
+      nextDisabled={!stepOk[step]}
       finish={{
         label: t('bills.form.saveVerify'),
-        icon: <IconRosetteDiscountCheck size={16} />,
+        icon: <IconCheckbox size={16} />,
         loading: pending,
         disabled: saveBlocked,
         onClick: () => save(true),
@@ -281,7 +274,6 @@ export const BillFormBody = ({
         errors={errors}
         showErrors={showErrors}
         pending={pending}
-        dueHint={dueHint}
         files={files}
         onFilesChange={setFiles}
         onChange={set}
@@ -295,11 +287,11 @@ export const BillFormBody = ({
     <FormFrame
       icon={IconFileInvoice}
       title={t('bills.wizard.title')}
-      description={t('bills.form.subtitleCreate')}
+      description={t(`bills.form.subtitleCreateBySource.${source}`)}
       backTo={routes.purchases.bills}
       backLabel={t('bills.detail.backToList')}
     >
-      <BillWizardSteps active={step} onStepClick={setStep} />
+      <BillWizardSteps active={step} source={source} onStepClick={setStep} />
 
       {step === 0 && (
         <BillSourceStep
@@ -317,6 +309,7 @@ export const BillFormBody = ({
           onField={set}
           shownVendorName={shownVendorName}
           order={preselect.order}
+          advanceOnly={preselect.advance}
         />
       )}
 
@@ -325,7 +318,14 @@ export const BillFormBody = ({
           vendorName={picked[0]?.vendor.name ?? (values.vendorName || undefined)}
           documents={picked.map((doc) => doc.number).join(', ') || undefined}
           footer={bar(false)}
-          header={{ source, values, errors, showErrors, dueHint, onChange: set }}
+          header={{
+            source,
+            values,
+            errors,
+            showErrors,
+            calculatedDueDate,
+            onChange: set,
+          }}
           attachments={{
             files,
             onChange: setFiles,
@@ -335,81 +335,29 @@ export const BillFormBody = ({
       )}
 
       {step === 2 && (
-        <WizardCard
-          icon={<IconListDetails size={20} />}
-          title={t('bills.wizard.items')}
-          description={t('bills.wizard.itemsHint')}
-          hintTitle={picked[0]?.vendor.name ?? (values.vendorName || undefined)}
-          hint={picked.map((doc) => doc.number).join(', ') || undefined}
-          summary={
-            source === 'MANUAL' ? undefined : (
-              <BillEstimateSummary estimate={estimate} preview={preview} />
-            )
-          }
+        <BillItemsStep
+          source={source}
+          picked={picked}
+          values={values}
+          errors={errors}
+          showErrors={showErrors}
+          quantityError={quantityError}
+          estimate={estimate}
+          preview={preview}
+          pricing={pricing}
+          priceChange={priceChange}
           footer={bar(true)}
-        >
-          {source === 'MANUAL' ? (
-            <BillManualLines
-              lines={values.lines}
-              errors={errors}
-              showErrors={showErrors}
-              onChange={(lines) => set('lines', lines)}
-            />
-          ) : (
-            <>
-              <BillPickedItems
-                estimate={estimate}
-                onQuantity={(key, quantity) =>
-                  setQuantities((current) => ({ ...current, [key]: quantity }))
-                }
-              />
-              {showErrors && quantityError && (
-                <Text size="sm" c="red" mt="sm" role="alert">
-                  {t('bills.form.error.qtyEmpty')}
-                </Text>
-              )}
-              {picked.length > 0 && (
-                <BillPriceChangeState
-                  sourceIsManual={false}
-                  gate={priceChange.gate}
-                  orderId={priceChange.orderId}
-                  orderNumber={priceChange.orderNumber}
-                  previewReady={pricing.previewReady}
-                  previewLoading={pricing.previewLoading}
-                  previewError={pricing.previewError}
-                  refreshLoading={priceChange.order.isFetching || pricing.previewLoading}
-                  pendingRequest={priceChange.pendingRequest}
-                  requestDisabled={priceChange.requestDisabled || !priceChange.gate.canRequest}
-                  onRequest={() => priceChange.setDialogOpened(true)}
-                  onRefresh={() => {
-                    priceChange.refreshStatus().catch(() => undefined);
-                  }}
-                />
-              )}
-            </>
-          )}
-          {showErrors && errors.fields.lines && source === 'MANUAL' && (
-            <Text size="sm" c="red" mt="sm" role="alert">
-              {t('bills.form.error.linesEmpty')}
-            </Text>
-          )}
-        </WizardCard>
+          onQuantity={(key, quantity) =>
+            setQuantities((current) => ({ ...current, [key]: quantity }))
+          }
+          onLinesChange={(lines) => set('lines', lines)}
+        />
       )}
-      <BillPriceChangeDialog
-        opened={priceChange.dialogOpened}
-        orderNumber={priceChange.orderNumber}
-        orderItems={priceChange.order.data?.items ?? []}
-        invoiceNumber={values.vendorInvoiceNumber}
-        orderLoading={priceChange.order.isLoading}
-        orderError={priceChange.order.isError}
-        loading={priceChange.mutation.isPending}
-        onRetryOrder={() => {
-          priceChange.order.refetch();
-        }}
-        onClose={() => priceChange.setDialogOpened(false)}
-        onSubmit={(input) => {
-          priceChange.submit(input).catch(() => undefined);
-        }}
+      <BillPriceChangeDialogContainer
+        values={values}
+        picked={picked}
+        quantities={quantities}
+        priceChange={priceChange}
       />
       {dialog}
     </FormFrame>

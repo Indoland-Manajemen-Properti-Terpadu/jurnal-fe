@@ -5,6 +5,7 @@ export interface BillPriceChangeGateInput {
   orderIds: string[];
   previewReady: boolean;
   priceChangePending: boolean;
+  advanceOnly?: boolean;
 }
 
 export interface BillPriceChangeGate {
@@ -20,6 +21,7 @@ export const billPriceChangeGate = ({
   orderIds,
   previewReady,
   priceChangePending,
+  advanceOnly = false,
 }: BillPriceChangeGateInput): BillPriceChangeGate => {
   if (source === 'MANUAL') {
     return {
@@ -38,6 +40,6 @@ export const billPriceChangeGate = ({
     priceChangePending,
     splitOrders,
     canSave: canProceed,
-    canRequest: canProceed && uniqueOrderIds.length === 1,
+    canRequest: !advanceOnly && !priceChangePending && uniqueOrderIds.length === 1,
   };
 };

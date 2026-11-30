@@ -1,3 +1,4 @@
+import { fireEvent } from '@testing-library/react';
 import { render, screen, userEvent } from '@test-utils';
 import { estimateBill, type BillSourceDoc } from '@/module/purchases/domain/billSources';
 import { BillEstimateSummary, BillPickedItems } from './BillPickedItems';
@@ -25,7 +26,9 @@ const doc = {
 describe('BillPickedItems', () => {
   it('shows what is open and lets the person type a smaller quantity', async () => {
     const onQuantity = vi.fn();
-    render(<BillPickedItems estimate={estimateBill([doc])} onQuantity={onQuantity} />);
+    render(
+      <BillPickedItems source="RECEIPT" estimate={estimateBill([doc])} onQuantity={onQuantity} />
+    );
 
     const field = screen.getByRole('textbox', { name: /Qty difakturkan untuk Kertas A4/ });
     expect(field).toHaveValue('20');
@@ -38,7 +41,9 @@ describe('BillPickedItems', () => {
 
   it('never accepts more than is open', async () => {
     const onQuantity = vi.fn();
-    render(<BillPickedItems estimate={estimateBill([doc])} onQuantity={onQuantity} />);
+    render(
+      <BillPickedItems source="RECEIPT" estimate={estimateBill([doc])} onQuantity={onQuantity} />
+    );
 
     const field = screen.getByRole('textbox', { name: /Qty difakturkan untuk Kertas A4/ });
     await userEvent.clear(field);
@@ -46,13 +51,28 @@ describe('BillPickedItems', () => {
 
     expect(onQuantity).toHaveBeenLastCalledWith('gr1-a', 20);
   });
+
+  it('clamps a negative quantity to zero', () => {
+    const onQuantity = vi.fn();
+    render(
+      <BillPickedItems source="RECEIPT" estimate={estimateBill([doc])} onQuantity={onQuantity} />
+    );
+
+    fireEvent.change(screen.getByRole('textbox', { name: /Qty difakturkan untuk Kertas A4/ }), {
+      target: { value: '-3' },
+    });
+
+    expect(onQuantity).toHaveBeenLastCalledWith('gr1-a', 0);
+  });
 });
 
 describe('BillEstimateSummary', () => {
-  it('says the figures are an estimate until the system has calculated them', () => {
+  it('shows the subtotal and payable without an extra explanatory row', () => {
     render(<BillEstimateSummary estimate={estimateBill([doc])} />);
 
-    expect(screen.getByText(/perkiraan|Perkiraan/)).toBeInTheDocument();
+    expect(screen.getByText('DPP')).toBeInTheDocument();
+    expect(screen.getByText('Hutang ke vendor')).toBeInTheDocument();
+    expect(screen.queryByText(/perkiraan|Perkiraan/)).not.toBeInTheDocument();
   });
 
   it('shows the system figures instead once they arrive', () => {
@@ -73,7 +93,7 @@ describe('BillEstimateSummary', () => {
       />
     );
 
-    expect(screen.getByText(/Dihitung oleh sistem/)).toBeInTheDocument();
+    expect(screen.queryByText(/Dihitung oleh sistem/)).not.toBeInTheDocument();
     expect(screen.getByText(/843\.600/)).toBeInTheDocument();
   });
 
@@ -93,13 +113,21 @@ describe('BillEstimateSummary', () => {
         },
       ],
     } as unknown as BillSourceDoc;
-    render(<BillPickedItems estimate={estimateBill([advanceDoc])} onQuantity={vi.fn()} />);
+    render(
+      <BillPickedItems
+        source="RECEIPT"
+        estimate={estimateBill([advanceDoc])}
+        onQuantity={vi.fn()}
+      />
+    );
 
     expect(screen.getByText('Uang muka (DP)')).toBeInTheDocument();
   });
 
   it('shows no advance tag on an ordinary line', () => {
-    render(<BillPickedItems estimate={estimateBill([doc])} onQuantity={vi.fn()} />);
+    render(
+      <BillPickedItems source="RECEIPT" estimate={estimateBill([doc])} onQuantity={vi.fn()} />
+    );
 
     expect(screen.queryByText('Uang muka (DP)')).not.toBeInTheDocument();
     expect(screen.getByText('Pencocokan 3 arah')).toBeInTheDocument();
@@ -121,8 +149,23 @@ describe('BillEstimateSummary', () => {
         },
       ],
     } as unknown as BillSourceDoc;
-    render(<BillPickedItems estimate={estimateBill([advanceDoc])} onQuantity={vi.fn()} />);
+    render(
+      <BillPickedItems
+        source="RECEIPT"
+        estimate={estimateBill([advanceDoc])}
+        onQuantity={vi.fn()}
+      />
+    );
 
+    expect(screen.queryByText('Pencocokan 3 arah')).not.toBeInTheDocument();
+  });
+
+  it('uses order terminology and two-way matching when billing without a receipt', () => {
+    render(<BillPickedItems source="ORDER" estimate={estimateBill([doc])} onQuantity={vi.fn()} />);
+
+    expect(screen.getByText('Pesanan')).toBeInTheDocument();
+    expect(screen.getByText('Harga PO/SPK')).toBeInTheDocument();
+    expect(screen.getByText('Pencocokan 2 arah')).toBeInTheDocument();
     expect(screen.queryByText('Pencocokan 3 arah')).not.toBeInTheDocument();
   });
 });

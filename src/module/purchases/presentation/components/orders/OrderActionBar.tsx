@@ -107,7 +107,7 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
         <Button
           radius="md"
           leftSection={<IconFileInvoice size={16} />}
-          onClick={() => navigate(`${routes.purchases.billAdd}?order=${order.id}`)}
+          onClick={() => navigate(`${routes.purchases.billAdd}?order=${order.id}&advance=1`)}
         >
           {t('orders.detail.createAdvanceBill')}
         </Button>

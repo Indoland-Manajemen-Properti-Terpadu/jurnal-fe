@@ -27,10 +27,10 @@ describe('billPriceChangeGate', () => {
     });
   });
 
-  it('blocks while the preview is stale or still loading', () => {
+  it('blocks saving while the preview is stale but keeps the price request available', () => {
     expect(billPriceChangeGate({ ...base, previewReady: false })).toMatchObject({
       canSave: false,
-      canRequest: false,
+      canRequest: true,
     });
   });
 
@@ -40,6 +40,16 @@ describe('billPriceChangeGate', () => {
       canRequest: false,
       priceChangePending: true,
     });
+  });
+
+  it('allows a DP bill to save but does not offer a PO/SPK price change', () => {
+    expect(
+      billPriceChangeGate({
+        ...base,
+        source: 'ORDER',
+        advanceOnly: true,
+      })
+    ).toMatchObject({ canSave: true, canRequest: false });
   });
 
   it('keeps manual bills independent from an order preview', () => {

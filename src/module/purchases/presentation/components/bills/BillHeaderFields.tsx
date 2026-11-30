@@ -1,4 +1,5 @@
-import { Grid, MultiSelect, NumberInput, Select, TextInput, Textarea } from '@mantine/core';
+import { Grid, NumberInput, Select, TextInput } from '@mantine/core';
+import { IconCalendar } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type {
   BillFormErrors,
@@ -7,15 +8,15 @@ import type {
 } from '@/module/purchases/domain/billForm';
 import type { BillSource } from '@/module/purchases/domain/purchaseDocuments';
 import { DateField } from '@/module/purchases/presentation/components/requests/DateField';
-import { useTagOptions } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
+import { formatDay } from '@/module/purchases/presentation/components/shared/format';
 
 interface BillHeaderFieldsProps {
   source: BillSource;
   values: BillFormValues;
   errors: BillFormErrors;
   showErrors: boolean;
-  /** The due date the service works out from the payment term, shown as the hint. */
-  dueHint?: string;
+  /** The date supplied by the preview or derived from the selected payment term. */
+  calculatedDueDate?: string;
   onChange: <K extends keyof BillFormValues>(key: K, value: BillFormValues[K]) => void;
 }
 
@@ -27,24 +28,23 @@ const MONEY = {
 } as const;
 const KINDS: AdjustmentKind[] = ['none', 'percentage', 'nominal'];
 
-/** The vendor's invoice numbers and total, the dates, the discount, the PPh withholding, tags and note. */
 export const BillHeaderFields = ({
   source,
   values,
   errors,
   showErrors,
-  dueHint,
+  calculatedDueDate,
   onChange,
 }: Readonly<BillHeaderFieldsProps>) => {
-  const { t } = useTranslation('purchases');
+  const { t, currentLanguage } = useTranslation('purchases');
   const isManual = source === 'MANUAL';
-  const needsInvoiceTotal = source === 'RECEIPT';
-  const tags = useTagOptions();
   const error = (key: keyof BillFormValues) =>
     showErrors && errors.fields[key] ? t(`bills.form.error.${errors.fields[key]}`) : undefined;
 
-  const KIND_DATA = KINDS.map((kind) => ({ value: kind, label: t(`bills.form.kind.${kind}`) }));
-  /** Kind as a dropdown with its value beside it; the value waits until a kind is chosen. */
+  const kindData = KINDS.map((kind) => ({
+    value: kind,
+    label: t(`bills.form.kind.${kind}`),
+  }));
   const adjustment = (
     kindKey: 'discountKind' | 'withholdingKind',
     valueKey: 'discountValue' | 'withholdingValue',
@@ -57,8 +57,9 @@ export const BillHeaderFields = ({
           <Select
             radius="md"
             allowDeselect={false}
-            label={label}
-            data={KIND_DATA}
+            aria-label={t('bills.form.adjustmentKind', { label })}
+            label={t('bills.form.adjustmentKind', { label })}
+            data={kindData}
             value={kind}
             onChange={(value) => value && onChange(kindKey, value as AdjustmentKind)}
           />
@@ -66,7 +67,7 @@ export const BillHeaderFields = ({
         <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
           <NumberInput
             radius="md"
-            label={t('bills.form.adjustmentValue', { label })}
+            label={label}
             {...MONEY}
             min={0}
             allowNegative={false}
@@ -82,34 +83,21 @@ export const BillHeaderFields = ({
       </>
     );
   };
-  // Hints sit under the input so every field in a row starts and ends on the same line.
-  const hintBelow = ['label', 'input', 'description', 'error'] as const;
   const withholding = values.withholdingKind !== 'none';
 
   return (
     <Grid gutter="md">
-      <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
+      <Grid.Col span={{ base: 12, md: 4 }}>
         <TextInput
           radius="md"
           withAsterisk
           label={t('bills.form.vendorInvoiceNumber')}
           placeholder={t('bills.form.vendorInvoiceNumberPlaceholder')}
-          description={t('bills.form.vendorInvoiceNumberHint')}
-          inputWrapperOrder={[...hintBelow]}
           value={values.vendorInvoiceNumber}
           onChange={(event) => onChange('vendorInvoiceNumber', event.currentTarget.value)}
         />
       </Grid.Col>
-      <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
-        <TextInput
-          radius="md"
-          label={t('bills.form.taxInvoiceNumber')}
-          placeholder={t('bills.form.taxInvoiceNumberPlaceholder')}
-          value={values.taxInvoiceNumber}
-          onChange={(event) => onChange('taxInvoiceNumber', event.currentTarget.value)}
-        />
-      </Grid.Col>
-      <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
+      <Grid.Col span={{ base: 12, md: 4 }}>
         <DateField
           withAsterisk
           label={t('bills.form.date')}
@@ -118,34 +106,71 @@ export const BillHeaderFields = ({
           error={error('date')}
         />
       </Grid.Col>
-      {isManual && (
-        <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
+      <Grid.Col span={{ base: 12, md: 4 }}>
+        {isManual ? (
           <DateField
             clearable
             label={t('bills.form.dueDate')}
-            description={dueHint ?? t('bills.form.dueDateHint')}
-            inputWrapperOrder={[...hintBelow]}
             value={values.dueDate}
             minDate={values.date || undefined}
             onChange={(value) => onChange('dueDate', value)}
             error={error('dueDate')}
           />
-        </Grid.Col>
-      )}
-      {isManual && adjustment('discountKind', 'discountValue', t('bills.form.discount'))}
-      {adjustment('withholdingKind', 'withholdingValue', t('bills.form.withholding'))}
-      {(isManual || needsInvoiceTotal) && (
-        <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
+        ) : (
+          <TextInput
+            label={t('bills.form.dueDate')}
+            value={
+              calculatedDueDate
+                ? formatDay(calculatedDueDate, currentLanguage)
+                : t('bills.form.dueDateFromTermEmpty')
+            }
+            readOnly
+            leftSection={<IconCalendar size={16} />}
+            radius="md"
+            aria-label={t('bills.form.dueDate')}
+          />
+        )}
+      </Grid.Col>
+      {isManual &&
+        values.discountKind !== 'none' &&
+        adjustment('discountKind', 'discountValue', t('bills.form.discount'))}
+      {values.withholdingKind === 'nominal' ? (
+        adjustment('withholdingKind', 'withholdingValue', t('bills.form.withholding'))
+      ) : (
+        <Grid.Col span={{ base: 12, md: 6 }}>
           <NumberInput
             radius="md"
-            withAsterisk={needsInvoiceTotal}
+            label={t('bills.form.withholding')}
+            suffix=" %"
+            min={0}
+            max={100}
+            allowNegative={false}
+            decimalScale={2}
+            value={withholding ? values.withholdingValue : 0}
+            onChange={(value) => {
+              const percentage = value === '' ? 0 : Number(value);
+              onChange('withholdingKind', percentage > 0 ? 'percentage' : 'none');
+              onChange('withholdingValue', percentage > 0 ? percentage : '');
+            }}
+            error={error('withholdingValue')}
+          />
+        </Grid.Col>
+      )}
+      <Grid.Col span={{ base: 12, md: 6 }}>
+        <TextInput
+          radius="md"
+          label={t('bills.form.taxInvoiceNumber')}
+          placeholder={t('bills.form.taxInvoiceNumberPlaceholder')}
+          value={values.taxInvoiceNumber}
+          onChange={(event) => onChange('taxInvoiceNumber', event.currentTarget.value)}
+        />
+      </Grid.Col>
+      {isManual && values.vendorInvoiceTotal !== '' && (
+        <Grid.Col span={{ base: 12, md: 6 }}>
+          <NumberInput
+            radius="md"
             label={t('bills.form.vendorInvoiceTotal')}
-            description={
-              needsInvoiceTotal
-                ? t('bills.form.vendorInvoiceTotalReceiptHint')
-                : t('bills.form.vendorInvoiceTotalManualHint')
-            }
-            inputWrapperOrder={[...hintBelow]}
+            description={t('bills.form.vendorInvoiceTotalManualHint')}
             prefix="Rp "
             min={0}
             allowNegative={false}
@@ -156,40 +181,6 @@ export const BillHeaderFields = ({
           />
         </Grid.Col>
       )}
-      {withholding && (
-        <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
-          <TextInput
-            radius="md"
-            label={t('bills.form.withholdingCode')}
-            placeholder={t('bills.form.withholdingCodePlaceholder')}
-            value={values.withholdingTaxCode}
-            onChange={(event) => onChange('withholdingTaxCode', event.currentTarget.value)}
-          />
-        </Grid.Col>
-      )}
-      <Grid.Col span={withholding ? { base: 12, md: 6 } : { base: 12, md: 9 }}>
-        <MultiSelect
-          searchable
-          clearable
-          radius="md"
-          label={t('bills.form.tags')}
-          placeholder={t('bills.form.tagsPlaceholder')}
-          nothingFoundMessage={t('bills.form.noTags')}
-          data={(tags.data ?? []).map((tag) => ({ value: tag.id, label: tag.name }))}
-          value={values.tagIds}
-          onChange={(value) => onChange('tagIds', value)}
-        />
-      </Grid.Col>
-      <Grid.Col span={12}>
-        <Textarea
-          radius="md"
-          autosize
-          minRows={2}
-          label={t('common.memo')}
-          value={values.memo}
-          onChange={(event) => onChange('memo', event.currentTarget.value)}
-        />
-      </Grid.Col>
     </Grid>
   );
 };
