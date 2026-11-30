@@ -6,6 +6,9 @@ export const purchasesBills = {
       drop: 'Drop files here, or choose files',
       hint: 'PDF, Word, Excel or images, up to 5 MB each',
       chosen: 'Files to send when saved',
+      invoiceRule: 'May be left blank when saving a draft. Required before verification.',
+      taxRule:
+        'May be left blank when saving a draft. Required before verification when the bill has VAT.',
       verifyRequired:
         'Upload the vendor invoice and tax invoice when VAT applies before saving and verifying. You can still save a draft.',
     },
@@ -42,13 +45,14 @@ export const purchasesBills = {
     headerSubtitle: 'Number and total from the vendor’s invoice, dates, deductions and a note',
     vendorInvoiceNumber: 'Vendor invoice number',
     vendorInvoiceNumberPlaceholder: 'Example: INV-ALF-001',
+    vendorInvoiceNumberHint: 'Required before verification.',
     taxInvoiceNumber: 'Tax invoice number',
     taxInvoiceNumberPlaceholder: 'Example: 010.000-26.00000001',
     vendorInvoiceTotal: 'Vendor invoice total',
-    vendorInvoiceTotalHint: 'Optional. Used to compare with the system’s figure.',
+    vendorInvoiceTotalReceiptHint: 'Required before verifying a bill from a receipt.',
+    vendorInvoiceTotalOptionalHint:
+      'Optional. Used only to compare with the system preview; it does not become the bill amount.',
     vendorInvoiceTotalComparison: 'Vendor invoice total (comparison)',
-    vendorInvoiceTotalComparisonHint:
-      'Only compared with the system preview; it does not become the bill amount.',
     date: 'Bill date',
     dueDate: 'Due date',
     dueDateHint: 'Leave blank to follow the payment term.',

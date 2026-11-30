@@ -12,6 +12,7 @@ import { CloudArrowUpIcon } from '@phosphor-icons/react';
 
 interface DropzoneComponentProps extends Partial<DropzoneProps> {
   title?: string;
+  required?: boolean;
   maxSize?: number;
   accept?: string[];
   onReject?: (files: FileRejection[]) => void;
@@ -27,6 +28,7 @@ interface DropzoneComponentProps extends Partial<DropzoneProps> {
 
 const CustomDropzone: React.FC<DropzoneComponentProps> = ({
   title = 'ss',
+  required = false,
   maxSize = 5 * 1024 ** 2,
   accept = [MIME_TYPES.csv],
   onReject,
@@ -45,6 +47,11 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
     <Stack gap="xs">
       <Text style={textStyles.label} c={themeColors.black[0]}>
         {title}
+        {required && (
+          <Text span c="red.7" aria-hidden="true">
+            {' *'}
+          </Text>
+        )}
       </Text>
       <Dropzone
         title={title}

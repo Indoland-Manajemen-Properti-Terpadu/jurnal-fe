@@ -103,7 +103,6 @@ export const BiddingWinner = ({
                 <Text size="xs" c="dimmed">
                   {[
                     quote.number,
-                    quote.term?.name,
                     quote.leadDays === null ? '' : t('procurement.days', { count: quote.leadDays }),
                   ]
                     .filter(Boolean)
