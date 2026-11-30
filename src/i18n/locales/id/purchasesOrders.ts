@@ -6,7 +6,7 @@ export const purchasesOrders = {
     newOrderPicker: {
       title: 'PO · pilih pengadaan yang disetujui',
       description: 'Pilih dokumen yang akan dilanjutkan.',
-      search: 'Cari nomor dokumen atau vendor...',
+      search: 'Cari nomor dokumen, tujuan, atau deskripsi item...',
       empty: 'Belum ada pengadaan disetujui yang belum dibuat PO/SPK.',
       noResults: 'Tidak ada pengadaan yang cocok dengan pencarian ini.',
       approvedWithoutOrder: 'Disetujui · belum dibuat PO',

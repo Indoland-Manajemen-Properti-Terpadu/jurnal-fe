@@ -6,7 +6,7 @@ export const purchasesOrders = {
     newOrderPicker: {
       title: 'PO · choose an approved procurement',
       description: 'Choose the document to continue.',
-      search: 'Search document number or vendor...',
+      search: 'Search document number, purpose or item description...',
       empty: 'No approved procurement is waiting for a PO/SPK.',
       noResults: 'No procurement matches this search.',
       approvedWithoutOrder: 'Approved · no PO yet',

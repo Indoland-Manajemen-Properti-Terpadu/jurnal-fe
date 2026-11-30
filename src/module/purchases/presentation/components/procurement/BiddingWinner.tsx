@@ -104,6 +104,7 @@ export const BiddingWinner = ({
                   {[
                     quote.number,
                     quote.leadDays === null ? '' : t('procurement.days', { count: quote.leadDays }),
+                    !chosen ? quote.term?.name ?? '' : '',
                   ]
                     .filter(Boolean)
                     .join(' · ')}
