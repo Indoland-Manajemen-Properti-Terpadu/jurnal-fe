@@ -25,12 +25,13 @@ export default function BillFormPage() {
     if (!can(PURCHASE_MENU.documents, 'create')) return <StateFrame kind="noAccess" />;
     const receipt = params.get('receipt') ?? undefined;
     const order = params.get('order') ?? undefined;
+    const advance = Boolean(order && params.get('advance') === '1');
     const initial: BillSource = receipt ? 'RECEIPT' : order ? 'ORDER' : 'RECEIPT';
     return (
       <BillFormBody
         initialSource={initial}
-        preselect={{ receipt, order }}
-        key={`${receipt}-${order}`}
+        preselect={{ receipt, order, advance }}
+        key={`${receipt}-${order}-${advance}`}
       />
     );
   }

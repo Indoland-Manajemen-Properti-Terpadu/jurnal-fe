@@ -1,5 +1,6 @@
 import { IconFileInvoice, IconListDetails, IconTruckDelivery } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
+import type { BillSource } from '@/module/purchases/domain/purchaseDocuments';
 import {
   WizardStepper,
   type WizardStep,
@@ -7,16 +8,21 @@ import {
 
 interface BillWizardStepsProps {
   active: number;
+  source: BillSource;
   onStepClick: (step: number) => void;
 }
 
-export const BillWizardSteps = ({ active, onStepClick }: Readonly<BillWizardStepsProps>) => {
+export const BillWizardSteps = ({
+  active,
+  source,
+  onStepClick,
+}: Readonly<BillWizardStepsProps>) => {
   const { t } = useTranslation('purchases');
   const steps: WizardStep[] = [
     {
       id: 'source',
       label: t('bills.wizard.source'),
-      description: t('bills.wizard.sourceHint'),
+      description: t(`bills.wizard.sourceHint.${source}`),
       icon: <IconTruckDelivery size={20} />,
     },
     {

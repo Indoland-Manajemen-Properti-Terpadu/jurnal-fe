@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box, Stack, Text } from '@mantine/core';
+import { Box, Button, Stack, Text } from '@mantine/core';
 import { IconListDetails } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { BillFormErrors, BillFormValues } from '@/module/purchases/domain/billForm';
@@ -7,7 +7,6 @@ import type { BillEstimate, BillSourceDoc } from '@/module/purchases/domain/bill
 import type { BillSource } from '@/module/purchases/domain/purchaseDocuments';
 import type { BillPreview } from '@/module/purchases/infrastructure/purchaseBillPreview';
 import { BillEstimateSummary, BillPickedItems } from './BillPickedItems';
-import { BillInvoiceTotalCheck } from './BillInvoiceTotalCheck';
 import { BillManualLines } from './BillManualLines';
 import { BillPriceChangeState } from './BillPriceChangeState';
 import { useBillPricing } from './useBillPricing';
@@ -28,7 +27,6 @@ interface BillItemsStepProps {
   footer: ReactNode;
   onQuantity: (key: string, quantity: number) => void;
   onLinesChange: (lines: BillFormValues['lines']) => void;
-  onInvoiceTotalChange: (value: BillFormValues['vendorInvoiceTotal']) => void;
 }
 
 export const BillItemsStep = ({
@@ -45,9 +43,15 @@ export const BillItemsStep = ({
   footer,
   onQuantity,
   onLinesChange,
-  onInvoiceTotalChange,
 }: Readonly<BillItemsStepProps>) => {
   const { t } = useTranslation('purchases');
+  const showPriceChangeState =
+    pricing.hasQuantity &&
+    (source === 'ORDER' ||
+      priceChange.gate.priceChangePending ||
+      priceChange.gate.splitOrders ||
+      pricing.previewLoading ||
+      pricing.previewError);
   return (
     <WizardCard
       icon={<IconListDetails size={20} />}
@@ -58,34 +62,38 @@ export const BillItemsStep = ({
       summary={
         source === 'MANUAL' ? undefined : (
           <Stack gap="md">
-            <BillEstimateSummary estimate={estimate} preview={preview} />
-            {source === 'RECEIPT' && (
-              <Box maw={460} ml="auto">
-                <BillInvoiceTotalCheck
-                  value={values.vendorInvoiceTotal}
-                  expectedTotal={preview?.total ?? null}
-                  precision={preview?.precision ?? 2}
-                  onChange={onInvoiceTotalChange}
+            <Box w="100%" maw={460} ml="auto">
+              <BillEstimateSummary estimate={estimate} preview={preview} />
+              {pricing.hasQuantity && priceChange.gate.canRequest && (
+                <Box mt="md" ta="right">
+                  <Button
+                    variant="default"
+                    disabled={priceChange.requestDisabled}
+                    onClick={() => priceChange.setDialogOpened(true)}
+                  >
+                    {t('bills.priceChange.request')}
+                  </Button>
+                </Box>
+              )}
+            </Box>
+            {picked.length > 0 && showPriceChangeState && (
+              <Box w="100%" maw={460} ml="auto">
+                <BillPriceChangeState
+                  sourceIsManual={false}
+                  gate={priceChange.gate}
+                  orderId={priceChange.orderId}
+                  orderNumber={priceChange.orderNumber}
+                  previewReady={pricing.previewReady}
+                  previewLoading={pricing.previewLoading}
+                  previewError={pricing.previewError}
+                  previewErrorMessage={pricing.previewErrorMessage}
+                  refreshLoading={priceChange.order.isFetching || pricing.previewLoading}
+                  pendingRequest={priceChange.pendingRequest}
+                  onRefresh={() => {
+                    priceChange.refreshStatus().catch(() => undefined);
+                  }}
                 />
               </Box>
-            )}
-            {picked.length > 0 && (
-              <BillPriceChangeState
-                sourceIsManual={false}
-                gate={priceChange.gate}
-                orderId={priceChange.orderId}
-                orderNumber={priceChange.orderNumber}
-                previewReady={pricing.previewReady}
-                previewLoading={pricing.previewLoading}
-                previewError={pricing.previewError}
-                refreshLoading={priceChange.order.isFetching || pricing.previewLoading}
-                pendingRequest={priceChange.pendingRequest}
-                requestDisabled={priceChange.requestDisabled || !priceChange.gate.canRequest}
-                onRequest={() => priceChange.setDialogOpened(true)}
-                onRefresh={() => {
-                  priceChange.refreshStatus().catch(() => undefined);
-                }}
-              />
             )}
           </Stack>
         )
@@ -101,7 +109,7 @@ export const BillItemsStep = ({
         />
       ) : (
         <>
-          <BillPickedItems estimate={estimate} onQuantity={onQuantity} />
+          <BillPickedItems source={source} estimate={estimate} onQuantity={onQuantity} />
           {showErrors && quantityError && (
             <Text size="sm" c="red" mt="sm" role="alert">
               {t('bills.form.error.qtyEmpty')}

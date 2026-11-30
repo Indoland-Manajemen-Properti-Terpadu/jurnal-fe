@@ -42,6 +42,8 @@ export const BillFileFields = ({ files, onChange, taxRequired }: Readonly<BillFi
         maxSize={MAX_BYTES}
         files={files[key]}
         uploadedTitle={t('bills.form.file.chosen')}
+        replaceDescription={t('bills.form.file.replace')}
+        compactWhenFiles
         // One file per field: a new one replaces the one chosen before.
         handleDrop={(dropped) => dropped[0] && onChange({ ...files, [key]: [dropped[0]] })}
         multiple={false}

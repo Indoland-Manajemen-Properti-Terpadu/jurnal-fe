@@ -1,4 +1,4 @@
-import { render, screen } from '@test-utils';
+import { fireEvent, render, screen } from '@test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { emptyBillForm } from '@/module/purchases/domain/billForm';
 import type { BillFormErrors } from '@/module/purchases/domain/billForm';
@@ -55,7 +55,7 @@ describe('BillHeaderFields', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('keeps the manual total and editable due date on a manual bill', () => {
+  it('uses the same compact header layout for a new bill without a PO', () => {
     render(
       <BillHeaderFields
         source="MANUAL"
@@ -70,10 +70,32 @@ describe('BillHeaderFields', () => {
       'data-required',
       'true'
     );
-    expect(screen.getByText(/Total faktur vendor/, { selector: 'label' })).toBeInTheDocument();
     expect(
-      screen.getByText(/menjadi total faktur vendor untuk tagihan manual ini/i)
-    ).toBeInTheDocument();
+      screen.queryByText(/Total faktur vendor/, { selector: 'label' })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Jenis Diskon|Jenis Potongan PPh/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Potongan PPh' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Jatuh tempo' })).not.toHaveAttribute('readonly');
+  });
+
+  it('uses one percentage field for PPh on a receipt bill', () => {
+    const onChange = vi.fn();
+    render(
+      <BillHeaderFields
+        source="RECEIPT"
+        values={emptyBillForm('2026-11-29')}
+        errors={errors}
+        showErrors={false}
+        onChange={onChange}
+      />
+    );
+
+    expect(screen.queryByRole('textbox', { name: 'Jenis Potongan PPh' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Kode pajak' })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Potongan PPh' }), {
+      target: { value: '2' },
+    });
+    expect(onChange).toHaveBeenCalledWith('withholdingKind', 'percentage');
+    expect(onChange).toHaveBeenCalledWith('withholdingValue', 2);
   });
 });

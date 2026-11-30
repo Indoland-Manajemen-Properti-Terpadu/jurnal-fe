@@ -9,13 +9,14 @@ import {
   Table,
   Text,
   Textarea,
+  ThemeIcon,
 } from '@mantine/core';
+import { IconCoin } from '@tabler/icons-react';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
 import { useTranslation } from '@/i18n';
 import { calculateTotals } from '@/module/purchases/domain/purchaseTotals';
 import {
   buildPriceChangeInput,
-  compareInvoiceTotal,
   openPriceChangeItems,
   validatePriceChangeForm,
   type PriceChangeFormValues,
@@ -37,17 +38,14 @@ interface PriceChangeBillLine {
 
 interface BillPriceChangeDialogProps {
   opened: boolean;
-  orderNumber: string;
   orderItems: PriceChangeOrderItem[];
   invoiceNumber: string;
-  initialInvoiceTotal: number | '';
   billLines: PriceChangeBillLine[];
   isPriceIncludeTax: boolean;
   discountType: 'percentage' | 'nominal' | null;
   discountValue: number;
   withholdingType: 'percentage' | 'nominal' | null;
   withholdingValue: number;
-  precision: number;
   orderLoading: boolean;
   orderError: boolean;
   loading: boolean;
@@ -60,22 +58,18 @@ const MONEY = {
   decimalScale: 4,
   thousandSeparator: '.',
   decimalSeparator: ',',
-  hideControls: true,
 } as const;
 
 export const BillPriceChangeDialog = ({
   opened,
-  orderNumber,
   orderItems,
   invoiceNumber,
-  initialInvoiceTotal,
   billLines,
   isPriceIncludeTax,
   discountType,
   discountValue,
   withholdingType,
   withholdingValue,
-  precision,
   orderLoading,
   orderError,
   loading,
@@ -86,16 +80,11 @@ export const BillPriceChangeDialog = ({
   const { t } = useTranslation('purchases');
   const [proposedPrices, setProposedPrices] = useState<PriceChangeFormValues['proposedPrices']>({});
   const [reason, setReason] = useState('');
-  const [invoiceTotal, setInvoiceTotal] = useState<number | ''>(initialInvoiceTotal);
-  const [editingInvoiceTotal, setEditingInvoiceTotal] = useState(initialInvoiceTotal === '');
   const items = useMemo(() => openPriceChangeItems(orderItems), [orderItems]);
-  const values: PriceChangeFormValues = {
-    proposedPrices,
-    reason,
-    vendorInvoiceNumber: invoiceNumber,
-    vendorInvoiceTotal: invoiceTotal,
-  };
-  const errors = validatePriceChangeForm(values, items);
+  const orderPrices = useMemo(
+    () => new Map(items.map((item) => [item.purchaseOrderItem, item.oldUnitPrice])),
+    [items]
+  );
   const billedQuantities = useMemo(
     () =>
       billLines.reduce((quantities, line) => {
@@ -107,17 +96,17 @@ export const BillPriceChangeDialog = ({
       }, new Map<string, number>()),
     [billLines]
   );
-  const totalAfterPriceChange = useMemo(
-    () =>
+  const totals = useMemo(() => {
+    const calculate = (prices: PriceChangeFormValues['proposedPrices']) =>
       calculateTotals({
         lines: billLines.map((line) => {
-          const proposed = proposedPrices[line.purchaseOrderItemId];
+          const proposed = prices[line.purchaseOrderItemId];
           return {
             quantity: line.quantity,
             unitPrice:
               typeof proposed === 'number' && Number.isFinite(proposed) && proposed >= 0
                 ? proposed
-                : line.unitPrice,
+                : (orderPrices.get(line.purchaseOrderItemId) ?? line.unitPrice),
             taxRate: line.taxRate,
           };
         }),
@@ -126,33 +115,33 @@ export const BillPriceChangeDialog = ({
         discountValue,
         withholdingType,
         withholdingValue,
-      }).total,
-    [
-      billLines,
-      discountType,
-      discountValue,
-      isPriceIncludeTax,
-      proposedPrices,
-      withholdingType,
-      withholdingValue,
-    ]
-  );
-  const totalMatches =
-    typeof invoiceTotal === 'number'
-      ? compareInvoiceTotal(invoiceTotal, totalAfterPriceChange, precision)
-      : null;
-  const totalDifference =
-    typeof invoiceTotal === 'number'
-      ? formatAmount(Math.abs(invoiceTotal - totalAfterPriceChange))
-      : '';
+      }).total;
+    return { before: calculate({}), after: calculate(proposedPrices) };
+  }, [
+    billLines,
+    discountType,
+    discountValue,
+    isPriceIncludeTax,
+    orderPrices,
+    proposedPrices,
+    withholdingType,
+    withholdingValue,
+  ]);
+  const totalAfterPriceChange = totals.after;
+  const totalDifference = totals.after - totals.before;
+  const values: PriceChangeFormValues = {
+    proposedPrices,
+    reason,
+    vendorInvoiceNumber: invoiceNumber,
+    vendorInvoiceTotal: totalAfterPriceChange,
+  };
+  const errors = validatePriceChangeForm(values, items);
 
   useEffect(() => {
     if (!opened) return;
     setProposedPrices({});
     setReason('');
-    setInvoiceTotal(initialInvoiceTotal);
-    setEditingInvoiceTotal(initialInvoiceTotal === '');
-  }, [opened, initialInvoiceTotal]);
+  }, [opened]);
 
   const submit = () => {
     if (Object.keys(errors).length > 0) return;
@@ -163,34 +152,44 @@ export const BillPriceChangeDialog = ({
     <ModalFrame
       opened={opened}
       onClose={onClose}
-      title={t('bills.priceChange.requestTitle')}
-      description={t('bills.priceChange.requestDescription', {
-        number: invoiceNumber || '—',
-      })}
-      size="xl"
+      title={
+        <Group gap="md" wrap="nowrap">
+          <ThemeIcon size={44} radius="md" variant="light" color="primary">
+            <IconCoin size={22} />
+          </ThemeIcon>
+          <Stack gap={2}>
+            <Text fw={700} size="md">
+              {t('bills.priceChange.requestTitle')}
+            </Text>
+            <Text size="sm" c="dimmed" fw={400}>
+              {t('bills.priceChange.requestDescription', { number: invoiceNumber || '—' })}
+            </Text>
+          </Stack>
+        </Group>
+      }
+      size="min(1180px, 94vw)"
+      scrollBody
       footer={
-        <Group justify="space-between" wrap="wrap">
-          <Text size="sm" c="dimmed">
-            {t('bills.priceChange.requestOrder', { number: orderNumber })}
-          </Text>
-          <Group gap="sm">
-            <Button variant="default" disabled={loading} onClick={onClose}>
-              {t('common.cancel')}
-            </Button>
-            <Button
-              loading={loading}
-              disabled={
-                orderLoading || orderError || items.length === 0 || Object.keys(errors).length > 0
-              }
-              onClick={submit}
-            >
-              {t('bills.priceChange.submit')}
-            </Button>
-          </Group>
+        <Group justify="space-between" w="100%" wrap="nowrap">
+          <Button variant="default" disabled={loading} onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button
+            loading={loading}
+            disabled={
+              orderLoading || orderError || items.length === 0 || Object.keys(errors).length > 0
+            }
+            onClick={submit}
+          >
+            {t('bills.priceChange.submit')}
+          </Button>
         </Group>
       }
     >
       <Stack gap="md">
+        <Text size="sm" c="dark.7">
+          {t('bills.priceChange.bodyIntro')}
+        </Text>
         {orderLoading && (
           <Text size="sm" c="dimmed">
             {t('bills.priceChange.orderLoading')}
@@ -207,126 +206,142 @@ export const BillPriceChangeDialog = ({
           <Alert color="yellow">{t('bills.priceChange.noOpenItems')}</Alert>
         )}
         {items.length > 0 && (
-          <Table.ScrollContainer minWidth={900} type="native">
-            <Table verticalSpacing="sm" highlightOnHover>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{t('bills.priceChange.item')}</Table.Th>
-                  <Table.Th ta="right">{t('bills.priceChange.qtyToBill')}</Table.Th>
-                  <Table.Th ta="right">{t('bills.priceChange.oldPrice')}</Table.Th>
-                  <Table.Th>{t('bills.priceChange.newPrice')}</Table.Th>
-                  <Table.Th ta="right">{t('bills.priceChange.impact')}</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {items.map((item) => {
-                  const quantity = billedQuantities.get(item.purchaseOrderItem) ?? 0;
-                  const proposed = proposedPrices[item.purchaseOrderItem];
-                  const validPrice =
-                    typeof proposed === 'number' && Number.isFinite(proposed) && proposed >= 0;
-                  const impact = validPrice ? (proposed - item.oldUnitPrice) * quantity : null;
-                  return (
-                    <Table.Tr key={item.purchaseOrderItem}>
-                      <Table.Td>
+          <Paper withBorder radius="md" style={{ overflow: 'hidden' }}>
+            <Table.ScrollContainer minWidth={900} type="native">
+              <Table verticalSpacing="sm">
+                <Table.Thead bg="var(--jurnal-color-surface-muted)">
+                  <Table.Tr>
+                    <Table.Th>{t('bills.priceChange.item')}</Table.Th>
+                    <Table.Th ta="right">{t('bills.priceChange.qtyToBill')}</Table.Th>
+                    <Table.Th ta="right">
+                      <Stack gap={0}>
+                        <Text size="sm" fw={600} ta="right">
+                          {t('bills.priceChange.oldPrice')}
+                        </Text>
+                        <Text size="xs" c="dimmed" ta="right">
+                          {t('bills.priceChange.oldPriceHint')}
+                        </Text>
+                      </Stack>
+                    </Table.Th>
+                    <Table.Th>
+                      <Stack gap={0}>
                         <Text size="sm" fw={600}>
-                          {item.description}
+                          {t('bills.priceChange.newPrice')}
                         </Text>
                         <Text size="xs" c="dimmed">
-                          {t('bills.form.openQty', { count: item.openQty })}
+                          {t('bills.priceChange.newPriceHint')}
                         </Text>
-                      </Table.Td>
-                      <Table.Td ta="right">{formatQuantity(quantity)}</Table.Td>
-                      <Table.Td ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                        {formatAmount(item.oldUnitPrice)}
-                      </Table.Td>
-                      <Table.Td>
-                        <NumberInput
-                          aria-label={`${t('bills.priceChange.newPrice')} — ${item.description}`}
-                          prefix="Rp "
-                          min={0}
-                          allowNegative={false}
-                          {...MONEY}
-                          value={proposedPrices[item.purchaseOrderItem] ?? ''}
-                          onChange={(value) =>
-                            setProposedPrices((current) => ({
-                              ...current,
-                              [item.purchaseOrderItem]: value === '' ? '' : Number(value),
-                            }))
-                          }
-                          error={
-                            errors.itemPrices ? t('bills.priceChange.itemPriceInvalid') : undefined
-                          }
-                        />
-                      </Table.Td>
-                      <Table.Td ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                        {impact === null
-                          ? '—'
-                          : t('bills.priceChange.impactValue', {
-                              sign: impact > 0 ? '+' : impact < 0 ? '−' : '',
-                              amount: formatAmount(Math.abs(impact)),
-                            })}
-                      </Table.Td>
-                    </Table.Tr>
-                  );
-                })}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
-        )}
-
-        {editingInvoiceTotal ? (
-          <NumberInput
-            label={t('bills.priceChange.invoiceTotal')}
-            description={t('bills.priceChange.invoiceTotalHint')}
-            required
-            prefix="Rp "
-            min={0}
-            allowNegative={false}
-            {...MONEY}
-            value={invoiceTotal}
-            onChange={(value) => setInvoiceTotal(value === '' ? '' : Number(value))}
-            error={
-              errors.vendorInvoiceTotal
-                ? t(
-                    errors.vendorInvoiceTotal === 'required'
-                      ? 'bills.priceChange.invoiceTotalRequired'
-                      : 'bills.priceChange.invoiceTotalInvalid'
-                  )
-                : undefined
-            }
-          />
-        ) : (
-          <Paper withBorder radius="md" p="md" bg="gray.0">
-            <Group justify="space-between" align="flex-start" wrap="wrap">
-              <Stack gap={4}>
-                <Text size="sm" c="dimmed">
-                  {t('bills.priceChange.invoiceTotal')}
-                </Text>
-                <Text fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {typeof invoiceTotal === 'number' ? formatAmount(invoiceTotal) : '—'}
-                </Text>
-              </Stack>
-              <Stack gap={4} align="flex-end">
-                <Text size="sm" c="dimmed">
-                  {t('bills.priceChange.totalAfterPrice')}
-                </Text>
-                <Text fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {formatAmount(totalAfterPriceChange)}
-                </Text>
-              </Stack>
-            </Group>
-            {totalMatches === true && (
-              <Text size="sm" c="green.8" mt="xs" role="status">
-                {t('bills.priceChange.totalMatch')}
-              </Text>
-            )}
-            {totalMatches === false && (
-              <Alert color="yellow" variant="light" mt="xs" role="alert">
-                {t('bills.priceChange.totalMismatch', { difference: totalDifference })}
-              </Alert>
-            )}
+                      </Stack>
+                    </Table.Th>
+                    <Table.Th ta="right">{t('bills.priceChange.impact')}</Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {items.map((item) => {
+                    const quantity = billedQuantities.get(item.purchaseOrderItem) ?? 0;
+                    const proposed = proposedPrices[item.purchaseOrderItem];
+                    const validPrice =
+                      typeof proposed === 'number' && Number.isFinite(proposed) && proposed >= 0;
+                    const impact = validPrice ? (proposed - item.oldUnitPrice) * quantity : null;
+                    return (
+                      <Table.Tr key={item.purchaseOrderItem}>
+                        <Table.Td>
+                          <Text size="sm" fw={600}>
+                            {item.description}
+                          </Text>
+                        </Table.Td>
+                        <Table.Td ta="right">{formatQuantity(quantity)}</Table.Td>
+                        <Table.Td ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                          {formatAmount(item.oldUnitPrice)}
+                        </Table.Td>
+                        <Table.Td>
+                          <NumberInput
+                            aria-label={`${t('bills.priceChange.newPrice')} ${t('bills.priceChange.newPriceHint')} — ${item.description}`}
+                            prefix="Rp "
+                            min={0}
+                            allowNegative={false}
+                            {...MONEY}
+                            value={proposedPrices[item.purchaseOrderItem] ?? ''}
+                            onChange={(value) =>
+                              setProposedPrices((current) => ({
+                                ...current,
+                                [item.purchaseOrderItem]: value === '' ? '' : Number(value),
+                              }))
+                            }
+                            error={
+                              errors.itemPrices
+                                ? t('bills.priceChange.itemPriceInvalid')
+                                : undefined
+                            }
+                          />
+                        </Table.Td>
+                        <Table.Td ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                          {impact === null
+                            ? '—'
+                            : t('bills.priceChange.impactValue', {
+                                sign: impact > 0 ? '+' : impact < 0 ? '−' : '',
+                                amount: formatAmount(Math.abs(impact)),
+                              })}
+                        </Table.Td>
+                      </Table.Tr>
+                    );
+                  })}
+                </Table.Tbody>
+              </Table>
+            </Table.ScrollContainer>
           </Paper>
         )}
+
+        <Paper
+          w="100%"
+          maw={520}
+          ml="auto"
+          withBorder
+          radius="md"
+          p="md"
+          bg="var(--jurnal-color-surface-muted)"
+        >
+          <Stack gap={4} align="flex-end">
+            <Text size="sm" fw={600} ta="right">
+              {t('bills.priceChange.totalAfterPrice')}
+            </Text>
+            <Text size="xs" c="dimmed">
+              {t('bills.priceChange.includesTax')}
+            </Text>
+            <Text
+              fz={28}
+              fw={700}
+              c="primary.8"
+              ta="right"
+              style={{ fontVariantNumeric: 'tabular-nums' }}
+            >
+              {formatAmount(totalAfterPriceChange, 2)}
+            </Text>
+          </Stack>
+          <Group
+            justify="space-between"
+            wrap="wrap"
+            gap="xs"
+            mt="sm"
+            pt="sm"
+            style={{ borderTop: '1px solid var(--jurnal-color-border-subtle)' }}
+          >
+            <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
+              {t('bills.priceChange.totalBeforePrice')} {formatAmount(totals.before, 2)}
+            </Text>
+            <Text size="sm" fw={600} c="primary.8" style={{ fontVariantNumeric: 'tabular-nums' }}>
+              {totalDifference > 0
+                ? t('bills.priceChange.changeIncrease', {
+                    amount: formatAmount(totalDifference, 2),
+                  })
+                : totalDifference < 0
+                  ? t('bills.priceChange.changeDecrease', {
+                      amount: formatAmount(Math.abs(totalDifference), 2),
+                    })
+                  : t('bills.priceChange.changeUnchanged')}
+            </Text>
+          </Group>
+        </Paper>
 
         <Alert color="orange" variant="light" title={t('bills.priceChange.approvalTitle')}>
           {t('bills.priceChange.approvalHint')}
@@ -340,19 +355,7 @@ export const BillPriceChangeDialog = ({
           autosize
           maxLength={2_000}
           required
-          error={
-            errors.reason
-              ? t(
-                  `bills.priceChange.reason${errors.reason === 'required' ? 'Required' : 'TooLong'}`
-                )
-              : undefined
-          }
         />
-        {errors.items && (
-          <Text size="sm" c="red.7">
-            {t('bills.priceChange.changedItemRequired')}
-          </Text>
-        )}
         {errors.vendorInvoiceNumber && (
           <Text size="sm" c="red.7">
             {t('bills.priceChange.invoiceNumberTooLong')}
