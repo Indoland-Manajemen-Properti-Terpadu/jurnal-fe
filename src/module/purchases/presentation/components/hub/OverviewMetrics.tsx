@@ -139,7 +139,7 @@ export const OverviewMetrics = ({
         </Paper>
       )}
       <Paper withBorder radius="lg" p={0} className={classes.actionPanel}>
-        <Stack gap={0}>
+        <Stack gap={0} className={classes.actionStack}>
           {actions && (
             <button
               type="button"
@@ -152,10 +152,10 @@ export const OverviewMetrics = ({
                 <IconAlertTriangle size={18} aria-hidden />
               </span>
               <span>
-                <Text fw={600} size="sm">
+                <Text fw={500} size="xs" c="dimmed">
                   {t('hub.overview.actionsCount')}
                 </Text>
-                <Text size="xs" c="dimmed">
+                <Text size="xs" c="red.6">
                   {t('hub.overview.actionsLate', { count: actions.late })}
                 </Text>
               </span>
@@ -176,7 +176,7 @@ export const OverviewMetrics = ({
                 <IconTruck size={18} aria-hidden />
               </span>
               <span>
-                <Text fw={600} size="sm">
+                <Text fw={500} size="xs" c="dimmed">
                   {t('hub.overview.unbilledReceipts')}
                 </Text>
                 <Text size="xs" c="dimmed">
@@ -204,7 +204,7 @@ export const OverviewMetrics = ({
                 <IconWallet size={18} aria-hidden />
               </span>
               <span>
-                <Text fw={600} size="sm">
+                <Text fw={500} size="xs" c="dimmed">
                   {t('hub.overview.readyToPay')}
                 </Text>
                 <Text size="xs" c="dimmed">

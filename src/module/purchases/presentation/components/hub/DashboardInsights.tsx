@@ -45,14 +45,7 @@ export const TopVendorsCard = ({
           onClick={() => onOpenVendor?.(row.vendor.id)}
         >
           <span className={classes.avatar} aria-hidden>
-            {row.vendor.name
-              .replace(/^(PT\.?|CV\.?|Toko)\s+/i, '')
-              .split(' ')
-              .filter(Boolean)
-              .slice(0, 2)
-              .map((word) => word[0])
-              .join('')
-              .toUpperCase()}
+            <IconBuildingStore size={17} />
           </span>
           <span className={classes.vendorDetails}>
             <span className={classes.vendorTop}>
@@ -98,7 +91,7 @@ export const VendorCreditsCard = ({
       subtitle={t('hub.overview.vendorCreditsSubtitle')}
     >
       {empty ? (
-        <Stack gap={2}>
+        <Stack gap={2} className={classes.emptyCredits}>
           <Text fw={600}>{t('hub.overview.vendorCreditsEmpty')}</Text>
           <Text size="xs" c="dimmed">
             {t('hub.overview.vendorCreditsEmptyHint')}

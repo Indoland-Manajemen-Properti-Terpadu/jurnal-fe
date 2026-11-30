@@ -30,11 +30,15 @@
   flex: none;
   width: 32px;
   height: 32px;
-  color: var(--mantine-color-primary-8);
-  font-size: var(--mantine-font-size-xs);
-  font-weight: 700;
-  background: var(--mantine-color-primary-0);
-  border-radius: 50%;
+  color: var(--mantine-color-gray-7);
+  background: var(--mantine-color-gray-1);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.emptyCredits {
+  padding: var(--mantine-spacing-sm);
+  background: var(--mantine-color-gray-0);
+  border-radius: var(--mantine-radius-sm);
 }
 
 .vendorDetails {
