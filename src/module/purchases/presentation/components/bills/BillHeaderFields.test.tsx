@@ -52,6 +52,22 @@ describe('BillHeaderFields', () => {
       'data-required',
       'true'
     );
-    expect(screen.getByText(/Opsional/i)).toBeInTheDocument();
+    expect(screen.getByText(/Opsional\. Hanya untuk mencocokkan/i)).toBeInTheDocument();
+
+    rerender(
+      <BillHeaderFields
+        source="MANUAL"
+        values={emptyBillForm('2026-11-29')}
+        errors={errors}
+        showErrors={false}
+        onChange={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/Total faktur vendor/, { selector: 'label' })).toBeInTheDocument();
+    expect(
+      screen.getByText(/menjadi total faktur vendor untuk tagihan manual ini/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Hanya untuk mencocokkan/i)).not.toBeInTheDocument();
   });
 });

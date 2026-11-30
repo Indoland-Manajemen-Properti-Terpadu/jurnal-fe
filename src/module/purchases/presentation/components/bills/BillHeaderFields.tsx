@@ -145,7 +145,9 @@ export const BillHeaderFields = ({
           description={
             source === 'RECEIPT'
               ? t('bills.form.vendorInvoiceTotalReceiptHint')
-              : t('bills.form.vendorInvoiceTotalOptionalHint')
+              : isManual
+                ? t('bills.form.vendorInvoiceTotalManualHint')
+                : t('bills.form.vendorInvoiceTotalOptionalHint')
           }
           inputWrapperOrder={[...hintBelow]}
           prefix="Rp "

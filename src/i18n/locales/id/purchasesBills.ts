@@ -50,6 +50,7 @@ export const purchasesBills = {
     taxInvoiceNumberPlaceholder: 'Contoh: 010.000-26.00000001',
     vendorInvoiceTotal: 'Total faktur vendor',
     vendorInvoiceTotalReceiptHint: 'Wajib saat verifikasi untuk tagihan dari penerimaan.',
+    vendorInvoiceTotalManualHint: 'Menjadi total faktur vendor untuk tagihan manual ini.',
     vendorInvoiceTotalOptionalHint:
       'Opsional. Hanya untuk mencocokkan dengan hitungan sistem; tidak menjadi nominal tagihan.',
     vendorInvoiceTotalComparison: 'Total invoice vendor (pembanding)',

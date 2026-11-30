@@ -6,12 +6,19 @@ const files = { invoice: [], tax: [] };
 
 describe('BillFileFields', () => {
   it('marks the vendor invoice as required for verification and explains that drafts can omit it', () => {
-    render(<BillFileFields files={files} onChange={vi.fn()} />);
+    const { container } = render(<BillFileFields files={files} onChange={vi.fn()} />);
 
     expect(screen.getByText(/Invoice vendor/).closest('p')).toHaveTextContent('Invoice vendor *');
+    const invoiceRule = screen.getByText(
+      /Boleh kosong saat simpan draf\. Wajib saat verifikasi\./i
+    );
+    expect(invoiceRule).toBeInTheDocument();
+    expect(invoiceRule).toHaveAttribute('id');
     expect(
-      screen.getByText(/Boleh kosong saat simpan draf\. Wajib saat verifikasi\./i)
-    ).toBeInTheDocument();
+      Array.from(container.querySelectorAll('[aria-describedby]')).some((element) =>
+        element.getAttribute('aria-describedby')?.split(/\s+/).includes(invoiceRule.id)
+      )
+    ).toBe(true);
   });
 
   it('marks the tax invoice only when the bill has VAT and explains the condition', () => {

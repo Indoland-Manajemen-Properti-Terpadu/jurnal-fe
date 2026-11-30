@@ -50,6 +50,7 @@ export const purchasesBills = {
     taxInvoiceNumberPlaceholder: 'Example: 010.000-26.00000001',
     vendorInvoiceTotal: 'Vendor invoice total',
     vendorInvoiceTotalReceiptHint: 'Required before verifying a bill from a receipt.',
+    vendorInvoiceTotalManualHint: 'Used as the invoice total for this manual bill.',
     vendorInvoiceTotalOptionalHint:
       'Optional. Used only to compare with the system preview; it does not become the bill amount.',
     vendorInvoiceTotalComparison: 'Vendor invoice total (comparison)',
