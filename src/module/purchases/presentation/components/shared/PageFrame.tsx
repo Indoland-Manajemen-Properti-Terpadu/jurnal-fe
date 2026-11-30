@@ -16,6 +16,7 @@ interface PageFrameProps {
   backOutside?: boolean;
   actions?: ReactNode;
   children: ReactNode;
+  dashboard?: boolean;
 }
 
 /** The shell every purchasing page shares: Standard A/B wrapper plus the module header. */
@@ -28,12 +29,13 @@ export const PageFrame = ({
   backOutside,
   actions,
   children,
+  dashboard,
 }: Readonly<PageFrameProps>) => {
   const navigate = useNavigate();
   useDashboardConfig();
   return (
     <AppShellLayout>
-      <Box p={{ base: 'md', sm: 'xl' }}>
+      <Box p={dashboard ? { base: 'md', sm: 'lg' } : { base: 'md', sm: 'xl' }}>
         <Stack gap="lg">
           {backTo && backOutside && (
             <Button

@@ -163,6 +163,7 @@ export default function PurchasesPage() {
 
   return (
     <PageFrame
+      dashboard
       icon={IconShoppingCart}
       title={t('hub.title')}
       description={t('hub.subtitle')}
