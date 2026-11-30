@@ -9,9 +9,11 @@ import {
 } from '@mantine/dropzone';
 import { textStyles, themeColors } from '@/theme';
 import { CloudArrowUpIcon } from '@phosphor-icons/react';
+import { useId } from 'react';
 
 interface DropzoneComponentProps extends Partial<DropzoneProps> {
   title?: string;
+  required?: boolean;
   maxSize?: number;
   accept?: string[];
   onReject?: (files: FileRejection[]) => void;
@@ -27,6 +29,7 @@ interface DropzoneComponentProps extends Partial<DropzoneProps> {
 
 const CustomDropzone: React.FC<DropzoneComponentProps> = ({
   title = 'ss',
+  required = false,
   maxSize = 5 * 1024 ** 2,
   accept = [MIME_TYPES.csv],
   onReject,
@@ -40,11 +43,20 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
   ...props
 }) => {
   const hasFiles = showUploadedFiles && files.length > 0;
+  const subDescriptionId = useId();
+  const describedBy = [props['aria-describedby'], subDescription ? subDescriptionId : undefined]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <Stack gap="xs">
       <Text style={textStyles.label} c={themeColors.black[0]}>
         {title}
+        {required && (
+          <Text span c="red.7" aria-hidden="true">
+            {' *'}
+          </Text>
+        )}
       </Text>
       <Dropzone
         title={title}
@@ -53,6 +65,7 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
         maxSize={maxSize}
         accept={accept}
         {...props}
+        aria-describedby={describedBy || undefined}
         styles={(theme) => ({
           root: {
             border: `1px dashed ${theme.colors.dark[0]}`,
@@ -85,7 +98,7 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
             {description}
           </Text>
           {subDescription && (
-            <Text style={textStyles.label} c={themeColors.gray[5]}>
+            <Text id={subDescriptionId} style={textStyles.label} c={themeColors.gray[5]}>
               {subDescription}
             </Text>
           )}

@@ -6,6 +6,8 @@ export const purchasesBills = {
       drop: 'Tarik berkas ke sini, atau pilih berkas',
       hint: 'PDF, Word, Excel, atau gambar, maksimal 5 MB per berkas',
       chosen: 'Berkas yang akan dikirim saat disimpan',
+      invoiceRule: 'Boleh kosong saat simpan draf. Wajib saat verifikasi.',
+      taxRule: 'Boleh kosong saat simpan draf. Wajib saat verifikasi jika tagihan memiliki PPN.',
       verifyRequired:
         'Unggah invoice vendor dan faktur pajak bila ada PPN sebelum menyimpan dan memverifikasi. Anda tetap dapat menyimpan draf.',
     },
@@ -43,13 +45,15 @@ export const purchasesBills = {
     headerSubtitle: 'Nomor dan total dari faktur vendor, tanggal, potongan, dan catatan',
     vendorInvoiceNumber: 'Nomor faktur vendor',
     vendorInvoiceNumberPlaceholder: 'Contoh: INV-ALF-001',
+    vendorInvoiceNumberHint: 'Wajib saat verifikasi.',
     taxInvoiceNumber: 'Nomor faktur pajak',
     taxInvoiceNumberPlaceholder: 'Contoh: 010.000-26.00000001',
     vendorInvoiceTotal: 'Total faktur vendor',
-    vendorInvoiceTotalHint: 'Opsional. Dipakai untuk mencocokkan dengan hitungan sistem.',
+    vendorInvoiceTotalReceiptHint: 'Wajib saat verifikasi untuk tagihan dari penerimaan.',
+    vendorInvoiceTotalManualHint: 'Menjadi total faktur vendor untuk tagihan manual ini.',
+    vendorInvoiceTotalOptionalHint:
+      'Opsional. Hanya untuk mencocokkan dengan hitungan sistem; tidak menjadi nominal tagihan.',
     vendorInvoiceTotalComparison: 'Total invoice vendor (pembanding)',
-    vendorInvoiceTotalComparisonHint:
-      'Hanya untuk dicocokkan dengan pratinjau sistem; tidak menjadi nominal tagihan.',
     date: 'Tanggal faktur',
     dueDate: 'Jatuh tempo',
     dueDateHint: 'Kosongkan agar mengikuti termin bayar.',

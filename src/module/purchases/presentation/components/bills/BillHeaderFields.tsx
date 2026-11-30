@@ -90,8 +90,11 @@ export const BillHeaderFields = ({
       <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
         <TextInput
           radius="md"
+          withAsterisk
           label={t('bills.form.vendorInvoiceNumber')}
           placeholder={t('bills.form.vendorInvoiceNumberPlaceholder')}
+          description={t('bills.form.vendorInvoiceNumberHint')}
+          inputWrapperOrder={[...hintBelow]}
           value={values.vendorInvoiceNumber}
           onChange={(event) => onChange('vendorInvoiceNumber', event.currentTarget.value)}
         />
@@ -133,15 +136,18 @@ export const BillHeaderFields = ({
       <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
         <NumberInput
           radius="md"
+          withAsterisk={source === 'RECEIPT'}
           label={
             isManual
               ? t('bills.form.vendorInvoiceTotal')
               : t('bills.form.vendorInvoiceTotalComparison')
           }
           description={
-            isManual
-              ? t('bills.form.vendorInvoiceTotalHint')
-              : t('bills.form.vendorInvoiceTotalComparisonHint')
+            source === 'RECEIPT'
+              ? t('bills.form.vendorInvoiceTotalReceiptHint')
+              : isManual
+                ? t('bills.form.vendorInvoiceTotalManualHint')
+                : t('bills.form.vendorInvoiceTotalOptionalHint')
           }
           inputWrapperOrder={[...hintBelow]}
           prefix="Rp "
