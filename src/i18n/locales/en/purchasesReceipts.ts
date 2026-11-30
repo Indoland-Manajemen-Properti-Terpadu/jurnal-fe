@@ -26,6 +26,7 @@ export const purchasesReceipts = {
     deliveryNote: 'Delivery note number',
     deliveryNoteService: 'BAPP number',
     deliveryNoteServicePlaceholder: 'Example: BAPP-001/XI/2026',
+    deliveryNoteRequired: 'The delivery note number is required',
     deliveryNoteServiceRequired: 'The BAPP number is required',
     files: {
       sectionTitle: 'Signed BAPP',
