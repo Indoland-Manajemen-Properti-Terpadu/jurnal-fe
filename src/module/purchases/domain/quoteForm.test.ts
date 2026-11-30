@@ -221,10 +221,21 @@ describe('validateQuoteForm', () => {
       expect(check(form, project).fields.installmentPercents).toBe('percentsSum');
     });
 
-    it('needs a retention between 0 and 100 and at least one month of maintenance', () => {
+    it('allows zero retention and zero maintenance months, but rejects values outside their ranges', () => {
       const form = projectForm();
       form.retentionPercent = 0;
       form.maintenanceMonths = 0;
+      expect(check(form, project).fields).not.toHaveProperty('retentionPercent');
+      expect(check(form, project).fields).not.toHaveProperty('maintenanceMonths');
+
+      form.retentionPercent = -0.1;
+      form.maintenanceMonths = -1;
+      expect(check(form, project).fields).toMatchObject({
+        retentionPercent: 'retentionRange',
+        maintenanceMonths: 'maintenanceInvalid',
+      });
+      form.retentionPercent = 100;
+      form.maintenanceMonths = 0.5;
       expect(check(form, project).fields).toMatchObject({
         retentionPercent: 'retentionRange',
         maintenanceMonths: 'maintenanceInvalid',

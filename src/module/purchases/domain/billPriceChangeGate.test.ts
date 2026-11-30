@@ -5,34 +5,25 @@ describe('billPriceChangeGate', () => {
   const base = {
     source: 'RECEIPT' as const,
     orderIds: ['po-1'],
-    vendorInvoiceTotal: 120,
-    previewTotal: 100,
-    previewPrecision: 0,
     previewReady: true,
     priceChangePending: false,
   };
 
-  it('allows saving a matching invoice after a fresh preview', () => {
-    expect(billPriceChangeGate({ ...base, vendorInvoiceTotal: 100 })).toMatchObject({
+  it('allows saving a bill and requesting a price change without a total comparison', () => {
+    expect(billPriceChangeGate(base)).toEqual({
+      priceChangePending: false,
+      splitOrders: false,
+      canSave: true,
+      canRequest: true,
+    });
+  });
+
+  it('allows saving a multi-order bill but reserves price changes for one order at a time', () => {
+    expect(billPriceChangeGate({ ...base, orderIds: ['po-1', 'po-2'] })).toEqual({
+      priceChangePending: false,
+      splitOrders: true,
       canSave: true,
       canRequest: false,
-      splitOrders: false,
-    });
-  });
-
-  it('blocks saving and permits a request when the invoice total differs', () => {
-    expect(billPriceChangeGate(base)).toMatchObject({
-      canSave: false,
-      canRequest: true,
-      splitOrders: false,
-    });
-  });
-
-  it('requires separate invoices when a mismatched bill contains multiple orders', () => {
-    expect(billPriceChangeGate({ ...base, orderIds: ['po-1', 'po-2'] })).toMatchObject({
-      canSave: false,
-      canRequest: false,
-      splitOrders: true,
     });
   });
 
@@ -51,18 +42,14 @@ describe('billPriceChangeGate', () => {
     });
   });
 
-  it('blocks when a supplied invoice total cannot be compared at server precision', () => {
-    expect(billPriceChangeGate({ ...base, previewPrecision: null })).toMatchObject({
-      canSave: false,
-      canRequest: false,
-      comparisonUnknown: true,
-    });
-  });
-
-  it('allows a fresh preview without an optional invoice total', () => {
-    expect(billPriceChangeGate({ ...base, vendorInvoiceTotal: '' })).toMatchObject({
-      canSave: true,
-      canRequest: false,
-    });
+  it('keeps manual bills independent from an order preview', () => {
+    expect(
+      billPriceChangeGate({
+        source: 'MANUAL',
+        orderIds: [],
+        previewReady: false,
+        priceChangePending: false,
+      })
+    ).toMatchObject({ canSave: true, canRequest: false });
   });
 });

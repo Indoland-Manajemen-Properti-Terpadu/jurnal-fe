@@ -26,6 +26,7 @@ export const purchasesReceipts = {
     deliveryNote: 'Nomor surat jalan',
     deliveryNoteService: 'Nomor BAPP',
     deliveryNoteServicePlaceholder: 'Contoh: BAPP-001/XI/2026',
+    deliveryNoteRequired: 'Nomor surat jalan wajib diisi',
     deliveryNoteServiceRequired: 'Nomor BAPP wajib diisi',
     files: {
       sectionTitle: 'BAPP bertanda tangan',

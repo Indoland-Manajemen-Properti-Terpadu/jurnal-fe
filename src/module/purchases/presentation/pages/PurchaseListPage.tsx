@@ -26,6 +26,7 @@ import { ReceiptList } from '@/module/purchases/presentation/components/lists/Re
 import { RequestList } from '@/module/purchases/presentation/components/lists/RequestList';
 import { ReturnList } from '@/module/purchases/presentation/components/lists/ReturnList';
 import { OrderPickerDialog } from '@/module/purchases/presentation/components/receipts/OrderPickerDialog';
+import { NewOrderPickerDialog } from '@/module/purchases/presentation/components/orders/NewOrderPickerDialog';
 import { ReorderDialog } from '@/module/purchases/presentation/components/orders/ReorderDialog';
 import { BillPickerDialog } from '@/module/purchases/presentation/components/returns/BillPickerDialog';
 import { PageFrame } from '@/module/purchases/presentation/components/shared/PageFrame';
@@ -91,6 +92,7 @@ export default function PurchaseListPage({ tab }: Readonly<PurchaseListPageProps
   const scope = usePurchaseScope();
   const fetching = useIsFetching({ queryKey: purchaseKeys.all(scope) }) > 0;
   const [picking, setPicking] = useState<'billPicker' | 'orderPicker' | null>(null);
+  const [newOrderPickerOpen, setNewOrderPickerOpen] = useState(false);
   const [reordering, setReordering] = useState(false);
   const config = PAGES[tab];
   const { create } = config;
@@ -140,7 +142,7 @@ export default function PurchaseListPage({ tab }: Readonly<PurchaseListPageProps
               <Menu.Dropdown>
                 <Menu.Item
                   leftSection={<IconPackage size={16} />}
-                  onClick={() => navigate(routes.purchases.requests)}
+                  onClick={() => setNewOrderPickerOpen(true)}
                 >
                   {t('orders.reorder.newOrder')}
                   <Text size="xs" c="dimmed">
@@ -189,6 +191,14 @@ export default function PurchaseListPage({ tab }: Readonly<PurchaseListPageProps
         opened={picking === 'orderPicker'}
         onClose={() => setPicking(null)}
         onPick={(orderId) => navigate(`${routes.purchases.receiptAdd}?order=${orderId}`)}
+      />
+      <NewOrderPickerDialog
+        opened={newOrderPickerOpen}
+        onClose={() => setNewOrderPickerOpen(false)}
+        onPick={(requestId) => {
+          setNewOrderPickerOpen(false);
+          navigate(routes.purchases.requestDetail.replace(':id', requestId));
+        }}
       />
       <ReorderDialog opened={reordering} onClose={() => setReordering(false)} />
     </PageFrame>

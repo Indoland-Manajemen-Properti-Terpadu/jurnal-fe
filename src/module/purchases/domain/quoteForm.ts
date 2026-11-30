@@ -311,12 +311,12 @@ export const validateQuoteForm = (
   }
   if (fieldsOfTerm.retention) {
     const { retentionPercent, maintenanceMonths } = values;
-    if (!isNumber(retentionPercent) || retentionPercent <= 0 || retentionPercent >= 100) {
+    if (!isNumber(retentionPercent) || retentionPercent < 0 || retentionPercent >= 100) {
       fields.retentionPercent = 'retentionRange';
     }
     if (
       !isNumber(maintenanceMonths) ||
-      maintenanceMonths < 1 ||
+      maintenanceMonths < 0 ||
       !Number.isInteger(maintenanceMonths)
     ) {
       fields.maintenanceMonths = 'maintenanceInvalid';

@@ -188,6 +188,7 @@ describe('receiptForm', () => {
     const po = order([item('a', 4, 0), item('b', 2, 0)]);
     const form = {
       ...emptyReceiptForm(po, '2026-11-05', 'w1'),
+      deliveryNote: 'SJ-0002',
       quantities: { a: 3, b: 1 },
       rejected: { a: 1, b: 0 },
     };
@@ -196,6 +197,7 @@ describe('receiptForm', () => {
       purchaseOrder: 'po1',
       transactionDate: '2026-11-05',
       warehouse: 'w1',
+      deliveryNote: 'SJ-0002',
       items: [
         { purchaseOrderItem: 'a', receivedQty: 3, rejectedQty: 1 },
         { purchaseOrderItem: 'b', receivedQty: 1 },
@@ -261,13 +263,21 @@ describe('a service receipt (BAPP)', () => {
     expect(toReceiptInput(form, 'po1').attachments).toEqual([bapp]);
   });
 
-  it('never asks goods for a number or a file', () => {
+  it('requires a delivery note for goods without requiring an attachment', () => {
     const po = order([item('a', 4, 0)]);
     const form = { ...emptyReceiptForm(po, '2026-11-05'), quantities: { a: 1 } };
     const errors = validateReceipt(form, po, receiptLines(po));
 
-    expect(errors.deliveryNote).toBe(false);
+    expect(errors.deliveryNote).toBe(true);
     expect(errors.files).toBe(false);
-    expect(toReceiptInput(form, 'po1').attachments).toBeUndefined();
+    expect(hasReceiptErrors(errors)).toBe(true);
+    expect(
+      validateReceipt({ ...form, deliveryNote: '   ' }, po, receiptLines(po)).deliveryNote
+    ).toBe(true);
+
+    const complete = { ...form, deliveryNote: ' SJ-0012 ' };
+    expect(hasReceiptErrors(validateReceipt(complete, po, receiptLines(po)))).toBe(false);
+    expect(toReceiptInput(complete, 'po1').deliveryNote).toBe('SJ-0012');
+    expect(toReceiptInput(complete, 'po1').attachments).toBeUndefined();
   });
 });

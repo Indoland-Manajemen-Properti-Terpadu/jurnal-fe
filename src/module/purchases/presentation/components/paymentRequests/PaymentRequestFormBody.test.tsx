@@ -1,8 +1,19 @@
 import { MemoryRouter } from 'react-router-dom';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { render } from '@test-utils';
-import { emptyPaymentRequestForm } from '@/module/purchases/domain/paymentRequest';
+import {
+  emptyPaymentRequestForm,
+  type PaymentRequest,
+} from '@/module/purchases/domain/paymentRequest';
 import { PaymentRequestFormBody } from './PaymentRequestFormBody';
+
+vi.mock('@/module/purchases/presentation/components/shared/format', async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import('@/module/purchases/presentation/components/shared/format')
+    >();
+  return { ...actual, todayIso: () => '2026-11-30' };
+});
 
 const { create, createWithAttachments, update, upload, useOpenBillsOfVendors, useOrders } =
   vi.hoisted(() => ({
@@ -86,7 +97,7 @@ describe('PaymentRequestFormBody', () => {
       <MemoryRouter>
         <PaymentRequestFormBody
           initial={{
-            ...emptyPaymentRequestForm('DP', '2026-11-27'),
+            ...emptyPaymentRequestForm('DP'),
             purchaseOrderId: 'order-1',
             advanceAmount: 120000,
           }}
@@ -97,6 +108,7 @@ describe('PaymentRequestFormBody', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
     fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    expect(screen.queryByText('Tanggal Pengajuan')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Add proforma' }));
     fireEvent.click(screen.getByRole('button', { name: 'Simpan Payment Request' }));
 
@@ -104,10 +116,55 @@ describe('PaymentRequestFormBody', () => {
       await screen.findByRole('button', { name: 'Simpan Payment Request' })
     ).toBeInTheDocument();
     expect(createWithAttachments).toHaveBeenCalledWith({
-      input: expect.objectContaining({ kind: 'DP', purchaseOrder: 'order-1', amount: 120000 }),
+      input: expect.objectContaining({
+        kind: 'DP',
+        purchaseOrder: 'order-1',
+        amount: 120000,
+        transactionDate: '2026-11-30',
+      }),
       files: [expect.objectContaining({ name: 'proforma.pdf' })],
     });
     expect(create).not.toHaveBeenCalled();
     expect(upload).not.toHaveBeenCalled();
+  });
+
+  it('keeps the original transaction date when editing a draft', async () => {
+    const editing = {
+      id: 'request-1',
+      number: 'PR/01',
+      date: '2026-11-21',
+      kind: 'DP',
+      status: 'DRAFT',
+      amount: 120000,
+      vendorTotals: [],
+      items: [],
+      attachments: [],
+    } as unknown as PaymentRequest;
+
+    render(
+      <MemoryRouter>
+        <PaymentRequestFormBody
+          initial={{
+            ...emptyPaymentRequestForm('DP'),
+            purchaseOrderId: 'order-1',
+            advanceAmount: 120000,
+          }}
+          initialVendor={{ id: 'vendor-1', name: 'Vendor', npwp: null, paymentTermDays: null }}
+          editing={editing}
+        />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Simpan Perubahan' }));
+      await Promise.resolve();
+    });
+
+    expect(update).toHaveBeenCalledWith({
+      id: 'request-1',
+      input: expect.objectContaining({ transactionDate: '2026-11-21' }),
+    });
   });
 });
