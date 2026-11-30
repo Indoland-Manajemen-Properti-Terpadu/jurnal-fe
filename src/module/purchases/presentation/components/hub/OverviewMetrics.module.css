@@ -23,7 +23,7 @@
 }
 
 .total {
-  font-size: 32px;
+  font-size: var(--jurnal-text-3xl);
   margin: var(--mantine-spacing-md) 0;
   font-variant-numeric: tabular-nums;
 }
