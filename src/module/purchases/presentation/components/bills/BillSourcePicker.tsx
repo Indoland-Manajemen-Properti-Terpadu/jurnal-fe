@@ -30,6 +30,7 @@ interface BillSourcePickerProps {
   onToggle: (doc: BillSourceDoc) => void;
   /** The order the page was opened for; the service lists it first. */
   order?: string;
+  advanceOnly?: boolean;
 }
 
 /** The vendor that is shown: the chosen one, else the vendor of what is picked, else the first. */
@@ -47,6 +48,7 @@ export const BillSourcePicker = ({
   onVendorChange,
   onToggle,
   order,
+  advanceOnly = false,
 }: Readonly<BillSourcePickerProps>) => {
   const { t, currentLanguage } = useTranslation('purchases');
   const query = useBillSources(source, undefined, source === 'ORDER' ? order : undefined);
@@ -79,7 +81,9 @@ export const BillSourcePicker = ({
     ([value, label]) => ({ value, label })
   );
   const current = effectiveVendor(docs, picked, vendorId);
-  const rows = docs.filter((doc) => doc.vendor.id === current);
+  const rows = docs.filter(
+    (doc) => doc.vendor.id === current && (!advanceOnly || (doc.id === order && doc.hasAdvance))
+  );
   const receipts = source === 'RECEIPT';
 
   return (
@@ -121,7 +125,12 @@ export const BillSourcePicker = ({
               {rows.map((doc) => {
                 const isPicked = picked.some((item) => item.id === doc.id);
                 const blocked = isPicked ? null : incompatibility(picked, doc);
-                const openLines = doc.lines.filter((line) => line.openQty > 0).length;
+                const openLines = doc.lines.filter(
+                  (line) =>
+                    line.openQty > 0 &&
+                    (!(advanceOnly || (source === 'ORDER' && doc.hasAdvance)) ||
+                      line.schedule?.kind === 'ADVANCE')
+                ).length;
                 return (
                   <Table.Tr
                     key={doc.id}

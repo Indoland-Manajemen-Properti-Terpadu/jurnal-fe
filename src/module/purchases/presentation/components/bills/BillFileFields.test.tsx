@@ -34,4 +34,20 @@ describe('BillFileFields', () => {
     rerender(<BillFileFields files={files} onChange={vi.fn()} taxRequired />);
     expect(screen.getByText(/^Faktur pajak/).closest('p')).toHaveTextContent('Faktur pajak *');
   });
+
+  it('uses a compact replacement control after an invoice file is selected', () => {
+    render(
+      <BillFileFields
+        files={{
+          invoice: [new File(['invoice'], 'invoice.pdf', { type: 'application/pdf' })],
+          tax: [],
+        }}
+        onChange={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('invoice.pdf')).toBeInTheDocument();
+    expect(screen.getByText('Ganti berkas: pilih berkas')).toBeInTheDocument();
+    expect(screen.queryByText('Berkas yang akan dikirim saat disimpan')).not.toBeInTheDocument();
+  });
 });

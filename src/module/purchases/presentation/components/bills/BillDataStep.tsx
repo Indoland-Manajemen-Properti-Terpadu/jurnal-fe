@@ -3,6 +3,7 @@ import { IconFileInvoice } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { BillHeaderFields } from './BillHeaderFields';
 import { BillFileFields } from './BillFileFields';
+import { BillAdditionalFields } from './BillAdditionalFields';
 import { WizardCard } from '../shared/wizard/WizardCard';
 
 type Props = {
@@ -26,6 +27,11 @@ export const BillDataStep = ({ vendorName, documents, footer, header, attachment
     >
       <BillHeaderFields {...header} />
       <BillFileFields {...attachments} />
+      <BillAdditionalFields
+        source={header.source}
+        values={header.values}
+        onChange={header.onChange}
+      />
     </WizardCard>
   );
 };

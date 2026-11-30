@@ -14,10 +14,9 @@ interface BillPriceChangeStateProps {
   previewReady: boolean;
   previewLoading: boolean;
   previewError: boolean;
+  previewErrorMessage?: string;
   refreshLoading: boolean;
   pendingRequest?: PriceChangeRequest | null;
-  requestDisabled: boolean;
-  onRequest: () => void;
   onRefresh: () => void;
 }
 
@@ -29,10 +28,9 @@ export const BillPriceChangeState = ({
   previewReady,
   previewLoading,
   previewError,
+  previewErrorMessage,
   refreshLoading,
   pendingRequest,
-  requestDisabled,
-  onRequest,
   onRefresh,
 }: Readonly<BillPriceChangeStateProps>) => {
   const { t } = useTranslation('purchases');
@@ -84,18 +82,23 @@ export const BillPriceChangeState = ({
   if (previewError) {
     return (
       <Alert color="red" variant="light" title={t('bills.priceChange.previewError')}>
-        {refresh}
+        <Stack gap="xs">
+          {previewErrorMessage && <Text size="sm">{previewErrorMessage}</Text>}
+          {refresh}
+        </Stack>
       </Alert>
     );
   }
 
-  if (previewLoading || !previewReady) {
+  if (previewLoading) {
     return (
       <Alert color="gray" variant="light" title={t('bills.priceChange.previewLoading')}>
         {refresh}
       </Alert>
     );
   }
+
+  if (!previewReady) return null;
 
   if (gate.splitOrders) {
     return (
@@ -105,13 +108,5 @@ export const BillPriceChangeState = ({
     );
   }
 
-  if (!gate.canRequest) return null;
-
-  return (
-    <Group justify="flex-end">
-      <Button variant="light" disabled={requestDisabled} onClick={onRequest}>
-        {t('bills.priceChange.request')}
-      </Button>
-    </Group>
-  );
+  return null;
 };

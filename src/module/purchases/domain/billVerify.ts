@@ -10,6 +10,18 @@ export type BillVerifyGap =
 export const billNewFilesMissing = (invoiceCount: number, taxCount: number, taxAmount: number) =>
   invoiceCount === 0 || (taxAmount > 0 && taxCount === 0);
 
+export const billNewDataStepReady = (
+  vendorInvoiceNumber: string,
+  invoiceDate: string,
+  invoiceCount: number,
+  taxCount: number,
+  taxAmount: number,
+  hasHeaderErrors: boolean
+): boolean =>
+  Boolean(vendorInvoiceNumber.trim() && invoiceDate) &&
+  !hasHeaderErrors &&
+  !billNewFilesMissing(invoiceCount, taxCount, taxAmount);
+
 /**
  * What a draft bill still lacks before it can be verified (QA decision, PRO-111, 2026-11-23).
  * Saving a draft stays free; only verifying asks for the vendor invoice number and file, the vendor

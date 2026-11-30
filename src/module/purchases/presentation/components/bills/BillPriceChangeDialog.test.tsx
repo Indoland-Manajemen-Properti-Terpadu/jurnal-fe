@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { render } from '@test-utils';
 import { afterEach } from 'vitest';
@@ -11,7 +11,6 @@ const renderDialog = (overrides: Partial<ComponentProps<typeof BillPriceChangeDi
   render(
     <BillPriceChangeDialog
       opened
-      orderNumber="PO/01"
       orderItems={[
         {
           id: 'item-1',
@@ -22,7 +21,6 @@ const renderDialog = (overrides: Partial<ComponentProps<typeof BillPriceChangeDi
         },
       ]}
       invoiceNumber="INV-01"
-      initialInvoiceTotal={250}
       billLines={[
         {
           purchaseOrderItemId: 'item-1',
@@ -37,7 +35,6 @@ const renderDialog = (overrides: Partial<ComponentProps<typeof BillPriceChangeDi
       discountValue={0}
       withholdingType={null}
       withholdingValue={0}
-      precision={2}
       orderLoading={false}
       orderError={false}
       loading={false}
@@ -51,26 +48,35 @@ const renderDialog = (overrides: Partial<ComponentProps<typeof BillPriceChangeDi
 };
 
 describe('BillPriceChangeDialog', () => {
-  it('shows invoice quantity, price impact and matching total, then keeps the API payload', () => {
+  it('calculates the invoice total from entered unit prices and sends the calculated amount', () => {
     const onSubmit = renderDialog();
 
     expect(screen.getByText('Qty ditagih')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();
-    expect(screen.getByText(/Total setelah harga baru/)).toBeInTheDocument();
+    expect(screen.getByText('Harga satuan awal')).toBeInTheDocument();
+    expect(screen.getByText('di PO/SPK')).toBeInTheDocument();
+    expect(screen.getByText('Harga satuan baru')).toBeInTheDocument();
+    expect(screen.getByText('di invoice vendor')).toBeInTheDocument();
+    expect(screen.getByText('Total faktur dengan harga baru')).toBeInTheDocument();
+    expect(screen.getByText(/Sebelumnya Rp\s*200,00/)).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText('Harga di invoice — Meja'), {
+    fireEvent.change(screen.getByLabelText('Harga satuan baru di invoice vendor — Meja'), {
       target: { value: '125' },
     });
     expect(screen.getByRole('row', { name: /Meja/ })).toHaveTextContent(/\+Rp\s*50/);
-    expect(screen.getByText('Cocok dengan invoice vendor.')).toBeInTheDocument();
+    expect(screen.getByText(/Rp\s*250,00/)).toBeInTheDocument();
+    expect(screen.getByText(/Naik Rp\s*50,00/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('textbox', { name: /Total invoice vendor/i })
+    ).not.toBeInTheDocument();
 
-    const reasonLabel = screen.getByText('Alasan wajib', { selector: 'label' });
+    const reasonLabel = screen.getByText('Alasan perubahan harga', { selector: 'label' });
     const reasonInput = document.getElementById(reasonLabel.getAttribute('for') ?? '');
     expect(reasonInput).not.toBeNull();
     fireEvent.change(reasonInput as HTMLTextAreaElement, {
       target: { value: 'Harga vendor berubah' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Kirim pengajuan' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ajukan approval' }));
 
     expect(onSubmit).toHaveBeenCalledWith({
       items: [{ purchaseOrderItem: 'item-1', newUnitPrice: 125 }],
@@ -80,24 +86,78 @@ describe('BillPriceChangeDialog', () => {
     });
   });
 
-  it('shows the difference when the proposed total does not match the vendor invoice', () => {
-    renderDialog({ initialInvoiceTotal: 275 });
+  it('shows a negative difference when the invoice price is lower than the PO/SPK price', () => {
+    renderDialog();
 
-    fireEvent.change(screen.getByLabelText('Harga di invoice — Meja'), {
-      target: { value: '125' },
+    fireEvent.change(screen.getByLabelText('Harga satuan baru di invoice vendor — Meja'), {
+      target: { value: '75' },
     });
 
-    expect(screen.getByText(/Masih berbeda Rp\s*25/i)).toBeInTheDocument();
+    expect(
+      within(screen.getByText('Total faktur dengan harga baru').parentElement!).getByText(
+        /Rp\s*150,00/
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Turun Rp\s*50,00/)).toBeInTheDocument();
   });
 
-  it('blocks submission when no item price changes or the invoice total is missing', () => {
-    const onSubmit = renderDialog({ initialInvoiceTotal: '' });
+  it('keeps submission disabled without a changed price or reason, without early error text', () => {
+    const onSubmit = renderDialog();
 
-    expect(screen.getByRole('textbox', { name: /Total invoice vendor/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Kirim pengajuan' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Kirim pengajuan' }));
+    expect(screen.getByRole('button', { name: 'Ajukan approval' })).toBeDisabled();
+    expect(screen.getByText('Belum ada perubahan')).toBeInTheDocument();
+    expect(screen.queryByText('Alasan pengajuan wajib diisi.')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ubah harga minimal satu item/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ajukan approval' }));
 
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(screen.getByText(/Ubah harga minimal satu item/i)).toBeInTheDocument();
+  });
+
+  it('updates the tax-inclusive total as invoice unit prices are entered', () => {
+    renderDialog({
+      orderItems: [
+        { id: 'paper', description: 'Kertas', quantity: 20, billedQty: 0, unitPrice: 60_000 },
+        { id: 'pen', description: 'Pulpen', quantity: 10, billedQty: 0, unitPrice: 45_000 },
+      ],
+      billLines: [
+        {
+          purchaseOrderItemId: 'paper',
+          description: 'Kertas',
+          quantity: 20,
+          unitPrice: 60_000,
+          taxRate: 11,
+        },
+        {
+          purchaseOrderItemId: 'pen',
+          description: 'Pulpen',
+          quantity: 10,
+          unitPrice: 45_000,
+          taxRate: 11,
+        },
+      ],
+    });
+
+    expect(screen.getByText(/Sebelumnya Rp\s*1\.831\.500,00/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Harga satuan baru di invoice vendor — Kertas'), {
+      target: { value: '65000' },
+    });
+    expect(
+      within(screen.getByText('Total faktur dengan harga baru').parentElement!).getByText(
+        /Rp\s*1\.942\.500,00/
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('keeps its title and actions outside the scrollable body', () => {
+    renderDialog();
+
+    const body = document.querySelector('.mantine-Modal-body');
+    const content = document.querySelector('.mantine-Modal-content');
+    expect(content).not.toHaveStyle({ display: 'flex' });
+    expect(body).toHaveStyle({ overflowY: 'auto' });
+    expect(body).toContainElement(screen.getByText('Meja'));
+    expect(body).not.toContainElement(screen.getByText('Ajukan ubah harga PO/SPK'));
+    expect(body).not.toContainElement(screen.getByRole('button', { name: 'Ajukan approval' }));
+    expect(body).not.toContainElement(screen.getByRole('button', { name: 'Batal' }));
   });
 });

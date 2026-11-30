@@ -1,22 +1,25 @@
 import { Alert, Badge, Box, Group, NumberInput, Paper, Stack, Table, Text } from '@mantine/core';
 import { IconAlertTriangle } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
-import type { BillEstimate } from '@/module/purchases/domain/billSources';
+import type { BillEstimate, PickedSource } from '@/module/purchases/domain/billSources';
 import type { BillPreview } from '@/module/purchases/infrastructure/purchaseBillPreview';
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
 import {
   formatAmount,
   formatQuantity,
 } from '@/module/purchases/presentation/components/shared/format';
+import visualClasses from './BillWizardVisual.module.css';
 
 const COLUMNS = ['item', 'from', 'open', 'qty', 'price', 'amount'] as const;
-const RIGHT = new Set(['open', 'qty', 'price', 'amount']);
+const RIGHT = new Set(['open', 'price', 'amount']);
 
-/** The lines the bill will take from the picked documents, with the three-way matching reminder. */
+/** The lines the bill will take from the selected receipt or order. */
 export const BillPickedItems = ({
+  source,
   estimate,
   onQuantity,
 }: Readonly<{
+  source: PickedSource;
   estimate: BillEstimate;
   /** Called with the row key and the quantity typed for it. */
   onQuantity: (key: string, quantity: number) => void;
@@ -25,14 +28,25 @@ export const BillPickedItems = ({
   return (
     <Stack gap="md">
       <Paper withBorder radius="md" style={{ overflow: 'hidden' }}>
-        <Table.ScrollContainer type="native" minWidth={760}>
-          <Table className={tableClasses.table} verticalSpacing="md" horizontalSpacing="lg">
+        <Box style={{ overflowX: 'auto' }}>
+          <Table
+            miw={760}
+            className={tableClasses.table}
+            verticalSpacing="sm"
+            horizontalSpacing="md"
+          >
             <Table.Thead bg="var(--jurnal-color-surface-muted)">
               <Table.Tr>
                 {COLUMNS.map((key) => (
                   <Table.Th key={key} ta={RIGHT.has(key) ? 'right' : undefined}>
                     <Text size="xs" fw={700} c="dark.7">
-                      {t(`bills.wizard.itemCol.${key}`)}
+                      {t(
+                        source === 'ORDER' && key === 'from'
+                          ? 'bills.wizard.itemCol.order'
+                          : source === 'ORDER' && key === 'price'
+                            ? 'bills.wizard.itemCol.priceOrder'
+                            : `bills.wizard.itemCol.${key}`
+                      )}
                     </Text>
                   </Table.Th>
                 ))}
@@ -61,7 +75,7 @@ export const BillPickedItems = ({
                   <Table.Td ta="right">
                     <Text size="sm">{formatQuantity(row.max)}</Text>
                   </Table.Td>
-                  <Table.Td ta="right">
+                  <Table.Td>
                     <NumberInput
                       aria-label={t('bills.wizard.qtyAria', { name: row.description })}
                       value={row.qty}
@@ -74,37 +88,37 @@ export const BillPickedItems = ({
                       min={0}
                       max={row.max}
                       decimalScale={2}
-                      hideControls
                       radius="md"
-                      size="xs"
-                      w={96}
-                      ml="auto"
-                      styles={{ input: { textAlign: 'right' } }}
+                      size="sm"
+                      w={116}
                     />
                   </Table.Td>
                   <Table.Td ta="right">
-                    <Text size="sm">{formatAmount(row.unitPrice)}</Text>
+                    <Text size="sm">{formatAmount(row.unitPrice, 2)}</Text>
                   </Table.Td>
                   <Table.Td ta="right">
                     <Text size="sm" fw={700}>
-                      {formatAmount(row.amount)}
+                      {formatAmount(row.amount, 2)}
                     </Text>
                   </Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
           </Table>
-        </Table.ScrollContainer>
+        </Box>
       </Paper>
       {estimate.rows.some((row) => !row.isAdvance) && (
         <Alert
+          className={visualClasses.warning}
           color="yellow"
           variant="light"
           radius="md"
           icon={<IconAlertTriangle size={18} />}
-          title={t('bills.wizard.threeWayTitle')}
+          title={t(
+            source === 'RECEIPT' ? 'bills.wizard.threeWayTitle' : 'bills.wizard.twoWayTitle'
+          )}
         >
-          {t('bills.wizard.itemsNote')}
+          {t(source === 'RECEIPT' ? 'bills.wizard.itemsNote' : 'bills.wizard.itemsNoteOrder')}
         </Alert>
       )}
     </Stack>
@@ -128,22 +142,25 @@ export const BillEstimateSummary = ({
     </Group>
   );
   return (
-    <Box maw={380} ml="auto">
+    <Box w="100%">
       <Stack gap={6}>
         {row(
           t('bills.wizard.summary.subtotal'),
-          formatAmount(preview?.taxBase ?? estimate.subtotal)
+          formatAmount(preview?.taxBase ?? estimate.subtotal, 2)
         )}
         {(preview?.taxAmount ?? estimate.tax) > 0 &&
           row(
             estimate.taxRate
               ? t('bills.wizard.summary.taxRate', { rate: estimate.taxRate })
               : t('bills.wizard.summary.tax'),
-            `+${formatAmount(preview?.taxAmount ?? estimate.tax)}`
+            `+${formatAmount(preview?.taxAmount ?? estimate.tax, 2)}`
           )}
         {preview &&
           preview.withholdingAmount > 0 &&
-          row(t('bills.wizard.summary.withholding'), `-${formatAmount(preview.withholdingAmount)}`)}
+          row(
+            t('bills.wizard.summary.withholding'),
+            `-${formatAmount(preview.withholdingAmount, 2)}`
+          )}
       </Stack>
       <Group
         justify="space-between"
@@ -152,18 +169,19 @@ export const BillEstimateSummary = ({
         gap="xl"
         mt="sm"
         pt="sm"
-        style={{ borderTop: '1px solid var(--jurnal-color-border-subtle)' }}
+        pb="sm"
+        style={{
+          borderTop: '1px solid var(--jurnal-color-border-subtle)',
+          borderBottom: '1px dashed var(--jurnal-color-border-subtle)',
+        }}
       >
         <Text size="sm" fw={700} c="primary.8">
           {t('bills.wizard.summary.payable')}
         </Text>
         <Text fz={22} fw={700} c="primary.8" style={{ fontVariantNumeric: 'tabular-nums' }}>
-          {formatAmount(preview?.finalAmount ?? estimate.total)}
+          {formatAmount(preview?.finalAmount ?? estimate.total, 2)}
         </Text>
       </Group>
-      <Text size="xs" c="dimmed" mt="xs" ta="right">
-        {t(preview ? 'bills.wizard.summary.calculated' : 'bills.wizard.summary.estimate')}
-      </Text>
     </Box>
   );
 };
