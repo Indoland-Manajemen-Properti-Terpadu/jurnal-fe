@@ -113,8 +113,8 @@ export const visiblePaymentTermFields = (
     advancePercent: values.advanceType === 'partial',
     installments: milestone,
     advanceOutsideInstallments: milestone && values.advanceType === 'partial',
-    retention: milestone,
-    retentionDetails: milestone && values.hasRetention,
+    retention: values.billingSplit !== 'recurring',
+    retentionDetails: values.billingSplit !== 'recurring' && values.hasRetention,
     period: values.billingSplit === 'recurring',
     due: values.hasDueTerm,
   };
