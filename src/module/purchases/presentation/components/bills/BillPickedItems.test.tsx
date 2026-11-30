@@ -1,3 +1,4 @@
+import { fireEvent } from '@testing-library/react';
 import { render, screen, userEvent } from '@test-utils';
 import { estimateBill, type BillSourceDoc } from '@/module/purchases/domain/billSources';
 import { BillEstimateSummary, BillPickedItems } from './BillPickedItems';
@@ -45,6 +46,17 @@ describe('BillPickedItems', () => {
     await userEvent.type(field, '99');
 
     expect(onQuantity).toHaveBeenLastCalledWith('gr1-a', 20);
+  });
+
+  it('clamps a negative quantity to zero', () => {
+    const onQuantity = vi.fn();
+    render(<BillPickedItems estimate={estimateBill([doc])} onQuantity={onQuantity} />);
+
+    fireEvent.change(screen.getByRole('textbox', { name: /Qty difakturkan untuk Kertas A4/ }), {
+      target: { value: '-3' },
+    });
+
+    expect(onQuantity).toHaveBeenLastCalledWith('gr1-a', 0);
   });
 });
 

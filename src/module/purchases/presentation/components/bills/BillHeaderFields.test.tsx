@@ -11,13 +11,14 @@ vi.mock('@/module/purchases/presentation/hooks/usePurchaseQueries', () => ({
 const errors: BillFormErrors = { fields: {}, lines: {} };
 
 describe('BillHeaderFields', () => {
-  it('marks the vendor number for verification and the total only for receipt bills', () => {
+  it('keeps the PO invoice header compact and shows the term-calculated due date as read-only', () => {
     const { rerender } = render(
       <BillHeaderFields
         source="RECEIPT"
         values={emptyBillForm('2026-11-29')}
         errors={errors}
         showErrors={false}
+        calculatedDueDate="2026-11-22"
         onChange={vi.fn()}
       />
     );
@@ -26,13 +27,17 @@ describe('BillHeaderFields', () => {
       'data-required',
       'true'
     );
-    expect(screen.getByText(/Total faktur vendor/, { selector: 'label' })).toHaveAttribute(
+    expect(screen.getByText(/Tanggal faktur/, { selector: 'label' })).toHaveAttribute(
       'data-required',
       'true'
     );
+    const dueDate = screen.getByRole('textbox', { name: 'Jatuh tempo' });
+    expect(dueDate).toHaveAttribute('readonly');
+    expect(dueDate).not.toHaveValue('');
+
     expect(
-      screen.getByText(/wajib saat verifikasi untuk tagihan dari penerimaan/i)
-    ).toBeInTheDocument();
+      screen.queryByText(/Total invoice vendor|Total faktur vendor/, { selector: 'label' })
+    ).not.toBeInTheDocument();
 
     rerender(
       <BillHeaderFields
@@ -40,20 +45,18 @@ describe('BillHeaderFields', () => {
         values={emptyBillForm('2026-11-29')}
         errors={errors}
         showErrors={false}
+        calculatedDueDate="2026-11-30"
         onChange={vi.fn()}
       />
     );
-
-    expect(screen.getByText(/Nomor faktur vendor/, { selector: 'label' })).toHaveAttribute(
-      'data-required',
-      'true'
-    );
+    expect(screen.getByRole('textbox', { name: 'Jatuh tempo' })).toHaveAttribute('readonly');
     expect(
       screen.queryByText(/Total invoice vendor|Total faktur vendor/, { selector: 'label' })
     ).not.toBeInTheDocument();
-    expect(screen.queryByText(/Hanya untuk mencocokkan/i)).not.toBeInTheDocument();
+  });
 
-    rerender(
+  it('keeps the manual total and editable due date on a manual bill', () => {
+    render(
       <BillHeaderFields
         source="MANUAL"
         values={emptyBillForm('2026-11-29')}
@@ -63,10 +66,14 @@ describe('BillHeaderFields', () => {
       />
     );
 
+    expect(screen.getByText(/Nomor faktur vendor/, { selector: 'label' })).toHaveAttribute(
+      'data-required',
+      'true'
+    );
     expect(screen.getByText(/Total faktur vendor/, { selector: 'label' })).toBeInTheDocument();
     expect(
       screen.getByText(/menjadi total faktur vendor untuk tagihan manual ini/i)
     ).toBeInTheDocument();
-    expect(screen.queryByText(/Hanya untuk mencocokkan/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Jatuh tempo' })).not.toHaveAttribute('readonly');
   });
 });

@@ -66,7 +66,10 @@ export const BillPickedItems = ({
                       aria-label={t('bills.wizard.qtyAria', { name: row.description })}
                       value={row.qty}
                       onChange={(value) =>
-                        onQuantity(row.key, value === '' ? 0 : Math.min(Number(value), row.max))
+                        onQuantity(
+                          row.key,
+                          value === '' ? 0 : Math.min(Math.max(Number(value), 0), row.max)
+                        )
                       }
                       min={0}
                       max={row.max}
