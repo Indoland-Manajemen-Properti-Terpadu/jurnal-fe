@@ -40,7 +40,7 @@ const renderEditor = (
         { id: 'v1', name: 'PT Alfa' },
         { id: 'v2', name: 'CV Mitra' },
       ]}
-      values={{ ...emptyPaymentRequestForm('SETTLEMENT', '2026-11-25'), amounts }}
+      values={{ ...emptyPaymentRequestForm('SETTLEMENT'), amounts }}
       errors={noErrors()}
       showErrors={false}
       onChange={vi.fn()}

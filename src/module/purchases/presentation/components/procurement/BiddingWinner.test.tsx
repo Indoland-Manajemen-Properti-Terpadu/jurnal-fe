@@ -1,6 +1,6 @@
 import { render, screen } from '@test-utils';
 import { describe, expect, it } from 'vitest';
-import type { Procurement, Quote } from '@/module/purchases/domain/procurement';
+import type { Procurement, Quote, TermSchedule } from '@/module/purchases/domain/procurement';
 import type { RequestItem } from '@/module/purchases/domain/purchaseRequest';
 import { BiddingWinner } from './BiddingWinner';
 
@@ -104,6 +104,38 @@ const items: RequestItem[] = [
   },
 ];
 
+const advanceSchedule: TermSchedule = {
+  rows: [
+    {
+      kind: 'ADVANCE',
+      seq: 0,
+      of: 2,
+      label: 'Uang muka 20%',
+      percent: 20,
+      amount: 200,
+      retentionAmount: 0,
+      withheld: false,
+    },
+    {
+      kind: 'TERM',
+      seq: 1,
+      of: 2,
+      label: 'Pelunasan',
+      percent: 80,
+      amount: 800,
+      retentionAmount: 0,
+      withheld: false,
+    },
+  ],
+  percent: 100,
+  amount: 1000,
+  retentionAmount: 0,
+  advanceAmount: 200,
+  advancePercent: 20,
+  afterAdvanceAmount: 800,
+  afterAdvancePercent: 80,
+};
+
 describe('BiddingWinner', () => {
   it('keeps the chosen quote identity without repeating the term shown in the quote table', () => {
     render(
@@ -118,5 +150,42 @@ describe('BiddingWinner', () => {
 
     expect(screen.getByText(/QT-001/)).toHaveTextContent('QT-001 · 3 hari');
     expect(screen.queryByText(/DP \+ Pelunasan/)).not.toBeInTheDocument();
+  });
+
+  it('shows the other vendor term while showing the chosen DP once in its schedule', () => {
+    const otherQuote: Quote = {
+      ...quote,
+      id: 'quote-2',
+      vendor: { ...quote.vendor, id: 'vendor-2', name: 'Vendor B' },
+      number: 'QT-002',
+      term: { ...quote.term!, name: 'DP + Retensi + Pelunasan' },
+    };
+    const withOtherQuote: Procurement = {
+      ...procurement,
+      quotes: [quote, otherQuote],
+      totals: {
+        ...procurement.totals,
+        [quote.id]: { ...procurement.totals[quote.id], schedule: advanceSchedule },
+        [otherQuote.id]: {
+          ...procurement.totals[quote.id],
+          schedule: null,
+          total: 1100,
+        },
+      },
+    };
+
+    render(
+      <BiddingWinner
+        procurement={withOtherQuote}
+        items={items}
+        editable
+        busy={false}
+        onChoose={() => undefined}
+      />
+    );
+
+    expect(screen.getByText(/QT-002/).parentElement).toHaveTextContent('DP + Retensi + Pelunasan');
+    expect(screen.queryByText('DP + Pelunasan')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Uang muka 20%')).toHaveLength(1);
   });
 });

@@ -51,9 +51,6 @@ export const purchasesBills = {
     vendorInvoiceTotal: 'Vendor invoice total',
     vendorInvoiceTotalReceiptHint: 'Required before verifying a bill from a receipt.',
     vendorInvoiceTotalManualHint: 'Used as the invoice total for this manual bill.',
-    vendorInvoiceTotalOptionalHint:
-      'Optional. Used only to compare with the system preview; it does not become the bill amount.',
-    vendorInvoiceTotalComparison: 'Vendor invoice total (comparison)',
     date: 'Bill date',
     dueDate: 'Due date',
     dueDateHint: 'Leave blank to follow the payment term.',
@@ -117,14 +114,8 @@ export const purchasesBills = {
     notEditableDescription: 'A bill can only be edited while it is a draft.',
   },
   priceChange: {
-    mismatchTitle: 'Invoice total differs from the PO/SPK',
-    mismatchBody:
-      'The vendor total {vendor} differs from the system preview {system}. Request a price change before saving the bill.',
-    splitTitle: 'Create a separate bill for each PO/SPK',
-    splitBody:
-      'A price change applies to one PO/SPK. Split the source documents before requesting a change.',
-    unknownTitle: 'The totals cannot be compared yet',
-    unknownBody: 'The preview did not return a valid comparison precision. Refresh before saving.',
+    splitTitle: 'Request price changes one PO/SPK at a time',
+    splitBody: 'Choose one PO/SPK source in a bill to request a price change.',
     pendingTitle: 'Price change awaiting approval',
     pendingBody:
       'The request for {orderNumber} is waiting for {approver}. The bill cannot be saved yet.',
@@ -148,8 +139,10 @@ export const purchasesBills = {
     reasonRequired: 'A reason is required.',
     reasonTooLong: 'The reason can be at most 2,000 characters.',
     invoiceNumberTooLong: 'The invoice number can be at most 100 characters.',
-    invoiceTotalRequired: 'Enter the vendor invoice total first.',
+    invoiceTotalRequired: 'Enter the vendor invoice total in the price-change request.',
     invoiceTotalInvalid: 'The vendor invoice total is invalid.',
+    invoiceTotalHint:
+      'This value is context for the price-change request. It is not compared with the PO/SPK bill total.',
     itemPriceInvalid: 'A proposed price cannot be negative.',
     changedItemRequired: 'Change at least one item that is still open.',
     queueTitle: 'Price change approvals',
