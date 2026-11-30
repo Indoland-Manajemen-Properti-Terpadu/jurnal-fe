@@ -1,0 +1,9 @@
+.warning {
+  border: 1px solid var(--mantine-color-yellow-5);
+  background: var(--mantine-color-yellow-0);
+}
+
+.warning :global(.mantine-Alert-title),
+.warning :global(.mantine-Alert-icon) {
+  color: var(--mantine-color-orange-7);
+}

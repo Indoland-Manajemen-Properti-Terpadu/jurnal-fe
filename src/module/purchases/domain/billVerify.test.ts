@@ -1,4 +1,4 @@
-import { billNewFilesMissing, billVerifyMissing } from './billVerify';
+import { billNewDataStepReady, billNewFilesMissing, billVerifyMissing } from './billVerify';
 import type { PurchaseBill } from './purchaseDocuments';
 
 const file = (kind: 'VENDOR_INVOICE' | 'TAX_INVOICE' | 'OTHER') => ({
@@ -16,6 +16,18 @@ describe('billNewFilesMissing', () => {
     expect(billNewFilesMissing(1, 0, 0)).toBe(false);
     expect(billNewFilesMissing(1, 0, 110)).toBe(true);
     expect(billNewFilesMissing(1, 1, 110)).toBe(false);
+  });
+});
+
+describe('billNewDataStepReady', () => {
+  it('blocks the next step until the invoice number, date, and required files are complete', () => {
+    expect(billNewDataStepReady('', '2026-11-30', 1, 1, 110, false)).toBe(false);
+    expect(billNewDataStepReady('INV-1', '', 1, 1, 110, false)).toBe(false);
+    expect(billNewDataStepReady('INV-1', '2026-11-30', 0, 1, 110, false)).toBe(false);
+    expect(billNewDataStepReady('INV-1', '2026-11-30', 1, 0, 110, false)).toBe(false);
+    expect(billNewDataStepReady('INV-1', '2026-11-30', 1, 1, 110, true)).toBe(false);
+    expect(billNewDataStepReady('INV-1', '2026-11-30', 1, 1, 110, false)).toBe(true);
+    expect(billNewDataStepReady('INV-1', '2026-11-30', 1, 0, 0, false)).toBe(true);
   });
 });
 

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { fireEvent, render, screen } from '@test-utils';
 import type { OrderAdvanceState, PurchaseOrder } from '@/module/purchases/domain/purchaseDocuments';
 import { OrderActionBar } from './OrderActionBar';
@@ -36,10 +36,13 @@ const advance = (overrides: Partial<OrderAdvanceState> = {}): OrderAdvanceState 
   ...overrides,
 });
 
+const CurrentPath = () => <span data-testid="current-path">{useLocation().search}</span>;
+
 const renderBar = (state: OrderAdvanceState | null) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
+        <CurrentPath />
         <OrderActionBar
           order={
             {
@@ -89,7 +92,8 @@ describe('OrderActionBar and the advance', () => {
 
   it('offers "Catat faktur DP" only while the service says the advance bill can be made', () => {
     const { unmount } = renderBar(advance());
-    expect(screen.getByRole('button', { name: 'Catat Faktur DP' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Catat Faktur DP' }));
+    expect(screen.getByTestId('current-path')).toHaveTextContent('?order=po1&advance=1');
     unmount();
 
     renderBar(advance({ canCreateBill: false }));

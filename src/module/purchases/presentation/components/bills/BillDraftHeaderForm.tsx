@@ -4,6 +4,7 @@ import type { BillFormErrors, BillFormValues } from '@/module/purchases/domain/b
 import type { PurchaseBill } from '@/module/purchases/domain/purchaseDocuments';
 import { useTranslation } from '@/i18n';
 import { BillHeaderFields } from '@/module/purchases/presentation/components/bills/BillHeaderFields';
+import { BillAdditionalFields } from '@/module/purchases/presentation/components/bills/BillAdditionalFields';
 import {
   BillFileFields,
   type BillFiles,
@@ -18,7 +19,6 @@ interface BillDraftHeaderFormProps {
   errors: BillFormErrors;
   showErrors: boolean;
   pending: boolean;
-  dueHint?: string;
   files: BillFiles;
   onFilesChange: (files: BillFiles) => void;
   onChange: <K extends keyof BillFormValues>(key: K, value: BillFormValues[K]) => void;
@@ -32,7 +32,6 @@ export const BillDraftHeaderForm = ({
   errors,
   showErrors,
   pending,
-  dueHint,
   files,
   onFilesChange,
   onChange,
@@ -70,7 +69,7 @@ export const BillDraftHeaderForm = ({
           values={values}
           errors={errors}
           showErrors={showErrors}
-          dueHint={dueHint}
+          calculatedDueDate={existing.dueDate ?? undefined}
           onChange={onChange}
         />
         <BillFileFields
@@ -78,6 +77,7 @@ export const BillDraftHeaderForm = ({
           onChange={onFilesChange}
           taxRequired={existing.taxAmount > 0}
         />
+        <BillAdditionalFields source={existing.source} values={values} onChange={onChange} />
       </WizardCard>
     </FormFrame>
   );

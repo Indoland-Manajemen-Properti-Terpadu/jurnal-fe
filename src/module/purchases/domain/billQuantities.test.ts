@@ -1,4 +1,5 @@
 import {
+  advanceBillSource,
   billItemsFor,
   estimateBill,
   rowKey,
@@ -76,6 +77,41 @@ describe('bill quantities', () => {
 
     expect(billItemsFor('ORDER', [order], { [rowKey('po1', 'a')]: 2 })).toEqual([
       { purchaseOrder: 'po1', purchaseOrderItem: 'a', quantity: 2 },
+    ]);
+  });
+
+  it('sends each visible order line even when every quantity is billed in full', () => {
+    const order = {
+      ...receipt([line('advance', 1, 500000), line('shipping', 1, 20000)]),
+      id: 'po1',
+    };
+
+    expect(billItemsFor('ORDER', [order], {})).toEqual([
+      { purchaseOrder: 'po1', purchaseOrderItem: 'advance', quantity: 1 },
+      { purchaseOrder: 'po1', purchaseOrderItem: 'shipping', quantity: 1 },
+    ]);
+  });
+
+  it('keeps only ADVANCE lines for a DP invoice and excludes later terms from the payload', () => {
+    const order = {
+      ...receipt([
+        {
+          ...line('dp', 1, 500000),
+          schedule: { kind: 'ADVANCE' as const, seq: 1, of: 1, periodFrom: null, periodTo: null },
+        },
+        {
+          ...line('term', 1, 2000000),
+          schedule: { kind: 'TERM' as const, seq: 1, of: 4, periodFrom: null, periodTo: null },
+        },
+      ]),
+      id: 'spk1',
+      orderId: '',
+    };
+    const dp = advanceBillSource(order);
+
+    expect(estimateBill([dp]).rows.map((row) => row.description)).toEqual(['Item dp']);
+    expect(billItemsFor('ORDER', [dp], {})).toEqual([
+      { purchaseOrder: 'spk1', purchaseOrderItem: 'dp', quantity: 1 },
     ]);
   });
 });

@@ -236,7 +236,7 @@ export const toBillInput = (
   if (source === 'MANUAL') {
     return { ...base, source, vendor: values.vendorId, items: manualItems(values.lines) };
   }
-  // A line billed in part is sent with its quantity; otherwise the service takes whole documents.
+  // Orders send their displayed lines; full receipts can use the document ID.
   const items = billItemsFor(source, picked, quantities);
   if (items) return { ...base, source, items };
   const ids = picked.map((doc) => doc.id);
