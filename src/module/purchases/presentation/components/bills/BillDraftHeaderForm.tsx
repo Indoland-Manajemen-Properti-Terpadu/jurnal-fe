@@ -71,6 +71,7 @@ export const BillDraftHeaderForm = ({
           errors={errors}
           showErrors={showErrors}
           dueHint={dueHint}
+          calculatedDueDate={existing.dueDate ?? undefined}
           onChange={onChange}
         />
         <BillFileFields
