@@ -24,14 +24,14 @@ const {
   useOrders,
   usePaymentRequestVendorOptions,
 } = vi.hoisted(() => ({
-    create: vi.fn(),
-    createWithAttachments: vi.fn(),
-    update: vi.fn(),
-    upload: vi.fn(),
-    useOpenBillsOfVendors: vi.fn(),
-    useOrders: vi.fn(),
-    usePaymentRequestVendorOptions: vi.fn(),
-  }));
+  create: vi.fn(),
+  createWithAttachments: vi.fn(),
+  update: vi.fn(),
+  upload: vi.fn(),
+  useOpenBillsOfVendors: vi.fn(),
+  useOrders: vi.fn(),
+  usePaymentRequestVendorOptions: vi.fn(),
+}));
 
 vi.mock('@/module/purchases/presentation/hooks/usePurchaseMutations', () => ({
   useCreatePaymentRequest: () => ({ isPending: false, mutateAsync: create }),

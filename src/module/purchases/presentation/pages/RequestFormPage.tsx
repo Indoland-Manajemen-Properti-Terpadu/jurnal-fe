@@ -90,9 +90,7 @@ const RequestFormBody = ({ existing }: Readonly<FormBodyProps>) => {
     if (appliedDefaultWarehouse.current || !hasGoods || !mainWarehouse) return;
     appliedDefaultWarehouse.current = true;
     setValues((current) =>
-      current.deliveryWarehouseId
-        ? current
-        : { ...current, deliveryWarehouseId: mainWarehouse }
+      current.deliveryWarehouseId ? current : { ...current, deliveryWarehouseId: mainWarehouse }
     );
   }, [hasGoods, mainWarehouse]);
 

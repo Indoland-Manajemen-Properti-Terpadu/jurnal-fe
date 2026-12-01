@@ -100,14 +100,14 @@ export const RequestableBillsSelector = ({
           label={t('paymentRequests.form.selectAllBills')}
           checked={allSelected}
           indeterminate={!allSelected && someSelected}
-          onChange={(event) => toggleBills(bills.map((bill) => bill.id), event.currentTarget.checked)}
+          onChange={(event) =>
+            toggleBills(
+              bills.map((bill) => bill.id),
+              event.currentTarget.checked
+            )
+          }
         />
-        <Button
-          variant="subtle"
-          size="xs"
-          disabled={!someSelected}
-          onClick={() => onChange({})}
-        >
+        <Button variant="subtle" size="xs" disabled={!someSelected} onClick={() => onChange({})}>
           {t('paymentRequests.form.clearAll')}
         </Button>
       </Group>
@@ -144,19 +144,28 @@ export const RequestableBillsSelector = ({
                       />
                     </Table.Td>
                     <Table.Td colSpan={5}>
-                      <Text size="sm" fw={700}>{vendor.name}</Text>
+                      <Text size="sm" fw={700}>
+                        {vendor.name}
+                      </Text>
                     </Table.Td>
                   </Table.Tr>
                   {vendorBills.map((bill) => {
                     const picked = bill.id in values.amounts;
                     const overdue = bill.dueDate !== null && bill.dueDate < today;
                     return (
-                      <Table.Tr key={bill.id} bg={picked ? 'var(--mantine-color-blue-0)' : undefined}>
+                      <Table.Tr
+                        key={bill.id}
+                        bg={picked ? 'var(--mantine-color-blue-0)' : undefined}
+                      >
                         <Table.Td>
                           <Checkbox
                             checked={picked}
-                            aria-label={t('paymentRequests.form.selectBill', { number: bill.number })}
-                            onChange={(event) => toggleBills([bill.id], event.currentTarget.checked)}
+                            aria-label={t('paymentRequests.form.selectBill', {
+                              number: bill.number,
+                            })}
+                            onChange={(event) =>
+                              toggleBills([bill.id], event.currentTarget.checked)
+                            }
                           />
                         </Table.Td>
                         <Table.Td>
@@ -164,20 +173,28 @@ export const RequestableBillsSelector = ({
                             {bill.number}
                           </Text>
                           {bill.vendorInvoiceNumber && (
-                            <Text size="xs" c="dimmed">{bill.vendorInvoiceNumber}</Text>
+                            <Text size="xs" c="dimmed">
+                              {bill.vendorInvoiceNumber}
+                            </Text>
                           )}
                         </Table.Td>
                         <Table.Td>
                           <Text size="sm">{bill.vendorName}</Text>
                         </Table.Td>
                         <Table.Td>
-                          <Text size="sm" c={overdue ? 'red.7' : undefined} fw={overdue ? 600 : undefined} style={{ whiteSpace: 'nowrap' }}>
+                          <Text
+                            size="sm"
+                            c={overdue ? 'red.7' : undefined}
+                            fw={overdue ? 600 : undefined}
+                            style={{ whiteSpace: 'nowrap' }}
+                          >
                             {formatDay(bill.dueDate, currentLanguage)}
                           </Text>
                         </Table.Td>
                         <Table.Td>
                           <Badge size="sm" variant="light" color="orange">
-                            {bill.statusLabel || t(`paymentRequests.form.billStatus.${bill.status}`)}
+                            {bill.statusLabel ||
+                              t(`paymentRequests.form.billStatus.${bill.status}`)}
                           </Badge>
                         </Table.Td>
                         <Table.Td ta="right">

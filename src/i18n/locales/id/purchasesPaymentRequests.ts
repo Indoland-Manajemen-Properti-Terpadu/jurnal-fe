@@ -60,7 +60,8 @@ export const purchasesPaymentRequests = {
     vendor: 'Vendor',
     vendorLocked: 'Vendor tidak dapat diubah setelah dibuat.',
     vendorRequired: 'Pilih vendor terlebih dahulu',
-    vendorOptionsFailed: 'Daftar vendor yang bisa diajukan gagal dimuat. Segarkan halaman lalu coba lagi.',
+    vendorOptionsFailed:
+      'Daftar vendor yang bisa diajukan gagal dimuat. Segarkan halaman lalu coba lagi.',
     noEligibleVendors: 'Tidak ada vendor dengan faktur yang bisa diajukan untuk pembayaran.',
     billsTitle: 'Faktur yang Dibayar',
     billsSubtitle: 'Pilih faktur yang akan dibayar. Nominalnya diatur di langkah berikutnya.',
@@ -159,7 +160,8 @@ export const purchasesPaymentRequests = {
     bankMissing: 'Rekening bank vendor belum lengkap',
     bankCheckFailed: 'Rekening vendor belum dapat diperiksa. Segarkan halaman dan coba lagi.',
     bankCheckPendingTitle: 'Memeriksa rekening bank vendor',
-    bankCheckPending: 'Pengajuan belum bisa dikirim sampai pemeriksaan rekening bank vendor selesai.',
+    bankCheckPending:
+      'Pengajuan belum bisa dikirim sampai pemeriksaan rekening bank vendor selesai.',
     actionRequiredTitle: 'Lengkapi data ini sebelum mengajukan',
     bankMissingInstructions: 'Tambahkan rekening bank pada kontak vendor berikut:',
     bankMissingVendorAction: 'Buka {vendor}',

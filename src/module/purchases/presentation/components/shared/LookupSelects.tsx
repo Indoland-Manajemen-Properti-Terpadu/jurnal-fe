@@ -83,9 +83,7 @@ export const SupplierSelect = ({
       value={value}
       searchValue={search}
       onSearchChange={setSearch}
-      onChange={(id) =>
-        onChange(id, filteredOptions.find((vendor) => vendor.id === id) ?? null)
-      }
+      onChange={(id) => onChange(id, filteredOptions.find((vendor) => vendor.id === id) ?? null)}
       filter={({ options: items }) => items}
       {...rest}
     />

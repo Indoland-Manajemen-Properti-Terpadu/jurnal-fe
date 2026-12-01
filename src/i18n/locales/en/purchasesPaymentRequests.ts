@@ -156,7 +156,8 @@ export const purchasesPaymentRequests = {
     bankMissing: 'Vendor bank account is incomplete',
     bankCheckFailed: 'Unable to check vendor bank accounts. Refresh the page and try again.',
     bankCheckPendingTitle: 'Checking vendor bank accounts',
-    bankCheckPending: 'The request cannot be submitted until the vendor bank account check is complete.',
+    bankCheckPending:
+      'The request cannot be submitted until the vendor bank account check is complete.',
     actionRequiredTitle: 'Complete these details before submitting',
     bankMissingInstructions: 'Add a bank account to the following vendor contacts:',
     bankMissingVendorAction: 'Open {vendor}',
