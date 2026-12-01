@@ -82,9 +82,27 @@ export const PaymentRequestFormBody = ({
   const [proformaFiles, setProformaFiles] = useState<File[]>([]);
   const isAdvance = values.kind === 'DP';
   const regularVendorOptionsQuery = usePaymentRequestVendorOptions('REGULAR', !isAdvance);
-  const advanceVendorOptionsQuery = usePaymentRequestVendorOptions('ADVANCE', isAdvance);
-  const vendorOptionsQuery = isAdvance ? advanceVendorOptionsQuery : regularVendorOptionsQuery;
-  const vendorOptions = vendorOptionsQuery.data ?? [];
+  const advanceVendorOptionsQuery = usePaymentRequestVendorOptions('ADVANCE');
+  const vendorOptions = useMemo(() => {
+    const vendorsById = new Map<string, Pick<PartyRef, 'id' | 'name'>>();
+    const sources = isAdvance
+      ? [advanceVendorOptionsQuery.data ?? []]
+      : [regularVendorOptionsQuery.data ?? [], advanceVendorOptionsQuery.data ?? []];
+
+    for (const vendors of sources) {
+      for (const vendor of vendors) {
+        if (!vendorsById.has(vendor.id)) vendorsById.set(vendor.id, vendor);
+      }
+    }
+
+    return Array.from(vendorsById.values());
+  }, [advanceVendorOptionsQuery.data, isAdvance, regularVendorOptionsQuery.data]);
+  const vendorOptionsLoading = isAdvance
+    ? advanceVendorOptionsQuery.isLoading
+    : regularVendorOptionsQuery.isLoading || advanceVendorOptionsQuery.isLoading;
+  const vendorOptionsFailed = isAdvance
+    ? advanceVendorOptionsQuery.isError
+    : regularVendorOptionsQuery.isError || advanceVendorOptionsQuery.isError;
 
   const create = useCreatePaymentRequest();
   const createWithAttachments = useCreatePaymentRequestWithAttachments();
@@ -280,8 +298,8 @@ export const PaymentRequestFormBody = ({
             showErrors={showErrors}
             loading={billsQuery.isLoading}
             vendorOptions={vendorOptions}
-            vendorOptionsLoading={vendorOptionsQuery.isLoading}
-            vendorOptionsFailed={vendorOptionsQuery.isError}
+            vendorOptionsLoading={vendorOptionsLoading}
+            vendorOptionsFailed={vendorOptionsFailed}
             onChangeKind={changeKind}
             onAdvanceVendorChange={(id, vendor) => {
               setVendorId(id ?? '');
