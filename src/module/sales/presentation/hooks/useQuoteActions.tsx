@@ -7,7 +7,7 @@ import { quoteFilename } from '@/module/sales/domain/saleDocFormat';
 import { ConfirmModal } from '../components/shared/ConfirmModal';
 import { ReasonModal } from '../components/shared/ReasonModal';
 import { CreateOrderDialog } from '../components/orders/CreateOrderDialog';
-import { SendDocDialog } from '../components/docs/SendDocDialog';
+import { QuoteSendDialog } from '../components/quotes/QuoteSendDialog';
 import { orderDetailPath } from './useOrderActions';
 import { useCreateOrderFromQuote } from './useOrderMutations';
 import {
@@ -175,20 +175,16 @@ export function useQuoteActions(options: { onDeleted?: () => void } = {}): {
         />
       )}
       {(pending?.kind === 'send' || pending?.kind === 'resend') && (
-        <SendDocDialog
-          ns="salesQuotes"
+        <QuoteSendDialog
           key={`${pending.kind}-${pending.quote.id}`}
-          opened
-          doc={pending.quote}
+          quote={pending.quote}
           resend={pending.kind === 'resend'}
           loading={sendMutation.isPending || resendMutation.isPending}
           onClose={close}
           onSubmit={(input) =>
-            run(
-              pending.kind === 'send'
-                ? sendMutation.mutateAsync({ id: pending.quote.id, input })
-                : resendMutation.mutateAsync({ id: pending.quote.id, input })
-            )
+            pending.kind === 'send'
+              ? sendMutation.mutateAsync({ id: pending.quote.id, input })
+              : resendMutation.mutateAsync({ id: pending.quote.id, input })
           }
         />
       )}

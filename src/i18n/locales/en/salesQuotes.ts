@@ -100,15 +100,41 @@ export const salesQuotes = {
     cancelConfirm: 'Cancel Quote',
   },
   send: {
+    dialogTitle: 'Send Quote to Customer',
     title: 'Send quote {number}',
     resendTitle: 'Resend quote {number}',
     resendIntro: 'Email this quote to the customer again. Its status does not change.',
     intro: 'Email this quote to the customer, or mark it as sent without an email.',
+    composeHelp:
+      'Review the summary, recipient email, message and attachment before sending the quote.',
+    lockWarning:
+      'Once sent, this quote can no longer be edited or deleted. Use Revise if it needs to change.',
+    quoteNumber: 'Quote number',
+    recipient: 'Recipient email',
+    recipientHelp: 'The quote will be sent as a PDF attachment to this address.',
+    recipientPlaceholder: 'name@company.com',
+    emailRequired: 'A recipient email is required.',
+    emailError: {
+      missing: 'A recipient email is required.',
+      invalid: 'Enter a valid email address.',
+      example: 'Use the customer’s actual email address.',
+    },
     emailsLabel: 'Send to',
     emailsPlaceholder: 'Type an email address and press Enter',
     emailsHint: 'Up to {max} addresses.',
     messageLabel: 'Message to the customer',
+    messagePlaceholder: 'Thank you for working with us...',
+    emailFailedTitle: 'The quote was marked as sent, but the email failed',
+    emailFailedBody:
+      'The email to {email} could not be sent by the mail server. Use "Resend Email" after the issue is fixed.',
+    defaultMessage:
+      'Dear {customer}, please find quote {number} for {amount}, valid until {validUntil}. Thank you for working with us.',
     messageHint: 'Up to {max} characters.',
+    attachment: 'Attachment',
+    download: 'Download',
+    previewTitle: 'Sales Quote',
+    previewHint:
+      'This preview shows the quote contents. Use Download to inspect the PDF that will be sent.',
     submitWithEmail: 'Send Quote',
     submitNoEmail: 'Mark as Sent Without Email',
     resendSubmit: 'Resend',

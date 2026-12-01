@@ -22,6 +22,7 @@ export const useProductForm = (product?: Product) => {
   const accounts = useAccountOptions();
   const salesAccounts = useAccountOptions('sales');
   const purchaseAccounts = useAccountOptions('purchase');
+  const receivableAccounts = useAccountOptions('receivable');
   const units = useUnits();
 
   const form = useForm<ProductFormValues>({
@@ -84,8 +85,8 @@ export const useProductForm = (product?: Product) => {
     [accounts.data, product?.inventoryInfo.inventoryAccount]
   );
 
-  // Sales accounts are credit-side and receivables debit-side, so each list only offers
-  // accounts that fit; the account already saved on the product always stays available.
+  // Each list offers accounts in its valid category; the account already saved on the
+  // product stays selectable so legacy products can still be edited and corrected.
   const salesAccountData = useMemo(
     () =>
       accountChoices(
@@ -99,12 +100,13 @@ export const useProductForm = (product?: Product) => {
 
   const receivableAccountData = useMemo(
     () =>
-      filterAccountsByNormalBalance(
+      accountChoices(
+        receivableAccounts.data ?? [],
         accounts.data ?? [],
         'debit',
         product?.sellingInfo.accountReceivable
       ).map((a) => ({ value: a.id, label: a.label })),
-    [accounts.data, product?.sellingInfo.accountReceivable]
+    [receivableAccounts.data, accounts.data, product?.sellingInfo.accountReceivable]
   );
 
   const unitData = useMemo(

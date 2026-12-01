@@ -1,25 +1,40 @@
-import { ActionIcon, Anchor, Badge, Button, FileButton, Group, Stack, Text } from '@mantine/core';
+import { ActionIcon, Anchor, Badge, Group, Stack, Text } from '@mantine/core';
+import { Dropzone } from '@mantine/dropzone';
 import { notifications } from '@mantine/notifications';
-import { IconPaperclip, IconTrash, IconUpload } from '@tabler/icons-react';
+import { IconCloudUpload, IconPaperclip, IconTrash } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { Attachment } from '@/module/purchases/domain/purchaseCommon';
 
 const MAX_FILES = 5;
 const MAX_BYTES = 5 * 1024 * 1024;
+const ACCEPTED_FILE_TYPES = {
+  'application/pdf': ['.pdf'],
+  'application/msword': ['.doc'],
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+  'application/vnd.ms-excel': ['.xls'],
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+  'image/*': ['.png', '.jpg', '.jpeg', '.webp'],
+};
 
 interface PaymentRequestProformaFilesProps {
   attachments: Attachment[];
   files: File[];
   onChange: (files: File[]) => void;
   error?: string;
+  required?: boolean;
+  titleKey?: string;
+  hintKey?: string;
 }
 
-/** Proforma files are included on create or uploaded to an existing draft before submission. */
+/** Supporting files are included on create or uploaded to an existing draft before submission. */
 export const PaymentRequestProformaFiles = ({
   attachments,
   files,
   onChange,
   error,
+  required = false,
+  titleKey = 'paymentRequests.form.supportingFilesTitle',
+  hintKey = 'paymentRequests.form.supportingFilesHint',
 }: Readonly<PaymentRequestProformaFilesProps>) => {
   const { t } = useTranslation('purchases');
 
@@ -48,14 +63,16 @@ export const PaymentRequestProformaFiles = ({
       <div>
         <Group gap={6} mb={4}>
           <Text size="sm" fw={600}>
-            {t('paymentRequests.form.proformaTitle')}
+            {t(titleKey)}
           </Text>
-          <Badge size="xs" variant="light" color="red">
-            {t('paymentRequests.form.requiredBeforeSubmit')}
-          </Badge>
+          {required && (
+            <Badge size="xs" variant="light" color="red">
+              {t('paymentRequests.form.requiredBeforeSubmit')}
+            </Badge>
+          )}
         </Group>
         <Text size="xs" c="dimmed">
-          {t('paymentRequests.form.proformaHint')}
+          {t(hintKey)}
         </Text>
       </div>
 
@@ -84,19 +101,33 @@ export const PaymentRequestProformaFiles = ({
         </Group>
       ))}
 
-      {attachments.length + files.length < MAX_FILES && (
-        <FileButton
-          onChange={(selected) => addFiles(selected ?? [])}
-          multiple
-          accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx"
-        >
-          {(props) => (
-            <Button {...props} variant="light" leftSection={<IconUpload size={14} />}>
-              {t('attachments.add')}
-            </Button>
-          )}
-        </FileButton>
-      )}
+      <Dropzone
+        accept={ACCEPTED_FILE_TYPES}
+        maxSize={MAX_BYTES}
+        disabled={attachments.length + files.length >= MAX_FILES}
+        onDrop={addFiles}
+        onReject={(rejections) => {
+          const tooLarge = rejections.some((rejection) =>
+            rejection.errors.some((issue) => issue.code === 'file-too-large')
+          );
+          notifications.show({
+            color: 'orange',
+            message: tooLarge ? t('attachments.tooLarge') : t('attachments.invalidType'),
+          });
+        }}
+      >
+        <Group justify="center" gap="sm" mih={84} style={{ pointerEvents: 'none' }}>
+          <IconCloudUpload size={24} />
+          <Stack gap={2} align="center">
+            <Text size="sm" c="dimmed">
+              {t('paymentRequests.form.dropFilesTitle')}
+            </Text>
+            <Text size="xs" c="dimmed">
+              {t('paymentRequests.form.dropFilesDescription')}
+            </Text>
+          </Stack>
+        </Group>
+      </Dropzone>
       {error && (
         <Text size="xs" c="red" role="alert">
           {error}

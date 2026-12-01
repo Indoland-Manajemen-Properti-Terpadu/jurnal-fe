@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { SaleOrder } from '../../domain/saleOrder';
 import type { OrderFormValues } from '../../domain/saleOrderForm';
+import { classifySaleError } from '../../infrastructure/saleErrors';
 import {
   cancelOrder,
   confirmOrder,
@@ -88,15 +89,15 @@ const reportSend = (
 ) => {
   const number = result.order.transactionNumber;
   const emailFailed = input.emails.length > 0 && !result.emailSent;
-  if (emailFailed) {
-    if (!resend) notify.success('sent', number);
-    const reason = result.emailError;
-    if (resend) notify.warning(reason ? 'resendNotSentReason' : 'resendNotSent', reason);
-    else notify.warning(reason ? 'emailNotSentReason' : 'emailNotSent', reason);
-    return;
-  }
+  if (emailFailed) return;
   if (resend) notify.success('resent', number);
   else notify.success(input.emails.length ? 'sentEmail' : 'sent', number);
+};
+
+const reportMutationError = (notify: ReturnType<typeof useDocNotifier>, error: unknown) => {
+  const classified = classifySaleError(error);
+  if (classified.serverMessage?.startsWith('Server email (SMTP)')) return;
+  notify.failure(error);
 };
 
 export const useSendOrder = () => {
@@ -105,7 +106,7 @@ export const useSendOrder = () => {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: SendDocInput }) => sendOrder(id, input),
     onSuccess: (result, { input }) => reportSend(notify, result, input, false),
-    onError: notify.failure,
+    onError: (error) => reportMutationError(notify, error),
     onSettled: refresh,
   });
 };
@@ -116,7 +117,7 @@ export const useResendOrder = () => {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: SendDocInput }) => resendOrder(id, input),
     onSuccess: (result, { input }) => reportSend(notify, result, input, true),
-    onError: notify.failure,
+    onError: (error) => reportMutationError(notify, error),
     onSettled: refresh,
   });
 };

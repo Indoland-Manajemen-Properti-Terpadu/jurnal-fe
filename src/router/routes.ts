@@ -152,6 +152,9 @@ export const routes = {
 
   costs: {
     main: '/finance/cost',
+    add: '/finance/cost/new',
+    detail: '/finance/cost/:id',
+    edit: '/finance/cost/:id/edit',
   },
 
   products: {

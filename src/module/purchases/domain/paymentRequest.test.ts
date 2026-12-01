@@ -174,6 +174,9 @@ describe('sameVendor', () => {
     vendorId,
     vendorName: vendorId,
     dueDate: null,
+    status: 'UNPAID',
+    statusLabel: 'Belum dibayar',
+    remainingAmount: 1,
     requestable: 1,
   });
   it('allows the first bill and the same vendor only', () => {
