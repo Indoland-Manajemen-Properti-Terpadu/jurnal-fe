@@ -50,7 +50,9 @@ describe('getDocumentChain', () => {
     });
     const chain = await getDocumentChain('purchaseRequest', 'pr1');
     expect(chain.purchaseRequests[0].procurement).toEqual({
+      route: 'BIDDING',
       routeLabel: 'Bidding',
+      status: 'DRAFT',
       statusLabel: 'Draf',
     });
     expect(chain.purchaseRequests[1].procurement).toBeUndefined();

@@ -147,6 +147,7 @@ export const reportCatalogData: ReportItem[] = [
     route: routes.reports.incomeStatementBudget,
     category: 'management',
     icon: IconReportMoney,
-    status: 'soon',
+    status: 'ready',
+    menuId: 'JP-BUDGET',
   },
 ];

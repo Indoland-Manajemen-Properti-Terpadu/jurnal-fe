@@ -51,7 +51,8 @@ describe('ReportCatalogPage', () => {
     expect(screen.getByRole('heading', { name: 'Pusat Laporan Keuangan' })).toBeInTheDocument();
     expect(screen.getAllByText('Laporan Keuangan').length).toBeGreaterThan(0);
     expect(screen.getByText('Neraca')).toBeInTheDocument();
-    expect(screen.getAllByText('Segera hadir').length).toBe(4);
+    expect(screen.getByRole('link', { name: /Laba Rugi Anggaran/ })).toBeInTheDocument();
+    expect(screen.getAllByText('Segera hadir').length).toBe(3);
   });
 
   it('lists the reports with real data first in their section', () => {

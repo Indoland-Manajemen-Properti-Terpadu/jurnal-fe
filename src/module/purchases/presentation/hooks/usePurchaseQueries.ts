@@ -73,7 +73,9 @@ import {
   listTags,
   listUnits,
   listWarehouses,
+  listPaymentRequestVendorOptions,
   searchSuppliers,
+  type PaymentRequestVendorSource,
 } from '@/module/purchases/infrastructure/purchaseLookupApi';
 import {
   purchaseKeys,
@@ -190,13 +192,26 @@ export const usePayablesAging = (params: { asOf?: string; vendor?: string }, ena
   });
 };
 
-export const useSupplierOptions = (search: string) => {
+export const useSupplierOptions = (search: string, enabled = true) => {
   const scope = usePurchaseScope();
   return useQuery<PartyRef[], PurchaseError>({
     queryKey: purchaseKeys.suppliers(scope, search),
     queryFn: () => searchSuppliers(search),
     staleTime: STABLE_MS,
     placeholderData: keepPreviousData,
+    enabled,
+  });
+};
+
+export const usePaymentRequestVendorOptions = (
+  source: PaymentRequestVendorSource,
+  enabled = true
+) => {
+  const scope = usePurchaseScope();
+  return useQuery<Pick<PartyRef, 'id' | 'name'>[], PurchaseError>({
+    queryKey: purchaseKeys.paymentRequestVendors(scope, source),
+    queryFn: () => listPaymentRequestVendorOptions(source),
+    enabled,
   });
 };
 

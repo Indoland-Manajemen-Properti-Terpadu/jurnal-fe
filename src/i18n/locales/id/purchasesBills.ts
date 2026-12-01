@@ -302,9 +302,9 @@ export const purchasesBills = {
     dueDate: 'Jatuh tempo',
     overdue: 'Lewat jatuh tempo',
     journalNote: 'Tagihan ini sudah dijurnal ke Hutang Usaha.',
-    itemsTitle: 'Barang yang Ditagih',
+    itemsTitle: 'Item yang Ditagih',
     col: {
-      item: 'Barang / Jasa',
+      item: 'Item',
       quantity: 'Jumlah',
       unitPrice: 'Harga Satuan',
       discount: 'Diskon',

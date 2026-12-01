@@ -305,7 +305,7 @@ export const purchasesBills = {
     journalNote: 'This bill has been journaled to Accounts Payable.',
     itemsTitle: 'Items Billed',
     col: {
-      item: 'Item / Service',
+      item: 'Item',
       quantity: 'Quantity',
       unitPrice: 'Unit Price',
       discount: 'Discount',

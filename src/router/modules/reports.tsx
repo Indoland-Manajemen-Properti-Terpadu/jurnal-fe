@@ -1,12 +1,10 @@
-import type { RouteObject } from 'react-router-dom';
+import { Navigate, type RouteObject } from 'react-router-dom';
 import {
   BalanceSheetPage,
-  BudgetManagementPage,
   BusinessSummaryPage,
   CashFlowPage,
   EquityChangesPage,
   GeneralLedgerPage,
-  IncomeStatementBudgetPage,
   IncomeStatementPage,
   ReportCatalogPage,
   TrialBalancePage,
@@ -18,10 +16,16 @@ export const reportsRoutes: RouteObject[] = [
   { path: routes.reports.balanceSheet, element: <BalanceSheetPage /> },
   { path: routes.reports.trialBalance, element: <TrialBalancePage /> },
   { path: routes.reports.incomeStatement, element: <IncomeStatementPage /> },
-  { path: routes.reports.incomeStatementBudget, element: <IncomeStatementBudgetPage /> },
+  {
+    path: routes.reports.incomeStatementBudget,
+    element: <Navigate to={routes.budgeting.planning} replace />,
+  },
   { path: routes.reports.cashFlow, element: <CashFlowPage /> },
   { path: routes.reports.businessSummary, element: <BusinessSummaryPage /> },
   { path: routes.reports.generalLedger, element: <GeneralLedgerPage /> },
   { path: routes.reports.equityChanges, element: <EquityChangesPage /> },
-  { path: routes.reports.budgetManagement, element: <BudgetManagementPage /> },
+  {
+    path: routes.reports.budgetManagement,
+    element: <Navigate to={routes.budgeting.planning} replace />,
+  },
 ];

@@ -29,6 +29,26 @@ import {
 
 const PICKER_LIMIT = 50;
 
+export type PaymentRequestVendorSource = 'REGULAR' | 'ADVANCE';
+
+interface PaymentRequestVendorOptionDto {
+  vendor: string;
+  vendorName: string;
+  billCount: number;
+  availableAmount: number;
+}
+
+/** Vendors with verified bills that remain available for a Payment Request. */
+export const listPaymentRequestVendorOptions = async (
+  source: PaymentRequestVendorSource
+): Promise<Pick<PartyRef, 'id' | 'name'>[]> => {
+  const { data } = await http.get<ApiEnvelope<{ vendors: PaymentRequestVendorOptionDto[] }>>(
+    PURCHASE_API.paymentRequestVendorOptions,
+    { source }
+  );
+  return data.vendors.map(({ vendor, vendorName }) => ({ id: vendor, name: vendorName }));
+};
+
 /** Suppliers matching a search; the picker queries as the user types. */
 export const searchSuppliers = async (search?: string): Promise<PartyRef[]> => {
   const { data } = await http.get<ApiEnvelope<ContactListDto<PartyDto>>>(PURCHASE_API.contacts, {

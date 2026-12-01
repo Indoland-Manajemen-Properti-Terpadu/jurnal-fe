@@ -145,7 +145,7 @@ export default function RequestDetailPage() {
               </SectionCard>
             )}
             <DocumentApprovalLog kind="request" id={doc.id} />
-            <DocumentJourney steps={journey.steps} />
+            <DocumentJourney steps={journey.steps} flowDriven={journey.flowDriven} />
             <AttachmentsCard
               target="request"
               documentId={doc.id}

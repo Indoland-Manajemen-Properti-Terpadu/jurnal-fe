@@ -15,15 +15,23 @@ vi.mock('@/module/purchases/presentation/components/shared/format', async (impor
   return { ...actual, todayIso: () => '2026-11-30' };
 });
 
-const { create, createWithAttachments, update, upload, useOpenBillsOfVendors, useOrders } =
-  vi.hoisted(() => ({
-    create: vi.fn(),
-    createWithAttachments: vi.fn(),
-    update: vi.fn(),
-    upload: vi.fn(),
-    useOpenBillsOfVendors: vi.fn(),
-    useOrders: vi.fn(),
-  }));
+const {
+  create,
+  createWithAttachments,
+  update,
+  upload,
+  useOpenBillsOfVendors,
+  useOrders,
+  usePaymentRequestVendorOptions,
+} = vi.hoisted(() => ({
+  create: vi.fn(),
+  createWithAttachments: vi.fn(),
+  update: vi.fn(),
+  upload: vi.fn(),
+  useOpenBillsOfVendors: vi.fn(),
+  useOrders: vi.fn(),
+  usePaymentRequestVendorOptions: vi.fn(),
+}));
 
 vi.mock('@/module/purchases/presentation/hooks/usePurchaseMutations', () => ({
   useCreatePaymentRequest: () => ({ isPending: false, mutateAsync: create }),
@@ -38,6 +46,7 @@ vi.mock('@/module/purchases/presentation/hooks/usePurchaseMutations', () => ({
 vi.mock('@/module/purchases/presentation/hooks/usePurchaseQueries', () => ({
   useOpenBillsOfVendors,
   useOrders,
+  usePaymentRequestVendorOptions,
 }));
 
 vi.mock('@/module/contacts', () => ({
@@ -87,6 +96,7 @@ describe('PaymentRequestFormBody', () => {
     update.mockReset().mockResolvedValue({ id: 'request-1' });
     upload.mockReset().mockResolvedValue(undefined);
     useOpenBillsOfVendors.mockReturnValue({ items: [] });
+    usePaymentRequestVendorOptions.mockReturnValue({ data: [], isLoading: false, isError: false });
     useOrders.mockReturnValue({
       data: {
         items: [

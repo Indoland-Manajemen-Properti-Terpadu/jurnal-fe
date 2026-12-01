@@ -243,6 +243,7 @@ export const navigationSections: NavSection[] = [
         labelKey: 'budgetMenu',
         icon: Money,
         link: routes.budgeting.planning,
+        menus: [...NAV_MENU.budgeting],
       },
       {
         id: 'closingBooks',

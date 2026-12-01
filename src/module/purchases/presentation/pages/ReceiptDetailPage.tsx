@@ -217,7 +217,7 @@ export default function ReceiptDetailPage() {
                 onApprove={(note) => approve.mutate({ id: doc.id, note })}
                 onReject={(reason) => reject.mutate({ id: doc.id, reason })}
               />
-              <DocumentJourney steps={journey.steps} />
+              <DocumentJourney steps={journey.steps} flowDriven={journey.flowDriven} />
             </Stack>
           </Grid.Col>
         </Grid>
