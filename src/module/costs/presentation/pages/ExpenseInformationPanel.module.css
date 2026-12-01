@@ -1,0 +1,31 @@
+.grid {
+  border: 0;
+}
+
+.field {
+  min-width: 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.field:nth-child(odd) {
+  border-right: 1px solid var(--mantine-color-default-border);
+}
+
+.field:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+@media (max-width: 36em) {
+  .field:nth-child(odd) {
+    border-right: 0;
+  }
+
+  .field:nth-last-child(2) {
+    border-bottom: 1px solid var(--mantine-color-default-border);
+  }
+
+  .field:last-child {
+    border-bottom: 0;
+  }
+}

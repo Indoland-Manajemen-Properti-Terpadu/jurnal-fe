@@ -29,6 +29,14 @@ vi.mock('@/module/purchases/presentation/hooks/usePurchaseQueries', () => ({
   useOrders,
 }));
 
+vi.mock('@/module/contacts', () => ({
+  fetchContact: vi.fn().mockResolvedValue({ displayName: 'Vendor', bankAccounts: [] }),
+}));
+
+vi.mock('@tanstack/react-query', () => ({
+  useQueries: () => [],
+}));
+
 vi.mock(
   '@/module/purchases/presentation/components/paymentRequests/PaymentRequestAmountFields',
   () => ({
@@ -109,5 +117,41 @@ describe('PaymentRequestFormBody', () => {
     });
     expect(create).not.toHaveBeenCalled();
     expect(upload).not.toHaveBeenCalled();
+  });
+
+  it('shows bill selection in step one and moves to amount allocation in step two', () => {
+    useOpenBillsOfVendors.mockReturnValue({
+      isLoading: false,
+      items: [
+        {
+          id: 'bill-1',
+          number: 'FKT/2026/11/0001',
+          vendorInvoiceNumber: 'INV-1',
+          dueDate: '2026-12-01',
+          displayStatus: 'UNPAID',
+          displayStatusLabel: 'Belum dibayar',
+          statusLabel: 'Terverifikasi',
+          status: 'VERIFIED',
+          remainingAmount: 500000,
+          requestableAmount: 500000,
+          vendor: { id: 'vendor-1', name: 'Vendor' },
+        },
+      ],
+    });
+
+    render(
+      <MemoryRouter>
+        <PaymentRequestFormBody
+          initial={emptyPaymentRequestForm('SETTLEMENT', '2026-11-27')}
+          initialVendor={{ id: 'vendor-1', name: 'Vendor', npwp: null, paymentTermDays: null }}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('columnheader', { name: 'Sisa hutang' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pilih faktur FKT/2026/11/0001' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+
+    expect(screen.getAllByText('Nominal').length).toBeGreaterThan(1);
   });
 });

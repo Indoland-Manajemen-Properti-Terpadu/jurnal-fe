@@ -18,6 +18,9 @@ const bill = (
   vendorId,
   vendorName,
   dueDate: '2026-12-01',
+  status: 'UNPAID',
+  statusLabel: 'Belum dibayar',
+  remainingAmount: requestable + 150,
   requestable,
 });
 
@@ -94,11 +97,14 @@ describe('RequestableBillsEditor with several vendors', () => {
     expect(screen.queryByText(/Pilih minimal satu faktur/)).not.toBeInTheDocument();
   });
 
-  it('says a chosen vendor has no open bill to ask for', () => {
+  it('shows the outstanding amount and the remaining balance after allocation', () => {
     renderEditor({
       bills: [bill('b1', 'v1', 'PT Alfa')],
+      vendors: [{ id: 'v1', name: 'PT Alfa' }],
+      amounts: { b1: 80 },
     });
 
-    expect(screen.getByText('Tidak ada faktur terbuka untuk vendor ini')).toBeInTheDocument();
+    expect(screen.getByText('Rp 250')).toBeInTheDocument();
+    expect(screen.getByText('Rp 170')).toBeInTheDocument();
   });
 });

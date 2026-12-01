@@ -79,6 +79,7 @@ export type ActionTargetType =
   | 'purchaseOrder'
   | 'goodsReceipt'
   | 'purchaseBill'
+  | 'expense'
   | 'paymentRequest'
   | 'purchasePayment'
   | 'purchaseReturn';
@@ -115,6 +116,7 @@ const DETAIL: Record<ActionTargetType, string> = {
   purchaseOrder: routes.purchases.orderDetail,
   goodsReceipt: routes.purchases.receiptDetail,
   purchaseBill: routes.purchases.billDetail,
+  expense: routes.costs.detail,
   paymentRequest: routes.purchases.paymentRequestDetail,
   purchasePayment: routes.purchases.paymentDetail,
   purchaseReturn: routes.purchases.returnDetail,
@@ -125,7 +127,7 @@ export const actionPath = (target: DashboardAction['target']): string =>
   DETAIL[target.type].replace(':id', target.id);
 
 /** Prefixes of the action keys the service sends today, each with an English wording of its own. */
-const KNOWN_PREFIXES = ['p', 'r', 'd', 'fo', 'f', 'fp', 'vb', 'b'] as const;
+const KNOWN_PREFIXES = ['p', 'r', 'd', 'fo', 'f', 'fp', 'vb', 'b', 'ev', 'ea', 'er', 'ep'] as const;
 export type ActionPrefix = (typeof KNOWN_PREFIXES)[number];
 
 /** `p-6b01…` is the prefix `p`; null for a kind this version does not know yet. */

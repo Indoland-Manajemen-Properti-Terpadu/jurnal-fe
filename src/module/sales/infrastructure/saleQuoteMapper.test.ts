@@ -71,6 +71,13 @@ describe('mapQuoteDto', () => {
     expect(mapQuoteDto({ status: 'nonsense' }).status).toBe('DRAFT');
   });
 
+  it('uses the API display status when the stored status is stale', () => {
+    expect(mapQuoteDto({ status: 'DRAFT', displayStatus: 'SENT' })).toMatchObject({
+      status: 'SENT',
+      displayStatus: 'SENT',
+    });
+  });
+
   it('reads the number of the order when the API sends it', () => {
     const quote = mapQuoteDto({ order: { id: 'o-1', transactionNumber: 'SO/2026/11/0001' } });
     expect(quote).toMatchObject({ order: 'o-1', orderNumber: 'SO/2026/11/0001' });

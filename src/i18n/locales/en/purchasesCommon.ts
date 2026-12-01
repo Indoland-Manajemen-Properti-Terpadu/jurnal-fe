@@ -111,10 +111,12 @@ export const purchasesCommon = {
   },
   approval: {
     log: {
-      title: 'Approval log',
-      subtitle: 'Who did what to this document',
+      title: 'Decision log',
+      subtitle: 'Decisions and approval steps for this document',
       empty: 'No history yet',
       step: 'step {step} of {total}',
+      approvedFallback: 'Approved by {role}',
+      rejectedFallback: 'Document rejected',
     },
     confirm: {
       title: 'Approve step {current} of {total}?',
@@ -216,6 +218,7 @@ export const purchasesCommon = {
     empty: 'No attachments yet.',
     tooLarge: 'Choose at most 5 files, each under 5 MB.',
     tooMany: 'One document holds at most {max} files.',
+    invalidType: 'Choose a PDF, Word, Excel, or image file.',
   },
   shared: {
     reasonLabel: 'Reason',

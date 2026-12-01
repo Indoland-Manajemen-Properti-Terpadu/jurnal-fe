@@ -26,7 +26,7 @@ interface PaymentRequestAmountFieldsProps {
   onChange: (next: Partial<PaymentRequestFormValues>) => void;
 }
 
-/** Step 2 of the form: the amount asked on each bill, or the advance of one order. */
+/** Step 2 of the form: allocate amounts to the chosen bills, or enter an order advance. */
 export const PaymentRequestAmountFields = ({
   isAdvance,
   editing,
@@ -118,14 +118,14 @@ export const PaymentRequestAmountFields = ({
               {t('paymentRequests.form.loadingBills')}
             </Text>
           )}
-          {!billsLoading && bills.length === 0 && (
+          {!billsLoading && Object.keys(values.amounts).length === 0 && (
             <Text size="sm" c="dimmed">
-              {t('paymentRequests.form.noBills')}
+              {t('paymentRequests.form.noBillChosen')}
             </Text>
           )}
-          {bills.length > 0 && (
+          {Object.keys(values.amounts).length > 0 && (
             <RequestableBillsEditor
-              bills={bills}
+              bills={bills.filter((bill) => bill.id in values.amounts)}
               vendors={vendors}
               values={values}
               errors={errors}

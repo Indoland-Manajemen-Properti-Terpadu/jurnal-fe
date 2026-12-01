@@ -21,7 +21,7 @@ describe('ApprovalLogCard', () => {
   it('says there is no history yet for a document made before the log existed', () => {
     render(<ApprovalLogCard entries={[]} />);
 
-    expect(screen.getByText('Log approval')).toBeInTheDocument();
+    expect(screen.getByText('Log Keputusan')).toBeInTheDocument();
     expect(screen.getByText('Belum ada riwayat')).toBeInTheDocument();
   });
 

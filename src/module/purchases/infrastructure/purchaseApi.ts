@@ -241,6 +241,8 @@ export const updateBill = (id: string, input: BillUpdateInput) => bills.update(i
 export interface BillListParams extends ListParams {
   displayStatus?: string | string[];
   source?: string;
+  /** `all` is used only by Payment Request settlement to include biaya bills. */
+  type?: 'faktur' | 'biaya' | 'all';
 }
 export const listBills = (params: BillListParams = {}) => bills.list(params);
 /**

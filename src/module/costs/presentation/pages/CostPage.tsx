@@ -1,8 +1,23 @@
-import { IconReceipt2 } from '@tabler/icons-react';
-import { PlannedModulePage } from '@/components/PlannedModule';
+import { useLocation, useParams } from 'react-router-dom';
+import { AppShellLayout } from '@/components/AppShellLayout';
+import ExpenseDetailPage from './ExpenseDetailPage';
+import ExpenseFormPage from './ExpenseFormPage';
+import ExpenseListPage from './ExpenseListPage';
 
 function CostPage() {
-  return <PlannedModulePage moduleKey="expenses" icon={IconReceipt2} />;
+  const location = useLocation();
+  const { id } = useParams();
+
+  const page =
+    location.pathname.endsWith('/new') || location.pathname.endsWith('/edit') ? (
+      <ExpenseFormPage />
+    ) : id ? (
+      <ExpenseDetailPage />
+    ) : (
+      <ExpenseListPage />
+    );
+
+  return <AppShellLayout>{page}</AppShellLayout>;
 }
 
 export default CostPage;
