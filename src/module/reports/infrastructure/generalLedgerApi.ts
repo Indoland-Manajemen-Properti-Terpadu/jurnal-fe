@@ -76,13 +76,13 @@ export const generalLedgerApi = {
     accountIds?: string[]
   ): Promise<Blob> {
     try {
+      const params = new URLSearchParams();
+      params.set('startDate', period.startDate);
+      params.set('endDate', period.endDate);
+      accountIds?.forEach((accountId) => params.append('accountIds', accountId));
+
       const response = await apiClient.get<Blob>(`/v1/general-ledger/export/${type}`, {
-        params: {
-          startDate: period.startDate,
-          endDate: period.endDate,
-          ...(accountIds ? { accountIds } : {}),
-        },
-        paramsSerializer: { indexes: null },
+        params,
         responseType: 'blob',
         signal,
       });

@@ -62,9 +62,9 @@ describe('generalLedgerApi.exportReport', () => {
     get.mockResolvedValue({ data: new Blob(['ledger']) });
     await generalLedgerApi.exportReport(period, 'csv', undefined, ['a1', 'a2']);
     expect(get.mock.calls[0][0]).toBe('/v1/general-ledger/export/csv');
-    expect(get.mock.calls[0][1]).toMatchObject({
-      params: { startDate: period.startDate, endDate: period.endDate, accountIds: ['a1', 'a2'] },
-      paramsSerializer: { indexes: null },
-    });
+    const params = get.mock.calls[0][1]?.params as URLSearchParams;
+    expect(params.toString()).toBe(
+      `startDate=${period.startDate}&endDate=${period.endDate}&accountIds=a1&accountIds=a2`
+    );
   });
 });
