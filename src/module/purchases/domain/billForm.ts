@@ -16,9 +16,6 @@ import {
   type BillSourceDoc,
 } from '@/module/purchases/domain/billSources';
 
-/** Same tolerance the backend applies when it compares the vendor's invoice total (Rp1). */
-export const TOTAL_TOLERANCE = 1;
-
 export type AdjustmentKind = 'none' | DiscountKind;
 
 export interface ManualLine {
@@ -239,7 +236,7 @@ export const toBillInput = (
   if (source === 'MANUAL') {
     return { ...base, source, vendor: values.vendorId, items: manualItems(values.lines) };
   }
-  // A line billed in part is sent with its quantity; otherwise the service takes whole documents.
+  // Orders send their displayed lines; full receipts can use the document ID.
   const items = billItemsFor(source, picked, quantities);
   if (items) return { ...base, source, items };
   const ids = picked.map((doc) => doc.id);
@@ -248,7 +245,7 @@ export const toBillInput = (
     : { ...base, source, purchaseOrders: ids };
 };
 
-/** Preview includes the vendor total for comparison; a saved PO bill never stores that amount. */
+/** The server calculates PO bill totals; the vendor total is retained only for receipt matching. */
 export const toBillPreviewInput = (
   source: BillSource,
   values: BillFormValues,
@@ -257,7 +254,7 @@ export const toBillPreviewInput = (
   quantities: BillQuantities = {}
 ): PurchaseBillInput => {
   const input = toBillInput(source, values, picked, post, quantities);
-  if (source === 'MANUAL' || !isNumber(values.vendorInvoiceTotal)) return input;
+  if (source !== 'RECEIPT' || !isNumber(values.vendorInvoiceTotal)) return input;
   return { ...input, vendorInvoiceTotal: values.vendorInvoiceTotal };
 };
 

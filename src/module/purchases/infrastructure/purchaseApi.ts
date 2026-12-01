@@ -148,6 +148,8 @@ const returns = resource<PurchaseReturnDto, PurchaseReturn>(
 
 /* ---------- Purchase request (FPPBJ) ---------- */
 export interface RequestListParams extends ListParams {
+  /** Only requests that do not have a linked PO/SPK. */
+  hasPO?: boolean;
   mine?: boolean;
   department?: string;
 }

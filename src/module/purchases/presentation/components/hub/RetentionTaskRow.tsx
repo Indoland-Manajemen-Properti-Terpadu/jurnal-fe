@@ -1,4 +1,4 @@
-import { Button, Text, UnstyledButton } from '@mantine/core';
+import { Text, UnstyledButton } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
@@ -26,7 +26,6 @@ export const RetentionTaskRow = ({
       : `${t(`reports.retention.task.${taskKind(task.type)}`)} ${formatAmount(task.balance)}`;
   const body = (
     <>
-      <span className={classes.bar} aria-hidden />
       <div className={classes.main}>
         <Text size="md" fw={600} lh={1.3}>
           {title}
@@ -37,13 +36,7 @@ export const RetentionTaskRow = ({
             ` · ${t('reports.retention.taskDue', { date: formatDay(task.dueDate, language) })}`}
         </Text>
       </div>
-      {onRelease && taskKind(task.type) === 'release' ? (
-        <Button size="compact-sm" radius="md" component="span">
-          {t('reports.retention.release.cta')}
-        </Button>
-      ) : (
-        <IconChevronRight size={16} color="var(--mantine-color-dimmed)" aria-hidden />
-      )}
+      <IconChevronRight size={16} color="var(--mantine-color-dimmed)" aria-hidden />
     </>
   );
   if (onRelease && taskKind(task.type) === 'release') {

@@ -66,6 +66,7 @@ export interface PaymentRequestBill {
 export interface PaymentRequestItem {
   bill: PaymentRequestBill;
   amount: number;
+  sourceStage?: string | null;
   /** The vendor of the bill; for a single-vendor request it is the request's vendor. */
   vendorId: string;
 }
@@ -165,7 +166,6 @@ export const requestableBills = (bills: PurchaseBill[]): RequestableBill[] =>
 
 export interface PaymentRequestFormValues {
   kind: PaymentRequestKind;
-  date: string;
   memo: string;
   /** Settlement: the vendors chosen in step one; each needs at least one bill. */
   vendorIds: string[];
@@ -177,12 +177,8 @@ export interface PaymentRequestFormValues {
   advanceAccountId: string;
 }
 
-export const emptyPaymentRequestForm = (
-  kind: PaymentRequestKind,
-  date: string
-): PaymentRequestFormValues => ({
+export const emptyPaymentRequestForm = (kind: PaymentRequestKind): PaymentRequestFormValues => ({
   kind,
-  date,
   memo: '',
   vendorIds: [],
   amounts: {},
@@ -193,7 +189,6 @@ export const emptyPaymentRequestForm = (
 
 export const paymentRequestToForm = (doc: PaymentRequest): PaymentRequestFormValues => ({
   kind: doc.kind,
-  date: doc.date,
   memo: doc.memo,
   vendorIds:
     doc.vendorTotals.length > 0
@@ -208,7 +203,6 @@ export const paymentRequestToForm = (doc: PaymentRequest): PaymentRequestFormVal
 });
 
 export interface PaymentRequestErrors {
-  date?: 'dateRequired';
   /** Per bill id. */
   bills: Record<string, 'amountInvalid' | 'amountTooHigh'>;
   /** Per chosen vendor that has no bill picked. */
@@ -219,7 +213,7 @@ export interface PaymentRequestErrors {
 }
 
 export const hasPaymentRequestErrors = (errors: PaymentRequestErrors): boolean =>
-  Boolean(errors.date || errors.noBills || errors.order || errors.advance) ||
+  Boolean(errors.noBills || errors.order || errors.advance) ||
   Object.keys(errors.bills).length > 0 ||
   Object.keys(errors.vendors).length > 0;
 
@@ -250,9 +244,6 @@ export const validatePaymentRequestForm = (
   }
 ): PaymentRequestErrors => {
   const errors: PaymentRequestErrors = { bills: {}, vendors: {} };
-  if (!values.date) {
-    errors.date = 'dateRequired';
-  }
   if (values.kind === 'SETTLEMENT') {
     const picked = Object.entries(values.amounts);
     if (picked.length === 0) {
@@ -307,9 +298,12 @@ const advanceFields = (values: PaymentRequestFormValues) => ({
   ...(values.advanceAccountId ? { advanceAccount: values.advanceAccountId } : {}),
 });
 
-export const toPaymentRequestInput = (values: PaymentRequestFormValues): PaymentRequestInput => ({
+export const toPaymentRequestInput = (
+  values: PaymentRequestFormValues,
+  transactionDate: string
+): PaymentRequestInput => ({
   kind: values.kind,
-  transactionDate: values.date,
+  transactionDate,
   ...(values.memo.trim() ? { memo: values.memo.trim() } : {}),
   ...(values.kind === 'SETTLEMENT'
     ? {
@@ -320,8 +314,11 @@ export const toPaymentRequestInput = (values: PaymentRequestFormValues): Payment
 });
 
 /** `PUT` keeps what is left out and rejects `kind`, so the update carries the whole body without it. */
-export const toPaymentRequestUpdate = (values: PaymentRequestFormValues): PaymentRequestUpdate => {
-  const input = toPaymentRequestInput(values);
+export const toPaymentRequestUpdate = (
+  values: PaymentRequestFormValues,
+  transactionDate: string
+): PaymentRequestUpdate => {
+  const input = toPaymentRequestInput(values, transactionDate);
   return {
     transactionDate: input.transactionDate,
     memo: values.memo.trim(),

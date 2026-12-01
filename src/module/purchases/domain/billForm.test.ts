@@ -149,11 +149,38 @@ describe('toBillInput', () => {
     });
   });
 
-  it('sends a vendor total only to the PO preview, never to the saved PO bill', () => {
+  it('previews exactly the available SPK lines shown on the form', () => {
+    const order = {
+      ...doc('spk1'),
+      lines: [
+        {
+          purchaseOrderItemId: 'advance1',
+          receiptItemId: '',
+          description: 'Uang muka',
+          openQty: 1,
+          unitPrice: 500000,
+          taxRate: 11,
+          schedule: null,
+        },
+      ],
+      orderLines: [],
+    } as BillSourceDoc;
+
+    expect(toBillPreviewInput('ORDER', valid(), [order], false)).toEqual({
+      source: 'ORDER',
+      transactionDate: '2026-11-22',
+      items: [{ purchaseOrder: 'spk1', purchaseOrderItem: 'advance1', quantity: 1 }],
+    });
+  });
+
+  it('uses the invoice total for receipts, but not as a PO/SPK comparison', () => {
     const form = { ...valid(), vendorInvoiceTotal: 1733200 };
     expect(toBillInput('ORDER', form, [doc('o1')], false)).not.toHaveProperty('vendorInvoiceTotal');
-    expect(toBillPreviewInput('ORDER', form, [doc('o1')], false)).toMatchObject({
-      source: 'ORDER',
+    expect(toBillPreviewInput('ORDER', form, [doc('o1')], false)).not.toHaveProperty(
+      'vendorInvoiceTotal'
+    );
+    expect(toBillPreviewInput('RECEIPT', form, [doc('r1')], false)).toMatchObject({
+      source: 'RECEIPT',
       vendorInvoiceTotal: 1733200,
     });
     expect(toBillInput('MANUAL', { ...form, vendorId: 'v1' }, [], false)).toHaveProperty(

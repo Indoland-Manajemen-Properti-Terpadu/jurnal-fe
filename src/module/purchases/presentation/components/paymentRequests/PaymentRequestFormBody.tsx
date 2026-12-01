@@ -31,6 +31,7 @@ import { FormFrame } from '@/module/purchases/presentation/components/shared/For
 import { WizardActionBar } from '@/module/purchases/presentation/components/shared/wizard/WizardActionBar';
 import { WizardCard } from '@/module/purchases/presentation/components/shared/wizard/WizardCard';
 import { WizardStepper } from '@/module/purchases/presentation/components/shared/wizard/WizardStepper';
+import { todayIso } from '@/module/purchases/presentation/components/shared/format';
 import {
   useCreatePaymentRequest,
   useCreatePaymentRequestWithAttachments,
@@ -137,24 +138,22 @@ export const PaymentRequestFormBody = ({
   const submit = async () => {
     if (hasPaymentRequestErrors(errors) || !hasVendor) {
       setShowErrors(true);
-      setStep(
-        !hasVendor || errors.noBills || Object.keys(errors.vendors).length > 0
-          ? 0
-          : errors.date
-            ? 2
-            : 1
-      );
+      setStep(!hasVendor || errors.noBills || Object.keys(errors.vendors).length > 0 ? 0 : 1);
       return;
     }
     try {
+      const transactionDate = editing?.date ?? todayIso();
       const doc = editing
-        ? await update.mutateAsync({ id: editing.id, input: toPaymentRequestUpdate(values) })
+        ? await update.mutateAsync({
+            id: editing.id,
+            input: toPaymentRequestUpdate(values, transactionDate),
+          })
         : isAdvance && proformaFiles.length > 0
           ? await createWithAttachments.mutateAsync({
-              input: toPaymentRequestInput(values),
+              input: toPaymentRequestInput(values, transactionDate),
               files: proformaFiles,
             })
-          : await create.mutateAsync(toPaymentRequestInput(values));
+          : await create.mutateAsync(toPaymentRequestInput(values, transactionDate));
       if (proformaFiles.length > 0 && (editing || !isAdvance)) {
         try {
           await upload.mutateAsync({ target: 'paymentRequest', id: doc.id, files: proformaFiles });
@@ -191,7 +190,7 @@ export const PaymentRequestFormBody = ({
       !errors.advance &&
       Object.keys(errors.bills).length === 0 &&
       Object.keys(errors.vendors).length === 0,
-    !errors.date,
+    true,
   ];
   const next = () => {
     if (!stepOk[step]) {

@@ -43,12 +43,12 @@ const term = (patch: Partial<PaymentTerm> = {}): PaymentTerm => ({
 });
 
 describe('visiblePaymentTermFields', () => {
-  it('shows only the due date fields for the default term', () => {
+  it('shows retention and due date controls for the default single-billing term', () => {
     expect(visiblePaymentTermFields(form())).toEqual({
       advancePercent: false,
       installments: false,
       advanceOutsideInstallments: false,
-      retention: false,
+      retention: true,
       retentionDetails: false,
       period: false,
       due: true,
@@ -80,6 +80,14 @@ describe('visiblePaymentTermFields', () => {
       visiblePaymentTermFields(form({ billingSplit: 'milestone', hasRetention: true }))
         .retentionDetails
     ).toBe(true);
+    expect(
+      visiblePaymentTermFields(form({ billingSplit: 'single', hasRetention: true }))
+        .retentionDetails
+    ).toBe(true);
+    expect(
+      visiblePaymentTermFields(form({ billingSplit: 'recurring', hasRetention: true }))
+        .retentionDetails
+    ).toBe(false);
   });
 
   it('shows the period fields for recurring billing', () => {
@@ -167,10 +175,13 @@ describe('validatePaymentTermForm', () => {
     expect(errors.maintenanceMonths).toBe('validation.maintenanceMonthsMin');
   });
 
-  it('ignores retention values once billing is no longer milestone', () => {
-    expect(validatePaymentTermForm(form({ billingSplit: 'single', hasRetention: true }))).toEqual(
-      {}
-    );
+  it('requires retention details for single billing too', () => {
+    expect(
+      validatePaymentTermForm(form({ billingSplit: 'single', hasRetention: true }))
+    ).toMatchObject({
+      retentionPercent: 'validation.retentionPercentRequired',
+      maintenanceMonths: 'validation.maintenanceMonthsMin',
+    });
   });
 });
 
@@ -235,7 +246,7 @@ describe('toPaymentTermPayload', () => {
     });
   });
 
-  it('leaves out the milestone fields once billing is single, even if they were filled before', () => {
+  it('keeps retention but leaves out milestone fields when billing is single', () => {
     const payload = toPaymentTermPayload(
       form({
         billingSplit: 'single',
@@ -246,13 +257,10 @@ describe('toPaymentTermPayload', () => {
         maintenanceMonths: 6,
       })
     );
-    expect(payload.hasRetention).toBe(false);
-    for (const key of [
-      'defaultInstallments',
-      'advanceOutsideInstallments',
-      'defaultRetentionPercent',
-      'defaultMaintenanceMonths',
-    ]) {
+    expect(payload.hasRetention).toBe(true);
+    expect(payload.defaultRetentionPercent).toBe(5);
+    expect(payload.defaultMaintenanceMonths).toBe(6);
+    for (const key of ['defaultInstallments', 'advanceOutsideInstallments']) {
       expect(payload).not.toHaveProperty(key);
     }
   });

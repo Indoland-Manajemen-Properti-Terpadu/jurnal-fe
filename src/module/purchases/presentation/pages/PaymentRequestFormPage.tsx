@@ -8,7 +8,6 @@ import {
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { PaymentRequestFormBody } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestFormBody';
 import { StateFrame } from '@/module/purchases/presentation/components/requests/StateFrame';
-import { todayIso } from '@/module/purchases/presentation/components/shared/format';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
 import {
   useBill,
@@ -98,7 +97,7 @@ export default function PaymentRequestFormPage() {
       );
     }
     const initial: PaymentRequestFormValues = {
-      ...emptyPaymentRequestForm('SETTLEMENT', todayIso()),
+      ...emptyPaymentRequestForm('SETTLEMENT'),
       amounts: { [doc.id]: doc.requestableAmount },
     };
     return (
@@ -114,7 +113,7 @@ export default function PaymentRequestFormPage() {
   if (orderId && order.data) {
     const doc = order.data;
     const initial: PaymentRequestFormValues = {
-      ...emptyPaymentRequestForm('DP', todayIso()),
+      ...emptyPaymentRequestForm('DP'),
       purchaseOrderId: doc.id,
       advanceAmount: doc.advance.available > 0 ? doc.advance.available : '',
     };
@@ -131,7 +130,7 @@ export default function PaymentRequestFormPage() {
   return (
     <PaymentRequestFormBody
       key="blank"
-      initial={emptyPaymentRequestForm('SETTLEMENT', todayIso())}
+      initial={emptyPaymentRequestForm('SETTLEMENT')}
       initialVendor={null}
     />
   );

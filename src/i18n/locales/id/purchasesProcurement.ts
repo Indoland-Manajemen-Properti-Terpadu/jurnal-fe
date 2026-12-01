@@ -114,7 +114,6 @@ export const purchasesProcurement = {
     schedule: {
       title: 'Jadwal pembayaran',
       total: 'Total',
-      advanceTotal: 'DP',
       afterAdvance: 'Termin setelah DP',
       heldOnTerm: 'Retensi ditahan {amount}',
       withheldNote: 'Retensi ditahan dari tiap termin dan tidak dijumlahkan ke total.',
@@ -380,7 +379,7 @@ export const purchasesProcurement = {
       dueDaysInvalid: 'Jatuh tempo harus bilangan bulat 0 atau lebih',
       periodsMin: 'Jumlah periode minimal 2',
       retentionRange: 'Retensi harus antara 0 dan 100 persen',
-      maintenanceInvalid: 'Masa pemeliharaan minimal 1 bulan',
+      maintenanceInvalid: 'Masa pemeliharaan harus berupa bulan utuh, 0 atau lebih',
       discountTooHigh: 'Diskon tidak boleh melebihi nilai barang',
       amountNegative: 'Jumlah tidak boleh negatif',
       filesRequired: 'Lampirkan berkas penawaran dari vendor',

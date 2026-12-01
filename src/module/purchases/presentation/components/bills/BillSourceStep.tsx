@@ -3,7 +3,11 @@ import { Alert, SimpleGrid, Stack, Text } from '@mantine/core';
 import { IconPackage, IconReceipt2, IconTruckDelivery } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { BillFormErrors, BillFormValues } from '@/module/purchases/domain/billForm';
-import { togglePicked, type BillSourceDoc } from '@/module/purchases/domain/billSources';
+import {
+  advanceBillSource,
+  togglePicked,
+  type BillSourceDoc,
+} from '@/module/purchases/domain/billSources';
 import type { BillSource } from '@/module/purchases/domain/purchaseDocuments';
 import { BillSourcePicker } from '@/module/purchases/presentation/components/bills/BillSourcePicker';
 import { SupplierSelect } from '@/module/purchases/presentation/components/shared/LookupSelects';
@@ -33,6 +37,7 @@ interface BillSourceStepProps {
   onField: <K extends keyof BillFormValues>(key: K, value: BillFormValues[K]) => void;
   /** The order the page was opened for. */
   order?: string;
+  advanceOnly?: boolean;
 }
 
 /** Step 1: where the bill comes from, then the vendor and the receipts or orders (or the vendor alone). */
@@ -51,6 +56,7 @@ export const BillSourceStep = ({
   onPicked,
   onField,
   order,
+  advanceOnly,
 }: Readonly<BillSourceStepProps>) => {
   const { t } = useTranslation('purchases');
   const pickable = source === 'MANUAL' ? null : source;
@@ -59,7 +65,7 @@ export const BillSourceStep = ({
     <WizardCard
       icon={<IconTruckDelivery size={20} />}
       title={t('bills.wizard.source')}
-      description={t('bills.wizard.sourceHint')}
+      description={t(`bills.wizard.sourceHint.${source}`)}
       hintTitle={picked[0]?.vendor.name ?? (pickable ? shownVendorName : undefined)}
       hint={
         source === 'MANUAL'
@@ -75,7 +81,7 @@ export const BillSourceStep = ({
     >
       <Stack gap="lg">
         <SimpleGrid cols={{ base: 1, md: 3 }} spacing="md">
-          {SOURCES.map((value) => (
+          {(advanceOnly ? (['ORDER'] as BillSource[]) : SOURCES).map((value) => (
             <ChoiceCard
               key={value}
               icon={SOURCE_ICON[value]}
@@ -91,13 +97,22 @@ export const BillSourceStep = ({
             source={pickable}
             picked={picked}
             order={order}
+            advanceOnly={advanceOnly}
             vendorId={pickVendor}
             onVendorChange={(id) => {
               onPickVendor(id);
               // A bill is for one vendor, so another vendor starts the picks again.
               onPicked((current) => (current[0]?.vendor.id === id ? current : []));
             }}
-            onToggle={(doc) => onPicked((current) => togglePicked(current, doc, pickable))}
+            onToggle={(doc) =>
+              onPicked((current) =>
+                togglePicked(
+                  current,
+                  pickable === 'ORDER' && doc.hasAdvance ? advanceBillSource(doc) : doc,
+                  pickable
+                )
+              )
+            }
           />
         )}
         {showErrors && pickError && (

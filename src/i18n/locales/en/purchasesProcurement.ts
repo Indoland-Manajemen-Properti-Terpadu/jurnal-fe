@@ -113,7 +113,6 @@ export const purchasesProcurement = {
     schedule: {
       title: 'Payment schedule',
       total: 'Total',
-      advanceTotal: 'Advance',
       afterAdvance: 'Terms after the advance',
       heldOnTerm: 'Retention held {amount}',
       withheldNote: 'Retention is held from each term and is not added to the total.',
@@ -377,7 +376,7 @@ export const purchasesProcurement = {
       dueDaysInvalid: 'Due days must be a whole number, 0 or more',
       periodsMin: 'There must be at least 2 periods',
       retentionRange: 'Retention must be between 0 and 100 percent',
-      maintenanceInvalid: 'The maintenance period must be at least 1 month',
+      maintenanceInvalid: 'The maintenance period must be a whole number of 0 months or more',
       discountTooHigh: 'The discount cannot exceed the value of the items',
       amountNegative: 'The amount cannot be negative',
       filesRequired: 'Attach the vendor’s quote file',

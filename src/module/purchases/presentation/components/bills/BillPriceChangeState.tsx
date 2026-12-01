@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import type { BillPriceChangeGate } from '@/module/purchases/domain/billPriceChangeGate';
 import type { PriceChangeRequest } from '@/module/purchases/domain/purchasePriceChanges';
 import { useTranslation } from '@/i18n';
-import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
 import { routes } from '@/router/routes';
 
 interface BillPriceChangeStateProps {
@@ -12,15 +11,12 @@ interface BillPriceChangeStateProps {
   gate: BillPriceChangeGate;
   orderId?: string;
   orderNumber: string;
-  vendorInvoiceTotal: number | '';
-  previewTotal: number | null | undefined;
   previewReady: boolean;
   previewLoading: boolean;
   previewError: boolean;
+  previewErrorMessage?: string;
   refreshLoading: boolean;
   pendingRequest?: PriceChangeRequest | null;
-  requestDisabled: boolean;
-  onRequest: () => void;
   onRefresh: () => void;
 }
 
@@ -29,15 +25,12 @@ export const BillPriceChangeState = ({
   gate,
   orderId,
   orderNumber,
-  vendorInvoiceTotal,
-  previewTotal,
   previewReady,
   previewLoading,
   previewError,
+  previewErrorMessage,
   refreshLoading,
   pendingRequest,
-  requestDisabled,
-  onRequest,
   onRefresh,
 }: Readonly<BillPriceChangeStateProps>) => {
   const { t } = useTranslation('purchases');
@@ -89,12 +82,15 @@ export const BillPriceChangeState = ({
   if (previewError) {
     return (
       <Alert color="red" variant="light" title={t('bills.priceChange.previewError')}>
-        {refresh}
+        <Stack gap="xs">
+          {previewErrorMessage && <Text size="sm">{previewErrorMessage}</Text>}
+          {refresh}
+        </Stack>
       </Alert>
     );
   }
 
-  if (previewLoading || !previewReady) {
+  if (previewLoading) {
     return (
       <Alert color="gray" variant="light" title={t('bills.priceChange.previewLoading')}>
         {refresh}
@@ -102,16 +98,7 @@ export const BillPriceChangeState = ({
     );
   }
 
-  if (gate.comparisonUnknown) {
-    return (
-      <Alert color="yellow" variant="light" title={t('bills.priceChange.unknownTitle')}>
-        <Stack gap="xs">
-          <Text size="sm">{t('bills.priceChange.unknownBody')}</Text>
-          {refresh}
-        </Stack>
-      </Alert>
-    );
-  }
+  if (!previewReady) return null;
 
   if (gate.splitOrders) {
     return (
@@ -121,31 +108,5 @@ export const BillPriceChangeState = ({
     );
   }
 
-  if (gate.comparison !== false) return null;
-
-  return (
-    <Alert color="red" variant="light" title={t('bills.priceChange.mismatchTitle')}>
-      <Stack gap="sm">
-        <Text size="sm">
-          {t('bills.priceChange.mismatchBody', {
-            vendor: vendorInvoiceTotal === '' ? '—' : formatAmount(vendorInvoiceTotal),
-            system:
-              previewTotal === null || previewTotal === undefined
-                ? '—'
-                : formatAmount(previewTotal),
-          })}
-        </Text>
-        <Group justify="space-between" wrap="wrap">
-          {orderId && (
-            <Anchor component={Link} to={routes.purchases.orderDetail.replace(':id', orderId)}>
-              {orderNumber || t('bills.priceChange.orderLink')}
-            </Anchor>
-          )}
-          <Button disabled={requestDisabled} onClick={onRequest}>
-            {t('bills.priceChange.request')}
-          </Button>
-        </Group>
-      </Stack>
-    </Alert>
-  );
+  return null;
 };

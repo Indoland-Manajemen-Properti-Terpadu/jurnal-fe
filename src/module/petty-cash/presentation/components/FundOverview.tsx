@@ -11,7 +11,8 @@ import { PettyCashStatusBadge } from '@/module/petty-cash/presentation/component
 import { FundLedgerLink } from '@/module/petty-cash/presentation/components/FundLedgerLink';
 import { PocketBalances } from '@/module/petty-cash/presentation/components/PocketBalances';
 
-const money = (amount: number) => formatCurrency(amount, false);
+const money = (amount: number | null | undefined) =>
+  typeof amount === 'number' && Number.isFinite(amount) ? formatCurrency(amount, false) : '—';
 
 function Meta({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
   return (
@@ -37,7 +38,10 @@ export function FundOverview({
 }: Readonly<{ fund: PettyCashFund; switcher?: ReactNode }>) {
   const { t } = useTranslation('pettyCash');
   const { balance, settings } = fund;
-  const ratio = Math.min(Math.max(balance.availableCashRatio, 0), 100);
+  const ratio =
+    typeof balance.availableCashRatio === 'number' && Number.isFinite(balance.availableCashRatio)
+      ? Math.min(Math.max(balance.availableCashRatio, 0), 100)
+      : null;
   const rows = imprestEquation(balance).map((row) => ({
     label: t(`balance.${row.key}`),
     value: money(row.amount),
@@ -84,18 +88,20 @@ export function FundOverview({
             <Text size="xs" c="dimmed">
               {t('balance.availableHint')}
             </Text>
-            <Box mt="sm">
-              <Progress
-                value={ratio}
-                color={balance.needsReplenishment ? 'orange' : 'primary'}
-                radius="xl"
-                size={6}
-                aria-label={t('balance.remaining', { percent: Math.round(ratio) })}
-              />
-              <Text size="xs" c="dimmed" mt={6}>
-                {t('balance.remaining', { percent: Math.round(ratio) })}
-              </Text>
-            </Box>
+            {ratio !== null && (
+              <Box mt="sm">
+                <Progress
+                  value={ratio}
+                  color={balance.needsReplenishment ? 'orange' : 'primary'}
+                  radius="xl"
+                  size={6}
+                  aria-label={t('balance.remaining', { percent: Math.round(ratio) })}
+                />
+                <Text size="xs" c="dimmed" mt={6}>
+                  {t('balance.remaining', { percent: Math.round(ratio) })}
+                </Text>
+              </Box>
+            )}
             {balance.needsReplenishment && (
               <Group gap={6} wrap="nowrap" mt={4}>
                 <IconAlertTriangle size={14} color="var(--mantine-color-orange-7)" />

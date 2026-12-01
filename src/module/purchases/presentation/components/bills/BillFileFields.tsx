@@ -32,13 +32,18 @@ export const BillFileFields = ({ files, onChange, taxRequired }: Readonly<BillFi
   const field = (key: keyof BillFiles) => (
     <Grid.Col span={{ base: 12, md: 6 }} key={key}>
       <CustomDropzone
-        title={`${t(`bills.form.file.${key}`)}${key === 'tax' && taxRequired ? ' *' : ''}`}
+        title={t(`bills.form.file.${key}`)}
+        required={key === 'invoice' || (key === 'tax' && taxRequired)}
         description={t('bills.form.file.drop')}
-        subDescription={t('bills.form.file.hint')}
+        subDescription={t(
+          key === 'invoice' ? 'bills.form.file.invoiceRule' : 'bills.form.file.taxRule'
+        )}
         accept={ACCEPT}
         maxSize={MAX_BYTES}
         files={files[key]}
         uploadedTitle={t('bills.form.file.chosen')}
+        replaceDescription={t('bills.form.file.replace')}
+        compactWhenFiles
         // One file per field: a new one replaces the one chosen before.
         handleDrop={(dropped) => dropped[0] && onChange({ ...files, [key]: [dropped[0]] })}
         multiple={false}

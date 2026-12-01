@@ -54,6 +54,13 @@ export interface BillSourceDoc {
   selected: boolean;
 }
 
+/** A DP invoice bills only the advance schedule of its PO/SPK. */
+export const advanceBillSource = (doc: BillSourceDoc): BillSourceDoc => ({
+  ...doc,
+  lines: doc.lines.filter((line) => line.schedule?.kind === 'ADVANCE'),
+  orderLines: doc.orderLines.filter((line) => line.schedule?.kind === 'ADVANCE'),
+});
+
 /** The due date for a vendor invoice dated `invoiceDate`; the service leaves it null for that term. */
 export const dueDateFor = (doc: BillSourceDoc, invoiceDate: string): string => {
   if (doc.dueDate) return doc.dueDate;
@@ -129,8 +136,9 @@ export type BillItemInput =
   | { purchaseOrder: string; purchaseOrderItem: string; quantity: number };
 
 /**
- * The lines of a partial bill, or null while every line is billed in full (the service then takes
- * the whole documents). A line billed at zero is left out.
+ * An order sends the available lines shown on the form, including when billed in full. A receipt
+ * sends lines only for partial billing; null means the service takes the whole receipt. Zero lines
+ * are left out.
  */
 export const billItemsFor = (
   source: PickedSource,
@@ -143,7 +151,10 @@ export const billItemsFor = (
   ]);
   const quantityOf = ({ doc, line }: (typeof entries)[number]) =>
     clamp(quantities[rowKey(doc.id, line.purchaseOrderItemId)] ?? line.openQty, line.openQty);
-  if (entries.every((entry) => quantityOf(entry) === entry.line.openQty)) return null;
+  if (source === 'RECEIPT' && entries.every((entry) => quantityOf(entry) === entry.line.openQty)) {
+    return null;
+  }
+  if (entries.length === 0) return null;
   return entries
     .filter((entry) => quantityOf(entry) > 0)
     .map((entry) =>

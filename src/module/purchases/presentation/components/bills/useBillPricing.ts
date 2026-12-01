@@ -10,6 +10,7 @@ import { toBillPreviewInput, type BillFormValues } from '@/module/purchases/doma
 import type { BillSource } from '@/module/purchases/domain/purchaseDocuments';
 import type { BillPreview } from '@/module/purchases/infrastructure/purchaseBillPreview';
 import { useBillPreview } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
+import { usePurchaseErrorMessage } from '@/module/purchases/presentation/hooks/purchaseErrorMessage';
 
 const TYPING_DELAY_MS = 400;
 
@@ -21,6 +22,7 @@ export interface BillPricing {
   previewReady: boolean;
   previewLoading: boolean;
   previewError: boolean;
+  previewErrorMessage?: string;
   refetch: () => Promise<{ data: BillPreview | undefined }>;
   /** At least one line is billed for more than nothing. */
   hasQuantity: boolean;
@@ -44,6 +46,7 @@ export const useBillPricing = (
   );
   const [settled] = useDebouncedValue(input, TYPING_DELAY_MS);
   const query = useBillPreview(settled);
+  const describeError = usePurchaseErrorMessage();
   const inputKey = input ? JSON.stringify(input) : null;
   const settledKey = settled ? JSON.stringify(settled) : null;
   const isCurrentInput = inputKey !== null && inputKey === settledKey;
@@ -58,7 +61,8 @@ export const useBillPricing = (
     preview: isCurrentInput && !query.isPlaceholderData ? query.data : undefined,
     previewReady,
     previewLoading: Boolean(input && (!isCurrentInput || query.isPending || query.isFetching)),
-    previewError: Boolean(input && query.isError),
+    previewError: Boolean(isCurrentInput && query.isError),
+    previewErrorMessage: isCurrentInput && query.isError ? describeError(query.error) : undefined,
     refetch: query.refetch,
     hasQuantity,
   };

@@ -26,6 +26,11 @@ export const useBillPriceChange = (
   picked: BillSourceDoc[],
   pricing: BillPreviewState
 ) => {
+  const lines = picked.flatMap((doc) => [...doc.lines, ...doc.orderLines]);
+  const advanceOnly =
+    source === 'ORDER' &&
+    lines.length > 0 &&
+    lines.every((line) => line.schedule?.kind === 'ADVANCE');
   const orderIds = [...new Set(picked.map((doc) => doc.orderId || doc.id).filter(Boolean))];
   const orderId = orderIds.length === 1 ? orderIds[0] : undefined;
   const order = useOrder(orderId);
@@ -40,16 +45,15 @@ export const useBillPriceChange = (
   const gate = billPriceChangeGate({
     source,
     orderIds,
-    vendorInvoiceTotal: values.vendorInvoiceTotal,
-    previewTotal: pricing.preview?.total,
-    previewPrecision: pricing.preview?.precision,
     previewReady: pricing.previewReady,
     priceChangePending,
+    advanceOnly,
   });
   const orderNumber =
     order.data?.number ?? picked.find((doc) => doc.orderNumber)?.orderNumber ?? '';
   const pendingRequest = order.data?.pendingPriceChange ?? submittedRequest;
   const requestDisabled =
+    !gate.canRequest ||
     mutation.isPending ||
     order.isLoading ||
     order.isError ||
@@ -57,7 +61,7 @@ export const useBillPriceChange = (
     openPriceChangeItems(order.data.items).length === 0;
 
   const submit = async (input: PriceChangeInput) => {
-    if (!orderId) return;
+    if (!gate.canRequest || !orderId) return;
     const request = await mutation.mutateAsync({ orderId, input });
     setSubmittedRequest(request);
     setDialogOpened(false);
