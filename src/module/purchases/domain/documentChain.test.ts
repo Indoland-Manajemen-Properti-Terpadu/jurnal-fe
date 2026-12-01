@@ -37,6 +37,16 @@ describe('chainSteps', () => {
     expect(steps.find((step) => step.kind === 'receipt')?.state).toBe('next');
   });
 
+  it('does not count a cancelled request as a completed starting step', () => {
+    const steps = chainSteps({
+      ...empty,
+      purchaseRequests: [doc('pr1', 'CANCELLED')],
+      purchaseOrders: [doc('po1', 'SENT')],
+    });
+    expect(steps.find((step) => step.kind === 'request')?.state).toBe('skipped');
+    expect(steps.find((step) => step.kind === 'procurement')?.state).toBe('skipped');
+  });
+
   it('shows the advance between order and receipt only when a DP request exists, and splits settlements off', () => {
     const chain = {
       ...empty,

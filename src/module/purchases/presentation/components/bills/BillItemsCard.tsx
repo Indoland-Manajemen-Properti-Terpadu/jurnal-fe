@@ -51,7 +51,7 @@ export const BillItemsCard = ({ bill }: Readonly<{ bill: PurchaseBill }>) => {
               <Table.Tr key={item.id}>
                 <Table.Td miw={160}>
                   <Text size="sm" fw={500}>
-                    {item.product?.name || item.description || '-'}
+                    {item.description || item.product?.name || '-'}
                   </Text>
                   {item.tax && (
                     <Text size="xs" c="dimmed">

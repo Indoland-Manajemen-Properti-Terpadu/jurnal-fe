@@ -203,7 +203,7 @@ export default function OrderDetailPage() {
               closing={{ label: t('orders.detail.total'), value: doc.finalAmount }}
               subtitle={t('orders.detail.amountsSubtitle')}
             />
-            <DocumentJourney steps={journey.steps} />
+            <DocumentJourney steps={journey.steps} flowDriven={journey.flowDriven} />
           </Stack>
         </Grid.Col>
       </Grid>

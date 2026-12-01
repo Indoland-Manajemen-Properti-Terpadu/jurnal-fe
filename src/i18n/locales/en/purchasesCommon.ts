@@ -170,6 +170,12 @@ export const purchasesCommon = {
     paidAt: 'Paid on',
   },
   journey: {
+    stageState: {
+      done: 'Complete',
+      approved: 'Approved',
+      issued: 'Issued',
+      paid: 'Paid',
+    },
     showCancelled: '{count} cancelled',
     hideCancelled: 'Hide cancelled',
     docCount: '{count} documents',
@@ -180,11 +186,17 @@ export const purchasesCommon = {
     procurement: 'Procurement',
     order: 'Order (PO / SPK)',
     advance: 'Advance',
-    receipt: 'Receipt',
+    receipt: 'Goods / service receipt',
     bill: 'Bill',
-    settlement: 'Settlement',
+    settlement: 'Payment Request',
     voucher: 'Payment Voucher',
+    retention: 'Retention',
     return: 'Return',
+    complete: 'Complete',
+    noStages: 'No purchase flow stages have been recorded yet.',
+    advanceBill: 'Advance invoice',
+    progressBill: 'Progress invoice',
+    retentionBill: 'Retention invoice',
     empty: {
       request: 'Not created yet',
       procurement: 'Not created yet',
@@ -192,9 +204,11 @@ export const purchasesCommon = {
       advance: 'Not created yet',
       receipt: 'None yet',
       bill: 'Not created yet',
-      settlement: 'None yet',
+      settlement: 'Not submitted yet',
       voucher: 'Not issued yet',
+      retention: 'None yet',
       return: 'None yet',
+      complete: 'Complete',
     },
     done: {
       procurement: 'Approved',
@@ -202,6 +216,7 @@ export const purchasesCommon = {
     skipped: {
       request: 'No request (direct PO)',
       procurement: 'Skipped',
+      receipt: 'No receipt',
     },
   },
 
