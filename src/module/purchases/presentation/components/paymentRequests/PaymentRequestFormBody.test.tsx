@@ -105,7 +105,7 @@ describe('PaymentRequestFormBody', () => {
       <MemoryRouter>
         <PaymentRequestFormBody
           initial={{
-            ...emptyPaymentRequestForm('DP', '2026-11-27'),
+            ...emptyPaymentRequestForm('DP'),
             purchaseOrderId: 'order-1',
             advanceAmount: 120000,
           }}
@@ -153,7 +153,7 @@ describe('PaymentRequestFormBody', () => {
     render(
       <MemoryRouter>
         <PaymentRequestFormBody
-          initial={emptyPaymentRequestForm('SETTLEMENT', '2026-11-27')}
+          initial={emptyPaymentRequestForm('SETTLEMENT')}
           initialVendor={{ id: 'vendor-1', name: 'Vendor', npwp: null, paymentTermDays: null }}
         />
       </MemoryRouter>

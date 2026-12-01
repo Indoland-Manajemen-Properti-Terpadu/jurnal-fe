@@ -141,9 +141,7 @@ export const PaymentRequestFormBody = ({
       setStep(
         !hasVendor || errors.noBills || Object.keys(errors.vendors).length > 0
           ? 0
-          : errors.date
-            ? 2
-            : 1
+          : 1
       );
       return;
     }
