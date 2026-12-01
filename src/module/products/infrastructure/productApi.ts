@@ -236,8 +236,8 @@ type SimpleAccountDto = {
   isPostable?: boolean;
 };
 
-/** `sales` lists the revenue accounts and `purchase` the cost accounts; none lists them all. */
-export type AccountListType = 'sales' | 'purchase';
+/** `sales`, `purchase`, and `receivable` list only accounts valid for that product field. */
+export type AccountListType = 'sales' | 'purchase' | 'receivable';
 
 /** Postable accounts from the simple list; `normalBalance` already accounts for contra accounts. */
 export const fetchAccountOptions = async (type?: AccountListType): Promise<AccountOption[]> => {

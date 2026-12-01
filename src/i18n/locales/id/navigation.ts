@@ -65,6 +65,8 @@ export const navigation = {
   sales: 'Penjualan',
   purchases: 'Pembelian',
   expenses: 'Biaya',
+  expenseDetail: 'Detail Biaya',
+  expenseNew: 'Tambah Biaya',
   pendingChanges: 'Persetujuan Perubahan',
   products: 'Produk',
   production: 'Produksi',

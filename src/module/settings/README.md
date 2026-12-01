@@ -4,26 +4,29 @@ Company and accounting settings, reached from one "Settings" entry in the app si
 
 ## Routes (`src/router/routes.ts`)
 
-| Constant                   | Path                               | Page                                                |
-| -------------------------- | ---------------------------------- | --------------------------------------------------- |
-| `settings.main`            | `/settings`                        | redirects to the first settings page                |
+| Constant                   | Path                               | Page                                                                            |
+| -------------------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
+| `settings.main`            | `/settings`                        | redirects to the first settings page                                            |
 | `settings.general`         | `/settings/general`                | `GeneralSettingPage` (decimal precision (read only) and negative-number format) |
-| `settings.accountMapping`  | `/settings/account-mapping`        | `AccountMappingPage`                                |
-| `settings.taxes`           | `/settings/taxes`                  | `TaxSettingPage`                                    |
-| `settings.paymentTerms`    | `/settings/payment-terms`          | `PaymentTermPage` (list, filters, status, delete)   |
-| `settings.paymentTermNew`  | `/settings/payment-terms/new`      | `PaymentTermFormPage` (add)                         |
-| `settings.paymentTermEdit` | `/settings/payment-terms/:id/edit` | `PaymentTermFormPage` (edit)                        |
-| `settings.paymentMethods`  | `/settings/payment-methods`        | `PaymentMethodPage`                                 |
-| `settings.numberFormats`   | `/settings/number-formats`         | `NumberFormatPage`                                  |
-| `settings.tags`            | `/settings/tags`                   | `TagSettingPage`                                    |
-| `settings.departments`     | `/settings/departments`            | `DepartmentPage` (menu `JP-SETT-DEPT`)              |
-| `settings.company`         | `/settings/company-setting`        | `CompanySettingPage`                                |
+| `settings.accountMapping`  | `/settings/account-mapping`        | `AccountMappingPage`                                                            |
+| `settings.taxes`           | `/settings/taxes`                  | `TaxSettingPage`                                                                |
+| `settings.paymentTerms`    | `/settings/payment-terms`          | `PaymentTermPage` (list, filters, status, delete)                               |
+| `settings.paymentTermNew`  | `/settings/payment-terms/new`      | `PaymentTermFormPage` (add)                                                     |
+| `settings.paymentTermEdit` | `/settings/payment-terms/:id/edit` | `PaymentTermFormPage` (edit)                                                    |
+| `settings.paymentMethods`  | `/settings/payment-methods`        | `PaymentMethodPage`                                                             |
+| `settings.numberFormats`   | `/settings/number-formats`         | `NumberFormatPage`                                                              |
+| `settings.tags`            | `/settings/tags`                   | `TagSettingPage`                                                                |
+| `settings.departments`     | `/settings/departments`            | `DepartmentPage` (menu `JP-SETT-DEPT`)                                          |
+| `settings.company`         | `/settings/company-setting`        | `CompanySettingPage`                                                            |
+| `settings.approvalFlow`    | `/settings/approval-flow`          | `ApprovalFlowPage` (purchase, asset, inventory, expense, and petty-cash workflows) |
 
-`/settings/approval-setting` redirects to pending changes (the old approval stub page was removed). `index.ts` exports the pages (the eight settings pages and `PaymentTermFormPage`) and `SettingsLayout`, which `UserManagement` renders inside. The payment term form sits in the app shell without the settings side menu (full width, Standard B).
+`/settings/approval-setting` redirects to pending changes. `index.ts` exports the settings pages and `SettingsLayout`, which `UserManagement` renders inside. The payment term form sits in the app shell without the settings side menu (full width, Standard B).
 
 ## Endpoints (`API_SETTINGS`, `infrastructure/settingApi.ts`)
 
 `/v1/settings/general-settings` (read, update `negativeNumberFormat` as `minus` or `parentheses`; decimal precision remains read only in the FE), `/v1/settings/account-mappings` (read, `/seed`, `/:id`, `/batch`), `/v1/settings/number-formats` (list, create, update, delete), `/v1/payment-methods`, `/v1/taxes`, `/v1/tags` (each list, create, update, delete). Payment terms have their own client, `infrastructure/paymentTermApi.ts` (`/v1/settings/payment-terms`: list with `q`, `appliesTo`, `isActive`, `page`; detail; create; `PUT`; `PATCH /:id/status` with `{ isActive }`; delete). The API is camelCase in query and body; snake_case is rejected with 400. Account choices come from `@/module/chart-of-accounts` (`getJournalAccounts`); the tax form uses `useSimpleAccounts({ type: 'tax_sales' })` and `{ type: 'tax_purchase' }` for its sales and purchase account dropdowns.
+
+Approval-flow configuration uses `/v1/approval-rules` for every registered workflow, `/v1/approval-rules/roles` for selectable approvers, and `PUT /v1/approval-rules/:key` to save one workflow. Each level's order, minimum amount when supported, mode, and approver roles are saved by the service; each feature reads its stored rule when a document is submitted.
 
 ### Departments (`/v1/departments`)
 
@@ -69,7 +72,7 @@ Namespace `settings` is the existing hub and layout keys plus `settingsPages` (f
 
 ## Planned pages
 
-`SitesPage`, `AccountingPeriodsPage` and `ApprovalFlowPage` (`presentation/pages/PlannedSettingsPages.tsx`) render the shared planned-module content inside `SettingsLayout`, so their menu items open a real page with the side menu.
+`SitesPage` and `AccountingPeriodsPage` (`presentation/pages/PlannedSettingsPages.tsx`) render the shared planned-module content inside `SettingsLayout`, so their menu items open a real page with the side menu.
 
 ## Company profile (PRO-118)
 
