@@ -65,6 +65,8 @@ export const navigation = {
   sales: 'Sales',
   purchases: 'Purchases',
   expenses: 'Expenses',
+  expenseDetail: 'Expense Details',
+  expenseNew: 'Add Expense',
   pendingChanges: 'Pending Approvals',
   products: 'Products',
   production: 'Production',

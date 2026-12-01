@@ -4,6 +4,8 @@ import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import { orderFilename } from '@/module/sales/domain/saleDocFormat';
 import type { SaleOrder } from '@/module/sales/domain/saleOrder';
+import type { SendDocInput } from '@/module/sales/infrastructure/saleDocPayloads';
+import { classifySaleError } from '@/module/sales/infrastructure/saleErrors';
 import { ConfirmModal } from '../components/shared/ConfirmModal';
 import { SendDocDialog } from '../components/docs/SendDocDialog';
 import { ReasonModal } from '../components/shared/ReasonModal';
@@ -48,7 +50,14 @@ export function useOrderActions(options: { onDeleted?: () => void } = {}): {
   const navigate = useNavigate();
   const { t } = useTranslation('salesOrders');
   const [pending, setPending] = useState<{ kind: Kind; order: SaleOrder } | null>(null);
-  const close = () => setPending(null);
+  const [emailFailure, setEmailFailure] = useState<{
+    message: string;
+    statusChanged: boolean;
+  } | null>(null);
+  const close = () => {
+    setPending(null);
+    setEmailFailure(null);
+  };
 
   const deleteMutation = useDeleteOrder();
   const sendMutation = useSendOrder();
@@ -64,6 +73,40 @@ export function useOrderActions(options: { onDeleted?: () => void } = {}): {
   const run = async (action: Promise<unknown>) => {
     await action.catch(() => undefined);
     close();
+  };
+  const submitEmail = async (input: SendDocInput) => {
+    if (!order || (pending?.kind !== 'send' && pending?.kind !== 'resend')) return;
+    const resend = pending.kind === 'resend';
+    setEmailFailure(null);
+    try {
+      const result = await (resend ? resendMutation : sendMutation).mutateAsync({
+        id: order.id,
+        input,
+      });
+      if (input.emails.length > 0 && !result.emailSent) {
+        const reason = result.emailError || t('send.emailFailureFallback');
+        setEmailFailure({
+          message: t(resend ? 'notify.resendNotSentReason' : 'notify.emailNotSentReason', {
+            reason,
+          }),
+          statusChanged: !resend,
+        });
+        return;
+      }
+      close();
+    } catch (error) {
+      const { serverMessage } = classifySaleError(error);
+      if (serverMessage?.startsWith('Server email (SMTP)')) {
+        setEmailFailure({
+          message: resend
+            ? t('notify.resendNotSentReason', { reason: serverMessage })
+            : t('send.emailFailureBeforeStatus', { reason: serverMessage }),
+          statusChanged: false,
+        });
+        return;
+      }
+      close();
+    }
   };
 
   const handlers: OrderHandlers = {
@@ -109,15 +152,11 @@ export function useOrderActions(options: { onDeleted?: () => void } = {}): {
           opened
           doc={pending.order}
           resend={pending.kind === 'resend'}
+          emailFailure={emailFailure?.message}
+          statusChangedAfterEmailFailure={emailFailure?.statusChanged}
           loading={sendMutation.isPending || resendMutation.isPending}
           onClose={close}
-          onSubmit={(input) =>
-            run(
-              pending.kind === 'send'
-                ? sendMutation.mutateAsync({ id: pending.order.id, input })
-                : resendMutation.mutateAsync({ id: pending.order.id, input })
-            )
-          }
+          onSubmit={submitEmail}
         />
       )}
       <ConfirmModal

@@ -127,3 +127,7 @@ The purchasing overview layout was aligned with the product reference, including
 ### Petty Cash fund overview null handling (2026-12-01)
 
 The fund overview now tolerates missing amount values and available-cash ratio from the service, displays an unavailable marker, and omits the ratio indicator when unavailable. A regression test covers the null response. The fix was merged to `develop-frontend` in PR #339; promotion to staging and production is pending. Staging smoke is skipped under the owner's pre-launch authorization; confirm deployment from the SSH and release workflow logs.
+
+### Remaining local FE–BE workflows (2026-12-01)
+
+The owner requested production promotion of all remaining local frontend and backend changes. This batch includes the Costs expense workflow and approval settings, purchasing payment-request improvements, sales order and quote send flows, and related API changes. The report-export layout changes are already released and are not being reintroduced as new work. Promote the backend first, then the frontend. Staging smoke is skipped under the owner's prior authorization; the staging deployment previously reported that the `frontend-staging` Compose service was unavailable. Production status remains pending until both deployment workflows confirm the running containers were updated.

@@ -325,7 +325,8 @@ export const useOpenBillsOfVendors = (vendorIds: readonly string[], enabled = tr
   const results = useQueries({
     queries: vendorIds.map((vendor) => ({
       queryKey: [...purchaseKeys.all(scope), 'open-bills-of-vendor', vendor],
-      queryFn: () => listBills({ vendor, status: ['VERIFIED', 'PARTIAL_PAID'], limit: 100 }),
+      queryFn: () =>
+        listBills({ vendor, status: ['VERIFIED', 'PARTIAL_PAID'], type: 'all', limit: 100 }),
       enabled,
     })),
   });

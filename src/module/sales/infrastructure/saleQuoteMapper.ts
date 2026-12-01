@@ -6,12 +6,13 @@ import type { QuoteSummaryDto, SaleQuoteDto } from './saleQuoteDto';
 
 const STATUSES: QuoteStatus[] = ['DRAFT', 'SENT', 'ACCEPTED', 'REJECTED', 'VOID'];
 
-const asStatus = (value: string | undefined): QuoteStatus => {
-  const status = String(value || 'DRAFT').toUpperCase() as QuoteStatus;
-  return STATUSES.includes(status) ? status : 'DRAFT';
+const asStatus = (dto: SaleQuoteDto): QuoteStatus => {
+  const value = String(dto.displayStatus || dto.status || 'DRAFT').toUpperCase();
+  if (value === 'EXPIRED') return 'SENT';
+  return STATUSES.includes(value as QuoteStatus) ? (value as QuoteStatus) : 'DRAFT';
 };
 
-/** The server's display status (a plain string) wins; without it the stored status is shown. */
+/** The quote API's displayStatus is authoritative; EXPIRED still represents a sent quote. */
 const asDisplayStatus = (dto: SaleQuoteDto, status: QuoteStatus): QuoteDisplayStatus => {
   const value = String(dto.displayStatus || '').toUpperCase();
   if (value === 'EXPIRED') return 'EXPIRED';
@@ -19,7 +20,7 @@ const asDisplayStatus = (dto: SaleQuoteDto, status: QuoteStatus): QuoteDisplaySt
 };
 
 export const mapQuoteDto = (dto: SaleQuoteDto): SaleQuote => {
-  const status = asStatus(dto.status);
+  const status = asStatus(dto);
   return {
     ...mapDocHeader(dto),
     validUntil: dto.validUntil || null,

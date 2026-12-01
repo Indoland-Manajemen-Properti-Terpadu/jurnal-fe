@@ -111,10 +111,12 @@ export const purchasesCommon = {
   },
   approval: {
     log: {
-      title: 'Log approval',
-      subtitle: 'Siapa melakukan apa pada dokumen ini',
+      title: 'Log Keputusan',
+      subtitle: 'Keputusan dan tahapan persetujuan dokumen ini',
       empty: 'Belum ada riwayat',
       step: 'langkah {step} dari {total}',
+      approvedFallback: 'Disetujui oleh {role}',
+      rejectedFallback: 'Dokumen ditolak',
     },
     confirm: {
       title: 'Setujui approval ke {current} dari {total}?',
@@ -216,6 +218,7 @@ export const purchasesCommon = {
     empty: 'Belum ada lampiran.',
     tooLarge: 'Pilih maksimal 5 berkas dengan ukuran masing-masing di bawah 5 MB.',
     tooMany: 'Satu dokumen menampung maksimal {max} berkas.',
+    invalidType: 'Gunakan berkas PDF, Word, Excel, atau gambar.',
   },
   shared: {
     reasonLabel: 'Alasan',

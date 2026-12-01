@@ -19,4 +19,5 @@ export const settingKeys = {
   departmentList: (params: DepartmentListParams) =>
     [...settingKeys.departments(), 'list', params] as const,
   tags: (params?: TagListParams) => [...settingKeys.all, 'tags', params] as const,
+  approvalFlow: () => [...settingKeys.all, 'approval-flow'] as const,
 };

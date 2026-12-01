@@ -1,13 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Alert, Grid, Group, SimpleGrid, Stack, Text, Textarea } from '@mantine/core';
 import {
   IconCalendar,
   IconClipboardText,
   IconCoins,
   IconDeviceFloppy,
-  IconInfoCircle,
   IconListDetails,
-  IconReceipt2,
 } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
@@ -26,18 +23,15 @@ import { canRequestAdvancePayment } from '@/module/purchases/domain/orderAdvance
 import { sumMinor, toMinor } from '@/lib/money/money';
 import { detailPath } from '@/module/purchases/presentation/components/hub/documentPaths';
 import { PaymentRequestAmountFields } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestAmountFields';
-import { PaymentRequestProformaFiles } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestProformaFiles';
+import { PaymentRequestDataFields } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestDataFields';
+import { PaymentRequestSummary } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestSummary';
+import { PaymentRequestSourceFields } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestSourceFields';
 import { paymentRequestSteps } from '@/module/purchases/presentation/components/paymentRequests/paymentRequestSteps';
 import { FormFrame } from '@/module/purchases/presentation/components/shared/FormFrame';
-import {
-  SupplierMultiSelect,
-  SupplierSelect,
-} from '@/module/purchases/presentation/components/shared/LookupSelects';
-import { ChoiceCard } from '@/module/purchases/presentation/components/shared/wizard/ChoiceCard';
 import { WizardActionBar } from '@/module/purchases/presentation/components/shared/wizard/WizardActionBar';
 import { WizardCard } from '@/module/purchases/presentation/components/shared/wizard/WizardCard';
 import { WizardStepper } from '@/module/purchases/presentation/components/shared/wizard/WizardStepper';
-import { formatAmount, todayIso } from '@/module/purchases/presentation/components/shared/format';
+import { todayIso } from '@/module/purchases/presentation/components/shared/format';
 import {
   useCreatePaymentRequest,
   useCreatePaymentRequestWithAttachments,
@@ -97,6 +91,11 @@ export const PaymentRequestFormBody = ({
   const hasVendor = isAdvance ? Boolean(vendorId) : values.vendorIds.length > 0;
   const billsQuery = useOpenBillsOfVendors(values.vendorIds, !isAdvance && hasVendor);
   const chosenVendors = values.vendorIds.map((id) => ({ id, name: vendorNames[id] ?? '' }));
+  const payeeVendors = isAdvance
+    ? vendorId
+      ? [{ id: vendorId, name: vendorNames[vendorId] ?? initialVendor?.name ?? '' }]
+      : []
+    : chosenVendors;
   const ordersQuery = useOrders({ vendor: vendorId, limit: 100 }, isAdvance && Boolean(vendorId));
 
   // A draft already holds part of each bill, so while editing it may ask for that part again.
@@ -139,7 +138,7 @@ export const PaymentRequestFormBody = ({
   const submit = async () => {
     if (hasPaymentRequestErrors(errors) || !hasVendor) {
       setShowErrors(true);
-      setStep(!hasVendor ? 0 : 1);
+      setStep(!hasVendor || errors.noBills || Object.keys(errors.vendors).length > 0 ? 0 : 1);
       return;
     }
     try {
@@ -155,7 +154,7 @@ export const PaymentRequestFormBody = ({
               files: proformaFiles,
             })
           : await create.mutateAsync(toPaymentRequestInput(values, transactionDate));
-      if (editing && isAdvance && proformaFiles.length > 0) {
+      if (proformaFiles.length > 0 && (editing || !isAdvance)) {
         try {
           await upload.mutateAsync({ target: 'paymentRequest', id: doc.id, files: proformaFiles });
         } catch {
@@ -185,8 +184,8 @@ export const PaymentRequestFormBody = ({
 
   const steps = paymentRequestSteps(t);
   const stepOk = [
-    hasVendor,
-    !errors.noBills &&
+    hasVendor && (isAdvance || (!errors.noBills && Object.keys(errors.vendors).length === 0)),
+    (isAdvance || !errors.noBills) &&
       !errors.order &&
       !errors.advance &&
       Object.keys(errors.bills).length === 0 &&
@@ -201,27 +200,31 @@ export const PaymentRequestFormBody = ({
     setShowErrors(false);
     setStep(step + 1);
   };
-  const pickedCount = Object.keys(values.amounts).length;
+  const selectedBills = bills.filter((bill) => bill.id in values.amounts);
+  const documentHintTitle =
+    payeeVendors.length === 1
+      ? payeeVendors[0].name
+      : payeeVendors.length > 1
+        ? t('paymentRequests.form.vendorCount', { count: payeeVendors.length })
+        : undefined;
+  const documentHint = isAdvance
+    ? order?.number || t('paymentRequests.form.noDocumentSelected')
+    : selectedBills.length > 0
+      ? selectedBills.map((bill) => bill.number).join(', ')
+      : t('paymentRequests.form.noDocumentSelected');
   const summary = (
-    <Group justify="space-between" wrap="nowrap">
-      <Text size="sm" c="dimmed">
-        {isAdvance
-          ? total > 0
-            ? t('paymentRequests.form.summaryAdvance')
-            : t('paymentRequests.form.summaryNone')
-          : pickedCount > 0
-            ? t('paymentRequests.form.summaryBills', { count: pickedCount })
-            : t('paymentRequests.form.summaryNone')}
-      </Text>
-      <Text size="lg" fw={700} c="primary.8">
-        {formatAmount(total)}
-      </Text>
-    </Group>
+    <PaymentRequestSummary
+      isAdvance={isAdvance}
+      total={total}
+      bills={selectedBills}
+      amounts={values.amounts}
+    />
   );
   const finish = {
     label: editing ? t('paymentRequests.form.saveEdit') : t('paymentRequests.form.save'),
     icon: <IconDeviceFloppy size={16} />,
     loading: saving,
+    disabled: !stepOk[step],
     onClick: submit,
   };
   const bar = (
@@ -232,6 +235,7 @@ export const PaymentRequestFormBody = ({
       onCancel={() => navigate(backTo ?? BACK)}
       onBack={() => setStep(step - 1)}
       onNext={next}
+      nextDisabled={!stepOk[step]}
       finish={finish}
     />
   );
@@ -255,82 +259,47 @@ export const PaymentRequestFormBody = ({
           icon={<IconClipboardText size={20} />}
           title={t('paymentRequests.wizard.source')}
           description={t('paymentRequests.wizard.sourceHint')}
+          hintTitle={documentHintTitle}
+          hint={documentHint}
           footer={bar}
         >
-          <Stack gap="lg">
-            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-              <ChoiceCard
-                icon={<IconReceipt2 size={18} />}
-                title={t('paymentRequests.kinds.SETTLEMENT')}
-                description={t('paymentRequests.wizard.settlementDesc')}
-                selected={!isAdvance}
-                disabled={Boolean(editing)}
-                onSelect={() => changeKind('SETTLEMENT')}
-              />
-              <ChoiceCard
-                icon={<IconCoins size={18} />}
-                title={t('paymentRequests.kinds.DP')}
-                description={t('paymentRequests.wizard.advanceDesc')}
-                selected={isAdvance}
-                disabled={Boolean(editing)}
-                onSelect={() => changeKind('DP')}
-              />
-            </SimpleGrid>
-            {isAdvance ? (
-              <SupplierSelect
-                withAsterisk
-                label={t('paymentRequests.form.vendor')}
-                value={vendorId || null}
-                selected={initialVendor}
-                disabled={Boolean(editing)}
-                description={
-                  editing
-                    ? t('paymentRequests.form.vendorLocked')
-                    : t('paymentRequests.wizard.vendorHint')
-                }
-                error={
-                  showErrors && !vendorId ? t('paymentRequests.form.vendorRequired') : undefined
-                }
-                onChange={(id) => {
-                  setVendorId(id ?? '');
-                  patch({ amounts: {}, purchaseOrderId: '', advanceAmount: '' });
-                }}
-              />
-            ) : (
-              <SupplierMultiSelect
-                withAsterisk
-                label={t('paymentRequests.form.vendors')}
-                description={t('paymentRequests.wizard.vendorsHint')}
-                value={values.vendorIds}
-                selected={chosenVendors.map((vendor) => ({ id: vendor.id, name: vendor.name }))}
-                error={
-                  showErrors && !hasVendor ? t('paymentRequests.form.vendorRequired') : undefined
-                }
-                onChange={(ids, vendors) => {
-                  setVendorNames((current) => ({
-                    ...current,
-                    ...Object.fromEntries(vendors.map((vendor) => [vendor.id, vendor.name])),
-                  }));
-                  // A bill of a vendor that was taken off the list is no longer asked for.
-                  patch({
-                    vendorIds: ids,
-                    amounts: Object.fromEntries(
-                      Object.entries(values.amounts).filter(([billId]) => {
-                        const owner = billsQuery.items.find((bill) => bill.id === billId)?.vendor
-                          .id;
-                        return owner === undefined || ids.includes(owner);
-                      })
-                    ),
-                  });
-                }}
-              />
-            )}
-            {!hasVendor && (
-              <Alert color="blue" variant="light" radius="md" icon={<IconInfoCircle size={16} />}>
-                {t('paymentRequests.form.pickVendorFirst')}
-              </Alert>
-            )}
-          </Stack>
+          <PaymentRequestSourceFields
+            isAdvance={isAdvance}
+            editing={Boolean(editing)}
+            vendorId={vendorId}
+            initialVendor={initialVendor}
+            values={values}
+            selectedVendors={chosenVendors}
+            bills={bills}
+            hasVendor={hasVendor}
+            showErrors={showErrors}
+            loading={billsQuery.isLoading}
+            onChangeKind={changeKind}
+            onAdvanceVendorChange={(id, vendor) => {
+              setVendorId(id ?? '');
+              if (id && vendor) {
+                setVendorNames((current) => ({ ...current, [id]: vendor.name }));
+              }
+              patch({ amounts: {}, purchaseOrderId: '', advanceAmount: '' });
+            }}
+            onSettlementVendorsChange={(ids, vendors) => {
+              setVendorNames((current) => ({
+                ...current,
+                ...Object.fromEntries(vendors.map((vendor) => [vendor.id, vendor.name])),
+              }));
+              // A bill of a vendor that was taken off the list is no longer asked for.
+              patch({
+                vendorIds: ids,
+                amounts: Object.fromEntries(
+                  Object.entries(values.amounts).filter(([billId]) => {
+                    const owner = billsQuery.items.find((bill) => bill.id === billId)?.vendor.id;
+                    return owner === undefined || ids.includes(owner);
+                  })
+                ),
+              });
+            }}
+            onAmountsChange={(amounts) => patch({ amounts })}
+          />
         </WizardCard>
       )}
 
@@ -338,13 +307,15 @@ export const PaymentRequestFormBody = ({
         <WizardCard
           icon={<IconListDetails size={20} />}
           title={
-            isAdvance ? t('paymentRequests.form.orderTitle') : t('paymentRequests.form.billsTitle')
+            isAdvance ? t('paymentRequests.form.orderTitle') : t('paymentRequests.wizard.amount')
           }
           description={
             isAdvance
               ? t('paymentRequests.form.orderSubtitle')
-              : t('paymentRequests.form.billsSubtitle')
+              : t('paymentRequests.wizard.amountHint')
           }
+          hintTitle={documentHintTitle}
+          hint={documentHint}
           summary={summary}
           footer={bar}
         >
@@ -371,36 +342,22 @@ export const PaymentRequestFormBody = ({
           icon={<IconCalendar size={20} />}
           title={t('paymentRequests.wizard.data')}
           description={t('paymentRequests.wizard.dataHint')}
+          hintTitle={documentHintTitle}
+          hint={documentHint}
           summary={summary}
           footer={bar}
         >
-          <Grid gutter="md">
-            <Grid.Col span={12}>
-              <Textarea
-                radius="md"
-                label={t('common.memo')}
-                value={values.memo}
-                minRows={3}
-                autosize
-                maxLength={500}
-                onChange={(event) => patch({ memo: event.currentTarget.value })}
-              />
-            </Grid.Col>
-            {isAdvance && (
-              <Grid.Col span={12}>
-                <PaymentRequestProformaFiles
-                  attachments={editing?.attachments ?? []}
-                  files={proformaFiles}
-                  onChange={setProformaFiles}
-                />
-              </Grid.Col>
-            )}
-          </Grid>
-          {showErrors && hasPaymentRequestErrors(errors) && (
-            <Text size="xs" c="red" mt="sm" role="alert">
-              {t('paymentRequests.form.fixErrors')}
-            </Text>
-          )}
+          <PaymentRequestDataFields
+            vendors={payeeVendors}
+            total={total}
+            isAdvance={isAdvance}
+            attachments={editing?.attachments ?? []}
+            files={proformaFiles}
+            memo={values.memo}
+            showErrors={showErrors && hasPaymentRequestErrors(errors)}
+            onFilesChange={setProformaFiles}
+            onMemoChange={(memo) => patch({ memo })}
+          />
         </WizardCard>
       )}
     </FormFrame>

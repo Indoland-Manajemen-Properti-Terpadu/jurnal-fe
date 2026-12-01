@@ -70,11 +70,17 @@ const reportSend = (
 };
 
 export const useSendQuote = () => {
+  const queryClient = useQueryClient();
   const notify = useQuoteNotifier();
   const refresh = useRefreshQuotes();
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: SendDocInput }) => sendQuote(id, input),
-    onSuccess: (result, { input }) => reportSend(notify, result, input, false),
+    onSuccess: (result, { id, input }) => {
+      queryClient.setQueryData(quoteKeys.detail(id), result.quote);
+      if (!(input.emails.length > 0 && !result.emailSent)) {
+        reportSend(notify, result, input, false);
+      }
+    },
     onError: notify.failure,
     onSettled: refresh,
   });
