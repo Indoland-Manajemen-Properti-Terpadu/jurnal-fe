@@ -40,8 +40,9 @@ describe('RequestInfoSection, delivery location', () => {
     expect(screen.getByRole('textbox', { name: /Lokasi kirim/ })).toHaveValue('Gudang lt 10');
   });
 
-  it('says a warehouse is needed once the form is checked', () => {
+  it('shows the location as optional without an error', () => {
     renderSection(emptyRequestForm('2026-11-23'), true);
-    expect(screen.getByText('Pilih gudang tujuan barang')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /Lokasi kirim/ })).toBeInTheDocument();
+    expect(screen.queryByText('Pilih gudang tujuan barang')).not.toBeInTheDocument();
   });
 });

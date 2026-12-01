@@ -1,10 +1,10 @@
 import type { PurchaseRequest } from '@/module/purchases/domain/purchaseRequest';
 import {
   emptyRequestForm,
+  hasGoodsLine,
   hasRequestErrors,
   mainWarehouseId,
   MIN_QUANTITY,
-  needsDeliveryWarehouse,
   REQUEST_LIMITS,
   requestToForm,
   toRequestInput,
@@ -200,28 +200,29 @@ describe('requestToForm', () => {
 });
 
 describe('delivery warehouse ("Lokasi kirim")', () => {
-  it('is needed when any line is goods, and not when every line is a service', () => {
+  it('offers a location only when any line is goods', () => {
     const form = validForm();
-    expect(needsDeliveryWarehouse(form.items)).toBe(true);
+    expect(hasGoodsLine(form.items)).toBe(true);
     form.items[0].kind = 'SERVICE';
-    expect(needsDeliveryWarehouse(form.items)).toBe(false);
+    expect(hasGoodsLine(form.items)).toBe(false);
     form.items.push({ ...form.items[0], key: 'x', kind: 'GOODS' });
-    expect(needsDeliveryWarehouse(form.items)).toBe(true);
+    expect(hasGoodsLine(form.items)).toBe(true);
   });
 
-  it('is required once a line is goods', () => {
+  it('is optional for goods and omitted from the input when blank', () => {
     const form = validForm();
     form.deliveryWarehouseId = '';
     const errors = validateRequestForm(form);
-    expect(errors.deliveryWarehouse).toBe('required');
-    expect(hasRequestErrors(errors)).toBe(true);
+    expect(errors).not.toHaveProperty('deliveryWarehouse');
+    expect(hasRequestErrors(errors)).toBe(false);
+    expect(toRequestInput(form)).not.toHaveProperty('deliveryWarehouseId');
   });
 
-  it('is not asked for when every line is a service', () => {
+  it('omits the location for a request with only services', () => {
     const form = validForm();
     form.deliveryWarehouseId = '';
     form.items[0].kind = 'SERVICE';
-    expect(validateRequestForm(form).deliveryWarehouse).toBeUndefined();
+    expect(toRequestInput(form)).not.toHaveProperty('deliveryWarehouseId');
   });
 
   it('is sent for goods and left out for services', () => {

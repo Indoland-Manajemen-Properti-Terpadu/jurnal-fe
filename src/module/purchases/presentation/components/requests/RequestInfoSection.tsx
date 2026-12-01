@@ -3,7 +3,7 @@ import { IconClipboardText } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { NamedRef } from '@/module/purchases/domain/purchaseCommon';
 import {
-  needsDeliveryWarehouse,
+  hasGoodsLine,
   REQUEST_LIMITS,
   type RequestFormErrors,
   type RequestFormValues,
@@ -82,11 +82,11 @@ export const RequestInfoSection = ({
             error={error(errors.department, 'departmentError')}
           />
         </Grid.Col>
-        {needsDeliveryWarehouse(values.items) && (
+        {hasGoodsLine(values.items) && (
           <Grid.Col span={12}>
             <Select
-              withAsterisk
               searchable
+              clearable
               radius="md"
               label={t('requests.form.deliveryWarehouse')}
               description={t('requests.form.deliveryWarehouseHint')}
@@ -100,7 +100,6 @@ export const RequestInfoSection = ({
               }))}
               value={values.deliveryWarehouseId || null}
               onChange={(value) => onChange('deliveryWarehouseId', value ?? '')}
-              error={error(errors.deliveryWarehouse, 'deliveryWarehouseError')}
             />
           </Grid.Col>
         )}
