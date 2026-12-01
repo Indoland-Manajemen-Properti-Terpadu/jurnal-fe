@@ -40,6 +40,7 @@ import { pettyCash } from './pettyCash';
 import { userManagement } from './userManagement';
 import { authentication } from './authentication';
 import { costs } from './costs';
+import { budgeting } from './budgeting';
 
 export const en = {
   common,
@@ -81,6 +82,7 @@ export const en = {
   userManagement,
   authentication,
   costs,
+  budgeting,
 };
 
 export default en;
