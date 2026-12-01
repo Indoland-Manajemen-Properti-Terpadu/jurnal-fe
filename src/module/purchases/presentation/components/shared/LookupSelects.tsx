@@ -17,6 +17,10 @@ interface SupplierSelectProps extends PickerProps {
   selected?: PartyRef | null;
   /** Vendors that must not be offered, for example the ones that already have a quote. */
   excludeIds?: readonly string[];
+  /** A server-filtered vendor list, when the flow only allows a specific set of suppliers. */
+  options?: Pick<PartyRef, 'id' | 'name'>[];
+  optionsLoading?: boolean;
+  emptyOptionsMessage?: string;
 }
 
 /**
@@ -42,25 +46,46 @@ export const SupplierSelect = ({
   onChange,
   selected,
   excludeIds,
+  options: availableOptions,
+  optionsLoading = false,
+  emptyOptionsMessage,
   ...rest
 }: Readonly<SupplierSelectProps>) => {
   const { t } = useTranslation('purchases');
   const [search, setSearch] = useState('');
   const [debounced] = useDebouncedValue(search, 300);
-  const { data = [], isFetching } = useSupplierOptions(debounced.trim());
-  const options = offeredVendors(data, selected, value, excludeIds);
+  const { data = [], isFetching } = useSupplierOptions(
+    debounced.trim(),
+    availableOptions === undefined
+  );
+  const sourceOptions: PartyRef[] = availableOptions
+    ? availableOptions.map((vendor) => ({ ...vendor, paymentTermDays: null, npwp: null }))
+    : data;
+  const options = offeredVendors(sourceOptions, selected, value, excludeIds);
+  const filteredOptions =
+    availableOptions === undefined
+      ? options
+      : options.filter((vendor) =>
+          vendor.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())
+        );
 
   return (
     <Select
       searchable
       radius="md"
       placeholder={t('shared.supplierPlaceholder')}
-      nothingFoundMessage={isFetching ? t('shared.searching') : t('shared.noSupplier')}
-      data={options.map((vendor) => ({ value: vendor.id, label: vendor.name }))}
+      nothingFoundMessage={
+        optionsLoading || (availableOptions === undefined && isFetching)
+          ? t('shared.searching')
+          : (emptyOptionsMessage ?? t('shared.noSupplier'))
+      }
+      data={filteredOptions.map((vendor) => ({ value: vendor.id, label: vendor.name }))}
       value={value}
       searchValue={search}
       onSearchChange={setSearch}
-      onChange={(id) => onChange(id, options.find((vendor) => vendor.id === id) ?? null)}
+      onChange={(id) =>
+        onChange(id, filteredOptions.find((vendor) => vendor.id === id) ?? null)
+      }
       filter={({ options: items }) => items}
       {...rest}
     />
@@ -106,6 +131,10 @@ interface SupplierMultiSelectProps extends MultiPickerProps {
   value: string[];
   /** The vendors already chosen, so their names stay listed while the search changes. */
   selected: Pick<PartyRef, 'id' | 'name'>[];
+  /** A server-filtered vendor list, when the flow only allows a specific set of suppliers. */
+  options?: Pick<PartyRef, 'id' | 'name'>[];
+  optionsLoading?: boolean;
+  emptyOptionsMessage?: string;
   onChange: (ids: string[], vendors: Pick<PartyRef, 'id' | 'name'>[]) => void;
 }
 
@@ -113,16 +142,29 @@ interface SupplierMultiSelectProps extends MultiPickerProps {
 export const SupplierMultiSelect = ({
   value,
   selected,
+  options: availableOptions,
+  optionsLoading = false,
+  emptyOptionsMessage,
   onChange,
   ...rest
 }: Readonly<SupplierMultiSelectProps>) => {
   const { t } = useTranslation('purchases');
   const [search, setSearch] = useState('');
   const [debounced] = useDebouncedValue(search, 300);
-  const { data = [], isFetching } = useSupplierOptions(debounced.trim());
+  const { data = [], isFetching } = useSupplierOptions(
+    debounced.trim(),
+    availableOptions === undefined
+  );
+  const sourceOptions = availableOptions ?? data;
+  const filteredOptions =
+    availableOptions === undefined
+      ? sourceOptions
+      : sourceOptions.filter((vendor) =>
+          vendor.name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())
+        );
   const options = [
     ...selected,
-    ...data.filter((vendor) => !selected.some((s) => s.id === vendor.id)),
+    ...filteredOptions.filter((vendor) => !selected.some((s) => s.id === vendor.id)),
   ];
 
   return (
@@ -131,7 +173,11 @@ export const SupplierMultiSelect = ({
       clearable
       radius="md"
       placeholder={value.length === 0 ? t('shared.supplierPlaceholder') : undefined}
-      nothingFoundMessage={isFetching ? t('shared.searching') : t('shared.noSupplier')}
+      nothingFoundMessage={
+        optionsLoading || (availableOptions === undefined && isFetching)
+          ? t('shared.searching')
+          : (emptyOptionsMessage ?? t('shared.noSupplier'))
+      }
       data={options.map((vendor) => ({ value: vendor.id, label: vendor.name }))}
       value={value}
       searchValue={search}

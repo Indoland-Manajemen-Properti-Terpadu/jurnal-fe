@@ -23,7 +23,7 @@ import { canRequestAdvancePayment } from '@/module/purchases/domain/orderAdvance
 import { sumMinor, toMinor } from '@/lib/money/money';
 import { detailPath } from '@/module/purchases/presentation/components/hub/documentPaths';
 import { PaymentRequestAmountFields } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestAmountFields';
-import { PaymentRequestDataFields } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestDataFields';
+import { PaymentRequestSupportingDetails } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestSupportingDetails';
 import { PaymentRequestSummary } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestSummary';
 import { PaymentRequestSourceFields } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestSourceFields';
 import { paymentRequestSteps } from '@/module/purchases/presentation/components/paymentRequests/paymentRequestSteps';
@@ -41,6 +41,7 @@ import {
 import {
   useOpenBillsOfVendors,
   useOrders,
+  usePaymentRequestVendorOptions,
 } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
 import { routes } from '@/router/routes';
 
@@ -80,6 +81,10 @@ export const PaymentRequestFormBody = ({
   const [step, setStep] = useState(0);
   const [proformaFiles, setProformaFiles] = useState<File[]>([]);
   const isAdvance = values.kind === 'DP';
+  const regularVendorOptionsQuery = usePaymentRequestVendorOptions('REGULAR', !isAdvance);
+  const advanceVendorOptionsQuery = usePaymentRequestVendorOptions('ADVANCE', isAdvance);
+  const vendorOptionsQuery = isAdvance ? advanceVendorOptionsQuery : regularVendorOptionsQuery;
+  const vendorOptions = vendorOptionsQuery.data ?? [];
 
   const create = useCreatePaymentRequest();
   const createWithAttachments = useCreatePaymentRequestWithAttachments();
@@ -274,6 +279,9 @@ export const PaymentRequestFormBody = ({
             hasVendor={hasVendor}
             showErrors={showErrors}
             loading={billsQuery.isLoading}
+            vendorOptions={vendorOptions}
+            vendorOptionsLoading={vendorOptionsQuery.isLoading}
+            vendorOptionsFailed={vendorOptionsQuery.isError}
             onChangeKind={changeKind}
             onAdvanceVendorChange={(id, vendor) => {
               setVendorId(id ?? '');
@@ -347,14 +355,14 @@ export const PaymentRequestFormBody = ({
           summary={summary}
           footer={bar}
         >
-          <PaymentRequestDataFields
+          <PaymentRequestSupportingDetails
             vendors={payeeVendors}
-            total={total}
             isAdvance={isAdvance}
             attachments={editing?.attachments ?? []}
             files={proformaFiles}
             memo={values.memo}
             showErrors={showErrors && hasPaymentRequestErrors(errors)}
+            hasErrors={hasPaymentRequestErrors(errors)}
             onFilesChange={setProformaFiles}
             onMemoChange={(memo) => patch({ memo })}
           />
