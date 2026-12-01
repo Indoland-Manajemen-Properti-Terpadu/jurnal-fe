@@ -31,7 +31,7 @@ import { FormFrame } from '@/module/purchases/presentation/components/shared/For
 import { WizardActionBar } from '@/module/purchases/presentation/components/shared/wizard/WizardActionBar';
 import { WizardCard } from '@/module/purchases/presentation/components/shared/wizard/WizardCard';
 import { WizardStepper } from '@/module/purchases/presentation/components/shared/wizard/WizardStepper';
-import { formatAmount, todayIso } from '@/module/purchases/presentation/components/shared/format';
+import { todayIso } from '@/module/purchases/presentation/components/shared/format';
 import {
   useCreatePaymentRequest,
   useCreatePaymentRequestWithAttachments,
@@ -138,11 +138,7 @@ export const PaymentRequestFormBody = ({
   const submit = async () => {
     if (hasPaymentRequestErrors(errors) || !hasVendor) {
       setShowErrors(true);
-      setStep(
-        !hasVendor || errors.noBills || Object.keys(errors.vendors).length > 0
-          ? 0
-          : 1
-      );
+      setStep(!hasVendor || errors.noBills || Object.keys(errors.vendors).length > 0 ? 0 : 1);
       return;
     }
     try {

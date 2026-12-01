@@ -57,7 +57,11 @@ export function OrderSendPreview({ order }: Readonly<{ order: SaleOrder }>) {
         role="region"
         aria-label={t('send.previewTitle', { number: order.transactionNumber })}
       >
-        <Box bg="white" h="100%" style={{ overflow: 'auto', boxShadow: '0 0 2px #ced4da' }}>
+        <Box
+          bg="var(--jurnal-color-surface)"
+          h="100%"
+          style={{ overflow: 'auto', boxShadow: '0 0 2px var(--jurnal-color-border-muted)' }}
+        >
           <Group justify="space-between" align="flex-start" bg="primary.9" p="md" wrap="nowrap">
             <div style={{ minWidth: 0 }}>
               <Text size="sm" fw={700} c="white">

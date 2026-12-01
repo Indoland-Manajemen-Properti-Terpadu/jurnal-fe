@@ -9,6 +9,19 @@ vi.mock('@/components/AppShellLayout', () => ({
   AppShellLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
+vi.mock('@/module/user-management', () => ({
+  useMyGrants: () => ({ isReady: true, can: () => true }),
+}));
+
+vi.mock('@/module/costs/presentation/hooks/useCostQueries', () => ({
+  useExpenses: () => ({
+    data: { items: [], totalPages: 1, totalResults: 0 },
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+}));
+
 const renderPage = () =>
   render(
     <MemoryRouter>
