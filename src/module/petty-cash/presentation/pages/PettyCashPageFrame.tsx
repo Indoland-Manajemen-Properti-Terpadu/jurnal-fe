@@ -8,9 +8,7 @@ export function PettyCashPageFrame({ children }: Readonly<{ children: ReactNode 
   return (
     <AppShellLayout withFooter>
       <Box className={classes.page} p={{ base: 'md', sm: 'xl' }}>
-        <Stack className={classes.workspace} gap="lg">
-          {children}
-        </Stack>
+        <Stack gap="lg">{children}</Stack>
       </Box>
     </AppShellLayout>
   );

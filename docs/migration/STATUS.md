@@ -124,3 +124,6 @@ This follow-up removes the invoice-total comparison for receipt bills, sends the
 ### Ringkasan Pembelian visual alignment (2026-12-01)
 
 The purchasing overview layout was aligned with the product reference, including the dashboard margins and grid, Perlu tindakan card, full-width tabs, 10-item pagination, row spacing, and retention row action. The change was merged to `develop-frontend` in PR #340 and is being promoted to `staging` in PR #341. The `purchases` module migration statuses remain unchanged. Staging smoke is skipped under the owner's pre-launch authorization; verify production deployment logs before reporting the running app as updated.
+### Petty Cash fund overview null handling (2026-12-01)
+
+The fund overview now tolerates missing amount values and available-cash ratio from the service, displays an unavailable marker, and omits the ratio indicator when unavailable. A regression test covers the null response. The fix was merged to `develop-frontend` in PR #339; promotion to staging and production is pending. Staging smoke is skipped under the owner's pre-launch authorization; confirm deployment from the SSH and release workflow logs.

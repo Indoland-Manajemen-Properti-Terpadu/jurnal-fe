@@ -3,11 +3,6 @@
   min-height: 100%;
 }
 
-.workspace {
-  max-width: rem(1440px);
-  margin-inline: auto;
-}
-
 .tabsList {
   gap: rem(4px);
   border-bottom: 1px solid var(--mantine-color-gray-2);
