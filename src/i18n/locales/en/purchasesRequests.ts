@@ -33,7 +33,7 @@ export const purchasesRequests = {
     },
     memoPlaceholder: 'Example: Please prioritise, stock is almost out',
     memoError: { tooLong: 'Notes can be at most {max} characters' },
-    iomTitle: 'IOM (optional)',
+    iomTitle: 'IOM',
     iomSubtitle:
       'The Internal Office Memo approved by your superior. Attach it if there is one; the request can still be submitted without it.',
     iomNumber: 'IOM Number',
@@ -66,7 +66,7 @@ export const purchasesRequests = {
     descriptionPlaceholder: 'Write the name of the goods or service',
     pickGoods: 'Select goods',
     pickService: 'Select a service',
-    descriptionOptional: 'Extra details (optional)',
+    descriptionOptional: 'Extra details',
     itemError: {
       required: 'Pick a product or enter a description',
       tooLong: 'Description can be at most 500 characters',
@@ -88,10 +88,9 @@ export const purchasesRequests = {
       'Only requests that are a draft or sent back can be edited. Open the detail to see where it stands.',
     deliveryWarehouse: 'Delivery location',
     deliveryWarehouseHint:
-      'The warehouse the goods go to. It carries over to the order and can still change before the order is sent to the vendor.',
+      'If left blank, the main warehouse will be used. This location carries over to the order and can still change before the order is sent to the vendor.',
     deliveryWarehousePlaceholder: 'Choose the destination warehouse',
     noWarehouse: 'No active warehouse',
-    deliveryWarehouseError: { required: 'Choose the warehouse for the goods' },
   },
   submitDialog: {
     title: 'Submit the request?',

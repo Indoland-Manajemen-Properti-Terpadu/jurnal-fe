@@ -4,7 +4,7 @@ import { Anchor, Progress, Stack, Table, Text } from '@mantine/core';
 import { IconClipboardText, IconListDetails, IconSend, IconWallet } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
-import type { OrderItem, PurchaseOrder } from '@/module/purchases/domain/purchaseDocuments';
+import type { PurchaseOrder } from '@/module/purchases/domain/purchaseDocuments';
 import { InfoGrid } from '@/module/purchases/presentation/components/shared/InfoGrid';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
@@ -34,23 +34,6 @@ const Progress2 = ({
   </div>
 );
 
-/** What a line bills: the whole amount, an advance, a term, a period or the retention. */
-const useScheduleLabel = () => {
-  const { t, currentLanguage } = useTranslation('purchases');
-  return (item: OrderItem): string => {
-    const { kind, seq, of, periodFrom, periodTo } = item.schedule;
-    if (kind === 'PERIOD') {
-      return t('orders.schedule.PERIOD', {
-        seq,
-        of,
-        from: formatDay(periodFrom, currentLanguage),
-        to: formatDay(periodTo, currentLanguage),
-      });
-    }
-    return t(`orders.schedule.${kind}`, { seq, of });
-  };
-};
-
 /** Header facts, the way the order is sent, the advance and the item lines of a PO / SPK. */
 export const OrderSummaryCard = ({
   order,
@@ -66,9 +49,7 @@ export const OrderSummaryCard = ({
   onCancelAdvance?: (requestId: string, reason: string) => Promise<unknown>;
 }>) => {
   const { t, currentLanguage } = useTranslation('purchases');
-  const scheduleLabel = useScheduleLabel();
   const label = order.documentLabel;
-  const showSchedule = order.items.some((item) => item.schedule.kind !== 'FULL');
 
   return (
     <Stack gap="lg">
@@ -193,7 +174,6 @@ export const OrderSummaryCard = ({
                 {[
                   'item',
                   ...(order.isService ? ['status'] : []),
-                  ...(showSchedule ? ['schedule'] : []),
                   'received',
                   'billed',
                   'unitPrice',
@@ -215,13 +195,8 @@ export const OrderSummaryCard = ({
                 <Table.Tr key={item.id}>
                   <Table.Td>
                     <Text size="sm" fw={700}>
-                      {item.product?.name ?? item.description}
+                      {item.description || item.product?.name || '-'}
                     </Text>
-                    {item.product && item.description && (
-                      <Text size="xs" c="dimmed">
-                        {item.description}
-                      </Text>
-                    )}
                     {item.specification && (
                       <Text size="xs" c="dimmed">
                         {item.specification}
@@ -235,11 +210,6 @@ export const OrderSummaryCard = ({
                   {order.isService && (
                     <Table.Td>
                       {item.status && <StatusBadge status={item.status} label={item.statusLabel} />}
-                    </Table.Td>
-                  )}
-                  {showSchedule && (
-                    <Table.Td style={{ whiteSpace: 'nowrap' }}>
-                      <Text size="sm">{scheduleLabel(item)}</Text>
                     </Table.Td>
                   )}
                   <Table.Td>

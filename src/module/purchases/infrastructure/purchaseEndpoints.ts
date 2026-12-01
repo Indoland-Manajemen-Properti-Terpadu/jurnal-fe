@@ -57,6 +57,7 @@ export const PURCHASE_API = {
   paymentRequest: (id: string) => `${PAYREQ}/${id}`,
   paymentRequestAction: (id: string, action: string) => `${PAYREQ}/${id}/${action}`,
   paymentRequestAttachments: (id: string) => `${PAYREQ}/${id}/attachments`,
+  paymentRequestVendorOptions: `${PAYREQ}/vendor-options`,
 
   payments: PAY,
   paymentsByVendor: `${PAY}/by-vendor`,

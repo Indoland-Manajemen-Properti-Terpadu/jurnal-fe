@@ -75,7 +75,7 @@ export default function PaymentDetailPage() {
         <Grid.Col span={{ base: 12, lg: 4 }}>
           <Stack gap="lg">
             <PaymentAmountsCard doc={doc} />
-            <DocumentJourney steps={journey.steps} />
+            <DocumentJourney steps={journey.steps} flowDriven={journey.flowDriven} />
             <AttachmentsCard
               target="payment"
               documentId={doc.id}

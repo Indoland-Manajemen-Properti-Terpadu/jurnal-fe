@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Grid, Group, Stack, Text } from '@mantine/core';
 import {
   IconClipboardText,
@@ -15,8 +15,8 @@ import { canCreateRequest, requestRights } from '@/module/purchases/domain/reque
 import {
   emptyRequestForm,
   hasRequestErrors,
+  hasGoodsLine,
   mainWarehouseId,
-  needsDeliveryWarehouse,
   requestToForm,
   toRequestInput,
   validateRequestForm,
@@ -82,14 +82,17 @@ const RequestFormBody = ({ existing }: Readonly<FormBodyProps>) => {
     warehouseOptions.unshift({ ...existing.deliveryWarehouse, isDefault: false });
   }
 
-  // The goods go to the main warehouse unless the person picks another one.
+  // Preselect the main warehouse once for new requests. A cleared selection stays optional.
   const mainWarehouse = mainWarehouseId(warehouses.data ?? []);
-  const wantsWarehouse = needsDeliveryWarehouse(values.items);
+  const hasGoods = hasGoodsLine(values.items);
+  const appliedDefaultWarehouse = useRef(Boolean(existing));
   useEffect(() => {
-    if (wantsWarehouse && !values.deliveryWarehouseId && mainWarehouse) {
-      setValues((current) => ({ ...current, deliveryWarehouseId: mainWarehouse }));
-    }
-  }, [wantsWarehouse, values.deliveryWarehouseId, mainWarehouse]);
+    if (appliedDefaultWarehouse.current || !hasGoods || !mainWarehouse) return;
+    appliedDefaultWarehouse.current = true;
+    setValues((current) =>
+      current.deliveryWarehouseId ? current : { ...current, deliveryWarehouseId: mainWarehouse }
+    );
+  }, [hasGoods, mainWarehouse]);
 
   const errors = validateRequestForm(values);
   const set = <K extends keyof RequestFormValues>(key: K, value: RequestFormValues[K]) =>
@@ -246,7 +249,7 @@ const RequestFormBody = ({ existing }: Readonly<FormBodyProps>) => {
         values={values}
         departmentName={departmentOptions.find((d) => d.id === values.departmentId)?.name ?? ''}
         warehouseName={
-          wantsWarehouse
+          hasGoods
             ? (warehouseOptions.find((w) => w.id === values.deliveryWarehouseId)?.name ?? '')
             : ''
         }
