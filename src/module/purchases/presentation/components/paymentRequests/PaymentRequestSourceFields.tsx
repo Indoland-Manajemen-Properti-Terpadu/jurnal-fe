@@ -21,6 +21,9 @@ interface PaymentRequestSourceFieldsProps {
   initialVendor: PartyRef | null;
   values: PaymentRequestFormValues;
   selectedVendors: Pick<PartyRef, 'id' | 'name'>[];
+  vendorOptions: Pick<PartyRef, 'id' | 'name'>[];
+  vendorOptionsLoading: boolean;
+  vendorOptionsFailed: boolean;
   bills: RequestableBill[];
   hasVendor: boolean;
   showErrors: boolean;
@@ -38,6 +41,9 @@ export const PaymentRequestSourceFields = ({
   initialVendor,
   values,
   selectedVendors,
+  vendorOptions,
+  vendorOptionsLoading,
+  vendorOptionsFailed,
   bills,
   hasVendor,
   showErrors,
@@ -76,6 +82,9 @@ export const PaymentRequestSourceFields = ({
           value={vendorId || null}
           selected={initialVendor}
           disabled={editing}
+          options={vendorOptions}
+          optionsLoading={vendorOptionsLoading}
+          emptyOptionsMessage={t('paymentRequests.form.noEligibleVendors')}
           description={
             editing
               ? t('paymentRequests.form.vendorLocked')
@@ -91,6 +100,9 @@ export const PaymentRequestSourceFields = ({
           description={t('paymentRequests.wizard.vendorsHint')}
           value={values.vendorIds}
           selected={selectedVendors}
+          options={vendorOptions}
+          optionsLoading={vendorOptionsLoading}
+          emptyOptionsMessage={t('paymentRequests.form.noEligibleVendors')}
           error={showErrors && !hasVendor ? t('paymentRequests.form.vendorRequired') : undefined}
           onChange={onSettlementVendorsChange}
         />
@@ -99,6 +111,7 @@ export const PaymentRequestSourceFields = ({
         <RequestableBillsSelector
           bills={bills}
           values={values}
+          vendors={selectedVendors}
           showErrors={showErrors}
           hasSelectedVendor={hasVendor}
           loading={loading}
@@ -108,6 +121,11 @@ export const PaymentRequestSourceFields = ({
       {!hasVendor && (
         <Alert color="blue" variant="light" radius="md" icon={<IconInfoCircle size={16} />}>
           {t('paymentRequests.form.pickVendorFirst')}
+        </Alert>
+      )}
+      {vendorOptionsFailed && (
+        <Alert color="red" variant="light" radius="md" icon={<IconInfoCircle size={16} />}>
+          {t('paymentRequests.form.vendorOptionsFailed')}
         </Alert>
       )}
     </Stack>

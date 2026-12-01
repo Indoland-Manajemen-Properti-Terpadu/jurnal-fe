@@ -7,9 +7,9 @@
 .item {
   position: relative;
   display: grid;
-  grid-template-columns: 30px 1fr;
+  grid-template-columns: 36px 1fr;
   column-gap: var(--mantine-spacing-md);
-  padding-bottom: var(--mantine-spacing-lg);
+  padding-bottom: var(--mantine-spacing-xl);
 }
 
 .item:last-child {
@@ -20,8 +20,8 @@
 .item:not(:last-child)::before {
   content: '';
   position: absolute;
-  left: 14px;
-  top: 32px;
+  left: 17px;
+  top: 38px;
   bottom: 2px;
   width: 2px;
   background: var(--mantine-color-gray-3);
@@ -37,51 +37,142 @@
 
 .body {
   min-width: 0;
-  padding-top: 3px;
+  padding-top: 4px;
 }
 
 .head {
   display: flex;
   gap: var(--mantine-spacing-xs);
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
+}
+
+.stageTitle {
+  min-width: 0;
+}
+
+.stageCount {
+  margin-top: 2px;
+}
+
+.stageMeta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xs);
+}
+
+.stageState {
+  flex-shrink: 0;
+  padding: 2px var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-gray-1);
+  color: var(--mantine-color-gray-7);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+.stageState[data-state='done'],
+.stageState[data-state='approved'] {
+  background: var(--mantine-color-green-0);
+  color: var(--mantine-color-green-7);
+}
+
+.stageState[data-state='issued'] {
+  background: var(--mantine-color-green-0);
+  color: var(--mantine-color-green-7);
 }
 
 .docs {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-top: 4px;
-  margin-left: -8px;
+  margin-top: 6px;
 }
 
 /* A document is one quiet row: number left, status right; the one on screen is tinted. */
 .doc {
   display: flex;
-  gap: var(--mantine-spacing-sm);
-  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  align-items: flex-start;
   justify-content: space-between;
   min-width: 0;
-  padding: 4px 8px;
+  padding: 4px 0;
   border-radius: var(--mantine-radius-sm);
 }
 
-.doc[data-current] {
-  background: var(--mantine-color-primary-0);
-  box-shadow: inset 2px 0 0 var(--mantine-color-primary-6);
+.docMain {
+  min-width: 0;
 }
 
-.status {
-  display: inline-flex;
-  flex-shrink: 0;
-  gap: 6px;
+.docIdentity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xs);
   align-items: center;
 }
 
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+.doc a {
+  font-weight: 700;
+}
+
+.current {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 4px;
+  align-items: center;
+  margin-top: 2px;
+  color: var(--mantine-color-primary-7);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+.payment {
+  display: grid;
+  gap: var(--mantine-spacing-sm);
+  margin-top: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-md);
+  border: 1px solid var(--mantine-color-gray-2);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-gray-0);
+}
+
+.paymentGroup + .paymentGroup {
+  padding-top: var(--mantine-spacing-sm);
+  border-top: 1px solid var(--mantine-color-gray-2);
+}
+
+.flowGroups {
+  display: grid;
+  gap: 0;
+  margin-top: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-sm);
+  border: 1px solid var(--mantine-color-gray-2);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-gray-0);
+}
+
+.item[data-current] .flowGroups {
+  border-color: var(--mantine-color-primary-2);
+  background: var(--mantine-color-primary-0);
+}
+
+.flowNote {
+  margin-top: var(--mantine-spacing-xs);
+}
+
+.flowGroup + .flowGroup {
+  padding-top: var(--mantine-spacing-sm);
+  border-top: 1px solid var(--mantine-color-gray-2);
+}
+
+.flowGroupLabel {
+  margin-bottom: var(--mantine-spacing-xs);
+}
+
+.flowEmpty {
+  padding: var(--mantine-spacing-sm) 0;
 }
 
 .fold {

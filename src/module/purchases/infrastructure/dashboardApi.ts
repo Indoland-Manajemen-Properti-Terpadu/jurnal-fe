@@ -4,7 +4,9 @@ import type {
   DashboardSummary,
 } from '@/module/purchases/domain/dashboard';
 import type {
+  ChainDocumentCollection,
   ChainDocument,
+  ChainFlowStage,
   ChainType,
   DocumentChain,
 } from '@/module/purchases/domain/documentChain';
@@ -85,23 +87,42 @@ interface ChainDocumentDto {
   status?: string | null;
   statusLabel?: string | null;
   kind?: string | null;
-  procurement?: { routeLabel?: string | null; statusLabel?: string | null } | null;
+  procurement?: {
+    route?: string | null;
+    routeLabel?: string | null;
+    status?: string | null;
+    statusLabel?: string | null;
+  } | null;
   reorderSource?: { id: string; transactionNumber?: string | null } | null;
   reorderApproval?: { statusLabel?: string | null; stage?: number | null } | null;
 }
 
-type ChainDto = Partial<Record<keyof DocumentChain, ChainDocumentDto[]>>;
+type ChainCollectionDto = Partial<Record<ChainDocumentCollection, ChainDocumentDto[] | null>>;
 
-const toChainDocs = (docs: ChainDocumentDto[] | undefined): ChainDocument[] =>
+interface ChainFlowStageDto extends ChainCollectionDto {
+  type: string;
+  label?: string | null;
+  purchaseOrderId?: string | null;
+  note?: string | null;
+  completed?: boolean | null;
+  status?: string | null;
+  statusLabel?: string | null;
+}
+
+type ChainDto = ChainCollectionDto & { flow?: ChainFlowStageDto[] | null };
+
+const toChainDocs = (docs: ChainDocumentDto[] | null | undefined): ChainDocument[] =>
   (docs ?? []).map((doc) => ({
     id: doc.id,
     number: doc.transactionNumber ?? '',
     status: doc.status ?? '',
     statusLabel: doc.statusLabel ?? undefined,
     kind: doc.kind ?? undefined,
-    procurement: doc.procurement?.routeLabel
+    procurement: doc.procurement
       ? {
-          routeLabel: doc.procurement.routeLabel,
+          route: doc.procurement.route ?? undefined,
+          routeLabel: doc.procurement.routeLabel ?? '',
+          status: doc.procurement.status ?? undefined,
           statusLabel: doc.procurement.statusLabel ?? '',
         }
       : undefined,
@@ -116,6 +137,26 @@ const toChainDocs = (docs: ChainDocumentDto[] | undefined): ChainDocument[] =>
       : undefined,
   }));
 
+const toChainFlow = (
+  stages: ChainFlowStageDto[] | null | undefined
+): ChainFlowStage[] | undefined =>
+  stages?.map((stage) => ({
+    type: stage.type,
+    label: stage.label ?? '',
+    purchaseOrderId: stage.purchaseOrderId ?? undefined,
+    note: stage.note ?? undefined,
+    completed: stage.completed ?? undefined,
+    status: stage.status ?? undefined,
+    statusLabel: stage.statusLabel ?? undefined,
+    purchaseRequests: toChainDocs(stage.purchaseRequests ?? undefined),
+    purchaseOrders: toChainDocs(stage.purchaseOrders ?? undefined),
+    goodsReceipts: toChainDocs(stage.goodsReceipts ?? undefined),
+    purchaseBills: toChainDocs(stage.purchaseBills ?? undefined),
+    paymentRequests: toChainDocs(stage.paymentRequests ?? undefined),
+    purchasePayments: toChainDocs(stage.purchasePayments ?? undefined),
+    purchaseReturns: toChainDocs(stage.purchaseReturns ?? undefined),
+  }));
+
 /** Every document linked to one document: the request it came from down to payments and returns. */
 export const getDocumentChain = async (type: ChainType, id: string): Promise<DocumentChain> => {
   const { data } = await http.get<ApiEnvelope<ChainDto>>(`${DASHBOARD}/chain`, { type, id });
@@ -127,5 +168,6 @@ export const getDocumentChain = async (type: ChainType, id: string): Promise<Doc
     paymentRequests: toChainDocs(data.paymentRequests),
     purchasePayments: toChainDocs(data.purchasePayments),
     purchaseReturns: toChainDocs(data.purchaseReturns),
+    flow: toChainFlow(data.flow),
   };
 };

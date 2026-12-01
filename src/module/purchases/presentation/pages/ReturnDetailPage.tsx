@@ -77,7 +77,7 @@ export default function ReturnDetailPage() {
               <ReturnValueRows figures={data} ns="returns.detail" />
             </SectionCard>
             {data.status === 'POSTED' && <ReturnSettlementCard doc={data} />}
-            <DocumentJourney steps={journey.steps} />
+            <DocumentJourney steps={journey.steps} flowDriven={journey.flowDriven} />
             <AttachmentsCard
               target="return"
               documentId={data.id}

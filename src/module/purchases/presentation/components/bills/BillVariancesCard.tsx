@@ -16,7 +16,7 @@ export const BillVariancesCard = ({ bill, findings }: Readonly<BillVariancesCard
   if (findings.length === 0) return null;
   const itemName = (id: string | null) => {
     const item = bill.items.find((candidate) => candidate.purchaseOrderItemId === id);
-    return item?.product?.name || item?.description || '-';
+    return item?.description || item?.product?.name || '-';
   };
 
   return (
