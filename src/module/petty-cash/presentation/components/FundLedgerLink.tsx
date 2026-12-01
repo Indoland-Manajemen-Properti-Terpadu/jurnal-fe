@@ -15,7 +15,10 @@ export function FundLedgerLink({ fund }: Readonly<{ fund: PettyCashFund }>) {
   const { t } = useTranslation('pettyCash');
   const { accountDetail } = useDetailAccount(fund.account.id);
   const book = unwrapAccountDetail(accountDetail)?.amount;
-  const differs = typeof book === 'number' && book !== fund.balance.cashBalance;
+  const differs =
+    typeof book === 'number' &&
+    typeof fund.balance.cashBalance === 'number' &&
+    book !== fund.balance.cashBalance;
 
   return (
     <Group gap="md" wrap="wrap">
