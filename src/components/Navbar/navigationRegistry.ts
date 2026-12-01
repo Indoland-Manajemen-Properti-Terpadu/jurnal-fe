@@ -285,6 +285,8 @@ type TitleEntry = SectionTitle & { prefix: string };
  * Matching is by longest prefix, so a detail page wins over the list it belongs to.
  */
 const extraTitles: TitleEntry[] = [
+  { prefix: '/finance/cost/new', titleKey: 'expenseNew', groupKey: 'groupAccounting' },
+  { prefix: '/finance/cost', titleKey: 'expenseDetail', groupKey: 'groupAccounting' },
   { prefix: '/inventory/stock-movements/card', titleKey: 'stockCard', groupKey: 'groupOperations' },
   {
     prefix: '/inventory/stock-movements/transfers',

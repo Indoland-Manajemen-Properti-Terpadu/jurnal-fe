@@ -1,17 +1,13 @@
 import { Fragment } from 'react';
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { Button, Checkbox, Group, NumberInput, Table, Text } from '@mantine/core';
+import { Button, Group, NumberInput, Table, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
 import type {
   PaymentRequestErrors,
   PaymentRequestFormValues,
   RequestableBill,
 } from '@/module/purchases/domain/paymentRequest';
-import {
-  formatAmount,
-  formatDay,
-  todayIso,
-} from '@/module/purchases/presentation/components/shared/format';
+import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
 
 interface RequestableBillsEditorProps {
   bills: RequestableBill[];
@@ -23,7 +19,7 @@ interface RequestableBillsEditorProps {
   onChange: (amounts: Record<string, number>) => void;
 }
 
-/** The vendor's open bills; a chosen bill takes the amount asked on it, never above what is still free. */
+/** Allocate an amount to each chosen bill without changing the bill selection from step one. */
 export const RequestableBillsEditor = ({
   bills,
   vendors,
@@ -33,13 +29,8 @@ export const RequestableBillsEditor = ({
   onChange,
 }: Readonly<RequestableBillsEditorProps>) => {
   const { t, currentLanguage } = useTranslation('purchases');
-  const today = todayIso();
-  const chosen = Object.keys(values.amounts).length;
-
   const grouped = vendors.length > 1;
   const billRow = (bill: RequestableBill) => {
-    const picked = bill.id in values.amounts;
-    const overdue = bill.dueDate !== null && bill.dueDate < today;
     const problem = showErrors ? errors.bills[bill.id] : undefined;
     let error: string | undefined;
     if (problem === 'amountTooHigh') {
@@ -52,54 +43,34 @@ export const RequestableBillsEditor = ({
     return (
       <Table.Tr key={bill.id} style={{ verticalAlign: 'top' }}>
         <Table.Td>
-          <Checkbox
-            mt={6}
-            checked={picked}
-            aria-label={t('paymentRequests.form.selectBill', { number: bill.number })}
-            onChange={(event) => {
-              const next = { ...values.amounts };
-              if (event.currentTarget.checked) {
-                next[bill.id] = bill.requestable;
-              } else {
-                delete next[bill.id];
-              }
-              onChange(next);
-            }}
-          />
-        </Table.Td>
-        <Table.Td>
           <Text size="sm" fw={500} pt={7} style={{ whiteSpace: 'nowrap' }}>
             {bill.number}
           </Text>
-          {bill.vendorInvoiceNumber && (
+          {(bill.vendorInvoiceNumber || bill.dueDate) && (
             <Text size="xs" c="dimmed">
-              {bill.vendorInvoiceNumber}
+              {[
+                bill.vendorInvoiceNumber,
+                bill.dueDate
+                  ? t('paymentRequests.form.dueDateInline', {
+                      date: formatDay(bill.dueDate, currentLanguage),
+                    })
+                  : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </Text>
           )}
         </Table.Td>
         <Table.Td>
-          <Group gap={6} pt={7} wrap="nowrap">
-            <Text size="sm" style={{ whiteSpace: 'nowrap' }}>
-              {formatDay(bill.dueDate, currentLanguage)}
-            </Text>
-            {overdue && (
-              <Text span size="xs" c="red.7" fw={600}>
-                {t('paymentRequests.form.overdue')}
-              </Text>
-            )}
-          </Group>
-        </Table.Td>
-        <Table.Td ta="right">
           <Text size="sm" pt={7} style={{ whiteSpace: 'nowrap' }}>
-            {formatAmount(bill.requestable)}
+            {formatAmount(bill.remainingAmount)}
           </Text>
         </Table.Td>
-        <Table.Td w={190}>
+        <Table.Td ta="right">
           <NumberInput
             radius="md"
             aria-label={t('paymentRequests.form.amountAria', { number: bill.number })}
-            value={picked ? values.amounts[bill.id] : ''}
-            disabled={!picked}
+            value={values.amounts[bill.id]}
             min={0}
             hideControls
             allowNegative={false}
@@ -116,11 +87,22 @@ export const RequestableBillsEditor = ({
             }
           />
         </Table.Td>
+        <Table.Td ta="right">
+          <Text size="sm" pt={7} style={{ whiteSpace: 'nowrap' }}>
+            {Math.max(0, bill.remainingAmount - (values.amounts[bill.id] || 0)) === 0 ? (
+              <Text span size="sm" fw={600} c="green.7">
+                {t('paymentRequests.form.fullyPaid')}
+              </Text>
+            ) : (
+              formatAmount(Math.max(0, bill.remainingAmount - (values.amounts[bill.id] || 0)))
+            )}
+          </Text>
+        </Table.Td>
       </Table.Tr>
     );
   };
 
-  /** One vendor: a header with what is asked from it, then its bills (or a note when it has none). */
+  /** One vendor: a header with what is asked from it, then its selected bills. */
   const vendorGroup = (vendor: { id: string; name: string }) => {
     const own = bills.filter((bill) => bill.vendorId === vendor.id);
     const asked = own
@@ -130,7 +112,7 @@ export const RequestableBillsEditor = ({
     return (
       <Fragment key={vendor.id}>
         <Table.Tr bg="var(--jurnal-color-surface-muted)">
-          <Table.Td colSpan={5}>
+          <Table.Td colSpan={4}>
             <Group justify="space-between" wrap="nowrap">
               <div>
                 <Text size="sm" fw={700}>
@@ -153,54 +135,44 @@ export const RequestableBillsEditor = ({
             </Group>
           </Table.Td>
         </Table.Tr>
-        {own.length === 0 ? (
-          <Table.Tr>
-            <Table.Td colSpan={5}>
-              <Text size="sm" c="dimmed">
-                {t('paymentRequests.form.vendorNoBills')}
-              </Text>
-            </Table.Td>
-          </Table.Tr>
-        ) : (
-          own.map(billRow)
-        )}
+        {own.map(billRow)}
       </Fragment>
     );
   };
 
   return (
     <>
-      <Group justify="flex-end" gap="xs" mb="xs">
-        <Button
-          variant="subtle"
-          size="xs"
-          onClick={() =>
-            onChange(Object.fromEntries(bills.map((bill) => [bill.id, bill.requestable])))
-          }
-        >
-          {t('paymentRequests.form.requestAll')}
-        </Button>
-        <Button
-          variant="subtle"
-          size="xs"
-          color="gray"
-          disabled={chosen === 0}
-          onClick={() => onChange({})}
-        >
-          {t('paymentRequests.form.clearAll')}
-        </Button>
+      <Group justify="space-between" gap="xs" mb="xs">
+        <Text size="sm" fw={700}>
+          {t('paymentRequests.form.allocationTitle')}
+        </Text>
+        <Group gap="xs">
+          <Button
+            variant="subtle"
+            size="xs"
+            onClick={() =>
+              onChange(Object.fromEntries(bills.map((bill) => [bill.id, bill.requestable])))
+            }
+          >
+            {t('paymentRequests.form.payAll')}
+          </Button>
+          <Button
+            variant="subtle"
+            size="xs"
+            color="gray"
+            onClick={() => onChange(Object.fromEntries(bills.map((bill) => [bill.id, 0])))}
+          >
+            {t('paymentRequests.form.clearAll')}
+          </Button>
+        </Group>
       </Group>
       <Table.ScrollContainer type="native" minWidth={640}>
         <Table className={tableClasses.table} verticalSpacing="xs" horizontalSpacing="xs">
           <Table.Thead bg="var(--jurnal-color-surface-hover)">
             <Table.Tr>
-              <Table.Th w={40} />
-              {(['bill', 'dueDate', 'requestable', 'amount'] as const).map((key) => (
-                <Table.Th
-                  key={key}
-                  ta={key === 'requestable' || key === 'amount' ? 'right' : undefined}
-                >
-                  <Text size="xs" fw={700} c="dimmed" tt="uppercase">
+              {(['bill', 'outstanding', 'amount', 'remainingAfter'] as const).map((key) => (
+                <Table.Th key={key} ta={key !== 'bill' ? 'right' : undefined}>
+                  <Text size="xs" fw={700} c="dimmed">
                     {t(`paymentRequests.form.col.${key}`)}
                   </Text>
                 </Table.Th>

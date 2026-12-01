@@ -68,13 +68,6 @@ export function QuoteStepGeneral({ api }: Readonly<{ api: QuoteFormApi }>) {
             {...form.getInputProps('customerRefNumber')}
           />
         </Grid.Col>
-        <Grid.Col span={12}>
-          <TextInput
-            label={t('form.general.unitTower')}
-            placeholder={t('form.general.unitTowerPlaceholder')}
-            {...form.getInputProps('unitTower')}
-          />
-        </Grid.Col>
       </Grid>
     </Stack>
   );

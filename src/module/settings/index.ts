@@ -8,8 +8,11 @@ export { default as PaymentMethodPage } from './presentation/pages/PaymentMethod
 export { default as NumberFormatPage } from './presentation/pages/NumberFormatPage';
 export { default as DepartmentPage } from './presentation/pages/DepartmentPage';
 export { default as TagSettingPage } from './presentation/pages/TagSettingPage';
-export { ApprovalFlowPage, SitesPage } from './presentation/pages/PlannedSettingsPages';
+export { default as ApprovalFlowPage } from './presentation/pages/ApprovalFlowPage';
+export { SitesPage } from './presentation/pages/PlannedSettingsPages';
 export { default as SettingsLayout } from './presentation/components/SettingsLayout';
+export { useApprovalRules } from './presentation/hooks/useApprovalFlow';
+export type { ApprovalLevel } from './infrastructure/approvalFlowApi';
 // Account mappings, read by the period close checklist (retained earnings).
 export { useAccountMappings } from './presentation/hooks/useAccountMappings';
 export type { AccountMappingItem, AccountMappingsByGroup } from './domain/settingTypes';

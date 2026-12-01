@@ -39,6 +39,7 @@ import { bankConnection } from './bankConnection';
 import { pettyCash } from './pettyCash';
 import { userManagement } from './userManagement';
 import { authentication } from './authentication';
+import { costs } from './costs';
 
 export const id = {
   common,
@@ -79,6 +80,7 @@ export const id = {
   pettyCash,
   userManagement,
   authentication,
+  costs,
 };
 
 export default id;

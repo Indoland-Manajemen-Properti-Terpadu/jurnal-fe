@@ -137,6 +137,9 @@ export interface RequestableBill {
   vendorId: string;
   vendorName: string;
   dueDate: string | null;
+  status: string;
+  statusLabel: string;
+  remainingAmount: number;
   requestable: number;
 }
 
@@ -154,6 +157,9 @@ export const requestableBills = (bills: PurchaseBill[]): RequestableBill[] =>
       vendorId: bill.vendor.id,
       vendorName: bill.vendor.name,
       dueDate: bill.dueDate,
+      status: bill.displayStatus,
+      statusLabel: bill.displayStatusLabel || bill.statusLabel,
+      remainingAmount: bill.remainingAmount,
       requestable: bill.requestableAmount,
     }))
     .sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'));
