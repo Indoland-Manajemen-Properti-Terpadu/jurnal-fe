@@ -1,4 +1,4 @@
-import { ActionIcon, Anchor, Badge, Group, Stack, Text } from '@mantine/core';
+import { ActionIcon, Anchor, Group, Stack, Text } from '@mantine/core';
 import { Dropzone } from '@mantine/dropzone';
 import { notifications } from '@mantine/notifications';
 import { IconCloudUpload, IconPaperclip, IconTrash } from '@tabler/icons-react';
@@ -24,6 +24,7 @@ interface PaymentRequestProformaFilesProps {
   required?: boolean;
   titleKey?: string;
   hintKey?: string;
+  removeLabelKey?: string;
 }
 
 /** Supporting files are included on create or uploaded to an existing draft before submission. */
@@ -35,6 +36,7 @@ export const PaymentRequestProformaFiles = ({
   required = false,
   titleKey = 'paymentRequests.form.supportingFilesTitle',
   hintKey = 'paymentRequests.form.supportingFilesHint',
+  removeLabelKey = 'paymentRequests.form.removeProforma',
 }: Readonly<PaymentRequestProformaFilesProps>) => {
   const { t } = useTranslation('purchases');
 
@@ -64,12 +66,12 @@ export const PaymentRequestProformaFiles = ({
         <Group gap={6} mb={4}>
           <Text size="sm" fw={600}>
             {t(titleKey)}
+            {required && (
+              <Text span c="red.7" fw={700} aria-hidden="true">
+                {' *'}
+              </Text>
+            )}
           </Text>
-          {required && (
-            <Badge size="xs" variant="light" color="red">
-              {t('paymentRequests.form.requiredBeforeSubmit')}
-            </Badge>
-          )}
         </Group>
         <Text size="xs" c="dimmed">
           {t(hintKey)}
@@ -91,7 +93,7 @@ export const PaymentRequestProformaFiles = ({
             {file.name}
           </Text>
           <ActionIcon
-            aria-label={t('paymentRequests.form.removeProforma', { name: file.name })}
+            aria-label={t(removeLabelKey, { name: file.name })}
             variant="subtle"
             color="red"
             onClick={() => onChange(files.filter((item) => item !== file))}

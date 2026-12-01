@@ -62,7 +62,12 @@ export const useDashboardConfig = () => {
 export const useDocumentChain = (
   type: ChainType,
   id: string | undefined
-): { steps: JourneyStepData[]; chain: DocumentChain | undefined; isLoading: boolean } => {
+): {
+  steps: JourneyStepData[];
+  chain: DocumentChain | undefined;
+  flowDriven: boolean;
+  isLoading: boolean;
+} => {
   const scope = usePurchaseScope();
   const query = useQuery({
     queryKey: purchaseKeys.chain(scope, type, id ?? ''),
@@ -72,6 +77,7 @@ export const useDocumentChain = (
   return {
     steps: query.data && id ? chainSteps(query.data, { type, id }) : [],
     chain: query.data,
+    flowDriven: query.data?.flow !== undefined,
     isLoading: query.isLoading,
   };
 };

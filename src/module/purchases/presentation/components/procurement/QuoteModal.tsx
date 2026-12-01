@@ -124,7 +124,7 @@ export const QuoteModal = ({
     [procurement.quotes, quote]
   );
   const duplicate = Boolean(values.vendorId) && takenVendors.has(values.vendorId);
-  const filesMissing = !quote && files.length === 0;
+  const filesMissing = files.length === 0 && (quote?.attachments.length ?? 0) === 0;
   const errors = validateQuoteForm(values, term, { filesMissing });
   const invalid = hasQuoteErrors(errors) || duplicate;
 
@@ -287,7 +287,8 @@ export const QuoteModal = ({
         </Grid.Col>
       </Grid>
       <CustomDropzone
-        title={quote ? t('procurement.quote.files') : `${t('procurement.quote.files')} *`}
+        title={t('procurement.quote.files')}
+        required
         description={t('procurement.quote.filesDrop')}
         subDescription={
           quote && quote.attachments.length > 0

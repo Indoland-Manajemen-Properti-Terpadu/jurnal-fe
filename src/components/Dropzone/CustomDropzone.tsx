@@ -112,7 +112,7 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
       <Text style={textStyles.label} c={themeColors.black[0]}>
         {title}
         {required && (
-          <Text span c="red.7" aria-hidden="true">
+          <Text span c="red.7" fw={700} aria-hidden="true">
             {' *'}
           </Text>
         )}

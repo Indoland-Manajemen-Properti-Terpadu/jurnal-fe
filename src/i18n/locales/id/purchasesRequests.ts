@@ -33,7 +33,7 @@ export const purchasesRequests = {
     },
     memoPlaceholder: 'Contoh: Mohon diprioritaskan karena stok hampir habis',
     memoError: { tooLong: 'Catatan maksimal {max} karakter' },
-    iomTitle: 'IOM (opsional)',
+    iomTitle: 'IOM',
     iomSubtitle:
       'Internal Office Memo yang sudah disetujui atasan. Lampirkan bila ada, permintaan tetap bisa diajukan tanpa IOM.',
     iomNumber: 'Nomor IOM',
@@ -66,7 +66,7 @@ export const purchasesRequests = {
     descriptionPlaceholder: 'Tulis nama barang atau jasa',
     pickGoods: 'Pilih barang',
     pickService: 'Pilih jasa',
-    descriptionOptional: 'Keterangan tambahan (opsional)',
+    descriptionOptional: 'Keterangan tambahan',
     itemError: {
       required: 'Pilih barang atau jasa dari katalog',
       tooLong: 'Deskripsi maksimal 500 karakter',
@@ -88,10 +88,9 @@ export const purchasesRequests = {
       'Hanya permintaan berstatus draf atau dikembalikan yang dapat diubah. Buka detail untuk melihat posisinya.',
     deliveryWarehouse: 'Lokasi kirim',
     deliveryWarehouseHint:
-      'Gudang tujuan barang. Ikut ke pesanan dan masih bisa diubah sebelum pesanan dikirim ke vendor.',
+      'Jika dikosongkan, gudang utama akan digunakan. Lokasi ini ikut ke pesanan dan masih bisa diubah sebelum pesanan dikirim ke vendor.',
     deliveryWarehousePlaceholder: 'Pilih gudang tujuan',
     noWarehouse: 'Tidak ada gudang aktif',
-    deliveryWarehouseError: { required: 'Pilih gudang tujuan barang' },
   },
   submitDialog: {
     title: 'Ajukan permintaan?',

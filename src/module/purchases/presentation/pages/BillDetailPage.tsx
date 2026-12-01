@@ -150,7 +150,7 @@ export default function BillDetailPage() {
               closing={{ label: t('bills.detail.remaining'), value: doc.remainingAmount }}
               subtitle={t('bills.detail.amountsSubtitle')}
             />
-            <DocumentJourney steps={journey.steps} />
+            <DocumentJourney steps={journey.steps} flowDriven={journey.flowDriven} />
           </Stack>
         </Grid.Col>
       </Grid>

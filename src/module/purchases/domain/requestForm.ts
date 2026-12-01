@@ -31,7 +31,7 @@ export interface RequestFormValues {
   transactionDate: string;
   requiredDate: string;
   departmentId: string;
-  /** Where the goods go; asked for only while a line is goods. */
+  /** Optional destination for goods; the backend uses its main warehouse when omitted. */
   deliveryWarehouseId: string;
   purpose: string;
   iomNumber: string;
@@ -44,7 +44,6 @@ export type RequestFormErrors = {
   transactionDate?: 'required';
   requiredDate?: 'required' | 'beforeDate';
   department?: 'required';
-  deliveryWarehouse?: 'required';
   purpose?: 'required' | 'tooLong';
   iomNumber?: 'tooLong';
   memo?: 'tooLong';
@@ -76,8 +75,8 @@ export const emptyRequestItem = (kind: RequestItemKind = 'GOODS'): RequestFormIt
   quantity: 1,
 });
 
-/** Goods are delivered somewhere; a request of services only has no delivery warehouse. */
-export const needsDeliveryWarehouse = (items: RequestFormItem[]): boolean =>
+/** Whether any line is goods, so the request can offer a delivery-location picker. */
+export const hasGoodsLine = (items: RequestFormItem[]): boolean =>
   items.some((item) => item.kind === 'GOODS');
 
 /** The warehouse a new request starts on: the main one, when the list names it. */
@@ -126,9 +125,6 @@ export const validateRequestForm = (values: RequestFormValues): RequestFormError
     errors.requiredDate = 'beforeDate';
   }
   if (!values.departmentId) errors.department = 'required';
-  if (needsDeliveryWarehouse(values.items) && !values.deliveryWarehouseId) {
-    errors.deliveryWarehouse = 'required';
-  }
   const purpose = values.purpose.trim();
   if (!purpose) errors.purpose = 'required';
   else if (purpose.length > REQUEST_LIMITS.purpose) errors.purpose = 'tooLong';
@@ -154,7 +150,6 @@ export const hasRequestErrors = (errors: RequestFormErrors): boolean =>
     errors.transactionDate ||
     errors.requiredDate ||
     errors.department ||
-    errors.deliveryWarehouse ||
     errors.purpose ||
     errors.iomNumber ||
     errors.memo ||
@@ -167,7 +162,7 @@ export const toRequestInput = (values: RequestFormValues): PurchaseRequestInput 
   transactionDate: values.transactionDate,
   requiredDate: values.requiredDate,
   department: values.departmentId,
-  ...(needsDeliveryWarehouse(values.items) && values.deliveryWarehouseId
+  ...(hasGoodsLine(values.items) && values.deliveryWarehouseId
     ? { deliveryWarehouseId: values.deliveryWarehouseId }
     : {}),
   purpose: values.purpose.trim(),
