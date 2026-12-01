@@ -3,7 +3,6 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
 import { endOfYear, format, startOfYear, subYears } from 'date-fns';
 import { generalLedgerApi } from '@/module/reports/infrastructure/generalLedgerApi';
-import { generalLedgerCsv } from '@/module/reports/infrastructure/generalLedgerCsv';
 import { isRequestCanceled } from '@/module/reports/infrastructure/requestCancel';
 import { useAbortableRequest } from '@/module/reports/presentation/hooks/useAbortableRequest';
 import type {
@@ -91,25 +90,6 @@ export function useGeneralLedger() {
       const exportAccounts = hideWithoutTransactions
         ? accounts.filter((account) => account.transactions.length > 0)
         : accounts;
-      if (type === 'csv') {
-        const csv = generalLedgerCsv(exportAccounts, query.data?.precision ?? 2, {
-          columns: [
-            t('generalLedger.csvCategory'),
-            t('generalLedger.csvAccountCode'),
-            t('generalLedger.csvAccountName'),
-            t('common.date'),
-            t('generalLedger.colReference'),
-            t('generalLedger.colDescription'),
-            t('generalLedger.csvNotes'),
-            t('common.debit'),
-            t('common.creditId'),
-            t('generalLedger.colRunningBalance'),
-          ],
-          opening: t('generalLedger.openingBalance'),
-          closing: t('generalLedger.closingBalance'),
-        });
-        return Promise.resolve(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-      }
       return generalLedgerApi.exportReport(
         period,
         type,
