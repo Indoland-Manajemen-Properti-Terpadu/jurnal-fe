@@ -49,6 +49,7 @@ export type WriteOffDto = {
   submittedAt?: string | null;
   createdAt?: string | null;
   rejectedAt?: string | null;
+  approvedAt?: string | null;
   approvals?: Array<{ at?: string | null; note?: string | null }> | null;
   pendingApprovers?: Array<{
     level?: number;
