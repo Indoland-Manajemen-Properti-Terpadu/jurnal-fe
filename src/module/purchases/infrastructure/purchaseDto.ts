@@ -297,6 +297,20 @@ export interface PaymentRequestDto extends DocumentDto, ApprovalFieldsDto {
         voucher?: { id: string; transactionNumber?: string | null; status?: string | null } | null;
       }[]
     | null;
+  vendorBankAccounts?:
+    | {
+        vendor: string;
+        vendorName?: string | null;
+        bankAccounts?:
+          | {
+              bankName?: string | null;
+              branch?: string | null;
+              accountNumber?: string | null;
+              accountHolder?: string | null;
+            }[]
+          | null;
+      }[]
+    | null;
   amount: number;
   dueDate?: string | null;
   advanceAccount?: string | null;

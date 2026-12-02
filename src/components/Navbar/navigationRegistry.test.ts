@@ -37,6 +37,18 @@ describe('navigation registry', () => {
     expect(new Set(links).size).toBe(links.length);
   });
 
+  it('keeps transaction navigation in the approved product order', () => {
+    const transactions = navigationSections.find((section) => section.id === 'transactions');
+
+    expect(transactions?.items.map((item) => item.id)).toEqual([
+      'cashBank',
+      'sales',
+      'purchases',
+      'expenses',
+      'pendingChanges',
+    ]);
+  });
+
   it('gives every purchasing list its own page instead of a tab', () => {
     const purchases = items.find((item) => item.id === 'purchases');
     const links = (purchases?.children ?? []).map((child) => child.link ?? '');

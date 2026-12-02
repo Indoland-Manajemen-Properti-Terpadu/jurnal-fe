@@ -4,8 +4,9 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { useSimpleAccounts } from '@/module/chart-of-accounts';
 import {
+  hasVendorBankAccount,
   paymentRequestActions,
-  paymentRequestAmountsVisible,
+  paymentRequestDetailAmountsVisible,
 } from '@/module/purchases/domain/paymentRequest';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { PaymentRequestVendorsCard } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestVendorsCard';
@@ -55,7 +56,7 @@ export default function PaymentRequestDetailPage() {
   );
   const order = useOrder(request.data?.kind === 'DP' ? request.data.order?.id : undefined);
   const visibleValues = request.data
-    ? paymentRequestAmountsVisible(request.data.status, request.data.approval)
+    ? paymentRequestDetailAmountsVisible(request.data.status, request.data.approval)
     : false;
   const readiness = usePaymentRequestReadiness(
     request.data,
@@ -99,7 +100,20 @@ export default function PaymentRequestDetailPage() {
   const depositAccountLabel = depositAccount
     ? `${depositAccount.accountNumber} · ${depositAccount.name}`
     : undefined;
-  const { vendorBankLabel } = readiness;
+  const detailBankAccounts =
+    (doc.vendorBankAccounts ?? [])
+      .find((vendor) => vendor.vendorId === doc.vendor?.id)
+      ?.bankAccounts.filter((account) => hasVendorBankAccount([account])) ?? [];
+  const vendorBankLabel = detailBankAccounts.length
+    ? detailBankAccounts
+        .map((account) => {
+          const details = [account.bankName, account.branch, account.accountNumber]
+            .filter(Boolean)
+            .join(' · ');
+          return `${details} ${t('paymentRequests.form.accountHolder', { name: account.accountHolder })}`;
+        })
+        .join('; ')
+    : readiness.vendorBankLabel;
   const { paymentTermName } = order.data ?? {};
   const relatedOrders = (journey.chain?.purchaseOrders ?? [])
     .filter((purchaseOrder) => !isClosedStatus(purchaseOrder.status))
