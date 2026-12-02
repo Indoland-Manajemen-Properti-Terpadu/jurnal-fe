@@ -78,6 +78,8 @@ export interface WriteOffReport {
   decidedAt: string | null;
   /** Roles whose signature is still missing. */
   waitingOnRoles: string[];
+  /** Roles at the next configured approval level, if any. */
+  nextApprovalRoles: string[];
   canDecide: boolean;
 }
 
