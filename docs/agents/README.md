@@ -25,16 +25,26 @@ Scope rules, the work process and the task workflows. The technical rules live i
 
 Read the workflow when its task applies. Workflows describe steps only; they never define a second set of rules.
 
-| Task | Workflow |
-|---|---|
-| Fix a bug or issue | [issue-fix](workflows/issue-fix.md) |
-| Work a Jira QA ticket, reply to QA, give feedback | [jira-ticket](workflows/jira-ticket.md) |
-| New feature | [feature-scaffold](workflows/feature-scaffold.md) |
-| Restructure or migrate a feature | [feature-refactor](workflows/feature-refactor.md) |
-| Review a change | [code-review](workflows/code-review.md) |
-| Write tests | [test-authoring](workflows/test-authoring.md) |
-| Review a UI | [design-review](workflows/design-review.md) |
-| Change a design token | [design-token-change](workflows/design-token-change.md) |
-| Security review | [security-review](workflows/security-review.md) |
-| Production incident | [incident-hotfix](workflows/incident-hotfix.md) |
-| Before a release | [deployment-readiness](workflows/deployment-readiness.md) |
+| Task                                              | Workflow                                                  |
+| ------------------------------------------------- | --------------------------------------------------------- |
+| Fix a bug or issue                                | [issue-fix](workflows/issue-fix.md)                       |
+| Work a Jira QA ticket, reply to QA, give feedback | [jira-ticket](workflows/jira-ticket.md)                   |
+| New feature                                       | [feature-scaffold](workflows/feature-scaffold.md)         |
+| Restructure or migrate a feature                  | [feature-refactor](workflows/feature-refactor.md)         |
+| Review a change                                   | [code-review](workflows/code-review.md)                   |
+| Write tests                                       | [test-authoring](workflows/test-authoring.md)             |
+| Review a UI                                       | [design-review](workflows/design-review.md)               |
+| Change a design token                             | [design-token-change](workflows/design-token-change.md)   |
+| Security review                                   | [security-review](workflows/security-review.md)           |
+| Production incident                               | [incident-hotfix](workflows/incident-hotfix.md)           |
+| Before a release                                  | [deployment-readiness](workflows/deployment-readiness.md) |
+
+## Local OpenBot agents
+
+The remit, limits and report format for the local OpenBot agents that work on
+this repository are in [`openbot/`](openbot/README.md): a Task Manager that owns
+Jira, a Technical Lead that decides the approach and arbitrates when the sources
+conflict, a Frontend Developer that implements in a worktree, and a QA that
+verifies without editing. A CEO agent outside this repository sets priority
+between them. These files add no rules of their own; everything they enforce comes
+from the documents above.
