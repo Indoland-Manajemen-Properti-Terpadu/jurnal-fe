@@ -272,6 +272,16 @@ export const toPaymentRequest = (dto: PaymentRequestDto): PaymentRequest => ({
         }
       : null,
   })),
+  vendorBankAccounts: (dto.vendorBankAccounts ?? []).map((vendor) => ({
+    vendorId: vendor.vendor,
+    vendorName: vendor.vendorName ?? '',
+    bankAccounts: (vendor.bankAccounts ?? []).map((account) => ({
+      bankName: account.bankName ?? '',
+      branch: account.branch ?? '',
+      accountNumber: account.accountNumber ?? '',
+      accountHolder: account.accountHolder ?? '',
+    })),
+  })),
   amount: dto.amount,
   dueDate: toDateOrNull(dto.dueDate),
   order: dto.purchaseOrderRef

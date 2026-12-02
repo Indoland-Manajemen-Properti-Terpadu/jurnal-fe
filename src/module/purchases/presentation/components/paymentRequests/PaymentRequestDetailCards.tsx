@@ -4,7 +4,7 @@ import { IconCalculator, IconCoins, IconInfoCircle, IconReceipt2 } from '@tabler
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import {
-  paymentRequestAmountsVisible,
+  paymentRequestDetailAmountsVisible,
   vendorLabel,
   type PaymentRequest,
 } from '@/module/purchases/domain/paymentRequest';
@@ -110,7 +110,7 @@ export const PaymentRequestSummaryCard = ({
   vendorBankLabel,
 }: Readonly<{ doc: PaymentRequest; vendorBankLabel?: string }>) => {
   const { t, currentLanguage } = useTranslation('purchases');
-  const showAmounts = paymentRequestAmountsVisible(doc.status, doc.approval);
+  const showAmounts = paymentRequestDetailAmountsVisible(doc.status, doc.approval);
   return (
     <SectionCard
       icon={IconCalculator}
@@ -169,7 +169,7 @@ export const PaymentRequestVoucherCard = ({
   depositAccountLabel,
 }: Readonly<{ doc: PaymentRequest; depositAccountLabel?: string }>) => {
   const { t } = useTranslation('purchases');
-  const showAmounts = paymentRequestAmountsVisible(doc.status, doc.approval);
+  const showAmounts = paymentRequestDetailAmountsVisible(doc.status, doc.approval);
   const { voucher } = doc;
 
   return (
@@ -253,7 +253,7 @@ export const PaymentRequestItemsCard = ({
   paymentTermName,
 }: Readonly<{ doc: PaymentRequest; paymentTermName?: string }>) => {
   const { t, currentLanguage } = useTranslation('purchases');
-  const showAmounts = paymentRequestAmountsVisible(doc.status, doc.approval);
+  const showAmounts = paymentRequestDetailAmountsVisible(doc.status, doc.approval);
   if (doc.kind === 'DP') {
     const percent =
       showAmounts && doc.order && doc.order.total > 0

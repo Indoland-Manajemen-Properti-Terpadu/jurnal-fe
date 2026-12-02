@@ -99,14 +99,6 @@ export const navigationSections: NavSection[] = [
     items: [
       { id: 'dashboard', labelKey: 'dashboard', icon: HouseLine, link: routes.dashboard },
       {
-        id: 'pendingChanges',
-        labelKey: 'pendingChanges',
-        icon: ShieldCheck,
-        link: routes.pendingChanges.main,
-        menus: [...NAV_MENU.approvals],
-        badge: 'pendingChanges',
-      },
-      {
         id: 'contacts',
         labelKey: 'contacts',
         icon: AddressBook,
@@ -119,6 +111,17 @@ export const navigationSections: NavSection[] = [
     id: 'transactions',
     groupKey: 'groupTransactions',
     items: [
+      {
+        id: 'cashBank',
+        labelKey: 'cashBank',
+        icon: Bank,
+        link: routes.bankCash.main,
+        menus: [...NAV_MENU.ledger, ...NAV_MENU.pettyCash],
+        children: [
+          child('cashBankAccounts', Buildings, routes.bankCash.main, [...NAV_MENU.ledger]),
+          child('pettyCash', Coins, routes.pettyCash.main, [...NAV_MENU.pettyCash]),
+        ],
+      },
       {
         id: 'sales',
         labelKey: 'sales',
@@ -167,15 +170,12 @@ export const navigationSections: NavSection[] = [
       },
       { id: 'expenses', labelKey: 'expenses', icon: ReceiptX, link: routes.costs.main },
       {
-        id: 'cashBank',
-        labelKey: 'cashBank',
-        icon: Bank,
-        link: routes.bankCash.main,
-        menus: [...NAV_MENU.ledger, ...NAV_MENU.pettyCash],
-        children: [
-          child('cashBankAccounts', Buildings, routes.bankCash.main, [...NAV_MENU.ledger]),
-          child('pettyCash', Coins, routes.pettyCash.main, [...NAV_MENU.pettyCash]),
-        ],
+        id: 'pendingChanges',
+        labelKey: 'pendingChanges',
+        icon: ShieldCheck,
+        link: routes.pendingChanges.main,
+        menus: [...NAV_MENU.approvals],
+        badge: 'pendingChanges',
       },
     ],
   },

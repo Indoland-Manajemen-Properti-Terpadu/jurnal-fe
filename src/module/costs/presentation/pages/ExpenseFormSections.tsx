@@ -12,6 +12,7 @@ interface ExpenseFormErrors {
   department: boolean;
   transactionDate: boolean;
   dueDate: boolean;
+  dueDateBeforeTransaction: boolean;
   paidAccount: boolean;
   paidDate: boolean;
   lines: boolean;
@@ -157,7 +158,13 @@ export default function ExpenseFormSections({
                   label={t('form.dueDate')}
                   value={values.dueDate}
                   onChange={(event) => patch({ dueDate: event.currentTarget.value })}
-                  error={errors.dueDate ? t('form.required') : undefined}
+                  error={
+                    errors.dueDateBeforeTransaction
+                      ? t('form.dueDateBeforeTransaction')
+                      : errors.dueDate
+                        ? t('form.required')
+                        : undefined
+                  }
                   required
                 />
               </Grid.Col>

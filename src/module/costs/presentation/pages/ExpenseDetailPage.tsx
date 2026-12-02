@@ -17,6 +17,7 @@ import {
 } from '@/module/costs/presentation/hooks/useCostQueries';
 import { useMyGrants } from '@/module/user-management';
 import { useSimpleAccounts } from '@/module/chart-of-accounts';
+import { expenseAccountOptions } from '@/module/costs/domain/expenseAccountEligibility';
 import { routes } from '@/router/routes';
 import { useApprovalRules } from '@/module/settings';
 import ExpenseDetailHeader from './ExpenseDetailHeader';
@@ -82,9 +83,7 @@ export default function ExpenseDetailPage() {
     setTaxInvoiceNumber(expense.taxInvoiceNumber);
   }, [expense]);
 
-  const accountOptions = accountsQuery.accounts
-    .filter((account) => /^[56]-/.test(account.accountNumber))
-    .map((account) => ({ value: account.id, label: `${account.accountNumber} · ${account.name}` }));
+  const accountOptions = expenseAccountOptions(accountsQuery.accounts);
   const previewInput = useMemo(
     () => ({
       lines: verifyLines.map((line, index) => ({ index, ppn: line.ppn })),
