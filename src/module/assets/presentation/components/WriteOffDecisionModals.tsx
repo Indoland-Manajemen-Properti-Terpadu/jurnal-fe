@@ -15,7 +15,7 @@ import {
 
 type ModalProps = { report: WriteOffReport; onClose: () => void };
 
-/** Approving signs the report and posts the disposal journal; a failure leaves it waiting. */
+/** Each approval signs the report; the final approval also posts the disposal journal. */
 export function WriteOffApproveModal({ report, onClose }: Readonly<ModalProps>) {
   const { t } = useTranslation('assetWriteOffs');
   const approve = useApproveWriteOff(report.id);
@@ -56,7 +56,11 @@ export function WriteOffApproveModal({ report, onClose }: Readonly<ModalProps>) 
     >
       <Stack gap="md">
         <Alert color="primary" variant="light" radius="md">
-          <Text size="sm">{t('approveConsequence')}</Text>
+          <Text size="sm">
+            {report.nextApprovalRoles.length
+              ? t('approveConsequenceNext', { roles: report.nextApprovalRoles.join(', ') })
+              : t('approveConsequence')}
+          </Text>
         </Alert>
         {failure && (
           <Alert
@@ -93,7 +97,7 @@ export function WriteOffApproveModal({ report, onClose }: Readonly<ModalProps>) 
             {t('cancel')}
           </Button>
           <Button radius="md" loading={approve.isPending} onClick={submit}>
-            {t('approveSubmit')}
+            {t(report.nextApprovalRoles.length ? 'approveSubmitNext' : 'approveSubmit')}
           </Button>
         </Group>
       </Stack>

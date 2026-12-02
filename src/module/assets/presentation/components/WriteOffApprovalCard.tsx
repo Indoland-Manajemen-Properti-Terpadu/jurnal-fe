@@ -23,25 +23,12 @@ export function WriteOffApprovalCard({ report }: Readonly<{ report: WriteOffRepo
   const waiting = report.status === 'PENDING_APPROVAL';
   const decider = report.signatures[1];
   const roles = report.waitingOnRoles.join(', ') || t('roleApprover');
-
-  const decided: StepItem | null =
-    report.status === 'APPROVED'
-      ? {
-          id: 'approved',
-          state: 'done',
-          children: (
-            <>
-              <Text size="sm" fw={600} c="dark.8" lh={1.4}>
-                {t('stepApproved', { name: decider?.name ?? roles })}
-              </Text>
-              <Text size="xs" c="dimmed">
-                {formatAssetDate(report.decidedAt)} · {t('stepPosted')}
-              </Text>
-            </>
-          ),
-        }
-      : report.status === 'REJECTED'
-        ? {
+  const signatures = report.signatures.slice(1);
+  const activeIndex = signatures.findIndex((signature) => signature.state === 'waiting');
+  const approvalSteps: StepItem[] =
+    report.status === 'REJECTED'
+      ? [
+          {
             id: 'rejected',
             state: 'refused',
             children: (
@@ -54,8 +41,47 @@ export function WriteOffApprovalCard({ report }: Readonly<{ report: WriteOffRepo
                 </Text>
               </>
             ),
-          }
-        : null;
+          },
+        ]
+      : signatures.map((signature, index) => {
+          const signed = signature.state === 'signed';
+          const active = index === activeIndex;
+          const role = signature.role || roles;
+          return {
+            id: `approval-${index}`,
+            state: signed ? 'done' : active ? 'waiting' : 'upcoming',
+            children: signed ? (
+              <>
+                <Text size="sm" fw={600} c="dark.8" lh={1.4}>
+                  {t('stepApprovedForRole', { name: signature.name ?? '—', role })}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {formatAssetDate(signature.signedAt)}
+                  {report.status === 'APPROVED' && index === signatures.length - 1 && (
+                    <> · {t('stepPosted')}</>
+                  )}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text size="sm" fw={600} c="dark.8" lh={1.4}>
+                  {active
+                    ? report.canDecide
+                      ? t('journeyYourDecision')
+                      : t('journeyWaiting', { roles })
+                    : t('journeyUpcoming', { roles: role })}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {active && report.canDecide
+                    ? t('configuredApproverRole', { roles })
+                    : active
+                      ? t('stepSignature')
+                      : t('stepUpcoming')}
+                </Text>
+              </>
+            ),
+          };
+        });
 
   const steps: StepItem[] = [
     {
@@ -72,20 +98,24 @@ export function WriteOffApprovalCard({ report }: Readonly<{ report: WriteOffRepo
         </>
       ),
     },
-    decided ?? {
-      id: 'waiting',
-      state: 'waiting',
-      children: (
-        <>
-          <Text size="sm" fw={600} c="dark.8" lh={1.4}>
-            {t('journeyWaiting', { roles })}
-          </Text>
-          <Text size="xs" c="dimmed">
-            {t('stepSignature')}
-          </Text>
-        </>
-      ),
-    },
+    ...(approvalSteps.length > 0
+      ? approvalSteps
+      : [
+          {
+            id: 'waiting',
+            state: 'waiting' as const,
+            children: (
+              <>
+                <Text size="sm" fw={600} c="dark.8" lh={1.4}>
+                  {report.canDecide ? t('journeyYourDecision') : t('journeyWaiting', { roles })}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {report.canDecide ? t('configuredApproverRole', { roles }) : t('stepSignature')}
+                </Text>
+              </>
+            ),
+          },
+        ]),
   ];
 
   return (

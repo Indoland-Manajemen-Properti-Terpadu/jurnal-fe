@@ -140,6 +140,39 @@ describe('mapWriteOff', () => {
     expect(report.decidedAt).toBe('2026-11-17T09:42:42.493Z');
   });
 
+  it('shows only the active role in a two-level approval flow', () => {
+    const firstStage = mapWriteOff({
+      ...pending,
+      pendingApprovers: [
+        { level: 0, roles: [{ name: 'Chief Finance', approved: false }] },
+        { level: 1, roles: [{ name: 'Building Manager', approved: false }] },
+      ],
+    });
+    expect(firstStage.waitingOnRoles).toEqual(['Chief Finance']);
+    expect(firstStage.nextApprovalRoles).toEqual(['Building Manager']);
+
+    const secondStage = mapWriteOff({
+      ...pending,
+      approvals: [{ at: '2026-11-17T09:42:42.493Z' }],
+      pendingApprovers: [{ level: 1, roles: [{ name: 'Building Manager', approved: false }] }],
+    });
+    expect(secondStage.waitingOnRoles).toEqual(['Building Manager']);
+    expect(secondStage.nextApprovalRoles).toEqual([]);
+    expect(secondStage.decidedAt).toBeNull();
+  });
+
+  it('uses the final approval time after both levels approve', () => {
+    const report = mapWriteOff({
+      ...pending,
+      status: 'APPROVED',
+      approvals: [{ at: '2026-11-17T09:42:42.493Z' }, { at: '2026-11-18T09:42:42.493Z' }],
+      approvedAt: '2026-11-18T09:43:00.000Z',
+      pendingApprovers: [],
+    });
+    expect(report.decidedAt).toBe('2026-11-18T09:43:00.000Z');
+    expect(report.waitingOnRoles).toEqual([]);
+  });
+
   it('accepts an asset sent as an object and an unknown type', () => {
     const report = mapWriteOff({ ...pending, asset: { id: 'a9' }, type: 'mystery' });
     expect(report.assetId).toBe('a9');
