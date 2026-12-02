@@ -161,6 +161,15 @@ export const purchasesPaymentRequests = {
     bankCheckPending:
       'The request cannot be submitted until the vendor bank account check is complete.',
     actionRequiredTitle: 'Complete these details before submitting',
+    rejectedAlertTitle: 'This request was rejected',
+    rejectedRequestBadge: 'Request rejected',
+    paidBillBadge: 'Bill paid',
+    rejectedAlertDescription:
+      'The payable remains open. Accounting can submit a new Payment Request from the bill or expense.',
+    rejectedAlertPaidDescription:
+      'Payment was not processed from this request. The bill was settled through another request; its latest status is shown below.',
+    rejectedAlertPaidVia: 'Related settlement:',
+    rejectedAlertNoFurtherPayment: 'No new payment request is needed because the bill is paid.',
     bankMissingInstructions: 'Add a bank account to the following vendor contacts:',
     bankMissingVendorAction: 'Open {vendor}',
     vendorsTitle: 'Vendors and vouchers',
@@ -220,8 +229,8 @@ export const purchasesPaymentRequests = {
     voucher: 'Payment Voucher',
     memo: 'Note',
     cancelReason: 'Reason for cancelling',
-    itemsTitle: 'Bills to Pay',
-    itemsSubtitle: 'Vendor bills paid through this Payment Request',
+    itemsTitle: 'Related bills',
+    itemsSubtitle: 'Latest status and balance for bills listed on this request',
     advanceTitle: 'Advance',
     advanceSubtitle: 'Requested from the PO/SPK',
     advanceCancellationWarning:
@@ -231,7 +240,7 @@ export const purchasesPaymentRequests = {
       vendor: 'Vendor',
       bill: 'Number',
       dueDate: 'Due Date',
-      status: 'Status',
+      status: 'Current bill status',
       remaining: 'Balance',
       amount: 'Allocated',
     },

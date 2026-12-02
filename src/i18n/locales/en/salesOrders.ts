@@ -110,6 +110,7 @@ export const salesOrders = {
     attachment: 'Attachment',
     download: 'Download',
     previewTitle: 'Order preview {number}',
+    previewLoading: 'Loading PDF preview…',
     previewDocumentTitle: 'Sales Order',
     previewHint:
       'This preview shows the order. Download the PDF to check the attachment that will be sent.',

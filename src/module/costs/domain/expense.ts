@@ -168,7 +168,22 @@ export interface ExpenseDocumentRef {
   id: string;
   number: string;
   status: string;
+  amount?: number;
+  rejectedAt?: string | null;
+  rejectedByName?: string;
+  rejectionReason?: string;
 }
+
+export const latestRejectedPaymentRequest = (
+  requests: readonly ExpenseDocumentRef[]
+): ExpenseDocumentRef | null =>
+  requests.reduce<ExpenseDocumentRef | null>((latest, request) => {
+    if (request.status !== 'REJECTED') return latest;
+    if (!latest || (request.rejectedAt ?? '').localeCompare(latest.rejectedAt ?? '') > 0) {
+      return request;
+    }
+    return latest;
+  }, null);
 
 export interface ExpenseLine {
   id: string;
