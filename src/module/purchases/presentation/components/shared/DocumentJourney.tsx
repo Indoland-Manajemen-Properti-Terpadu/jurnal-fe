@@ -170,16 +170,22 @@ export const DocumentJourney = ({
                 step.kind === 'request' &&
                 step.documents.some((doc) => isApprovedRequestStatus(doc.status));
               const completedProcurement = step.kind === 'procurement' && step.state === 'done';
-              const completedPurchase = step.kind === 'completion' && step.state === 'done';
-              const stageStatus = approvedRequest
-                ? t('journey.stageState.approved')
-                : issuedOrder
-                  ? t('journey.stageState.issued')
-                  : completedPurchase
-                    ? t('journey.stageState.paid')
-                    : completedProcurement || (step.documents.length > 0 && step.state === 'done')
-                      ? t('journey.stageState.done')
-                      : undefined;
+              const completedPurchase =
+                step.kind === 'completion' && step.completed === true && step.state === 'done';
+              const completedPaymentStage =
+                (step.kind === 'advance' || step.kind === 'retention') && step.state === 'done';
+              const stageStatus =
+                step.state !== 'done'
+                  ? undefined
+                  : approvedRequest
+                    ? t('journey.stageState.approved')
+                    : issuedOrder
+                      ? t('journey.stageState.issued')
+                      : completedPurchase || completedPaymentStage
+                        ? t('journey.stageState.paid')
+                        : completedProcurement || step.documents.length > 0
+                          ? t('journey.stageState.done')
+                          : undefined;
               return (
                 <li
                   key={`${step.kind}-${index}`}
@@ -220,7 +226,9 @@ export const DocumentJourney = ({
                           lh={1.35}
                           c={step.state === 'done' || step.state === 'next' ? 'dark.9' : 'dimmed'}
                         >
-                          {step.stageLabel || t(`journey.${step.kind}`)}
+                          {step.kind === 'completion'
+                            ? t('journey.completion')
+                            : step.stageLabel || t(`journey.${step.kind}`)}
                         </Text>
                         {step.documents.length > 1 && (
                           <Text fz="xs" c="dimmed" className={classes.stageCount}>
@@ -241,11 +249,17 @@ export const DocumentJourney = ({
                         )}
                       </span>
                     </div>
-                    {step.note && (
+                    {step.state === 'skipped' ? (
                       <Text fz="sm" c="dimmed" className={classes.flowNote}>
-                        {step.note}
+                        {t('journey.notApplicable')}
                       </Text>
-                    )}
+                    ) : step.note ? (
+                      <Text fz="sm" c="dimmed" className={classes.flowNote}>
+                        {step.kind === 'completion' && step.note === 'Masa pemeliharaan'
+                          ? t('journey.maintenance')
+                          : step.note}
+                      </Text>
+                    ) : null}
                     {groups.length > 0 ? (
                       <div className={classes.flowGroups}>
                         {groups.map((group) => (
@@ -265,7 +279,7 @@ export const DocumentJourney = ({
                           </div>
                         ))}
                       </div>
-                    ) : !step.note && step.kind !== 'completion' ? (
+                    ) : !step.note && step.state !== 'skipped' && step.kind !== 'completion' ? (
                       <Text fz="sm" c="dimmed">
                         {t(`journey.empty.${step.kind}`)}
                       </Text>
@@ -375,18 +389,25 @@ export const DocumentJourney = ({
               {step === payment ? (
                 renderPayment()
               ) : step.documents.length > 0 ? (
-                <StepDocuments documents={step.documents} />
+                <>
+                  {step.state === 'skipped' && (
+                    <Text fz="sm" c="dimmed">
+                      {t('journey.notApplicable')}
+                    </Text>
+                  )}
+                  <StepDocuments documents={step.documents} />
+                </>
               ) : (
                 <Text fz="sm" c="dimmed">
-                  {step.note && step.state !== 'skipped'
-                    ? step.note
-                    : t(
-                        step.state === 'skipped'
-                          ? `journey.skipped.${step.kind}`
-                          : step.state === 'done'
+                  {step.state === 'skipped'
+                    ? t('journey.notApplicable')
+                    : step.note
+                      ? step.note
+                      : t(
+                          step.state === 'done'
                             ? `journey.done.${step.kind}`
                             : `journey.empty.${step.kind}`
-                      )}
+                        )}
                 </Text>
               )}
             </div>

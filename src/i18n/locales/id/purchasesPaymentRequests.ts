@@ -165,6 +165,16 @@ export const purchasesPaymentRequests = {
     bankCheckPending:
       'Pengajuan belum bisa dikirim sampai pemeriksaan rekening bank vendor selesai.',
     actionRequiredTitle: 'Lengkapi data ini sebelum mengajukan',
+    rejectedAlertTitle: 'Pengajuan ini ditolak',
+    rejectedRequestBadge: 'Pengajuan ditolak',
+    paidBillBadge: 'Tagihan lunas',
+    rejectedAlertDescription:
+      'Hutangnya tetap terbuka. Accounting mengajukan Payment Request baru dari faktur atau biayanya.',
+    rejectedAlertPaidDescription:
+      'Pembayaran tidak diproses dari pengajuan ini. Tagihan telah dilunasi melalui pengajuan lain; status terbaru terlihat di bawah.',
+    rejectedAlertPaidVia: 'Pelunasan terkait:',
+    rejectedAlertNoFurtherPayment:
+      'Tidak perlu mengajukan pembayaran lagi karena tagihan sudah lunas.',
     bankMissingInstructions: 'Tambahkan rekening bank pada kontak vendor berikut:',
     bankMissingVendorAction: 'Buka {vendor}',
     vendorsTitle: 'Vendor dan voucher',
@@ -223,8 +233,8 @@ export const purchasesPaymentRequests = {
     voucher: 'Payment Voucher',
     memo: 'Catatan',
     cancelReason: 'Alasan dibatalkan',
-    itemsTitle: 'Faktur yang dilunasi',
-    itemsSubtitle: 'Tagihan vendor yang dibayar lewat PR ini',
+    itemsTitle: 'Faktur terkait',
+    itemsSubtitle: 'Status dan sisa tagihan terbaru untuk faktur yang dicantumkan di PR ini',
     advanceTitle: 'Uang Muka',
     advanceSubtitle: 'Diajukan dari PO/SPK',
     advanceCancellationWarning:
@@ -234,7 +244,7 @@ export const purchasesPaymentRequests = {
       vendor: 'Vendor',
       bill: 'Nomor',
       dueDate: 'Jatuh Tempo',
-      status: 'Status',
+      status: 'Status faktur saat ini',
       remaining: 'Sisa Hutang',
       amount: 'Dialokasikan',
     },

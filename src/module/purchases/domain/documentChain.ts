@@ -1,5 +1,7 @@
 import { routes } from '@/router/routes';
 import type { PurchaseStatus } from '@/module/purchases/domain/purchaseStatus';
+import { isPaidPaymentStage } from '@/module/purchases/domain/documentChainPaymentStage';
+import { enforceCompletionPrefix } from '@/module/purchases/domain/documentChainSequence';
 
 /** What the chain endpoint calls the document the chain was asked from. */
 export type ChainType =
@@ -86,6 +88,8 @@ export interface JourneyStepData {
   note?: string;
   label?: string;
   stageLabel?: string;
+  /** Only the service's completed flag authorizes the final paid badge. */
+  completed?: boolean;
 }
 
 export interface JourneyDocumentData {
@@ -115,6 +119,7 @@ const ISSUED_ORDER_STATUSES = new Set([
   'COMPLETED',
   'CLOSED',
 ]);
+const PAID_FLOW_STAGE_TYPES = new Set(['advance', 'retention']);
 
 /** A document that no longer counts in the purchase: cancelled, voided, rejected or sent back. */
 export const isClosedStatus = (status: string): boolean => DEAD.has(status);
@@ -122,8 +127,6 @@ const live = (docs: ChainDocument[]) => docs.filter((doc) => !DEAD.has(doc.statu
 export const isApprovedRequestStatus = (status: string): boolean =>
   APPROVED_REQUEST_STATUSES.has(status);
 export const isIssuedOrderStatus = (status: string): boolean => ISSUED_ORDER_STATUSES.has(status);
-const isIssuedOrder = (step: JourneyStepData): boolean =>
-  step.kind === 'order' && step.documents.some((doc) => isIssuedOrderStatus(doc.status));
 
 const toDocs = (
   docs: ChainDocument[],
@@ -235,12 +238,7 @@ export const flowSteps = (
         collection === 'paymentRequests' ? 'paymentRequest' : undefined
       );
       currentDocumentShown ||= documents.some((doc) => doc.current);
-      return [
-        {
-          collection,
-          documents,
-        },
-      ];
+      return [{ collection, documents }];
     });
     const documents = documentGroups.flatMap((group) => group.documents);
     const currentStage =
@@ -275,12 +273,19 @@ export const flowSteps = (
       receiptDocuments.every((receipt) => receipt.status === 'POSTED');
     const orderIssued =
       stage.type === 'order' && documents.some((document) => isIssuedOrderStatus(document.status));
+    const paymentStageCompleted =
+      PAID_FLOW_STAGE_TYPES.has(stage.type) &&
+      isPaidPaymentStage(
+        live(stage.purchaseBills ?? []),
+        live(stage.paymentRequests ?? []),
+        live(stage.purchasePayments ?? [])
+      );
     const completionCompleted = stage.type === 'completion' && stage.completed === true;
     return {
       kind: stage.type,
       stageLabel: stage.label,
       state:
-        completionCompleted || receiptCompleted || orderIssued
+        completionCompleted || receiptCompleted || orderIssued || paymentStageCompleted
           ? 'done'
           : procurementNotCreated
             ? 'skipped'
@@ -290,6 +295,7 @@ export const flowSteps = (
       documents,
       documentGroups,
       current: currentStage,
+      completed: stage.type === 'completion' && stage.completed === true,
       note:
         stage.type === 'procurement'
           ? (procurementNote ?? (procurementCompleted ? undefined : stage.note))
@@ -300,20 +306,7 @@ export const flowSteps = (
             : stage.note,
     };
   });
-  const currentIndex = steps.findIndex((step) => step.current);
-  const selectedOrderWasIssued = currentIndex >= 0 && isIssuedOrder(steps[currentIndex]);
-  const activeIndex = selectedOrderWasIssued ? currentIndex + 1 : currentIndex;
-  return steps.map((step, index) => ({
-    ...step,
-    state:
-      step.state === 'skipped' || step.state === 'done'
-        ? step.state
-        : activeIndex < 0 || index > activeIndex
-          ? 'todo'
-          : index === activeIndex
-            ? 'next'
-            : 'done',
-  }));
+  return enforceCompletionPrefix(steps);
 };
 
 /**
@@ -432,6 +425,5 @@ export const chainSteps = (
         ]
       : []),
   ];
-  const next = steps.findIndex((step) => step.state === 'todo');
-  return steps.map((step, index) => (index === next ? { ...step, state: 'next' as const } : step));
+  return enforceCompletionPrefix(steps);
 };

@@ -3,6 +3,7 @@ import { toApiError } from '@/lib/http/apiError';
 import type {
   Expense,
   ExpenseDraftInput,
+  ExpenseDocumentRef,
   ExpenseListParams,
   ExpenseListResponse,
   ExpensePersonRef,
@@ -157,11 +158,30 @@ const toExpense = (dto: ExpenseDto): Expense => {
       url: file.filePath ? fileUrl(file.filePath) : String(file.url ?? ''),
       mimeType: String(file.mimeType ?? ''),
     })),
-    paymentRequestRefs: (dto.paymentRequestRefs ?? []).map((ref, index) => ({
-      id: String(ref.id ?? ref._id ?? index),
-      number: String(ref.number ?? ref.transactionNumber ?? ''),
-      status: String(ref.status ?? ''),
-    })),
+    paymentRequestRefs: (dto.paymentRequestRefs ?? []).map((ref, index) => {
+      const approval =
+        ref.approval && typeof ref.approval === 'object'
+          ? (ref.approval as Record<string, unknown>)
+          : {};
+      const rejectedByValue = ref.rejectedByInfo ?? approval.rejectedByInfo ?? ref.rejectedBy;
+      const rejectedBy =
+        rejectedByValue && typeof rejectedByValue === 'object'
+          ? (rejectedByValue as Record<string, unknown>)
+          : {};
+      const rejectedAt = ref.rejectedAt ?? approval.rejectedAt;
+      const rejectionReason = ref.rejectionReason ?? approval.rejectionReason;
+      return {
+        id: String(ref.id ?? ref._id ?? index),
+        number: String(ref.number ?? ref.transactionNumber ?? ''),
+        status: String(ref.status ?? ''),
+        amount: typeof ref.amount === 'number' ? ref.amount : undefined,
+        rejectedAt: typeof rejectedAt === 'string' ? rejectedAt : null,
+        rejectedByName: String(
+          ref.rejectedByName ?? rejectedBy.name ?? rejectedBy.displayName ?? ''
+        ),
+        rejectionReason: String(rejectionReason ?? ''),
+      } satisfies ExpenseDocumentRef;
+    }),
     paidDirect: direct
       ? {
           date: String(direct.date ?? ''),
