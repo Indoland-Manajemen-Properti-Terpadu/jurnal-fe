@@ -21,7 +21,7 @@ export function OrderSendPreview({ order }: Readonly<{ order: SaleOrder }>) {
     return () => URL.revokeObjectURL(url);
   }, [pdfQuery.data]);
 
-  const previewUrl = preview?.blob === pdfQuery.data ? preview.url : null;
+  const previewUrl = preview && preview.blob === pdfQuery.data ? preview.url : null;
 
   return (
     <Stack gap="xs" miw={0}>
