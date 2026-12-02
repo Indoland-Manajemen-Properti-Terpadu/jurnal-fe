@@ -46,7 +46,8 @@ export const mapWriteOff = (dto: WriteOffDto): WriteOffReport => {
     fileName: file.fileName ?? '',
     mimeType: file.mimeType ?? '',
   }));
-  const approvedAt = dto.approvals?.find((approval) => approval.at)?.at ?? null;
+  const approvals = dto.approvals ?? [];
+  const approvedAt = dto.approvedAt ?? approvals[approvals.length - 1]?.at ?? null;
   return {
     id: dto.id,
     number: dto.number ?? '',
@@ -84,14 +85,19 @@ export const mapWriteOff = (dto: WriteOffDto): WriteOffReport => {
     signatures: (dto.signatures ?? []).map(mapSignature),
     createdBy,
     submittedAt: dto.submittedAt ?? dto.createdAt ?? '',
-    decidedAt: dto.rejectedAt ?? approvedAt,
+    decidedAt:
+      status === 'APPROVED' ? approvedAt : status === 'REJECTED' ? (dto.rejectedAt ?? null) : null,
     waitingOnRoles:
       status === 'PENDING_APPROVAL'
-        ? (dto.pendingApprovers ?? []).flatMap((step) =>
-            (step.roles ?? [])
-              .filter((role) => !role.approved && role.name)
-              .map((role) => role.name as string)
-          )
+        ? (dto.pendingApprovers?.[0]?.roles ?? [])
+            .filter((role) => !role.approved && role.name)
+            .map((role) => role.name as string)
+        : [],
+    nextApprovalRoles:
+      status === 'PENDING_APPROVAL'
+        ? (dto.pendingApprovers?.[1]?.roles ?? [])
+            .filter((role) => role.name)
+            .map((role) => role.name as string)
         : [],
     canDecide: Boolean(dto.canDecide) && status === 'PENDING_APPROVAL',
   };
