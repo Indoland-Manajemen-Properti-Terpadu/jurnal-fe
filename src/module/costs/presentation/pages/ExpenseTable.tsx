@@ -87,6 +87,16 @@ export default function ExpenseTable({
       expense.expenseStage === 'PENDING_APPROVAL' && waiting
         ? `${t('status.pending_approval')} · ${waiting.name} (${(expense.approvalStage ?? 0) + 1}/${approvalTotal})`
         : t(`status.${statusKey}`);
+    const rejectedPaymentRequestCount = expense.paymentRequestRefs.filter(
+      (request) => request.status.trim().toUpperCase() === 'REJECTED' || Boolean(request.rejectedAt)
+    ).length;
+    const rejectedPaymentRequestLabel = t('table.rejectedPaymentRequestCount', {
+      count: rejectedPaymentRequestCount,
+    });
+    const rowAriaLabel =
+      rejectedPaymentRequestCount > 0
+        ? `${expense.transactionNumber}, ${statusText}, ${t('table.paymentRequestColumn')}: ${rejectedPaymentRequestLabel}`
+        : `${expense.transactionNumber}, ${statusText}`;
 
     return (
       <Table.Tr
@@ -97,7 +107,7 @@ export default function ExpenseTable({
         }}
         tabIndex={0}
         role="button"
-        aria-label={`${expense.transactionNumber}, ${statusText}`}
+        aria-label={rowAriaLabel}
         style={{ cursor: 'pointer' }}
       >
         <Table.Td>
@@ -153,6 +163,15 @@ export default function ExpenseTable({
             {statusText}
           </Badge>
         </Table.Td>
+        <Table.Td>
+          {rejectedPaymentRequestCount > 0 ? (
+            <Badge color="red" variant="light" radius="sm" size="xs">
+              {rejectedPaymentRequestLabel}
+            </Badge>
+          ) : (
+            '—'
+          )}
+        </Table.Td>
         <Table.Td onClick={(event) => event.stopPropagation()}>
           <Menu withinPortal position="bottom-end">
             <Menu.Target>
@@ -187,7 +206,7 @@ export default function ExpenseTable({
   return (
     <>
       <Paper withBorder radius="md" p={0} style={{ overflow: 'hidden' }}>
-        <Table.ScrollContainer minWidth={1000} type="native">
+        <Table.ScrollContainer minWidth={1150} type="native">
           <Table verticalSpacing="sm" highlightOnHover>
             <Table.Thead>
               <Table.Tr>
@@ -198,13 +217,14 @@ export default function ExpenseTable({
                 <Table.Th ta="right">{t('table.remaining')}</Table.Th>
                 <Table.Th>{t('table.dueDate')}</Table.Th>
                 <Table.Th>{t('table.status')}</Table.Th>
+                <Table.Th>{t('table.paymentRequestColumn')}</Table.Th>
                 <Table.Th />
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
               {loading ? (
                 <Table.Tr>
-                  <Table.Td colSpan={8}>
+                  <Table.Td colSpan={9}>
                     <Text ta="center" c="dimmed" py="xl">
                       {t('detail.loading')}
                     </Text>
@@ -212,7 +232,7 @@ export default function ExpenseTable({
                 </Table.Tr>
               ) : failed ? (
                 <Table.Tr>
-                  <Table.Td colSpan={8}>
+                  <Table.Td colSpan={9}>
                     <EmptyState
                       title={t('errors.load')}
                       description=""
@@ -225,7 +245,7 @@ export default function ExpenseTable({
                 data.items.map(row)
               ) : (
                 <Table.Tr>
-                  <Table.Td colSpan={8}>
+                  <Table.Td colSpan={9}>
                     <EmptyState
                       title={t('table.emptyTitle')}
                       description={
