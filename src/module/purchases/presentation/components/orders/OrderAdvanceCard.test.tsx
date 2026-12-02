@@ -36,8 +36,48 @@ describe('OrderAdvanceCard', () => {
     renderCard(state());
 
     expect(screen.getByText('Uang muka (DP)')).toBeInTheDocument();
-    expect(screen.getByText(/30\.000\.000/)).toBeInTheDocument();
+    expect(screen.getByText('Tahap berikutnya')).toBeInTheDocument();
+    expect(screen.getAllByText(/30\.000\.000/).length).toBeGreaterThan(0);
     expect(screen.getByText('Catat faktur DP')).toBeInTheDocument();
+  });
+
+  it('labels the billed SPK advance and tracks paid amount against payable amount', () => {
+    render(
+      <MemoryRouter>
+        <OrderAdvanceCard
+          advance={state({
+            amount: 3485400,
+            paidAmount: 3485400,
+            paid: true,
+            postedAmount: 3140000,
+            heldAmount: 3140000,
+            step: 'PAID',
+            stepLabel: 'DP sudah dibayar',
+          })}
+          advanceLines={[{ amount: 3240000, discountAmount: 100000, taxAmount: 345400 }]}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Harga DP sebelum diskon').parentElement).toHaveTextContent(
+      /3\.240\.000/
+    );
+    expect(screen.getByText('Diskon DP').parentElement).toHaveTextContent(/100\.000/);
+    expect(screen.getByText('DPP DP setelah diskon').parentElement).toHaveTextContent(
+      /3\.140\.000/
+    );
+    expect(screen.getByText('PPN DP').parentElement).toHaveTextContent(/345\.400/);
+    expect(screen.getByText('DP harus dibayar (termasuk PPN)')).toBeInTheDocument();
+    expect(screen.getByText('Dokumen DP')).toBeInTheDocument();
+    expect(screen.getByText('Status pembayaran')).toBeInTheDocument();
+    expect(screen.getByText('DP sudah dibayar (100%)').parentElement).toHaveTextContent(
+      /3\.485\.400/
+    );
+    expect(screen.getByText(/Belum dikompensasi/)).toHaveTextContent(/3\.140\.000/);
+    expect(screen.getByRole('progressbar', { name: /DP sudah dibayar/ })).toHaveAttribute(
+      'aria-valuenow',
+      '100'
+    );
   });
 
   it('says plainly that a document is not made yet', () => {
@@ -90,6 +130,7 @@ describe('OrderAdvanceCard', () => {
     expect(
       screen.getByText('FPB/BAPP baru bisa dicatat setelah faktur DP dibayar')
     ).toBeInTheDocument();
+    expect(screen.getByText('Penerimaan belum bisa dicatat')).toBeInTheDocument();
   });
 
   it('shows no waiting note once receipts are allowed', () => {
@@ -101,6 +142,7 @@ describe('OrderAdvanceCard', () => {
   it('skips the bill row for an advance that goes only through a payment request', () => {
     renderCard(state({ mode: 'REQUEST', canCreateBill: false }));
 
+    expect(screen.getByText('Nominal DP diajukan')).toBeInTheDocument();
     expect(screen.queryByText('Faktur DP')).not.toBeInTheDocument();
     expect(screen.getByText('Payment request DP')).toBeInTheDocument();
   });

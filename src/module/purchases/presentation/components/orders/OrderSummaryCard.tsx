@@ -4,7 +4,7 @@ import { Anchor, Progress, Stack, Table, Text } from '@mantine/core';
 import { IconClipboardText, IconListDetails, IconSend, IconWallet } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
-import type { PurchaseOrder } from '@/module/purchases/domain/purchaseDocuments';
+import type { PurchaseBill, PurchaseOrder } from '@/module/purchases/domain/purchaseDocuments';
 import { InfoGrid } from '@/module/purchases/presentation/components/shared/InfoGrid';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
@@ -37,12 +37,14 @@ const Progress2 = ({
 /** Header facts, the way the order is sent, the advance and the item lines of a PO / SPK. */
 export const OrderSummaryCard = ({
   order,
+  orderBills,
   canCancelAdvance,
   canCancelAdvancePermission,
   isCancelAdvancePending,
   onCancelAdvance,
 }: Readonly<{
   order: PurchaseOrder;
+  orderBills: PurchaseBill[];
   canCancelAdvance?: boolean;
   canCancelAdvancePermission?: boolean;
   isCancelAdvancePending?: boolean;
@@ -50,6 +52,10 @@ export const OrderSummaryCard = ({
 }>) => {
   const { t, currentLanguage } = useTranslation('purchases');
   const label = order.documentLabel;
+  const advanceBillIds = new Set((order.advanceState?.bills ?? []).map((bill) => bill.id));
+  const advanceLines = orderBills
+    .filter((bill) => advanceBillIds.has(bill.id))
+    .flatMap((bill) => bill.items);
 
   return (
     <Stack gap="lg">
@@ -123,6 +129,7 @@ export const OrderSummaryCard = ({
       {order.advanceState && (
         <OrderAdvanceCard
           advance={order.advanceState}
+          advanceLines={advanceLines}
           orderId={order.id}
           canCancelAdvance={canCancelAdvance}
           canCancelAdvancePermission={canCancelAdvancePermission}

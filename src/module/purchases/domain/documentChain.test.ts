@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chainSteps, type DocumentChain } from '@/module/purchases/domain/documentChain';
+import { chainSteps, flowSteps, type DocumentChain } from '@/module/purchases/domain/documentChain';
 
 const empty: DocumentChain = {
   purchaseRequests: [],
@@ -29,12 +29,12 @@ describe('chainSteps', () => {
     expect(steps.slice(1).every((step) => step.state === 'todo')).toBe(true);
   });
 
-  it('skips request and procurement for an order made without a request', () => {
+  it('does not mark the order or later stages complete after skipped request stages', () => {
     const steps = chainSteps({ ...empty, purchaseOrders: [doc('po1', 'SENT')] });
     expect(steps.find((step) => step.kind === 'request')?.state).toBe('skipped');
     expect(steps.find((step) => step.kind === 'procurement')?.state).toBe('skipped');
-    expect(steps.find((step) => step.kind === 'order')?.state).toBe('done');
-    expect(steps.find((step) => step.kind === 'receipt')?.state).toBe('next');
+    expect(steps.find((step) => step.kind === 'order')?.state).toBe('next');
+    expect(steps.slice(3).every((step) => step.state !== 'done')).toBe(true);
   });
 
   it('does not count a cancelled request as a completed starting step', () => {
@@ -71,6 +71,19 @@ describe('chainSteps', () => {
   it('does not count a voided or cancelled document as done', () => {
     const steps = chainSteps({ ...empty, purchaseBills: [doc('b1', 'VOID')] });
     expect(steps.find((step) => step.kind === 'bill')?.state).not.toBe('done');
+  });
+
+  it('does not mark a later receipt, bill, or payment complete while the request is still missing', () => {
+    const steps = chainSteps({
+      ...empty,
+      goodsReceipts: [doc('receipt', 'POSTED')],
+      purchaseBills: [doc('bill', 'PAID')],
+      paymentRequests: [doc('payment-request', 'PAID', 'SETTLEMENT')],
+      purchasePayments: [doc('payment', 'PAID')],
+    });
+
+    expect(steps[0].state).toBe('next');
+    expect(steps.slice(1).every((step) => step.state !== 'done')).toBe(true);
   });
 
   it('links each document to its own page and shows returns only once one exists', () => {
@@ -126,5 +139,226 @@ describe('chainSteps, the procurement step', () => {
       ],
     };
     expect(step(chain)?.note).toBe('Vendor tunggal · Diajukan');
+  });
+});
+
+describe('chainSteps, purchase completion', () => {
+  const flow = (status: string, completed: boolean, statusLabel: string) => ({
+    ...empty,
+    purchaseOrders: [doc('po1', status)],
+    flow: [
+      { type: 'order', label: 'Pesanan (PO / SPK)', purchaseOrderId: 'po1' },
+      {
+        type: 'retention',
+        label: 'Pelepasan retensi',
+        purchaseOrderId: 'po1',
+        purchaseBills: [doc('retention-bill', 'PAID')],
+      },
+      {
+        type: 'completion',
+        label: 'Pembelian selesai',
+        purchaseOrderId: 'po1',
+        completed,
+        status,
+        statusLabel,
+      },
+    ],
+  });
+
+  it('keeps completion last and shows Lunas only for completed orders', () => {
+    const steps = chainSteps(flow('COMPLETED', true, 'Lunas'), {
+      type: 'purchaseOrder',
+      id: 'po1',
+    });
+    expect(steps.at(-1)).toMatchObject({ kind: 'completion', state: 'done', note: undefined });
+    expect(steps.at(-2)?.kind).toBe('retention');
+  });
+
+  it('keeps the maintenance stage open with its status label', () => {
+    const steps = chainSteps(flow('MAINTENANCE', false, 'Masa pemeliharaan'), {
+      type: 'purchaseOrder',
+      id: 'po1',
+    });
+    expect(steps.at(-1)).toMatchObject({
+      kind: 'completion',
+      state: 'todo',
+      note: 'Masa pemeliharaan',
+    });
+  });
+
+  it.each(['CLOSED', 'CANCELLED', 'REJECTED'])('omits completion for %s', (status) => {
+    expect(chainSteps(flow(status, false, status)).map((step) => step.kind)).not.toContain(
+      'completion'
+    );
+  });
+});
+
+describe('flowSteps, payment-stage completion', () => {
+  const paidFlow: DocumentChain = {
+    ...empty,
+    purchaseRequests: [doc('request', 'COMPLETED')],
+    purchaseOrders: [doc('order', 'COMPLETED')],
+    flow: [
+      {
+        type: 'request',
+        label: 'Permintaan Pembelian',
+        purchaseRequests: [doc('request', 'COMPLETED')],
+      },
+      {
+        type: 'procurement',
+        label: 'Pengadaan',
+        purchaseRequests: [
+          {
+            ...doc('request', 'COMPLETED'),
+            procurement: { routeLabel: 'Vendor tunggal', statusLabel: 'Disetujui' },
+          },
+        ],
+      },
+      {
+        type: 'order',
+        label: 'Pesanan (PO / SPK)',
+        purchaseOrderId: 'order',
+        purchaseOrders: [doc('order', 'COMPLETED')],
+      },
+      {
+        type: 'advance',
+        label: 'Uang muka',
+        purchaseBills: [doc('advance-bill', 'PAID')],
+        paymentRequests: [doc('advance-request-1', 'PAID'), doc('advance-request-2', 'PAID')],
+        purchasePayments: [doc('advance-payment-1', 'PAID'), doc('advance-payment-2', 'PAID')],
+      },
+      {
+        type: 'receipt',
+        label: 'Penerimaan jasa (BAPP)',
+        goodsReceipts: [doc('receipt', 'POSTED')],
+      },
+      {
+        type: 'retention',
+        label: 'Pelepasan retensi',
+        purchaseBills: [doc('retention-bill', 'PAID')],
+        paymentRequests: [doc('retention-request', 'PAID')],
+        purchasePayments: [doc('retention-payment', 'PAID')],
+      },
+      {
+        type: 'completion',
+        label: 'Pembelian selesai',
+        completed: true,
+        status: 'COMPLETED',
+        statusLabel: 'Lunas',
+      },
+    ],
+  };
+
+  const states = (
+    chain: DocumentChain,
+    current: { type: 'purchaseRequest' | 'purchasePayment'; id: string }
+  ) => flowSteps(chain, current).map(({ kind, state }) => ({ kind, state }));
+
+  it('keeps paid advance and retention complete regardless of which linked page is open', () => {
+    const requestSteps = flowSteps(paidFlow, { type: 'purchaseRequest', id: 'request' });
+    const voucherSteps = flowSteps(paidFlow, { type: 'purchasePayment', id: 'retention-payment' });
+
+    expect(states(paidFlow, { type: 'purchaseRequest', id: 'request' })).toEqual(
+      states(paidFlow, { type: 'purchasePayment', id: 'retention-payment' })
+    );
+    expect(requestSteps.find((step) => step.kind === 'advance')?.state).toBe('done');
+    expect(requestSteps.find((step) => step.kind === 'retention')?.state).toBe('done');
+    expect(requestSteps.every((step) => step.state === 'done')).toBe(true);
+    expect(requestSteps.find((step) => step.kind === 'request')?.current).toBe(true);
+    expect(voucherSteps.find((step) => step.kind === 'retention')?.current).toBe(true);
+  });
+
+  it('keeps the first unpaid stage next without completing it from the open voucher route', () => {
+    const pendingFlow: DocumentChain = {
+      ...paidFlow,
+      flow: paidFlow.flow?.map((stage) =>
+        stage.type === 'retention'
+          ? { ...stage, purchasePayments: [doc('retention-payment', 'DRAFT')] }
+          : stage.type === 'completion'
+            ? {
+                ...stage,
+                completed: false,
+                status: 'MAINTENANCE',
+                statusLabel: 'Masa pemeliharaan',
+              }
+            : stage
+      ),
+    };
+
+    const requestStates = states(pendingFlow, { type: 'purchaseRequest', id: 'request' });
+    const voucherSteps = flowSteps(pendingFlow, {
+      type: 'purchasePayment',
+      id: 'retention-payment',
+    });
+
+    expect(requestStates).toEqual(
+      states(pendingFlow, { type: 'purchasePayment', id: 'retention-payment' })
+    );
+    expect(voucherSteps.find((step) => step.kind === 'retention')?.state).toBe('next');
+    expect(voucherSteps.find((step) => step.kind === 'completion')?.state).toBe('todo');
+    expect(voucherSteps.find((step) => step.kind === 'retention')?.current).toBe(true);
+  });
+
+  it('does not complete later stages when an earlier payment stage is still open', () => {
+    const inconsistentFlow: DocumentChain = {
+      ...paidFlow,
+      flow: paidFlow.flow?.map((stage) =>
+        stage.type === 'advance'
+          ? { ...stage, purchaseBills: [doc('advance-bill', 'DRAFT')] }
+          : stage
+      ),
+    };
+    const steps = flowSteps(inconsistentFlow, {
+      type: 'purchasePayment',
+      id: 'retention-payment',
+    });
+    const advanceIndex = steps.findIndex((step) => step.kind === 'advance');
+
+    expect(steps[advanceIndex].state).toBe('next');
+    expect(steps.slice(advanceIndex + 1).every((step) => step.state !== 'done')).toBe(true);
+    expect(steps.find((step) => step.kind === 'completion')).toMatchObject({
+      state: 'todo',
+      completed: true,
+    });
+  });
+
+  it('does not complete any stage after a skipped stage', () => {
+    const skippedFlow: DocumentChain = {
+      ...empty,
+      flow: [
+        {
+          type: 'request',
+          label: 'Permintaan Pembelian',
+          purchaseRequests: [doc('request', 'COMPLETED')],
+        },
+        {
+          type: 'procurement',
+          label: 'Pengadaan',
+          purchaseRequests: [doc('request', 'VERIFIED')],
+        },
+        {
+          type: 'advance',
+          label: 'Uang muka',
+          purchaseBills: [doc('advance-bill', 'PAID')],
+        },
+        {
+          type: 'completion',
+          label: 'Pembelian selesai',
+          completed: true,
+          statusLabel: 'Lunas',
+        },
+      ],
+    };
+    const steps = flowSteps(skippedFlow);
+    const skippedIndex = steps.findIndex((step) => step.state === 'skipped');
+
+    expect(skippedIndex).toBeGreaterThanOrEqual(0);
+    expect(steps[skippedIndex].kind).toBe('procurement');
+    expect(steps.slice(skippedIndex + 1).every((step) => step.state !== 'done')).toBe(true);
+    expect(steps.find((step) => step.kind === 'advance')?.state).toBe('next');
+    expect(steps.find((step) => step.kind === 'completion')).toMatchObject({
+      state: 'todo',
+      completed: true,
+    });
   });
 });

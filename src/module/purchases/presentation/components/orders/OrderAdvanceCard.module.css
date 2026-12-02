@@ -1,0 +1,106 @@
+.summary {
+  padding: var(--mantine-spacing-md);
+  background: var(--mantine-color-gray-0);
+  border: 1px solid var(--jurnal-color-border-subtle);
+}
+
+.summaryTop {
+  display: flex;
+  gap: var(--mantine-spacing-lg);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.amount {
+  margin-top: var(--mantine-spacing-xs);
+  font-size: clamp(1.5rem, 2.5vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.nextStep {
+  max-width: 18rem;
+  text-align: right;
+}
+
+.breakdownRow,
+.breakdownNet {
+  min-height: 2rem;
+}
+
+.breakdownNet {
+  margin-top: var(--mantine-spacing-xs);
+  padding-top: var(--mantine-spacing-xs);
+  border-top: 1px solid var(--jurnal-color-border-subtle);
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.payment {
+  display: grid;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-md);
+  background: var(--mantine-color-white);
+  border: 1px solid var(--jurnal-color-border-subtle);
+}
+
+.heldAmount {
+  padding-top: var(--mantine-spacing-xs);
+  border-top: 1px solid var(--jurnal-color-border-subtle);
+}
+
+.documents {
+  padding-bottom: var(--mantine-spacing-xs);
+  border-top: 1px solid var(--jurnal-color-border-subtle);
+}
+
+.documentsTitle {
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-lg) var(--mantine-spacing-xs);
+  letter-spacing: 0.04em;
+}
+
+.documentRow {
+  min-height: 3.25rem;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-lg);
+  border-bottom: 1px solid var(--jurnal-color-border-subtle);
+}
+
+.documentRow:last-child {
+  border-bottom: 0;
+}
+
+.documentLabel {
+  flex: 1 1 10rem;
+}
+
+.documentValue {
+  justify-content: flex-end;
+}
+
+@media (max-width: 36em) {
+  .summaryTop {
+    flex-direction: column;
+    gap: var(--mantine-spacing-sm);
+  }
+
+  .nextStep {
+    max-width: none;
+    text-align: left;
+  }
+
+  .documentRow {
+    align-items: flex-start;
+  }
+
+  .documentLabel {
+    flex-basis: 100%;
+  }
+
+  .documentValue {
+    justify-content: flex-start;
+  }
+}
