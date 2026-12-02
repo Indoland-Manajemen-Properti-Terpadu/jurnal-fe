@@ -1,12 +1,15 @@
 import { useState, type ReactNode } from 'react';
-import { Alert, Anchor, Button, Group, Progress, Stack, Text } from '@mantine/core';
+import { Alert, Anchor, Button, Divider, Group, Paper, Progress, Stack, Text } from '@mantine/core';
 import { IconClockHour4, IconCoins, IconX } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
+import { canCancelAdvanceRequest } from '@/module/purchases/domain/orderAdvance';
 import {
-  advanceStepProgress,
-  canCancelAdvanceRequest,
-} from '@/module/purchases/domain/orderAdvance';
+  advancePaidPercent,
+  orderAdvanceBreakdown,
+  type AdvanceLineAmounts,
+} from '@/module/purchases/domain/orderAdvanceBreakdown';
+import { fromMinor } from '@/lib/money/money';
 import type { AdvanceDocRef, OrderAdvanceState } from '@/module/purchases/domain/purchaseDocuments';
 import type { PurchaseStatus } from '@/module/purchases/domain/purchaseStatus';
 import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
@@ -14,6 +17,7 @@ import { SectionCard } from '@/module/purchases/presentation/components/shared/S
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { ReasonModal } from '@/module/purchases/presentation/components/shared/ReasonModal';
 import { routes } from '@/router/routes';
+import classes from './OrderAdvanceCard.module.css';
 
 interface DocRowProps {
   label: string;
@@ -26,12 +30,12 @@ interface DocRowProps {
 const DocRow = ({ label, doc, route, action }: Readonly<DocRowProps>) => {
   const { t } = useTranslation('purchases');
   return (
-    <Group justify="space-between" wrap="wrap" px="lg" py="sm">
-      <Text size="sm" c="dimmed">
+    <Group justify="space-between" wrap="wrap" className={classes.documentRow}>
+      <Text size="sm" c="dimmed" className={classes.documentLabel}>
         {label}
       </Text>
       {doc ? (
-        <Group gap="sm" wrap="nowrap">
+        <Group gap="sm" wrap="wrap" className={classes.documentValue}>
           <Anchor component={Link} to={route.replace(':id', doc.id)} size="sm" fw={700}>
             {doc.number}
           </Anchor>
@@ -49,6 +53,7 @@ const DocRow = ({ label, doc, route, action }: Readonly<DocRowProps>) => {
 
 interface OrderAdvanceCardProps {
   advance: OrderAdvanceState;
+  advanceLines?: AdvanceLineAmounts[];
   orderId?: string;
   canCancelAdvance?: boolean;
   canCancelAdvancePermission?: boolean;
@@ -59,6 +64,7 @@ interface OrderAdvanceCardProps {
 /** The advance (DP) of an order: its amount, status and linked documents. */
 export const OrderAdvanceCard = ({
   advance,
+  advanceLines = [],
   orderId,
   canCancelAdvance = false,
   canCancelAdvancePermission = false,
@@ -67,7 +73,9 @@ export const OrderAdvanceCard = ({
 }: Readonly<OrderAdvanceCardProps>) => {
   const { t } = useTranslation('purchases');
   const [cancelingRequest, setCancelingRequest] = useState<AdvanceDocRef | null>(null);
-  const progress = advanceStepProgress(advance.mode, advance.step);
+  const paidPercent = advancePaidPercent(advance.paidAmount, advance.amount);
+  const breakdown = orderAdvanceBreakdown(advanceLines);
+  const formatMinor = (minor: number) => formatAmount(Number(fromMinor(minor)));
   const waiting = !advance.receiptAllowed;
   // Request-only advances may have several DP requests; the other flows show their latest reference.
   const last = (docs: AdvanceDocRef[]) => docs[docs.length - 1];
@@ -83,37 +91,95 @@ export const OrderAdvanceCard = ({
       title={t('orders.detail.dp.title')}
       subtitle={t('orders.detail.dp.subtitle')}
     >
-      <Stack gap="xs" px="lg" py="md">
-        <Group justify="space-between" align="baseline" wrap="nowrap">
-          <Text fw={700} fz="lg" style={{ fontVariantNumeric: 'tabular-nums' }}>
-            {formatAmount(advance.amount)}
-          </Text>
-          <Text size="sm" fw={600} c={progress.done ? 'green.8' : 'primary.7'}>
-            {advance.mode === 'REQUEST' && last(advance.paymentRequests)?.status === 'DRAFT'
-              ? t('orders.detail.dp.requestDraft')
-              : advance.stepLabel}
-          </Text>
-        </Group>
-        <Progress
-          value={((progress.index + (progress.done ? 0 : 0.5)) / progress.total) * 100}
-          size="sm"
-          radius="xl"
-          color={progress.done ? 'green' : 'primary'}
-          aria-label={t('orders.detail.dp.progress', {
-            step: progress.index + 1,
-            total: progress.total,
-          })}
-        />
-        {advance.postedAmount > 0 && (
-          <Text size="sm" c="dimmed">
-            {t('orders.detail.dp.left', {
-              held: formatAmount(advance.heldAmount),
-              total: formatAmount(advance.postedAmount),
-            })}
-          </Text>
-        )}
+      <Stack gap="md" px="lg" py="lg">
+        <Paper className={classes.summary} radius="md">
+          <div className={classes.summaryTop}>
+            <div>
+              <Text size="sm" c="dimmed">
+                {t(
+                  advance.mode === 'BILL'
+                    ? 'orders.detail.dp.payable'
+                    : 'orders.detail.dp.requested'
+                )}
+              </Text>
+              <Text className={classes.amount}>{formatAmount(advance.amount)}</Text>
+            </div>
+            <div className={classes.nextStep}>
+              <Text size="xs" c="dimmed">
+                {t(advance.paid ? 'orders.detail.dp.statusLabel' : 'orders.detail.dp.nextStep')}
+              </Text>
+              <Text size="sm" fw={600} c={advance.paid ? 'green.8' : 'primary.7'}>
+                {advance.mode === 'REQUEST' && last(advance.paymentRequests)?.status === 'DRAFT'
+                  ? t('orders.detail.dp.requestDraft')
+                  : advance.stepLabel}
+              </Text>
+            </div>
+          </div>
+          {advance.mode === 'BILL' && advanceLines.length > 0 && (
+            <>
+              <Divider my="md" />
+              <Stack gap={0}>
+                {(
+                  [
+                    ['price', breakdown.price],
+                    ['discount', breakdown.discount],
+                    ['net', breakdown.net],
+                    ['tax', breakdown.tax],
+                  ] as const
+                ).map(([key, value]) => (
+                  <Group
+                    key={key}
+                    justify="space-between"
+                    gap="md"
+                    className={key === 'net' ? classes.breakdownNet : classes.breakdownRow}
+                  >
+                    <Text
+                      size="sm"
+                      c={key === 'net' ? undefined : 'dimmed'}
+                      fw={key === 'net' ? 600 : 400}
+                    >
+                      {t(`orders.detail.dp.breakdown.${key}`)}
+                    </Text>
+                    <Text size="sm" fw={key === 'net' ? 600 : 400} className={classes.numeric}>
+                      {formatMinor(value)}
+                    </Text>
+                  </Group>
+                ))}
+              </Stack>
+            </>
+          )}
+        </Paper>
+
+        <Paper className={classes.payment} radius="md">
+          <Group justify="space-between" align="center" gap="sm">
+            <Text size="sm" fw={600}>
+              {t('orders.detail.dp.paidPercent', { percent: Math.floor(paidPercent) })}
+            </Text>
+            <Text size="sm" fw={600} className={classes.numeric}>
+              {formatAmount(advance.paidAmount)} / {formatAmount(advance.amount)}
+            </Text>
+          </Group>
+          <Progress
+            value={paidPercent}
+            size="md"
+            radius="xl"
+            color={paidPercent === 100 ? 'green' : 'primary'}
+            aria-label={t('orders.detail.dp.paidPercent', { percent: Math.floor(paidPercent) })}
+          />
+          {advance.postedAmount > 0 && (
+            <Text size="sm" c="dimmed" className={classes.heldAmount}>
+              {t('orders.detail.dp.left', {
+                held: formatAmount(advance.heldAmount),
+                total: formatAmount(advance.postedAmount),
+              })}
+            </Text>
+          )}
+        </Paper>
       </Stack>
-      <div style={{ borderTop: '1px solid var(--jurnal-color-border-subtle)' }}>
+      <div className={classes.documents}>
+        <Text size="xs" fw={600} c="dimmed" tt="uppercase" className={classes.documentsTitle}>
+          {t('orders.detail.dp.documentsTitle')}
+        </Text>
         {advance.mode === 'BILL' && (
           <DocRow
             label={t('orders.detail.dp.bill')}
@@ -171,13 +237,18 @@ export const OrderAdvanceCard = ({
       {waiting && advance.receiptBlockReason && (
         <Alert
           m="lg"
-          mt="xs"
+          mt={0}
           color="yellow"
           variant="light"
           radius="md"
           icon={<IconClockHour4 size={18} />}
         >
-          <Text size="sm">{advance.receiptBlockReason}</Text>
+          <Stack gap={4}>
+            <Text size="sm" fw={600}>
+              {t('orders.detail.dp.receiptUnavailable')}
+            </Text>
+            <Text size="sm">{advance.receiptBlockReason}</Text>
+          </Stack>
         </Alert>
       )}
       <ReasonModal
