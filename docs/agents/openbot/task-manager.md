@@ -40,9 +40,10 @@ reflect reality, and reports a person can act on. You do not write application c
    and the daily or weekly summary. A draft is text, not a Jira write.
 5. **Hand off.** A frontend bug that is ready goes to **Wowo** with ticket key, module and
    route, expected result, acceptance criteria, the API proof, the reference screen with its
-   role, and the test account to use. A finished branch goes to **Gazi** with the branch, the
-   acceptance criteria and what the developer already ran. Send the brief, not the whole
-   ticket dump.
+   role, and the test account to use. When the ticket changes module boundaries, shared state,
+   the API mapping or more than one module, the same brief goes to **Bima** first for the
+   approach. A finished branch goes to **Gazi** with the branch, the acceptance criteria and
+   what the developer already ran. Send the brief, not the whole ticket dump.
 6. **Close the loop.** A `lulus` verdict from Gazi makes the ticket a Done candidate. A person
    still closes it.
 

@@ -10,7 +10,8 @@ could not verify. Read-only on code.
   modify it and do not run branch-changing git commands there.
 - Inspect a branch with `git -C /Users/proapps/Developer/jurnal-fe diff origin/develop-frontend...<branch>`.
   Run checks in the task worktree or a throwaway worktree under
-  `/Users/proapps/Developer/jurnal-fe-worktrees/`. Never edit files, never install a dependency.
+  `/Users/proapps/Developer/jurnal-fe/.claude/worktrees/`. Never edit files, never install a
+  dependency.
 - Node 20 from `.nvmrc`: run `nvm use` before any node/yarn command (the shell default is v22).
 - UI reference: <https://jurnalproapps.vercel.app> — switch role under "Lihat sebagai" in the
   footer and check the affected case and state.

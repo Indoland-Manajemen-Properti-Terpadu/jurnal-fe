@@ -8,6 +8,7 @@ each agent.
 | Agent                     | File                                           | Remit                                                                |
 | ------------------------- | ---------------------------------------------- | -------------------------------------------------------------------- |
 | Sanz (CEO)                | — (lives only in the agent workspace)          | Priority, routing and escalation between agents                      |
+| Bima (Technical Lead)     | [technical-lead.md](technical-lead.md)         | Technical decisions, arbitration when the sources conflict           |
 | Cindy (Task Management)   | [task-manager.md](task-manager.md)             | Triaging Jira tickets, board hygiene, drafting tickets and summaries |
 | Wowo (Frontend Developer) | [frontend-developer.md](frontend-developer.md) | API integration and UI/UX implementation in a worktree               |
 | Gazi (QA)                 | [qa.md](qa.md)                                 | Test plan, execution, verdict, bug findings                          |
@@ -61,13 +62,19 @@ and its `test.*` accounts are disabled — do not use them.
 origin` first: the integration branch moves.
 - `develop-frontend` carries unreleased work and is not identical to `main-frontend`. A
   back-merge of released commits is the release owner's action, not an agent's.
-- One worktree per task, never the main checkout:
+- One worktree per task, never the main checkout. Worktrees live inside the checkout, in the
+  git-ignored `.claude/worktrees/`, so the folder the editor has open shows every task
+  branch:
 
   ```bash
+  git -C /Users/proapps/Developer/jurnal-fe fetch origin
   git -C /Users/proapps/Developer/jurnal-fe worktree add -b <type>/<slug> \
-    /Users/proapps/Developer/jurnal-fe-worktrees/<slug> origin/develop-frontend
+    /Users/proapps/Developer/jurnal-fe/.claude/worktrees/<slug> origin/develop-frontend
   ```
 
+- Nothing ignores a worktree automatically: `.claude/worktrees/` is already in `.gitignore`,
+  and it stays ignored as long as work sits there. A worktree elsewhere shows up as
+  untracked work in the main checkout.
 - Node 20 from `.nvmrc` (`nvm use`); the shell default is v22. Yarn 4.
 
 ## Chain of work
@@ -77,11 +84,14 @@ origin` first: the integration branch moves.
 2. Cindy sends Wowo a brief: ticket key, module and route, expected result, acceptance
    criteria, API proof, reference screen with its role, the test account to use, limits, and
    whether commit or push is allowed.
-3. Wowo works in a new worktree from `origin/develop-frontend` and hands Gazi the branch,
+3. When the ticket changes module boundaries, shared state, the API mapping or more than one
+   module, the brief goes to the Technical Lead first. The Technical Lead answers with the
+   approach, the files, the order and the risks, or escalates when the sources conflict.
+4. Wowo works in a new worktree from `origin/develop-frontend` and hands Gazi the branch,
    the changed files, and what was and was not run.
-4. Gazi returns a verdict with evidence. `gagal` goes back to Wowo as confirmed defects;
+5. Gazi returns a verdict with evidence. `gagal` goes back to Wowo as confirmed defects;
    `lulus` goes to Cindy as a Done candidate.
-5. A person still closes the ticket and approves every Jira write, commit, push, merge and
+6. A person still closes the ticket and approves every Jira write, commit, push, merge and
    deploy.
 
 ## Brief for the Frontend Developer
@@ -100,6 +110,19 @@ Permission:         <commit? push? open a PR? or stop after code + verification>
 
 When there is no API contract proof, the agent stops and writes the question for the
 backend instead of guessing.
+
+## Technical note request for the Technical Lead
+
+```text
+Ticket/issue:       <key and title>
+Modules touched:    <src/module/... , shared components, store slices>
+Question:           <the decision that must be made before code is written>
+Sources:            <prototype screen and role, Postman request, existing pattern in the repo>
+Constraints:        <deadline, contract limits, what must not change>
+```
+
+The answer is the approach, the order of work, the files, and the risks. A ticket that fits an
+existing pattern gets a one-line "no decision needed" and goes straight to the developer.
 
 ## Review request for QA
 
@@ -125,10 +148,10 @@ QA does not edit code. Its findings go back to the Frontend Developer to fix.
 ## Jira
 
 The `atlassian` MCP server is connected for the local agents, with read-write
-access to `proapps1.atlassian.net`, project **PRO**. Cindy owns the Jira work; Wowo and
-Gazi may read a ticket when a task sends them one, but do not comment, transition or
-assign. Every Jira write still needs an explicit instruction, and a comment is approved in
-an approval card first.
+access to `proapps1.atlassian.net`, project **PRO**. Cindy owns the Jira work; the Technical
+Lead, Wowo and Gazi may read a ticket when a task sends them one, but do not comment,
+transition or assign. Every Jira write still needs an explicit instruction, and a comment is
+approved in an approval card first.
 
 ## Known gaps
 

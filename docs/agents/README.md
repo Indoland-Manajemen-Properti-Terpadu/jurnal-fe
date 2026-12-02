@@ -43,7 +43,8 @@ Read the workflow when its task applies. Workflows describe steps only; they nev
 
 The remit, limits and report format for the local OpenBot agents that work on
 this repository are in [`openbot/`](openbot/README.md): a Task Manager that owns
-Jira, a Frontend Developer that implements in a worktree, and a QA that verifies
-without editing. A CEO agent outside this repository sets priority between them.
-These files add no rules of their own; everything they enforce comes from the
-documents above.
+Jira, a Technical Lead that decides the approach and arbitrates when the sources
+conflict, a Frontend Developer that implements in a worktree, and a QA that
+verifies without editing. A CEO agent outside this repository sets priority
+between them. These files add no rules of their own; everything they enforce comes
+from the documents above.

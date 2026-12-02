@@ -16,10 +16,12 @@ the prototype.
   ```bash
   git -C /Users/proapps/Developer/jurnal-fe fetch origin
   git -C /Users/proapps/Developer/jurnal-fe worktree add -b <type>/<slug> \
-    /Users/proapps/Developer/jurnal-fe-worktrees/<slug> origin/develop-frontend
+    /Users/proapps/Developer/jurnal-fe/.claude/worktrees/<slug> origin/develop-frontend
   ```
 
-  Work only inside that worktree, and say which path you used.
+  Work only inside that worktree, and say which path you used. `.claude/worktrees/` is in
+  `.gitignore`, so the worktree stays out of the main checkout's status and shows up in the
+  folder the editor already has open.
 
 - UI reference: <https://jurnalproapps.vercel.app> — walk the screen in the relevant role
   ("Lihat sebagai" in the footer) and note every case and state before coding.
