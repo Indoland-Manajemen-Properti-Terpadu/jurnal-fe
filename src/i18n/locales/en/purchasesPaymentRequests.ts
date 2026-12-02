@@ -91,6 +91,7 @@ export const purchasesPaymentRequests = {
     overdue: 'Overdue',
     amountInvalid: 'Enter an amount above zero, with at most two decimals',
     amountTooHigh: 'At most {max}',
+    amountOverRemaining: 'Amount exceeds the outstanding balance ({max}).',
     vendors: 'Vendors',
     vendorNeedsBill: 'Pick at least one bill for {name}',
     vendorNoBills: 'This vendor has no open bill',
@@ -152,6 +153,7 @@ export const purchasesPaymentRequests = {
   detail: {
     proformaTitle: 'Vendor proforma invoice',
     proformaRequired: 'Proforma invoice is missing',
+    supportingFilesTitle: 'Supporting attachments',
     proformaUploadHint: 'Upload it in the Vendor proforma invoice section below before submitting.',
     bankMissing: 'Vendor bank account is incomplete',
     bankCheckFailed: 'Unable to check vendor bank accounts. Refresh the page and try again.',

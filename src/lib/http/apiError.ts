@@ -12,6 +12,7 @@ export type ApiErrorKind =
 export interface FieldError {
   field: string;
   message: string;
+  code?: string;
 }
 
 /**
@@ -69,8 +70,15 @@ const readFieldErrors = (data: unknown[]): FieldError[] =>
   data.flatMap((item) => {
     if (typeof item !== 'object' || item === null) return [];
     const { field, message } = item as Record<string, unknown>;
+    const { code } = item as Record<string, unknown>;
     return typeof field === 'string'
-      ? [{ field, message: typeof message === 'string' ? message : '' }]
+      ? [
+          {
+            field,
+            message: typeof message === 'string' ? message : '',
+            ...(typeof code === 'string' ? { code } : {}),
+          },
+        ]
       : [];
   });
 

@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { ActionIcon, Group, Input, Stack, Text, Textarea } from '@mantine/core';
 import { Dropzone } from '@mantine/dropzone';
+import { notifications } from '@mantine/notifications';
 import { IconCloudUpload, IconPaperclip, IconX } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { Expense } from '@/module/costs/domain/expense';
@@ -71,9 +72,23 @@ export default function ExpenseProofSection({
           borderRadius: 'var(--mantine-radius-sm)',
           backgroundColor: 'var(--mantine-color-gray-0)',
         }}
-        onDrop={(acceptedFiles) =>
-          setFiles((currentFiles) => [...currentFiles, ...acceptedFiles].slice(0, fileLimit))
-        }
+        onDrop={(acceptedFiles) => {
+          if (acceptedFiles.length > fileLimit - files.length) {
+            notifications.show({ color: 'orange', message: t('form.fileCountExceeded') });
+          }
+          setFiles((currentFiles) => [...currentFiles, ...acceptedFiles].slice(0, fileLimit));
+        }}
+        onReject={(rejectedFiles) => {
+          const codes = rejectedFiles.flatMap((rejection) =>
+            rejection.errors.map((error) => error.code)
+          );
+          const message = codes.includes('file-invalid-type')
+            ? t('form.fileTypeUnsupported')
+            : codes.includes('file-too-large')
+              ? t('form.fileTooLarge')
+              : t('form.fileCountExceeded');
+          notifications.show({ color: 'red', message });
+        }}
       >
         <Stack align="center" justify="center" gap={6} mih={82} style={{ pointerEvents: 'none' }}>
           <IconCloudUpload size={22} color="var(--mantine-color-dimmed)" />

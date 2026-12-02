@@ -54,7 +54,7 @@ export const PaymentRequestBankInfo = ({ vendors }: Readonly<{ vendors: VendorOp
           {account.accountNumber}
         </Text>
         <Text size="xs" c="dimmed">
-          {t('paymentRequests.form.accountHolder')}: {account.accountHolder}
+          {t('paymentRequests.form.accountHolder', { name: account.accountHolder })}
         </Text>
       </Stack>
     </Paper>
