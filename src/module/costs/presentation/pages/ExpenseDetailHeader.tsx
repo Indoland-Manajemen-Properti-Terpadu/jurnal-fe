@@ -149,7 +149,7 @@ export default function ExpenseDetailHeader({
                 {t('detail.requestPayment')}
               </Button>
             )}
-            {expense.canVoid && (
+            {expense.canVoid && expense.status !== 'PAID' && (
               <Menu position="bottom-end" shadow="md">
                 <Menu.Target>
                   <ActionIcon variant="default" size="lg" aria-label={t('detail.moreActions')}>

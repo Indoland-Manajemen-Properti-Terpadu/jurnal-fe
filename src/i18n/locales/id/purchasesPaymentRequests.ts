@@ -93,6 +93,7 @@ export const purchasesPaymentRequests = {
     overdue: 'Jatuh tempo',
     amountInvalid: 'Isi jumlah lebih dari nol, maksimal dua desimal',
     amountTooHigh: 'Maksimal {max}',
+    amountOverRemaining: 'Nominal melebihi sisa hutang ({max}).',
     vendors: 'Vendor',
     vendorNeedsBill: 'Pilih minimal satu faktur untuk {name}',
     vendorNoBills: 'Tidak ada faktur terbuka untuk vendor ini',
@@ -156,6 +157,7 @@ export const purchasesPaymentRequests = {
   detail: {
     proformaTitle: 'Invoice proforma vendor',
     proformaRequired: 'Invoice proforma belum dilampirkan',
+    supportingFilesTitle: 'Lampiran pendukung',
     proformaUploadHint: 'Unggah berkas pada bagian Invoice proforma di bawah sebelum mengajukan.',
     bankMissing: 'Rekening bank vendor belum lengkap',
     bankCheckFailed: 'Rekening vendor belum dapat diperiksa. Segarkan halaman dan coba lagi.',

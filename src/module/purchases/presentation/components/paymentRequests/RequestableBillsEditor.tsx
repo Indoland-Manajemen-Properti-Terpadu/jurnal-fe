@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
 import { Button, Group, NumberInput, Table, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
+import { fromMinor, toMinor } from '@/lib/money/money';
 import type {
   PaymentRequestErrors,
   PaymentRequestFormValues,
@@ -32,8 +33,29 @@ export const RequestableBillsEditor = ({
   const grouped = vendors.length > 1;
   const billRow = (bill: RequestableBill) => {
     const problem = showErrors ? errors.bills[bill.id] : undefined;
+    const amount = values.amounts[bill.id] ?? 0;
+    const amountMinor = (() => {
+      try {
+        return toMinor(amount);
+      } catch {
+        return null;
+      }
+    })();
+    const remainingMinor = (() => {
+      try {
+        return toMinor(bill.remainingAmount);
+      } catch {
+        return null;
+      }
+    })();
+    const exceedsRemaining =
+      amountMinor !== null && remainingMinor !== null && amountMinor > remainingMinor;
     let error: string | undefined;
-    if (problem === 'amountTooHigh') {
+    if (exceedsRemaining) {
+      error = t('paymentRequests.form.amountOverRemaining', {
+        max: formatAmount(bill.remainingAmount),
+      });
+    } else if (problem === 'amountTooHigh') {
       error = t('paymentRequests.form.amountTooHigh', {
         max: formatAmount(bill.requestable),
       });
@@ -89,12 +111,14 @@ export const RequestableBillsEditor = ({
         </Table.Td>
         <Table.Td ta="right">
           <Text size="sm" pt={7} style={{ whiteSpace: 'nowrap' }}>
-            {Math.max(0, bill.remainingAmount - (values.amounts[bill.id] || 0)) === 0 ? (
+            {exceedsRemaining || amountMinor === null || remainingMinor === null ? (
+              '—'
+            ) : remainingMinor - amountMinor === 0 ? (
               <Text span size="sm" fw={600} c="green.7">
                 {t('paymentRequests.form.fullyPaid')}
               </Text>
             ) : (
-              formatAmount(Math.max(0, bill.remainingAmount - (values.amounts[bill.id] || 0)))
+              formatAmount(Number(fromMinor(remainingMinor - amountMinor)))
             )}
           </Text>
         </Table.Td>

@@ -96,7 +96,9 @@ export default function ExpenseLinesSection({
                         onLineChange(index, { gross: typeof gross === 'number' ? gross : '' })
                       }
                       error={
-                        hasErrors && !(Number(line.gross) > 0) ? t('form.required') : undefined
+                        hasErrors && !(Number(line.gross) > 0)
+                          ? t('form.amountPositive')
+                          : undefined
                       }
                     />
                   </Table.Td>
