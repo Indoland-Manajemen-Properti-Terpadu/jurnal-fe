@@ -1,6 +1,6 @@
-import { Grid, Stack } from '@mantine/core';
-import { IconCashBanknote } from '@tabler/icons-react';
-import { useParams } from 'react-router-dom';
+import { Alert, Anchor, Badge, Grid, Group, Stack, Text } from '@mantine/core';
+import { IconAlertTriangle, IconCashBanknote } from '@tabler/icons-react';
+import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { useSimpleAccounts } from '@/module/chart-of-accounts';
 import {
@@ -118,6 +118,14 @@ export default function PaymentRequestDetailPage() {
   const relatedOrders = (journey.chain?.purchaseOrders ?? [])
     .filter((purchaseOrder) => !isClosedStatus(purchaseOrder.status))
     .map(({ id: orderId, number }) => ({ id: orderId, number }));
+  const otherPaidRequest = (journey.chain?.paymentRequests ?? [])
+    .filter((paymentRequest) => paymentRequest.id !== doc.id && paymentRequest.status === 'PAID')
+    .slice(-1)[0];
+  const relatedPaidVoucher = (journey.chain?.purchasePayments ?? [])
+    .filter((voucher) => voucher.status === 'PAID')
+    .slice(-1)[0];
+  const allBillsPaid =
+    doc.items.length > 0 && doc.items.every((item) => item.bill.status === 'PAID');
 
   return (
     <DocumentFrame
@@ -153,6 +161,65 @@ export default function PaymentRequestDetailPage() {
       }
     >
       <Stack gap="lg">
+        {doc.status === 'REJECTED' && doc.kind !== 'DP' && (
+          <Alert
+            color="red"
+            variant="light"
+            radius="md"
+            style={{ border: '1px solid var(--mantine-color-red-5)' }}
+            icon={<IconAlertTriangle size={18} />}
+            title={
+              <Group gap="xs">
+                <Badge color="red" variant="light">
+                  {t('paymentRequests.detail.rejectedRequestBadge')}
+                </Badge>
+                {allBillsPaid && (
+                  <Badge color="green" variant="light">
+                    {t('paymentRequests.detail.paidBillBadge')}
+                  </Badge>
+                )}
+              </Group>
+            }
+          >
+            {allBillsPaid ? (
+              <>
+                <Text size="sm">{t('paymentRequests.detail.rejectedAlertPaidDescription')}</Text>
+                {(otherPaidRequest || relatedPaidVoucher) && (
+                  <Text size="sm" mt={4}>
+                    {t('paymentRequests.detail.rejectedAlertPaidVia')}{' '}
+                    {otherPaidRequest && (
+                      <Anchor
+                        component={Link}
+                        to={routes.purchases.paymentRequestDetail.replace(
+                          ':id',
+                          otherPaidRequest.id
+                        )}
+                        fw={700}
+                      >
+                        {otherPaidRequest.number}
+                      </Anchor>
+                    )}
+                    {otherPaidRequest && relatedPaidVoucher && ' · '}
+                    {relatedPaidVoucher && (
+                      <Anchor
+                        component={Link}
+                        to={routes.purchases.paymentDetail.replace(':id', relatedPaidVoucher.id)}
+                        fw={700}
+                      >
+                        {relatedPaidVoucher.number}
+                      </Anchor>
+                    )}
+                  </Text>
+                )}
+                <Text size="sm" fw={600} mt={4}>
+                  {t('paymentRequests.detail.rejectedAlertNoFurtherPayment')}
+                </Text>
+              </>
+            ) : (
+              <Text size="sm">{t('paymentRequests.detail.rejectedAlertDescription')}</Text>
+            )}
+          </Alert>
+        )}
         <PaymentRequestReadinessNotice readiness={readiness} />
         <Grid gutter="lg" align="flex-start">
           <Grid.Col span={{ base: 12, lg: 8 }}>

@@ -20,7 +20,11 @@ import {
 } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
-import { expenseStatusKey, type Expense } from '@/module/costs/domain/expense';
+import {
+  expenseStatusKey,
+  latestRejectedPaymentRequest,
+  type Expense,
+} from '@/module/costs/domain/expense';
 import { expenseStatusTone, formatExpenseAmount } from '@/module/costs/presentation/format';
 import { routes } from '@/router/routes';
 
@@ -55,6 +59,7 @@ export default function ExpenseDetailHeader({
       : t(`status.${expense.expenseStage}`);
   const waiting = expense.pendingApprovers[0];
   const approvalTotal = (expense.approvalStage ?? 0) + expense.pendingApprovers.length;
+  const hasRejectedRequest = Boolean(latestRejectedPaymentRequest(expense.paymentRequestRefs));
   const stageStatusText =
     expense.expenseStage === 'PENDING_APPROVAL' && waiting
       ? `${statusText} · ${waiting.name} (${(expense.approvalStage ?? 0) + 1}/${approvalTotal})`
@@ -146,7 +151,7 @@ export default function ExpenseDetailHeader({
                   )
                 }
               >
-                {t('detail.requestPayment')}
+                {hasRejectedRequest ? t('detail.requestPaymentAgain') : t('detail.requestPayment')}
               </Button>
             )}
             {expense.canVoid && expense.status !== 'PAID' && (
