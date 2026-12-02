@@ -58,7 +58,7 @@ The activation block is `assetAccount`, `creditAccount`, `accumDeprAccount`, `de
 - **Photos:** up to 5, picked on the add/edit page (JPG, PNG or WebP, 5 MB each). Two steps: `POST /v1/assets/photos` (multipart, field `photos`, content type left to the browser) answers `urls`, which are then sent in `photos` of the JSON create or `PATCH` together with the saved ones. Saved photos can be removed from the asset; the file stays on the server. 400 messages of the upload are shown as they are. An edit sends every detail field, `null` clears one.
 - **Add/edit page:** `AssetFormPage` replaces the old modal; activation and revising accounts remain dialogs.
 - **Account check (PRO-93):** `useAssetAccountCheck` compares an active asset's saved accounts with the `fixed_asset`, `accumulated_depreciation` and `depreciation_expense` account groups. A mismatch shows a warning on the detail page and the revise dialog, and holds "Bukukan" in Menunggu Anda.
-- **Separation of duties:** `separateDuties` removes the decision from whoever filed the report, whatever `canDecide` says.
+- **Approval rights:** the API's `canDecide` controls the decision. It applies the saved approval rule and separation of duties; Super Admin can decide without being selected in the rule, including a report they filed.
 - The journal detail (`GET /v1/journal/detail/:id`) embeds `asset` for an asset entry; `journal-entries` shows it as the "Aset Terkait" card with a link here.
 
 ## Write-off reports and Menunggu Anda
