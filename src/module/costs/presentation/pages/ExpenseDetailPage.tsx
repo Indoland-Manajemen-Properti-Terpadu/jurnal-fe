@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Box, Button, Grid, Stack, Text } from '@mantine/core';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Alert, Box, Button, Grid, Group, Stack, Text } from '@mantine/core';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
+import { IconAlertTriangle } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { describeApiError, toApiError } from '@/lib/http/apiError';
-import type { ExpensePphType } from '@/module/costs/domain/expense';
+import { latestRejectedPaymentRequest, type ExpensePphType } from '@/module/costs/domain/expense';
 import {
   useApproveExpense,
   useCancelExpense,
@@ -17,6 +18,8 @@ import {
 } from '@/module/costs/presentation/hooks/useCostQueries';
 import { useMyGrants } from '@/module/user-management';
 import { useSimpleAccounts } from '@/module/chart-of-accounts';
+import { expenseAccountOptions } from '@/module/costs/domain/expenseAccountEligibility';
+import { formatExpenseDateTime } from '@/module/costs/presentation/format';
 import { routes } from '@/router/routes';
 import { useApprovalRules } from '@/module/settings';
 import ExpenseDetailHeader from './ExpenseDetailHeader';
@@ -82,9 +85,7 @@ export default function ExpenseDetailPage() {
     setTaxInvoiceNumber(expense.taxInvoiceNumber);
   }, [expense]);
 
-  const accountOptions = accountsQuery.accounts
-    .filter((account) => /^[56]-/.test(account.accountNumber))
-    .map((account) => ({ value: account.id, label: `${account.accountNumber} · ${account.name}` }));
+  const accountOptions = expenseAccountOptions(accountsQuery.accounts);
   const previewInput = useMemo(
     () => ({
       lines: verifyLines.map((line, index) => ({ index, ppn: line.ppn })),
@@ -215,6 +216,12 @@ export default function ExpenseDetailPage() {
     approvalRulesQuery.data?.find((rule) => rule.step.key === 'EXPENSE')?.rule.levels ?? [];
   const approvalEnabled =
     approvalRulesQuery.data?.find((rule) => rule.step.key === 'EXPENSE')?.step.enabled !== false;
+  const rejectedPaymentRequest = latestRejectedPaymentRequest(expense.paymentRequestRefs);
+  const paidPaymentRequests = expense.paymentRequestRefs.filter(
+    (request) => request.status.trim().toUpperCase() === 'PAID'
+  );
+  const canCreatePaymentRequest =
+    expense.expenseStage === 'POSTED' && expense.remainingAmount > 0 && hasPaymentRequestRight;
   const openJournal = () =>
     navigate(
       routes.journalEntries.detail.replace(':idTransaction', expense.journalTransaction || '')
@@ -236,16 +243,78 @@ export default function ExpenseDetailPage() {
           saving={saving}
           canEdit={expense.canEdit && can(EXPENSE_MENU, 'update')}
           canSubmit={expense.canSubmit && can(EXPENSE_MENU, 'update')}
-          canCreatePaymentRequest={
-            expense.expenseStage === 'POSTED' &&
-            expense.remainingAmount > 0 &&
-            hasPaymentRequestRight
-          }
+          canCreatePaymentRequest={canCreatePaymentRequest}
           canVerify={expense.canVerify && can(EXPENSE_MENU, 'update')}
           onVerify={() => setVerificationOpen(true)}
           onSubmit={handleSubmit}
           onCancel={() => setDialogAction('cancel')}
         />
+
+        {rejectedPaymentRequest && (
+          <Alert
+            color="orange"
+            icon={<IconAlertTriangle size={18} />}
+            title={t('detail.paymentRejectedTitle')}
+          >
+            <Stack gap={4}>
+              <Text size="sm">
+                <Text
+                  component={Link}
+                  to={routes.purchases.paymentRequestDetail.replace(
+                    ':id',
+                    rejectedPaymentRequest.id
+                  )}
+                  fw={700}
+                  c="primary"
+                >
+                  {rejectedPaymentRequest.number || t('detail.paymentRequest')}
+                </Text>{' '}
+                {t('detail.paymentRejectedBy', {
+                  name: rejectedPaymentRequest.rejectedByName || t('detail.unknownReviewer'),
+                  date: formatExpenseDateTime(rejectedPaymentRequest.rejectedAt, currentLanguage),
+                })}
+                {rejectedPaymentRequest.rejectionReason && (
+                  <>
+                    {' '}
+                    {t('detail.paymentRejectedReason', {
+                      reason: rejectedPaymentRequest.rejectionReason,
+                    })}
+                  </>
+                )}
+              </Text>
+              {expense.remainingAmount > 0 ? (
+                <Text size="sm">{t('detail.paymentRejectedGuidance')}</Text>
+              ) : (
+                <Stack gap={4}>
+                  <Text size="sm">{t('detail.paymentRejectedPaidGuidance')}</Text>
+                  {paidPaymentRequests.length > 0 && (
+                    <Group gap="xs" wrap="wrap">
+                      <Text size="sm">{t('detail.paymentPaidVia')}</Text>
+                      {paidPaymentRequests.map((paymentRequest) => (
+                        <Text
+                          key={paymentRequest.id}
+                          component={Link}
+                          to={routes.purchases.paymentRequestDetail.replace(
+                            ':id',
+                            paymentRequest.id
+                          )}
+                          size="sm"
+                          fw={700}
+                          c="primary"
+                        >
+                          {paymentRequest.number || t('detail.paymentRequest')}
+                        </Text>
+                      ))}
+                    </Group>
+                  )}
+                  <Text size="sm" fw={600}>
+                    {t('detail.paymentNoFurtherRequest')}
+                  </Text>
+                </Stack>
+              )}
+            </Stack>
+          </Alert>
+        )}
 
         {expense.expenseStage === 'RETURNED' && expense.expenseReturnNote && (
           <Alert color="orange" title={t('status.RETURNED')}>

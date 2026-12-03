@@ -6,7 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
-import { describeApiError } from '@/lib/http/apiError';
+import { describeApiError, toApiError } from '@/lib/http/apiError';
 import {
   emptyExpenseDraft,
   expenseDraftFrom,
@@ -80,7 +80,12 @@ export default function ExpenseFormPage() {
       vendor: !values.vendor,
       department: !values.department,
       transactionDate: !values.transactionDate || values.transactionDate > todayIso(),
-      dueDate: values.payLater && (!values.dueDate || values.dueDate < values.transactionDate),
+      dueDate: values.payLater && !values.dueDate,
+      dueDateBeforeTransaction:
+        values.payLater &&
+        Boolean(
+          values.dueDate && values.transactionDate && values.dueDate < values.transactionDate
+        ),
       paidAccount: !values.payLater && !values.paidDirect?.account,
       paidDate:
         !values.payLater &&
@@ -117,19 +122,23 @@ export default function ExpenseFormPage() {
         lineIndex === index ? { ...line, ...next } : line
       ),
     });
-  const showError = (error: unknown) =>
-    notifications.show({
-      color: 'red',
-      message: describeApiError(error, currentLanguage, {
-        rejected: t('errors.rejected'),
-        forbidden: t('errors.forbidden'),
-        validation: t('errors.save'),
-        unauthorized: t('errors.forbidden'),
-        notFound: t('errors.notFound'),
-        network: t('errors.network'),
-        generic: t('errors.save'),
-      }),
-    });
+  const showError = (error: unknown) => {
+    const apiError = toApiError(error);
+    const message = apiError.fieldErrors.some(
+      (fieldError) => fieldError.code === 'DUPLICATE_VENDOR_INVOICE'
+    )
+      ? t('form.duplicateInvoiceNumber')
+      : describeApiError(error, currentLanguage, {
+          rejected: t('errors.rejected'),
+          forbidden: t('errors.forbidden'),
+          validation: t('errors.save'),
+          unauthorized: t('errors.forbidden'),
+          notFound: t('errors.notFound'),
+          network: t('errors.network'),
+          generic: t('errors.save'),
+        });
+    notifications.show({ color: 'red', message });
+  };
 
   const save = async (submit: boolean) => {
     setShowValidationErrors(true);
@@ -138,6 +147,7 @@ export default function ExpenseFormPage() {
       errors.department ||
       errors.transactionDate ||
       errors.dueDate ||
+      errors.dueDateBeforeTransaction ||
       errors.paidDate ||
       errors.paidAccount ||
       errors.lines
@@ -149,14 +159,12 @@ export default function ExpenseFormPage() {
       notifications.show({ color: 'orange', message: t('form.fileRequired') });
       return;
     }
-    if (files.length > 5 || files.some((file) => file.size > 5 * 1024 * 1024)) {
-      notifications.show({
-        color: 'orange',
-        message:
-          currentLanguage === 'en'
-            ? 'Use up to 5 files, 5 MB each.'
-            : 'Maksimal 5 file, 5 MB per file.',
-      });
+    if (files.length + (current?.attachments.length ?? 0) > 5) {
+      notifications.show({ color: 'orange', message: t('form.fileCountExceeded') });
+      return;
+    }
+    if (files.some((file) => file.size > 5 * 1024 * 1024)) {
+      notifications.show({ color: 'orange', message: t('form.fileTooLarge') });
       return;
     }
     const input: ExpenseDraftInput = {
@@ -217,6 +225,7 @@ export default function ExpenseFormPage() {
         department: false,
         transactionDate: false,
         dueDate: false,
+        dueDateBeforeTransaction: false,
         paidAccount: false,
         paidDate: false,
         lines: false,

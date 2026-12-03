@@ -229,7 +229,7 @@ export default function ExpenseVerificationPanel({
             </Button>
             <Group>
               <Button variant="default" onClick={onClose} disabled={saving}>
-                {t('common.cancel')}
+                {t('form.cancel')}
               </Button>
               <Button loading={saving} leftSection={<IconCheck size={16} />} onClick={onVerify}>
                 {t('detail.verify')}

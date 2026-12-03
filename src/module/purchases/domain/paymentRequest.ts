@@ -52,6 +52,12 @@ export const paymentRequestAmountsVisible = (
         : level.roles.every((role) => approvedRoles.has(role.id));
     }));
 
+/** Draft values are visible on their detail page; list and approval queues keep them hidden. */
+export const paymentRequestDetailAmountsVisible = (
+  status: PaymentRequestStatus,
+  approval?: Pick<ApprovalState, 'entries' | 'plan' | 'rejectionReason'>
+): boolean => status === 'DRAFT' || paymentRequestAmountsVisible(status, approval);
+
 /** The bill of a settlement line, with what the server knows of it now. */
 export interface PaymentRequestBill {
   id: string;
@@ -80,6 +86,19 @@ export interface PaymentRequestVendorTotal {
   voucher: { id: string; number: string; status: string } | null;
 }
 
+export interface PaymentRequestVendorBankAccount {
+  bankName: string;
+  branch: string;
+  accountNumber: string;
+  accountHolder: string;
+}
+
+export interface PaymentRequestVendorBanks {
+  vendorId: string;
+  vendorName: string;
+  bankAccounts: PaymentRequestVendorBankAccount[];
+}
+
 export interface PaymentRequestOrder {
   id: string;
   number: string;
@@ -98,6 +117,7 @@ export interface PaymentRequest extends DocumentBase {
   vendor: PartyRef | null;
   isMultiVendor: boolean;
   vendorTotals: PaymentRequestVendorTotal[];
+  vendorBankAccounts?: PaymentRequestVendorBanks[];
   amount: number;
   dueDate: string | null;
   order: PaymentRequestOrder | null;
