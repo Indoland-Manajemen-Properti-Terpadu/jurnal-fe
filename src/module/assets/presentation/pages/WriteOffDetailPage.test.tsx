@@ -144,8 +144,9 @@ describe('WriteOffDetailPage', { timeout: 20_000 }, () => {
     expect(screen.getByText(/Berita Acara Pemusnahan Aset/)).toBeInTheDocument();
   });
 
-  it('never offers the decision to the person who filed the report', async () => {
+  it('hides the decision when the API forbids the report maker', async () => {
     me = 'u1';
+    current = { ...pending, canDecide: false };
     renderPage();
     expect(await screen.findByText(/Berita Acara Pemusnahan Aset/)).toBeInTheDocument();
     expect(
@@ -154,10 +155,83 @@ describe('WriteOffDetailPage', { timeout: 20_000 }, () => {
     expect(await screen.findByText(/Anda yang mengajukan/)).toBeInTheDocument();
   });
 
+  it('offers the decision to a Super Admin who filed it when the API permits it', async () => {
+    me = 'u1';
+    renderPage();
+    expect(
+      await screen.findByRole('button', { name: 'Setujui & tandatangani' })
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Menunggu keputusan Anda')).toBeInTheDocument();
+    expect(screen.getByText('Role di alur persetujuan: Chief Finance')).toBeInTheDocument();
+  });
+
+  it('shows the active level and explains that the next role follows this approval', async () => {
+    current = {
+      ...pending,
+      pendingApprovers: [
+        { level: 0, roles: [{ name: 'Chief Finance', approved: false }] },
+        { level: 1, roles: [{ name: 'Building Manager', approved: false }] },
+      ],
+      signatures: [
+        submitter,
+        pending.signatures[1],
+        {
+          title: 'Disetujui oleh (Building Manager)',
+          name: null,
+          role: 'Building Manager',
+          signedAt: null,
+          state: 'waiting',
+        },
+      ],
+    };
+    renderPage();
+    expect(await screen.findByText('Role di alur persetujuan: Chief Finance')).toBeInTheDocument();
+    expect(screen.queryByText('Menunggu Building Manager')).not.toBeInTheDocument();
+    expect(screen.getByText('Berikutnya: Building Manager')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Setujui & tandatangani' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/menunggu Building Manager/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Setujui & lanjutkan' })).toBeInTheDocument();
+  });
+
+  it('shows the first signer and waits for Building Manager at the second level', async () => {
+    current = {
+      ...pending,
+      canDecide: false,
+      pendingApprovers: [{ level: 1, roles: [{ name: 'Building Manager', approved: false }] }],
+      signatures: [
+        submitter,
+        {
+          title: 'Disetujui oleh (Chief Finance)',
+          name: 'Raga',
+          role: 'Chief Finance',
+          signedAt: '2026-11-17T09:42:42.493Z',
+          state: 'signed',
+        },
+        {
+          title: 'Disetujui oleh (Building Manager)',
+          name: null,
+          role: 'Building Manager',
+          signedAt: null,
+          state: 'waiting',
+        },
+      ],
+    };
+    renderPage();
+    expect(await screen.findByText('Disetujui oleh Raga (Chief Finance)')).toBeInTheDocument();
+    expect(screen.getByText('Menunggu Building Manager')).toBeInTheDocument();
+    expect(screen.queryByText('jurnal pelepasan dibukukan')).not.toBeInTheDocument();
+  });
+
   it('hides the decision when the user cannot decide', async () => {
-    current = { ...pending, canDecide: false };
+    current = {
+      ...pending,
+      canDecide: false,
+      pendingApprovers: [{ roles: [{ name: 'Building Manager', approved: false }] }],
+    };
     renderPage();
     expect(await screen.findByText(/Berita Acara Pemusnahan Aset/)).toBeInTheDocument();
+    expect(await screen.findByText('Menunggu Building Manager')).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Setujui & tandatangani' })
     ).not.toBeInTheDocument();
@@ -214,7 +288,7 @@ describe('WriteOffDetailPage', { timeout: 20_000 }, () => {
   it('shows the booked result and the way to the journal once approved', async () => {
     current = approved;
     renderPage();
-    expect(await screen.findByText('Disetujui oleh Raga')).toBeInTheDocument();
+    expect(await screen.findByText('Disetujui oleh Raga (Chief Finance)')).toBeInTheDocument();
     expect(screen.getByText('Angka yang dibukukan saat disetujui.')).toBeInTheDocument();
     expect(screen.queryByText('Perkiraan')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Aksi lainnya' }));
@@ -223,6 +297,28 @@ describe('WriteOffDetailPage', { timeout: 20_000 }, () => {
       '/assets/a1?tab=journals'
     );
     expect(screen.getByText('Ditandatangani secara elektronik')).toBeInTheDocument();
+  });
+
+  it('credits the final signer after two approval levels', async () => {
+    current = {
+      ...approved,
+      approvals: [{ at: '2026-11-17T09:42:42.493Z' }, { at: '2026-11-18T09:42:42.493Z' }],
+      approvedAt: '2026-11-18T09:43:00.000Z',
+      signatures: [
+        submitter,
+        approved.signatures[1],
+        {
+          title: 'Disetujui oleh (Tingkat 2)',
+          name: 'Nadia',
+          role: 'Building Manager',
+          signedAt: '2026-11-18T09:42:42.493Z',
+          state: 'signed',
+        },
+      ],
+    };
+    renderPage();
+    expect(await screen.findByText('Disetujui oleh Raga (Chief Finance)')).toBeInTheDocument();
+    expect(screen.getByText('Disetujui oleh Nadia (Building Manager)')).toBeInTheDocument();
   });
 
   it('says so when the report does not exist', async () => {
