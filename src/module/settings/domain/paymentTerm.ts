@@ -151,7 +151,7 @@ export type PaymentTermFormErrors = Partial<
 const isNumber = (value: number | ''): value is number =>
   typeof value === 'number' && Number.isFinite(value);
 
-/** Same rules as the API: only the fields that apply are checked. */
+/** Form-level rules: only the fields that apply to the selected payment mechanism are checked. */
 export const validatePaymentTermForm = (values: PaymentTermFormValues): PaymentTermFormErrors => {
   const visible = visiblePaymentTermFields(values);
   const errors: PaymentTermFormErrors = {};
@@ -180,7 +180,7 @@ export const validatePaymentTermForm = (values: PaymentTermFormValues): PaymentT
       !(
         isNumber(values.maintenanceDuration) &&
         Number.isInteger(values.maintenanceDuration) &&
-        values.maintenanceDuration >= 0
+        values.maintenanceDuration > 0
       )
     ) {
       errors.maintenanceDuration = 'validation.maintenanceDurationMin';
