@@ -5,7 +5,8 @@ import { OrderRetentionCard } from './OrderRetentionCard';
 
 const retention = (overrides: Partial<OrderRetention> = {}): OrderRetention => ({
   percent: 5,
-  maintenanceMonths: 3,
+  maintenanceDuration: 3,
+  maintenanceUnit: 'month',
   total: 100,
   held: 50,
   released: 0,

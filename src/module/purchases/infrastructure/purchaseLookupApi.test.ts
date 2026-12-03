@@ -63,6 +63,33 @@ describe('listPaymentTerms', () => {
       timeout: expect.any(Number),
     });
   });
+
+  it('reads the duration/unit pair and treats legacy months as months', async () => {
+    http.get.mockResolvedValue({
+      data: {
+        data: [
+          {
+            ...row,
+            hasRetention: true,
+            defaultMaintenanceDuration: 0,
+            defaultMaintenanceUnit: 'day',
+          },
+          { ...row, id: 't2', hasRetention: true, defaultMaintenanceMonths: 6 },
+        ],
+      },
+    });
+
+    const terms = await listPaymentTerms('service');
+
+    expect(terms[0]).toMatchObject({
+      defaultMaintenanceDuration: 0,
+      defaultMaintenanceUnit: 'day',
+    });
+    expect(terms[1]).toMatchObject({
+      defaultMaintenanceDuration: 6,
+      defaultMaintenanceUnit: 'month',
+    });
+  });
 });
 
 describe('listWarehouses', () => {

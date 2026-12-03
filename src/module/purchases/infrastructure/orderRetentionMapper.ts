@@ -3,6 +3,8 @@ import { toDateOrNull } from '@/module/purchases/infrastructure/purchaseMappers'
 
 export interface OrderRetentionDto {
   percent?: number | null;
+  maintenanceDuration?: number | null;
+  maintenanceUnit?: 'day' | 'month' | 'year' | null;
   maintenanceMonths?: number | null;
   totalAmount?: number | null;
   heldAmount?: number | null;
@@ -20,7 +22,8 @@ export const toOrderRetention = (
   dto && (dto.percent ?? 0) > 0
     ? {
         percent: dto.percent ?? 0,
-        maintenanceMonths: dto.maintenanceMonths ?? 0,
+        maintenanceDuration: dto.maintenanceDuration ?? dto.maintenanceMonths ?? 0,
+        maintenanceUnit: dto.maintenanceUnit ?? 'month',
         total: dto.totalAmount ?? 0,
         held: dto.heldAmount ?? 0,
         released: dto.releasedAmount ?? 0,

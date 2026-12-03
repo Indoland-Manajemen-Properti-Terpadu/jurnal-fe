@@ -196,7 +196,8 @@ export const ReleaseRetentionDialog = ({
               description={
                 releasableFrom
                   ? t('reports.retention.release.dateHint', {
-                      months: row.maintenanceMonths,
+                      duration: row.maintenanceDuration,
+                      unit: t(`procurement.quote.maintenanceUnits.${row.maintenanceUnit}`),
                       date: formatDay(releasableFrom, currentLanguage),
                     })
                   : undefined

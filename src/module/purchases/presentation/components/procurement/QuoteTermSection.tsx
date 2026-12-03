@@ -88,7 +88,7 @@ export const QuoteTermSection = ({
                 ? `${t('procurement.quote.retentionPercent')} ${values.retentionPercent === '' ? '—' : `${values.retentionPercent}%`}`
                 : null,
               fields.retention
-                ? `${t('procurement.quote.maintenanceMonths')}: ${values.maintenanceMonths === '' ? '—' : `${values.maintenanceMonths} ${t('procurement.quote.monthsUnit')}`}`
+                ? `${t('procurement.quote.maintenanceDuration')}: ${values.maintenanceDuration === '' ? '—' : `${values.maintenanceDuration} ${t(`procurement.quote.maintenanceUnits.${values.maintenanceUnit}`)}`}`
                 : null,
               term.dueLabel,
             ]
@@ -189,18 +189,37 @@ export const QuoteTermSection = ({
             />
             <NumberInput
               radius="md"
-              label={t('procurement.quote.maintenanceMonths')}
-              suffix={` ${t('procurement.quote.monthsUnit')}`}
+              label={t('procurement.quote.maintenanceDuration')}
               min={0}
               allowDecimal={false}
               hideControls
-              value={values.maintenanceMonths}
-              onChange={(value) => onChange('maintenanceMonths', value === '' ? '' : Number(value))}
-              error={error('maintenanceMonths')}
+              value={values.maintenanceDuration}
+              onChange={(value) =>
+                onChange('maintenanceDuration', value === '' ? '' : Number(value))
+              }
+              error={error('maintenanceDuration')}
+            />
+            <Select
+              radius="md"
+              label={t('procurement.quote.maintenanceUnit')}
+              data={(['day', 'month', 'year'] as const).map((unit) => ({
+                value: unit,
+                label: t(`procurement.quote.maintenanceUnits.${unit}`),
+              }))}
+              allowDeselect={false}
+              value={values.maintenanceUnit}
+              onChange={(unit) =>
+                unit && onChange('maintenanceUnit', unit as QuoteFormValues['maintenanceUnit'])
+              }
             />
           </>
         )}
       </SimpleGrid>
+      {fields.retention && (
+        <Text size="xs" c="dimmed">
+          {t('procurement.quote.maintenanceZeroHint')}
+        </Text>
+      )}
       {fields.installments &&
         typeof values.installments === 'number' &&
         values.installments >= 2 && (

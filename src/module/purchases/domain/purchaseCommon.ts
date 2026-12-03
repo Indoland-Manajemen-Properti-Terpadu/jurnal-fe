@@ -41,6 +41,7 @@ export interface PaymentMethodRef {
 /** A payment term the user can pick on a quote; the mechanism decides which overrides apply. */
 /** How often a recurring term bills: every month, quarter, half year or year. */
 export type PeriodUnit = 'monthly' | 'quarterly' | 'semiannual' | 'yearly';
+export type MaintenanceUnit = 'day' | 'month' | 'year';
 
 export const PERIOD_UNITS: PeriodUnit[] = ['monthly', 'quarterly', 'semiannual', 'yearly'];
 
@@ -59,7 +60,8 @@ export interface PaymentTermOption {
   periodUnit: PeriodUnit;
   defaultDueDays: number | null;
   defaultRetentionPercent: number | null;
-  defaultMaintenanceMonths: number | null;
+  defaultMaintenanceDuration: number | null;
+  defaultMaintenanceUnit: MaintenanceUnit;
   /** The service's ready-made sentence of the term, e.g. "Uang muka 30%". */
   paymentLabel: string;
   billingLabel: string;

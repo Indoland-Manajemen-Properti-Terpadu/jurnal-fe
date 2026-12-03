@@ -3,6 +3,7 @@ export type PaymentTermAdvanceType = 'none' | 'partial' | 'full';
 export type PaymentTermBillingSplit = 'single' | 'milestone' | 'recurring';
 export type PaymentTermPeriodUnit = 'monthly' | 'quarterly' | 'semiannual' | 'yearly';
 export type PaymentTermDueBasis = 'receipt_date' | 'vendor_invoice_date';
+export type PaymentTermMaintenanceUnit = 'day' | 'month' | 'year';
 
 /** A payment term as the API returns it. `summary` holds the ready-made labels of the term. */
 export type PaymentTerm = {
@@ -23,7 +24,8 @@ export type PaymentTerm = {
   dueBasis: PaymentTermDueBasis;
   hasRetention: boolean;
   defaultRetentionPercent: number | null;
-  defaultMaintenanceMonths: number | null;
+  defaultMaintenanceDuration: number | null;
+  defaultMaintenanceUnit: PaymentTermMaintenanceUnit;
   isActive: boolean;
   isDefault: boolean;
   summary: { paymentLabel: string; billingLabel: string; dueLabel: string };
@@ -50,7 +52,8 @@ export type PaymentTermFormValues = {
   dueBasis: PaymentTermDueBasis;
   hasRetention: boolean;
   retentionPercent: number | '';
-  maintenanceMonths: number | '';
+  maintenanceDuration: number | '';
+  maintenanceUnit: PaymentTermMaintenanceUnit;
 };
 
 /** Body of create and update. A field that does not apply to the chosen mechanism is left out. */
@@ -71,7 +74,8 @@ export type PaymentTermPayload = {
   dueBasis?: PaymentTermDueBasis;
   hasRetention: boolean;
   defaultRetentionPercent?: number;
-  defaultMaintenanceMonths?: number;
+  defaultMaintenanceDuration?: number;
+  defaultMaintenanceUnit?: PaymentTermMaintenanceUnit;
 };
 
 export const DEFAULT_PAYMENT_TERM_FORM: PaymentTermFormValues = {
@@ -91,7 +95,8 @@ export const DEFAULT_PAYMENT_TERM_FORM: PaymentTermFormValues = {
   dueBasis: 'vendor_invoice_date',
   hasRetention: false,
   retentionPercent: '',
-  maintenanceMonths: '',
+  maintenanceDuration: '',
+  maintenanceUnit: 'month',
 };
 
 export type PaymentTermVisibleFields = {
@@ -128,7 +133,7 @@ export type PaymentTermValidationKey =
   | 'validation.periodsMin'
   | 'validation.paymentTermDaysMin'
   | 'validation.retentionPercentRequired'
-  | 'validation.maintenanceMonthsMin';
+  | 'validation.maintenanceDurationMin';
 
 export type PaymentTermFormErrors = Partial<
   Record<
@@ -138,7 +143,7 @@ export type PaymentTermFormErrors = Partial<
     | 'periods'
     | 'dueDays'
     | 'retentionPercent'
-    | 'maintenanceMonths',
+    | 'maintenanceDuration',
     PaymentTermValidationKey
   >
 >;
@@ -171,8 +176,14 @@ export const validatePaymentTermForm = (values: PaymentTermFormValues): PaymentT
     if (!(isNumber(values.retentionPercent) && values.retentionPercent > 0)) {
       errors.retentionPercent = 'validation.retentionPercentRequired';
     }
-    if (!(isNumber(values.maintenanceMonths) && values.maintenanceMonths >= 1)) {
-      errors.maintenanceMonths = 'validation.maintenanceMonthsMin';
+    if (
+      !(
+        isNumber(values.maintenanceDuration) &&
+        Number.isInteger(values.maintenanceDuration) &&
+        values.maintenanceDuration >= 0
+      )
+    ) {
+      errors.maintenanceDuration = 'validation.maintenanceDurationMin';
     }
   }
   return errors;
@@ -217,8 +228,9 @@ export const toPaymentTermPayload = (values: PaymentTermFormValues): PaymentTerm
     if (isNumber(values.retentionPercent)) {
       payload.defaultRetentionPercent = values.retentionPercent;
     }
-    if (isNumber(values.maintenanceMonths)) {
-      payload.defaultMaintenanceMonths = values.maintenanceMonths;
+    if (isNumber(values.maintenanceDuration)) {
+      payload.defaultMaintenanceDuration = values.maintenanceDuration;
+      payload.defaultMaintenanceUnit = values.maintenanceUnit;
     }
   }
   return payload;
@@ -242,5 +254,6 @@ export const toPaymentTermFormValues = (term: PaymentTerm): PaymentTermFormValue
   dueBasis: term.dueBasis,
   hasRetention: term.hasRetention,
   retentionPercent: term.defaultRetentionPercent ?? '',
-  maintenanceMonths: term.defaultMaintenanceMonths ?? '',
+  maintenanceDuration: term.defaultMaintenanceDuration ?? '',
+  maintenanceUnit: term.defaultMaintenanceUnit,
 });
