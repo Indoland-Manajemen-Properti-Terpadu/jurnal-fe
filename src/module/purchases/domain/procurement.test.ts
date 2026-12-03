@@ -25,7 +25,8 @@ const term = (overrides: Partial<TermSnapshot> = {}): TermSnapshot => ({
   periods: null,
   periodUnit: null,
   retentionPercent: 0,
-  maintenanceMonths: 0,
+  maintenanceDuration: 0,
+  maintenanceUnit: 'month',
   ...overrides,
 });
 
@@ -107,7 +108,8 @@ describe('termOverridesOf', () => {
           installmentPercents: [40, 30, 30],
           hasRetention: true,
           retentionPercent: 5,
-          maintenanceMonths: 6,
+          maintenanceDuration: 6,
+          maintenanceUnit: 'year',
         })
       )
     ).toEqual({
@@ -116,7 +118,8 @@ describe('termOverridesOf', () => {
       installmentPercents: [40, 30, 30],
       dueDays: 30,
       retentionPercent: 5,
-      maintenanceMonths: 6,
+      maintenanceDuration: 6,
+      maintenanceUnit: 'year',
     });
   });
 

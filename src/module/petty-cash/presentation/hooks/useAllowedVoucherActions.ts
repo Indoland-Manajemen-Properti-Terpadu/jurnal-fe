@@ -17,6 +17,7 @@ export const useAllowedVoucherActions = (
       status: voucher.status,
       source: voucher.source,
       requestedById: voucher.requestedBy?.id ?? null,
+      canDecide: voucher.canDecide,
     },
     { custodianId: fund.custodian.id, singleUserOverride: fund.settings.singleUserOverride }
   );

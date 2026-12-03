@@ -1,4 +1,4 @@
-import { approvalMenuFor, type PendingApprover } from '@/module/petty-cash/domain/approval';
+import { activeApprover, type PendingApprover } from '@/module/petty-cash/domain/approval';
 import {
   voucherActionsFor,
   type VoucherAction,
@@ -15,6 +15,10 @@ export type PettyCashMenu =
   | 'JP-PC-VCH'
   | 'JP-PC-FUND'
   | 'JP-PC-APR'
+  | 'JP-PC-APR-CNT'
+  | 'JP-PC-APR-RMB'
+  | 'JP-PC-APR-VCH'
+  | 'JP-PC-VFV'
   | 'JP-PC-APR-BM'
   | 'JP-PC-APR-CF'
   | 'JP-PC-CNT'
@@ -23,6 +27,8 @@ export type PettyCashMenu =
   | 'JP-PC-ADV'
   | 'JP-PC-CST'
   | 'JP-PC-CTL';
+
+type PettyCashApprovalMenu = 'JP-PC-APR-CNT' | 'JP-PC-APR-RMB' | 'JP-PC-APR-VCH';
 
 export type MenuAction = 'create' | 'read' | 'update' | 'delete';
 export type MenuRight = Record<MenuAction, boolean>;
@@ -42,6 +48,7 @@ export interface VoucherAccessContext {
   status: VoucherStatus;
   source: VoucherSource;
   requestedById: string | null;
+  canDecide?: boolean;
 }
 
 export const canAccess = (
@@ -67,23 +74,32 @@ export const allowedVoucherActions = (
   fund: FundAccessContext
 ): VoucherAction[] => {
   const custodian = isFundCustodian(profile, fund);
+  const canApprove =
+    voucher.status === 'PENDING_APPROVAL' &&
+    voucher.canDecide === true &&
+    canAccess(profile, 'JP-PC-APR-VCH', 'update') &&
+    (!isCreator(profile, voucher) || fund.singleUserOverride);
   const allows: Record<VoucherAction, boolean> = {
     edit: custodian && canAccess(profile, 'JP-PC-VCH', 'update'),
     submit: custodian && canAccess(profile, 'JP-PC-VCH', 'create'),
     uploadAttachment: custodian && canAccess(profile, 'JP-PC-VCH', 'update'),
     deleteAttachment: custodian && canAccess(profile, 'JP-PC-VCH', 'update'),
     void: canAccess(profile, 'JP-PC-VCH', 'delete'),
-    approve:
-      canAccess(profile, 'JP-PC-APR', 'update') &&
-      (!isCreator(profile, voucher) || fund.singleUserOverride),
-    reject:
-      canAccess(profile, 'JP-PC-APR', 'update') &&
-      (!isCreator(profile, voucher) || fund.singleUserOverride),
+    approve: canApprove,
+    reject: canApprove,
+    financeVerify:
+      voucher.status === 'PENDING_FINANCE_VERIFICATION' &&
+      voucher.canDecide === true &&
+      canAccess(profile, 'JP-PC-VFV', 'update'),
+    financeReturn:
+      voucher.status === 'PENDING_FINANCE_VERIFICATION' &&
+      voucher.canDecide === true &&
+      canAccess(profile, 'JP-PC-VFV', 'update'),
   };
   return voucherActionsFor(voucher.status, voucher.source).filter((action) => allows[action]);
 };
 
-export type CountAction = 'submit' | 'approve' | 'reject';
+export type CountAction = 'submit' | 'approve' | 'reject' | 'cancel';
 export type ReimbursementAction = 'approve' | 'reject' | 'cancel' | 'disburse';
 
 /** The counter must be someone other than the custodian of the fund. */
@@ -107,17 +123,23 @@ export const canTransferBetweenPockets = (
 export const canRequestReplenishment = (profile: PettyCashAccessProfile, fund: FundAccessContext) =>
   canAccess(profile, 'JP-PC-RMB', 'create') && isFundCustodian(profile, fund);
 
-/** The signed-in user holds the right of the stage being waited for (BM, CF or the finance stage). */
-export const canApproveNow = (profile: PettyCashAccessProfile, pending: PendingApprover[]) => {
-  const menu = approvalMenuFor(pending);
-  return menu !== null && canAccess(profile, menu, 'update');
-};
+/**
+ * A pending server stage and the document-specific update right are required. Callers also check
+ * `canDecide`.
+ */
+export const canApproveNow = (
+  profile: PettyCashAccessProfile,
+  pending: PendingApprover[],
+  menu: PettyCashApprovalMenu
+) => activeApprover(pending) !== null && canAccess(profile, menu, 'update');
 
 export interface CountAccessContext {
   status: CountStatus;
   countedById: string | null;
   custodianId: string;
   pendingApprovers?: PendingApprover[];
+  canDecide?: boolean;
+  isStale?: boolean;
 }
 
 /**
@@ -128,17 +150,30 @@ export const allowedCountActions = (
   profile: PettyCashAccessProfile,
   count: CountAccessContext
 ): CountAction[] => {
+  const actions: CountAction[] = [];
+  if (
+    (count.status === 'DRAFT' || count.status === 'SUBMITTED') &&
+    canAccess(profile, 'JP-PC-CNT', 'delete')
+  ) {
+    actions.push('cancel');
+  }
   if (count.status === 'DRAFT') {
-    return count.countedById === profile.userId && canAccess(profile, 'JP-PC-CNT', 'create')
-      ? ['submit']
-      : [];
+    if (count.countedById === profile.userId && canAccess(profile, 'JP-PC-CNT', 'create')) {
+      actions.unshift('submit');
+    }
+    return actions;
   }
   const independent = profile.userId !== count.custodianId && profile.userId !== count.countedById;
-  return count.status === 'SUBMITTED' &&
-    canApproveNow(profile, count.pendingApprovers ?? []) &&
+  if (
+    count.status === 'SUBMITTED' &&
+    count.canDecide === true &&
+    canApproveNow(profile, count.pendingApprovers ?? [], 'JP-PC-APR-CNT') &&
     independent
-    ? ['approve', 'reject']
-    : [];
+  ) {
+    actions.push('reject');
+    if (!count.isStale) actions.unshift('approve');
+  }
+  return actions;
 };
 
 export interface ReimbursementAccessContext {
@@ -146,6 +181,7 @@ export interface ReimbursementAccessContext {
   submittedById: string | null;
   approvedById: string | null;
   pendingApprovers?: PendingApprover[];
+  canDecide?: boolean;
 }
 
 /**
@@ -158,7 +194,9 @@ export const allowedReimbursementActions = (
 ): ReimbursementAction[] => {
   const { status } = reimbursement;
   const actions: ReimbursementAction[] = [];
-  const approver = canApproveNow(profile, reimbursement.pendingApprovers ?? []);
+  const approver =
+    reimbursement.canDecide === true &&
+    canApproveNow(profile, reimbursement.pendingApprovers ?? [], 'JP-PC-APR-RMB');
 
   if (status === 'SUBMITTED' && approver && profile.userId !== reimbursement.submittedById) {
     actions.push('approve', 'reject');

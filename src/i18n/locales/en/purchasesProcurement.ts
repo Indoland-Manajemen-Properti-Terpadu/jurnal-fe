@@ -329,8 +329,11 @@ export const purchasesProcurement = {
     dueDays: 'Due in',
     daysUnit: 'days',
     retentionPercent: 'Retention',
-    maintenanceMonths: 'Maintenance period',
-    monthsUnit: 'months',
+    maintenanceDuration: 'Maintenance period',
+    maintenanceUnit: 'Maintenance period unit',
+    maintenanceUnits: { day: 'Day', month: 'Month', year: 'Year' },
+    maintenanceZeroHint:
+      'A value of 0 is accepted. Retention status and release date still come from the server.',
     percentsTitle: 'Percent of each installment',
     customPercents: 'Set the percents myself',
     percentTotal: 'Total {total}% of 100%',

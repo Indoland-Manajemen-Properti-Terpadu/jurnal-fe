@@ -18,7 +18,8 @@ const dto = {
   dueBasis: 'vendor_invoice_date',
   hasRetention: false,
   defaultRetentionPercent: null,
-  defaultMaintenanceMonths: null,
+  defaultMaintenanceDuration: null,
+  defaultMaintenanceUnit: 'month',
   isActive: true,
   isDefault: true,
   summary: {
@@ -60,6 +61,17 @@ describe('toPaymentTerm', () => {
       description: '',
       usageExample: '',
     });
+  });
+
+  it('reads a legacy maintenance month value as the new duration in months', () => {
+    expect(
+      toPaymentTerm({
+        ...dto,
+        defaultMaintenanceDuration: undefined,
+        defaultMaintenanceUnit: undefined,
+        defaultMaintenanceMonths: 6,
+      })
+    ).toMatchObject({ defaultMaintenanceDuration: 6, defaultMaintenanceUnit: 'month' });
   });
 });
 

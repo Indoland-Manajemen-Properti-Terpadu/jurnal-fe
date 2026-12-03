@@ -43,6 +43,7 @@ export interface FundSettings {
   warningThresholdPct: number;
   voucherApprovalThreshold: number;
   attachmentRequiredThreshold: number;
+  voucherDailyRecipientLimit: number | null;
   requireCountBeforeReimbursement: boolean;
   requireWitness: boolean;
   singleUserOverride: boolean;
@@ -111,6 +112,7 @@ export interface VoucherLine {
   /** Net amount before tax; tax is added on top. */
   amount: number;
   tax: TaxRef | null;
+  taxInclusive: boolean;
   taxAmount: number;
   /** Tag ids; resolve names through `lookups.tags`. */
   tagIds: string[];
@@ -142,6 +144,8 @@ export interface PettyCashVoucherRecord {
   description: string;
   receiptNumber: string;
   taxInvoiceNumber: string | null;
+  pphDeclaration: 'NOT_REQUIRED' | null;
+  canDecide: boolean;
   vendorTaxId: string | null;
   lines: VoucherLine[];
   /** Sum of net amounts plus tax. */
@@ -238,6 +242,7 @@ export interface CountRecord {
   varianceType: VarianceType;
   reason: string | null;
   status: CountStatus;
+  canDecide: boolean;
   submittedAt: string | null;
   approvedBy: UserRef | null;
   approvedAt: string | null;
@@ -304,6 +309,9 @@ export interface ReimbursementRecord {
   cashBalanceAfter: number | null;
   /** Stages still to approve while submitted; the first one is being waited for. Empty otherwise. */
   pendingApprovers: PendingApprover[];
+  canDecide: boolean;
+  /** Journal IDs from the new response; the legacy journalId is only the funding journal. */
+  journalIds: string[];
   /** Pocket that receives the refill; null on older documents. */
   pocket: string | null;
 }
@@ -323,7 +331,7 @@ export interface ReplenishmentPreview {
   countId: string | null;
   expenseBreakdown: Array<{ accountId: string; account: string; amount: number }>;
   taxBreakdown: Array<{ accountId: string; account: string; amount: number }>;
-  journalPreview: JournalPreviewLine[];
+  datedJournalPreview: Array<{ date: string; lines: JournalPreviewLine[] }>;
   isBalanced: boolean;
   cashAfterDisbursement: number;
   warnings: Array<{ code: string; message: string }>;

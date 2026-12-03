@@ -135,3 +135,13 @@ The owner requested production promotion of all remaining local frontend and bac
 ### PRO-120 purchase flow and payment requests (2026-12-01)
 
 The purchase timeline now follows the ordered `data.flow` returned by the purchase dashboard, including procurement and completion states. Payment requests use eligible vendor options and support selecting invoices across vendors, with destination bank details, attachments, and notes in the submission flow. Frontend PR #356 was merged to `develop-frontend` and promoted to `staging` in PR #358. CI passed on both PRs; the staging build, image push, and SSH deployment succeeded in workflow [#46628967161](https://github.com/Indoland-Manajemen-Properti-Terpadu/jurnal-fe/actions/runs/46628967161). Manual staging smoke is skipped under the owner's pre-launch authorization. Verify production deployment logs before reporting production as updated. The `purchases` migration row remains unchanged.
+
+### Expense payment-request history and details (2026-12-02)
+
+The Costs list now separates expense status from payment-request history and shows the count of requests with a rejection. Expense and Payment Request details surface their related invoices and payment records. This change was merged to `develop-frontend` in PR #377. It does not change expense status rules, accounting values, API write behavior, or the `costs` migration status.
+
+### PRO-146 petty-cash approval and PRO-143 retention units (2026-12-03)
+
+The combined branch was merged to `develop-frontend` in PR #381 and promoted to `staging` in PR #382. CI passed for both PRs; the staging image build, push, and SSH deployment succeeded in workflow [#47075589407](https://github.com/Indoland-Manajemen-Properti-Terpadu/jurnal-fe/actions/runs/47075589407). The `petty-cash`, `purchases`, and `settings` migration rows above remain unchanged.
+
+QA passed with notes. For PRO-146, domain retests covered document-specific permissions, `canDecide`, status, stale counts, and SoD; live role UI actions were not verified. For PRO-143, the prototype still shows months only, so the new units had no visual comparison. Manual staging smoke was skipped under the owner's pre-launch authorization recorded in earlier release entries.

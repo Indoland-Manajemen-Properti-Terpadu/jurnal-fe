@@ -19,6 +19,7 @@ const line = (over: Partial<VoucherLine> & Pick<VoucherLine, 'amount'>): Voucher
   expenseAccountId: 'e1',
   expenseAccount: { id: 'e1', name: 'Beban Operasional', accountNumber: '6-10000' },
   description: '',
+  taxInclusive: false,
   tax: null,
   taxAmount: 0,
   tagIds: [],

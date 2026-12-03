@@ -31,7 +31,8 @@ const saved = {
   dueBasis: 'receipt_date',
   hasRetention: true,
   defaultRetentionPercent: 5,
-  defaultMaintenanceMonths: 6,
+  defaultMaintenanceDuration: 6,
+  defaultMaintenanceUnit: 'month',
   isActive: true,
   usageCount: 4,
   canDelete: false,
@@ -69,7 +70,7 @@ const fillName = async (user: User, name: string) => {
 };
 
 const setNumber = async (user: User, label: RegExp | string, value: string) => {
-  const input = screen.getByRole('textbox', { name: label });
+  const input = screen.getByLabelText(label);
   await user.clear(input);
   await user.type(input, value);
 };
@@ -210,7 +211,7 @@ describe('<PaymentTermFormPage />', () => {
       await setNumber(user, /Jumlah termin/, '3');
       await user.click(screen.getByRole('switch', { name: /Ada retensi/ }));
       await setNumber(user, /Retensi \(%\)/, '5');
-      await setNumber(user, /Masa pemeliharaan/, '6');
+      await setNumber(user, /Durasi masa pemeliharaan/, '6');
 
       await user.click(screen.getByRole('button', { name: 'Simpan Termin' }));
 
@@ -225,7 +226,8 @@ describe('<PaymentTermFormPage />', () => {
           advanceOutsideInstallments: true,
           hasRetention: true,
           defaultRetentionPercent: 5,
-          defaultMaintenanceMonths: 6,
+          defaultMaintenanceDuration: 6,
+          defaultMaintenanceUnit: 'month',
         })
       );
     });
@@ -239,7 +241,7 @@ describe('<PaymentTermFormPage />', () => {
       await setNumber(user, /Jumlah termin/, '3');
       await user.click(screen.getByRole('switch', { name: /Ada retensi/ }));
       await setNumber(user, /Retensi \(%\)/, '5');
-      await setNumber(user, /Masa pemeliharaan/, '6');
+      await setNumber(user, /Durasi masa pemeliharaan/, '6');
       await choose(user, 'Sekali tagih');
 
       await user.click(screen.getByRole('button', { name: 'Simpan Termin' }));
@@ -250,7 +252,8 @@ describe('<PaymentTermFormPage />', () => {
           name: 'Net 30',
           hasRetention: true,
           defaultRetentionPercent: 5,
-          defaultMaintenanceMonths: 6,
+          defaultMaintenanceDuration: 6,
+          defaultMaintenanceUnit: 'month',
         })
       );
     });
@@ -361,7 +364,8 @@ describe('<PaymentTermFormPage />', () => {
           dueBasis: 'receipt_date',
           hasRetention: true,
           defaultRetentionPercent: 5,
-          defaultMaintenanceMonths: 6,
+          defaultMaintenanceDuration: 6,
+          defaultMaintenanceUnit: 'month',
         })
       );
       await waitFor(() => expect(router.state.location.pathname).toBe('/settings/payment-terms'));

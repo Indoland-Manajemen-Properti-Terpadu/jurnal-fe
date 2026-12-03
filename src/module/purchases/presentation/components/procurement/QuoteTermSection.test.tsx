@@ -18,7 +18,8 @@ const term: PaymentTermOption = {
   periodUnit: 'monthly',
   defaultDueDays: null,
   defaultRetentionPercent: null,
-  defaultMaintenanceMonths: null,
+  defaultMaintenanceDuration: null,
+  defaultMaintenanceUnit: 'month',
   paymentLabel: 'DP 20%',
   billingLabel: 'Pelunasan sekaligus',
   dueLabel: '',
@@ -52,7 +53,8 @@ describe('QuoteTermSection', () => {
       name: 'Sekali tagih + retensi',
       hasRetention: true,
       defaultRetentionPercent: 0,
-      defaultMaintenanceMonths: 0,
+      defaultMaintenanceDuration: 0,
+      defaultMaintenanceUnit: 'day',
     };
     const values = withTermDefaults(emptyQuoteForm([]), retentionTerm);
 
@@ -68,6 +70,7 @@ describe('QuoteTermSection', () => {
     );
 
     expect(screen.getByLabelText('Retensi')).toHaveValue('0 %');
-    expect(screen.getByLabelText('Masa pemeliharaan')).toHaveValue('0 bulan');
+    expect(screen.getByLabelText('Masa pemeliharaan')).toHaveValue('0');
+    expect(screen.getByText('Hari')).toBeInTheDocument();
   });
 });

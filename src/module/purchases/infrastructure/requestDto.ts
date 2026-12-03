@@ -38,6 +38,8 @@ export interface TermSnapshotDto {
   periods?: number | null;
   periodUnit?: 'monthly' | 'quarterly' | 'semiannual' | 'yearly' | null;
   retentionPercent?: number | null;
+  maintenanceDuration?: number | null;
+  maintenanceUnit?: 'day' | 'month' | 'year' | null;
   maintenanceMonths?: number | null;
 }
 

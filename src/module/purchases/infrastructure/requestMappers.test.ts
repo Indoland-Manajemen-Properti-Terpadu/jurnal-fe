@@ -58,6 +58,8 @@ describe('toPurchaseRequest, the procurement part', () => {
       installments: 3,
       installmentPercents: [40, 30, 30],
       retentionPercent: 5,
+      maintenanceDuration: 6,
+      maintenanceUnit: 'month',
     });
     expect(quote.lines[0]).toMatchObject({
       requestItemId: 'i1',

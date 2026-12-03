@@ -3,9 +3,7 @@ import type { RequestItem } from '@/module/purchases/domain/purchaseRequest';
 import {
   addDays,
   appliesToOf,
-  composeWarranty,
   defaultTaxId,
-  parseWarranty,
   QUOTE_VALID_DAYS,
 } from '@/module/purchases/domain/quoteDefaults';
 import { estimateQuote } from '@/module/purchases/domain/quoteEstimate';
@@ -46,7 +44,8 @@ const term = (overrides: Partial<PaymentTermOption> = {}): PaymentTermOption => 
   periodUnit: 'monthly',
   defaultDueDays: 30,
   defaultRetentionPercent: null,
-  defaultMaintenanceMonths: null,
+  defaultMaintenanceDuration: null,
+  defaultMaintenanceUnit: 'month',
   paymentLabel: '',
   billingLabel: '',
   dueLabel: '',
@@ -63,7 +62,8 @@ const project = term({
   defaultAdvancePercent: 30,
   defaultInstallments: 4,
   defaultRetentionPercent: 5,
-  defaultMaintenanceMonths: 6,
+  defaultMaintenanceDuration: 6,
+  defaultMaintenanceUnit: 'month',
 });
 
 const valid = (): QuoteFormValues => {
@@ -191,7 +191,8 @@ describe('validateQuoteForm', () => {
         advancePercent: 30,
         installments: 4,
         retentionPercent: 5,
-        maintenanceMonths: 6,
+        maintenanceDuration: 6,
+        maintenanceUnit: 'month',
       });
       expect(hasQuoteErrors(check(form, project))).toBe(false);
     });
@@ -221,24 +222,24 @@ describe('validateQuoteForm', () => {
       expect(check(form, project).fields.installmentPercents).toBe('percentsSum');
     });
 
-    it('allows zero retention and zero maintenance months, but rejects values outside their ranges', () => {
+    it('allows zero retention and maintenance duration, but rejects values outside their ranges', () => {
       const form = projectForm();
       form.retentionPercent = 0;
-      form.maintenanceMonths = 0;
+      form.maintenanceDuration = 0;
       expect(check(form, project).fields).not.toHaveProperty('retentionPercent');
-      expect(check(form, project).fields).not.toHaveProperty('maintenanceMonths');
+      expect(check(form, project).fields).not.toHaveProperty('maintenanceDuration');
 
       form.retentionPercent = -0.1;
-      form.maintenanceMonths = -1;
+      form.maintenanceDuration = -1;
       expect(check(form, project).fields).toMatchObject({
         retentionPercent: 'retentionRange',
-        maintenanceMonths: 'maintenanceInvalid',
+        maintenanceDuration: 'maintenanceInvalid',
       });
       form.retentionPercent = 100;
-      form.maintenanceMonths = 0.5;
+      form.maintenanceDuration = 0.5;
       expect(check(form, project).fields).toMatchObject({
         retentionPercent: 'retentionRange',
-        maintenanceMonths: 'maintenanceInvalid',
+        maintenanceDuration: 'maintenanceInvalid',
       });
     });
 
@@ -271,7 +272,8 @@ describe('toQuoteInput', () => {
         installments: 4,
         dueDays: 30,
         retentionPercent: 5,
-        maintenanceMonths: 6,
+        maintenanceDuration: 6,
+        maintenanceUnit: 'month',
       },
       leadDays: 7,
       discountType: 'nominal',
@@ -364,33 +366,6 @@ describe('payment terms by kind', () => {
   it('asks for every term when the request mixes both', () => {
     expect(appliesToOf([line('GOODS'), line('SERVICE')])).toBe('goods');
     expect(appliesToOf([])).toBeUndefined();
-  });
-});
-
-describe('warranty as a number and a unit', () => {
-  it('reads what the form writes', () => {
-    expect(parseWarranty('12 bulan')).toEqual({ value: 12, unit: 'month', legacy: '' });
-    expect(parseWarranty('2 Tahun')).toEqual({ value: 2, unit: 'year', legacy: '' });
-    expect(parseWarranty('30 hari')).toEqual({ value: 30, unit: 'day', legacy: '' });
-  });
-
-  it('keeps an old free-text warranty so it is not lost', () => {
-    expect(parseWarranty('Garansi pabrik 1 tahun')).toEqual({
-      value: '',
-      unit: 'month',
-      legacy: 'Garansi pabrik 1 tahun',
-    });
-    expect(parseWarranty('')).toEqual({ value: '', unit: 'month', legacy: '' });
-  });
-
-  it('writes one text, or the old text while no number is given', () => {
-    const form = emptyQuoteForm(items);
-    expect(composeWarranty(form)).toBe('');
-    form.warrantyLegacy = 'Garansi pabrik 1 tahun';
-    expect(composeWarranty(form)).toBe('Garansi pabrik 1 tahun');
-    form.warrantyValue = 6;
-    form.warrantyUnit = 'year';
-    expect(composeWarranty(form)).toBe('6 tahun');
   });
 });
 

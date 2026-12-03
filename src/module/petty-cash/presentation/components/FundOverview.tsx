@@ -172,6 +172,15 @@ export function FundOverview({
             {money(settings.attachmentRequiredThreshold)}
           </Text>
         </Text>
+        <Text size="xs" c="dimmed">
+          {t('workspace.voucherDailyLimit')}{' '}
+          <Text span fw={600} c="dark.7">
+            {money(settings.voucherDailyRecipientLimit)}
+          </Text>
+        </Text>
+        <Text size="xs" c="dimmed" w="100%">
+          {t('workspace.thresholdZeroHint')}
+        </Text>
       </Group>
     </Paper>
   );

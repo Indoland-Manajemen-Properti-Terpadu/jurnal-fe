@@ -10,13 +10,12 @@ const fund = {
   balance: { availableCash: 500000 },
 } as unknown as PettyCashFund;
 
-const setup = (net: number, hasAttachment = false, hasTax = false) => {
+const setup = (net: number, hasAttachment = false) => {
   const handlers = { onCancel: vi.fn(), onSaveDraft: vi.fn(), onSubmit: vi.fn() };
   render(
     <VoucherFormSummary
       fund={fund}
       net={net}
-      hasTax={hasTax}
       hasAttachment={hasAttachment}
       pending={false}
       showIssues={false}
@@ -54,20 +53,39 @@ describe('VoucherFormSummary', () => {
     expect(screen.getByRole('button', { name: 'Ajukan' })).toBeEnabled();
   });
 
-  it('notes that a large amount needs approval', () => {
+  it('leaves threshold approval decisions to the server', () => {
     setup(1000000, true);
-    expect(screen.getByText(/perlu disetujui sebelum bisa diganti/)).toBeInTheDocument();
+    expect(
+      screen.getByText('Ambang dan keputusan akhir mengikuti hasil server kas kecil.')
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/perlu disetujui sebelum bisa diganti/)).not.toBeInTheDocument();
   });
 
-  it('labels the cash left as before tax when a tax code is used', () => {
-    setup(100000, true, true);
-    expect(screen.getByText('Sisa kas sebelum pajak')).toBeInTheDocument();
-    expect(screen.queryByText('Sisa kas setelah ini')).not.toBeInTheDocument();
+  it('keeps the entered amount separate from server-side tax and approval decisions', () => {
+    setup(450000, true);
+    expect(screen.getByText('Sisa kas setelah ini')).toBeInTheDocument();
+    expect(screen.getByText(/keputusan akhir mengikuti hasil server/i)).toBeInTheDocument();
   });
 
-  it('says approval is possible when a tax code could lift a net below the threshold over it', () => {
-    setup(950000, true, true);
-    expect(screen.getByText(/bisa melewati batas/)).toBeInTheDocument();
-    expect(screen.queryByText(/atau lebih perlu disetujui/)).not.toBeInTheDocument();
+  it('explains that a zero approval threshold applies to every voucher', () => {
+    const zeroThresholdFund = {
+      ...fund,
+      settings: { ...fund.settings, voucherApprovalThreshold: 0 },
+    } as PettyCashFund;
+    render(
+      <VoucherFormSummary
+        fund={zeroThresholdFund}
+        net={50000}
+        hasAttachment
+        pending={false}
+        showIssues={false}
+        onCancel={vi.fn()}
+        onSaveDraft={vi.fn()}
+        onSubmit={vi.fn()}
+      />
+    );
+    expect(
+      screen.getByText('Nilai Rp0 berarti semua voucher memerlukan persetujuan.')
+    ).toBeInTheDocument();
   });
 });

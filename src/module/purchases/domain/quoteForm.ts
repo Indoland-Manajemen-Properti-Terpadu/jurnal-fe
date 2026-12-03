@@ -1,5 +1,9 @@
 import { sumMinor, toMinor } from '@/lib/money/money';
-import type { PaymentTermOption, PeriodUnit } from '@/module/purchases/domain/purchaseCommon';
+import type {
+  MaintenanceUnit,
+  PaymentTermOption,
+  PeriodUnit,
+} from '@/module/purchases/domain/purchaseCommon';
 import type {
   DiscountMode,
   Quote,
@@ -62,7 +66,8 @@ export interface QuoteFormValues {
   /** How often a recurring term bills; empty for any other term. */
   periodUnit: PeriodUnit | '';
   retentionPercent: number | '';
-  maintenanceMonths: number | '';
+  maintenanceDuration: number | '';
+  maintenanceUnit: MaintenanceUnit;
   withReceipt: boolean;
   isPriceIncludeTax: boolean;
   discountType: DiscountMode;
@@ -131,7 +136,8 @@ export const emptyQuoteForm = (items: RequestItem[], today = ''): QuoteFormValue
   periods: '',
   periodUnit: '',
   retentionPercent: '',
-  maintenanceMonths: '',
+  maintenanceDuration: '',
+  maintenanceUnit: 'month',
   withReceipt: true,
   isPriceIncludeTax: false,
   discountType: 'nominal',
@@ -171,7 +177,8 @@ export const quoteToForm = (quote: Quote, items: RequestItem[]): QuoteFormValues
     periods: term?.periods ?? '',
     periodUnit: term?.periodUnit ?? '',
     retentionPercent: term && term.hasRetention ? term.retentionPercent : '',
-    maintenanceMonths: term && term.hasRetention ? term.maintenanceMonths : '',
+    maintenanceDuration: term && term.hasRetention ? term.maintenanceDuration : '',
+    maintenanceUnit: term && term.hasRetention ? term.maintenanceUnit : 'month',
     withReceipt: quote.withReceipt,
     isPriceIncludeTax: quote.isPriceIncludeTax,
     discountType: quote.discountType,
@@ -208,7 +215,8 @@ export const withTermDefaults = (
   periodUnit: term?.billingSplit === 'recurring' ? term.periodUnit : '',
   dueDays: term?.hasDueTerm ? (term.defaultDueDays ?? '') : '',
   retentionPercent: term?.hasRetention ? (term.defaultRetentionPercent ?? '') : '',
-  maintenanceMonths: term?.hasRetention ? (term.defaultMaintenanceMonths ?? '') : '',
+  maintenanceDuration: term?.hasRetention ? (term.defaultMaintenanceDuration ?? '') : '',
+  maintenanceUnit: term?.hasRetention ? term.defaultMaintenanceUnit : 'month',
 });
 
 /** Which override fields the picked term has: the mechanism decides, as on the settings screen. */
@@ -310,16 +318,16 @@ export const validateQuoteForm = (
     }
   }
   if (fieldsOfTerm.retention) {
-    const { retentionPercent, maintenanceMonths } = values;
+    const { retentionPercent, maintenanceDuration } = values;
     if (!isNumber(retentionPercent) || retentionPercent < 0 || retentionPercent >= 100) {
       fields.retentionPercent = 'retentionRange';
     }
     if (
-      !isNumber(maintenanceMonths) ||
-      maintenanceMonths < 0 ||
-      !Number.isInteger(maintenanceMonths)
+      !isNumber(maintenanceDuration) ||
+      maintenanceDuration < 0 ||
+      !Number.isInteger(maintenanceDuration)
     ) {
-      fields.maintenanceMonths = 'maintenanceInvalid';
+      fields.maintenanceDuration = 'maintenanceInvalid';
     }
   }
 
@@ -370,7 +378,10 @@ const toOverrides = (
   if (fields.due && isNumber(values.dueDays)) overrides.dueDays = values.dueDays;
   if (fields.retention) {
     if (isNumber(values.retentionPercent)) overrides.retentionPercent = values.retentionPercent;
-    if (isNumber(values.maintenanceMonths)) overrides.maintenanceMonths = values.maintenanceMonths;
+    if (isNumber(values.maintenanceDuration)) {
+      overrides.maintenanceDuration = values.maintenanceDuration;
+      overrides.maintenanceUnit = values.maintenanceUnit;
+    }
   }
   return overrides;
 };

@@ -6,6 +6,7 @@ import type {
   RetentionSummary,
   RetentionTask,
 } from '@/module/purchases/domain/retention';
+import type { MaintenanceUnit } from '@/module/purchases/domain/purchaseCommon';
 import type { ApiEnvelope } from '@/module/purchases/infrastructure/purchaseDto';
 import { uploadAttachments } from '@/module/purchases/infrastructure/purchaseApi';
 import { PURCHASE_API } from '@/module/purchases/infrastructure/purchaseEndpoints';
@@ -22,6 +23,8 @@ interface RowDto {
   vendorName?: string | null;
   status?: string | null;
   retentionPercent?: number;
+  maintenanceDuration?: number | null;
+  maintenanceUnit?: MaintenanceUnit | null;
   maintenanceMonths?: number;
   totalAmount?: number;
   heldAmount?: number;
@@ -78,7 +81,8 @@ const toRow = (dto: RowDto): RetentionRow => ({
   isService: dto.isService ?? false,
   status: dto.status ?? '',
   percent: dto.retentionPercent ?? 0,
-  maintenanceMonths: dto.maintenanceMonths ?? 0,
+  maintenanceDuration: dto.maintenanceDuration ?? dto.maintenanceMonths ?? 0,
+  maintenanceUnit: dto.maintenanceUnit ?? 'month',
   total: dto.totalAmount ?? 0,
   held: dto.heldAmount ?? 0,
   released: dto.releasedAmount ?? 0,

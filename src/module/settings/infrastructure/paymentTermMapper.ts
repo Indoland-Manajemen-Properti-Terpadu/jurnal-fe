@@ -30,6 +30,8 @@ export type PaymentTermDto = {
   dueBasis?: string | null;
   hasRetention?: boolean | null;
   defaultRetentionPercent?: number | null;
+  defaultMaintenanceDuration?: number | null;
+  defaultMaintenanceUnit?: string | null;
   defaultMaintenanceMonths?: number | null;
   isActive?: boolean | null;
   isDefault?: boolean | null;
@@ -91,7 +93,14 @@ export const toPaymentTerm = (dto: PaymentTermDto): PaymentTerm => ({
   dueBasis: oneOf(dto.dueBasis, DUE_BASES, 'vendor_invoice_date'),
   hasRetention: dto.hasRetention ?? false,
   defaultRetentionPercent: dto.defaultRetentionPercent ?? null,
-  defaultMaintenanceMonths: dto.defaultMaintenanceMonths ?? null,
+  defaultMaintenanceDuration:
+    dto.defaultMaintenanceDuration ?? dto.defaultMaintenanceMonths ?? null,
+  defaultMaintenanceUnit:
+    dto.defaultMaintenanceUnit === 'day' ||
+    dto.defaultMaintenanceUnit === 'year' ||
+    dto.defaultMaintenanceUnit === 'month'
+      ? dto.defaultMaintenanceUnit
+      : 'month',
   isActive: dto.isActive ?? true,
   isDefault: dto.isDefault ?? false,
   summary: {

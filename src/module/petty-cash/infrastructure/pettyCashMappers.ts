@@ -11,6 +11,7 @@ import type {
   ReplenishmentPreview,
 } from '@/module/petty-cash/domain/pettyCashEntities';
 import type { PettyCashAccessProfile } from '@/module/petty-cash/domain/pettyCashAccess';
+import type { PendingApprover } from '@/module/petty-cash/domain/approval';
 import type {
   AdvanceDto,
   AdvanceStatusDto,
@@ -20,6 +21,7 @@ import type {
   LookupsDto,
   MyPermissionsDto,
   PageDto,
+  PendingApproverDto,
   ReimbursementDto,
   ReplenishmentPreviewDto,
   VoucherDto,
@@ -30,6 +32,19 @@ import type {
  * request. Take the calendar part; converting through the local time zone could shift the day.
  */
 export const toDateOnly = (value: string) => value.slice(0, 10);
+
+const toPendingApprover = (dto: PendingApproverDto): PendingApprover => {
+  if ('name' in dto) {
+    const pendingRoles = dto.roles.filter((role) => !role.approved);
+    return {
+      level: String(dto.level),
+      label: pendingRoles.map((role) => role.name).join(', ') || dto.name,
+      mode: dto.mode,
+      roles: dto.roles,
+    };
+  }
+  return dto;
+};
 
 export const toPage = <Dto, T>(dto: PageDto<Dto>, map: (item: Dto) => T): Page<T> => ({
   items: dto.results.map(map),
@@ -49,8 +64,9 @@ export const toFund = (dto: FundDto): PettyCashFund => ({
   status: dto.status,
   settings: {
     warningThresholdPct: dto.warningThresholdPct,
-    voucherApprovalThreshold: dto.voucherApprovalThreshold,
-    attachmentRequiredThreshold: dto.attachmentRequiredThreshold,
+    voucherApprovalThreshold: dto.voucherApprovalThreshold ?? 0,
+    attachmentRequiredThreshold: dto.attachmentRequiredThreshold ?? 0,
+    voucherDailyRecipientLimit: dto.voucherDailyRecipientLimit ?? null,
     requireCountBeforeReimbursement: dto.requireCountBeforeReimbursement,
     requireWitness: dto.requireWitness,
     singleUserOverride: dto.singleUserOverride,
@@ -105,6 +121,8 @@ export const toVoucher = (dto: VoucherDto): PettyCashVoucherRecord => ({
   description: dto.description,
   receiptNumber: dto.receiptNumber,
   taxInvoiceNumber: dto.taxInvoiceNumber,
+  pphDeclaration: dto.pphDeclaration ?? null,
+  canDecide: Boolean(dto.canDecide),
   vendorTaxId: dto.vendorTaxId,
   lines: dto.lines.map((line) => ({
     lineNo: line.lineNo,
@@ -114,6 +132,7 @@ export const toVoucher = (dto: VoucherDto): PettyCashVoucherRecord => ({
     description: line.description,
     amount: line.amount,
     tax: typeof line.tax === 'object' ? line.tax : null,
+    taxInclusive: line.taxInclusive ?? false,
     taxAmount: line.taxAmount,
     tagIds: line.tags ?? [],
   })),
@@ -220,7 +239,8 @@ export const toCount = (dto: CountDto): CountRecord => ({
   rejectedAt: dto.rejectedAt,
   rejectedReason: dto.rejectedReason,
   settledByReimbursementId: dto.settledByReimbursement,
-  pendingApprovers: dto.pendingApprovers ?? [],
+  pendingApprovers: (dto.pendingApprovers ?? []).map(toPendingApprover),
+  canDecide: Boolean(dto.canDecide),
   isStale: dto.isStale ?? false,
   createdAt: dto.createdAt,
 });
@@ -271,7 +291,9 @@ export const toReimbursement = (dto: ReimbursementDto): ReimbursementRecord => (
   disbursementDate: dateOrNull(dto.disbursementDate),
   journalId: dto.journal,
   cashBalanceAfter: dto.cashBalanceAfter ?? null,
-  pendingApprovers: dto.pendingApprovers ?? [],
+  pendingApprovers: (dto.pendingApprovers ?? []).map(toPendingApprover),
+  canDecide: Boolean(dto.canDecide),
+  journalIds: dto.journals ?? [],
   pocket: dto.pocket ?? null,
 });
 

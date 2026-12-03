@@ -144,7 +144,7 @@ export const purchasesOrders = {
     retention: {
       title: 'Retensi {percent}%',
       subtitle:
-        'Ditahan dari tiap faktur termin, dilepas setelah masa pemeliharaan {months} bulan ({doc})',
+        'Ditahan dari tiap faktur termin, dilepas setelah masa pemeliharaan {duration} {unit} ({doc})',
       subtitleNone: 'Retensi belum ditahan pada dokumen ini.',
       docService: 'BAST',
       docGoods: 'berita acara',

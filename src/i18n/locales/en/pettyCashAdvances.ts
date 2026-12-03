@@ -155,12 +155,16 @@ export const pettyCashAdvances = {
     extraAmount: 'Covered by the employee',
     evenAmount: 'Even',
     submit: 'Submit settlement',
+    pphDeclaration: 'I declare this transaction is not subject to income tax withholding',
+    pphDeclarationHint: 'This declaration is sent when the settlement is submitted.',
     issue: {
       REQUIRED: 'Required.',
       FUTURE_DATE: 'The date cannot be in the future.',
       POSITIVE_AMOUNT: 'The amount must be more than zero.',
       WHOLE_RUPIAH: 'The amount must be a whole number of rupiah.',
       TOO_LARGE: 'The amount is too large.',
+      PPH_DECLARATION_REQUIRED:
+        'First declare that this transaction is not subject to withholding.',
     },
   },
   restriction: {
