@@ -59,8 +59,9 @@ export interface FundDto {
   pagu: number;
   custodian: UserRefDto;
   warningThresholdPct: number;
-  voucherApprovalThreshold: number;
-  attachmentRequiredThreshold: number;
+  voucherApprovalThreshold: number | null;
+  attachmentRequiredThreshold: number | null;
+  voucherDailyRecipientLimit?: number | null;
   requireCountBeforeReimbursement: boolean;
   requireWitness: boolean;
   singleUserOverride: boolean;
@@ -95,6 +96,7 @@ export interface VoucherLineDto {
   amount: number;
   tax: TaxRefDto | string | null;
   taxAmount: number;
+  taxInclusive?: boolean | null;
   /** Ids of the tags on the line; names come from `lookups.tags`. */
   tags?: string[];
 }
@@ -119,6 +121,8 @@ export interface VoucherDto {
   description: string;
   receiptNumber: string;
   taxInvoiceNumber: string | null;
+  pphDeclaration?: 'NOT_REQUIRED' | null;
+  canDecide?: boolean | null;
   vendorTaxId: string | null;
   lines: VoucherLineDto[];
   totalAmount: number;
@@ -184,6 +188,15 @@ export interface MyPermissionsDto {
 
 export type VarianceTypeDto = 'SHORT' | 'OVER' | 'BALANCED';
 
+export type PendingApproverDto =
+  | {
+      level: number;
+      name: string;
+      mode: 'ANY' | 'ALL';
+      roles: Array<{ id: string; name: string; approved: boolean }>;
+    }
+  | { level: string; label: string };
+
 export interface CountDto {
   id: string;
   fund: { id: string; code: string; name: string; custodian: string };
@@ -219,7 +232,8 @@ export interface CountDto {
   rejectedAt: string | null;
   rejectedReason: string | null;
   settledByReimbursement: string | null;
-  pendingApprovers?: Array<{ level: string; label: string }>;
+  pendingApprovers?: PendingApproverDto[];
+  canDecide?: boolean | null;
   isStale?: boolean;
   createdAt: string;
 }
@@ -272,9 +286,16 @@ export interface ReimbursementDto {
   disbursedAt: string | null;
   disbursementDate: string | null;
   journal: string | null;
+  journals?: string[];
   cashBalanceAfter?: number;
   pocket?: string | null;
-  pendingApprovers?: Array<{ level: string; label: string }>;
+  pendingApprovers?: PendingApproverDto[];
+  canDecide?: boolean | null;
+}
+
+export interface DatedJournalPreviewDto {
+  date: string;
+  lines: Array<{ account: string; debit: number; credit: number }>;
 }
 
 export interface ReplenishmentPreviewDto {
@@ -286,7 +307,7 @@ export interface ReplenishmentPreviewDto {
   countId: string | null;
   expenseBreakdown: Array<{ accountId: string; account: string; amount: number }>;
   taxBreakdown: Array<{ accountId: string; account: string; amount: number }>;
-  journalPreview: Array<{ account: string; debit: number; credit: number }>;
+  datedJournalPreview: DatedJournalPreviewDto[];
   isBalanced: boolean;
   cashAfterDisbursement: number;
   warnings: Array<{ code: string; message: string }>;

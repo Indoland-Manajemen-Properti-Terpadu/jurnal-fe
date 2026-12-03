@@ -4,6 +4,8 @@ import {
   approveVoucher,
   createVoucher,
   deleteVoucherAttachment,
+  financeReturnVoucher,
+  financeVerifyVoucher,
   rejectVoucher,
   submitVoucher,
   updateVoucher,
@@ -74,24 +76,42 @@ export const useUpdateVoucher = (voucherId: string) => {
   );
 };
 
-export type VoucherDecision = 'submit' | 'approve' | 'reject' | 'void';
+export type VoucherDecision =
+  | 'submit'
+  | 'approve'
+  | 'reject'
+  | 'void'
+  | 'financeVerify'
+  | 'financeReturn';
 
 const NOTIFY_KEY: Record<VoucherDecision, string> = {
   submit: 'submitted',
   approve: 'approved',
   reject: 'rejected',
   void: 'voided',
+  financeVerify: 'financeVerified',
+  financeReturn: 'financeReturned',
 };
 
 /** Submit, approve, reject or void one voucher; reject and void carry a reason. */
 export const useVoucherDecision = (voucherId: string, decision: VoucherDecision) => {
   const refresh = useRefreshPettyCash();
   const notify = usePettyCashNotifier();
-  return useIdempotentMutation<PettyCashVoucherRecord, { reason?: string }>(
+  return useIdempotentMutation<
+    PettyCashVoucherRecord,
+    { reason?: string; pphDeclaration?: 'NOT_REQUIRED' }
+  >(
     `voucher:${decision}:${voucherId}`,
-    ({ reason = '' }, key) => {
-      if (decision === 'submit') return submitVoucher(voucherId, key);
+    ({ reason = '', pphDeclaration }, key) => {
+      if (decision === 'submit') {
+        if (pphDeclaration !== 'NOT_REQUIRED') {
+          throw new Error('An explicit PPh declaration is required before submission.');
+        }
+        return submitVoucher(voucherId, pphDeclaration, key);
+      }
       if (decision === 'approve') return approveVoucher(voucherId, key);
+      if (decision === 'financeVerify') return financeVerifyVoucher(voucherId, key);
+      if (decision === 'financeReturn') return financeReturnVoucher(voucherId, reason, key);
       return decision === 'reject'
         ? rejectVoucher(voucherId, reason, key)
         : voidVoucher(voucherId, reason, key);

@@ -52,7 +52,7 @@ const ok = { data: { code: 201, message: 'ok', data: voucherDto } } as never;
 const input: VoucherInput = {
   date: '2026-10-31',
   beneficiary: 'Toko A',
-  lines: [{ expenseAccountId: 'acc1', amount: 1000 }],
+  lines: [{ expenseAccountId: 'acc1', amount: 1000, taxId: null, taxInclusive: false }],
 };
 
 const httpError = (status: number, data: unknown) =>
@@ -114,12 +114,12 @@ describe('voucher writes', () => {
   });
 
   it.each([
-    ['submit', () => submitVoucher('v1', 'k')],
-    ['approve', () => approveVoucher('v1', 'k')],
-  ])('%s posts without a body and with the key', async (action, call) => {
+    ['submit', () => submitVoucher('v1', 'NOT_REQUIRED', 'k'), { pphDeclaration: 'NOT_REQUIRED' }],
+    ['approve', () => approveVoucher('v1', 'k'), { pphReviewed: true }],
+  ])('%s posts the contract body and idempotency key', async (action, call, body) => {
     post.mockResolvedValue(ok);
     await call();
-    expect(post).toHaveBeenCalledWith(`/v1/petty-cash/vouchers/v1/${action}`, undefined, {
+    expect(post).toHaveBeenCalledWith(`/v1/petty-cash/vouchers/v1/${action}`, body, {
       timeout: 60000,
       headers: { 'Idempotency-Key': 'k' },
     });

@@ -46,6 +46,7 @@ export const pettyCashDetail = {
     requested: 'Requested {{amount}}',
     approvedAmount: 'Approved {{amount}}',
     taxOnLine: '+ {{name}} {{amount}}',
+    taxInclusive: 'Tax included in amount',
     tagsLine: 'Tags: {{names}}',
     reasonTitle: 'Reason',
   },

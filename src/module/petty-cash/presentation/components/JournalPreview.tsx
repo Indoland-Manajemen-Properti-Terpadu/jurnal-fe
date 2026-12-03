@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Accordion, Stack, Table, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
 import { formatCurrency } from '@/utils/formatCurrency';
+import { dateFormatV1 } from '@/utils/formatDate';
 import type { ReplenishmentPreview } from '@/module/petty-cash/domain/pettyCashEntities';
 import { AmountRows, type AmountRow } from '@/module/petty-cash/presentation/components/DetailKit';
 import { FormSummaryCard } from '@/module/petty-cash/presentation/components/FormSummaryCard';
@@ -70,9 +71,11 @@ export function PayoutSummary({
           )}
           {preview.warnings.map((warning) => (
             <Text key={`${warning.code}-${warning.message}`} size="xs" c="orange.8" fw={600}>
-              {currentLanguage === 'id' && warning.message
-                ? warning.message
-                : t('replenishForm.warningGeneric')}
+              {warning.code === 'PERIOD_LOCKED'
+                ? t('errors.codes.PERIOD_LOCKED')
+                : currentLanguage === 'id' && warning.message
+                  ? warning.message
+                  : t('replenishForm.warningGeneric')}
             </Text>
           ))}
         </>
@@ -99,26 +102,37 @@ export function JournalDisclosure({ preview }: Readonly<{ preview: Replenishment
       <Accordion.Item value="journal">
         <Accordion.Control>{t('replenishForm.journalToggle')}</Accordion.Control>
         <Accordion.Panel>
-          <Table.ScrollContainer minWidth={320}>
-            <Table verticalSpacing="xs">
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{t('replenishForm.account')}</Table.Th>
-                  <Table.Th ta="right">{t('replenishForm.debit')}</Table.Th>
-                  <Table.Th ta="right">{t('replenishForm.credit')}</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {preview.journalPreview.map((line) => (
-                  <Table.Tr key={`${line.account}-${line.debit}-${line.credit}`}>
-                    <Table.Td>{line.account}</Table.Td>
-                    <Table.Td ta="right">{line.debit > 0 ? money(line.debit) : ''}</Table.Td>
-                    <Table.Td ta="right">{line.credit > 0 ? money(line.credit) : ''}</Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
+          <Stack gap="md">
+            {preview.datedJournalPreview.map((journal, dateIndex) => (
+              <Stack key={`${journal.date}-${dateIndex}`} gap="xs">
+                <Text size="sm" fw={600}>
+                  {dateFormatV1(journal.date)}
+                </Text>
+                <Table.ScrollContainer minWidth={320}>
+                  <Table verticalSpacing="xs">
+                    <Table.Thead>
+                      <Table.Tr>
+                        <Table.Th>{t('replenishForm.account')}</Table.Th>
+                        <Table.Th ta="right">{t('replenishForm.debit')}</Table.Th>
+                        <Table.Th ta="right">{t('replenishForm.credit')}</Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {journal.lines.map((line, lineIndex) => (
+                        <Table.Tr key={`${dateIndex}-${lineIndex}`}>
+                          <Table.Td>{line.account}</Table.Td>
+                          <Table.Td ta="right">{line.debit > 0 ? money(line.debit) : ''}</Table.Td>
+                          <Table.Td ta="right">
+                            {line.credit > 0 ? money(line.credit) : ''}
+                          </Table.Td>
+                        </Table.Tr>
+                      ))}
+                    </Table.Tbody>
+                  </Table>
+                </Table.ScrollContainer>
+              </Stack>
+            ))}
+          </Stack>
         </Accordion.Panel>
       </Accordion.Item>
     </Accordion>

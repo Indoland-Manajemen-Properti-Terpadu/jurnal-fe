@@ -76,3 +76,14 @@ export const rejectCount = async (countId: string, reason: string, idempotencyKe
       )
     ).data
   );
+
+export const cancelCount = async (countId: string, reason: string, idempotencyKey: string) =>
+  toCount(
+    (
+      await http.post<ApiEnvelope<CountDto>>(
+        PETTY_CASH_API.countAction(countId, 'cancel'),
+        { reason: reason.trim() },
+        { idempotencyKey }
+      )
+    ).data
+  );

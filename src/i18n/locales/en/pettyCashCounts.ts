@@ -83,6 +83,7 @@ export const pettyCashCounts = {
     balancedNote: 'Physical cash matches the books',
     submit: 'Submit count',
     saveDraft: 'Save draft',
+    cancelCount: 'Cancel count',
     cancel: 'Cancel',
     fixIssues: 'Please complete the highlighted fields.',
     notAllowedTitle: 'You cannot count the cash of this fund',
@@ -134,6 +135,9 @@ export const pettyCashCounts = {
     rejectedReason: 'Reason for rejection',
     cancelledBy: 'Cancelled by',
     journalPosted: 'The journal has been posted to the ledger.',
+    fundingJournal: 'Funding journal',
+    journals: 'Replenishment journals',
+    journalEntry: 'Journal {{number}}',
     loadFailed: 'Replenishment details could not be shown',
   },
   replenishForm: {
@@ -207,6 +211,10 @@ export const pettyCashCounts = {
     },
   },
   decisions: {
+    cancelCountTitle: 'Cancel count {{number}}?',
+    cancelCountBody: 'This count will be cancelled and the count list will refresh.',
+    cancelCountReason: 'Reason for cancellation',
+    cancelCountPlaceholder: 'Explain why this count is being cancelled',
     approveCountTitle: 'Approve cash count {{number}}?',
     approveCountBody:
       'Once approved, the cash variance (if any) is posted with the next replenishment.',
@@ -228,3 +236,7 @@ export const pettyCashCounts = {
     disburseDateHint: 'This becomes the journal date in the ledger.',
   },
 };
+
+export const countNotify = { countCancelled: 'Cash count {{number}} was cancelled.' };
+
+export const countStatuses = { CANCELLED: 'Cancelled' };

@@ -3,7 +3,8 @@ import { pettyCashDetail } from './pettyCashDetail';
 import { fundNotify, pettyCashFunds } from './pettyCashFunds';
 import { pettyCashPockets, pocketErrorCodes, pocketNotify } from './pettyCashPockets';
 import { pettyCashReports } from './pettyCashReports';
-import { pettyCashCounts } from './pettyCashCounts';
+import { countNotify, countStatuses, pettyCashCounts } from './pettyCashCounts';
+import { pettyCashVoucherReview } from './pettyCashVoucherReview';
 
 export const pettyCash = {
   common: {
@@ -30,6 +31,7 @@ export const pettyCash = {
     neverCounted: 'Never',
     voucherApproval: 'Voucher approval from',
     attachmentRequired: 'Receipt required from',
+    ...pettyCashVoucherReview.workspace,
     fundsTruncated: 'Showing {{shown}} of {{total}} funds. Ask your admin to narrow the list.',
     invalidFundId: 'This petty cash link is not valid.',
     noFunds: 'No petty cash fund yet',
@@ -118,6 +120,7 @@ export const pettyCash = {
     tax: 'Tax',
     total: 'Total',
     taxNote: 'Tax is added on top of each line amount.',
+    ...pettyCashVoucherReview.drawer,
     attachments: 'Receipts',
     noAttachments: 'No receipt attached yet.',
     openAttachment: 'Open {{name}}',
@@ -213,7 +216,7 @@ export const pettyCash = {
     fund: 'Petty cash fund',
     availableCash: 'Available cash',
     net: 'Subtotal before tax',
-    taxNote: 'Tax is calculated automatically when the voucher is saved.',
+    ...pettyCashVoucherReview.form,
     remaining: 'Cash left after this',
     remainingBeforeTax: 'Cash left before tax',
     approvalPossible:
@@ -232,14 +235,14 @@ export const pettyCash = {
     notAllowedBody: 'Only the custodian with voucher rights can record expenses.',
     fundInactive: 'This fund is not active, so it cannot be used yet.',
     notEditableTitle: 'This voucher cannot be edited',
-    notEditableBody: 'Only a draft or rejected voucher can be edited.',
+    notEditableBody: 'Only a draft, rejected or Finance-returned voucher can be edited.',
     issues: {
+      ...pettyCashVoucherReview.form.issues,
       REQUIRED: 'Required',
       FUTURE_DATE: 'The date cannot be in the future',
       NO_LINES: 'Add at least one line',
       POSITIVE_AMOUNT: 'The amount must be more than 0',
       WHOLE_RUPIAH: 'Enter whole rupiah',
-      TAX_NEEDS_INVOICE: 'Enter the tax invoice number to use a tax',
       TOO_LARGE: 'The amount is too large',
     },
     fileIssues: {
@@ -259,6 +262,7 @@ export const pettyCash = {
     deleteAttachment: 'Delete receipt {{name}}',
     approveTitle: 'Approve voucher {{number}}?',
     approveBody: 'Once approved, the voucher joins the replenishment queue.',
+    ...pettyCashVoucherReview.actions,
     cancelReplenishment: 'Cancel replenishment',
     disburse: 'Pay out',
     rejectTitle: 'Reject voucher {{number}}',
@@ -277,6 +281,8 @@ export const pettyCash = {
     keep: 'Go back',
   },
   notify: {
+    ...countNotify,
+    ...pettyCashVoucherReview.notify,
     ...advanceNotify,
     ...fundNotify,
     ...pocketNotify,
@@ -353,6 +359,7 @@ export const pettyCash = {
       REIMBURSED: 'Replenished',
       REJECTED: 'Rejected',
       VOID: 'Voided',
+      ...pettyCashVoucherReview.voucherStatuses,
     },
     count: {
       DRAFT: 'Draft',
@@ -361,6 +368,7 @@ export const pettyCash = {
       REJECTED: 'Rejected',
       SUPERSEDED: 'Superseded by a newer count',
       SETTLED: 'Settled',
+      ...countStatuses,
     },
     reimbursement: {
       SUBMITTED: 'Submitted',

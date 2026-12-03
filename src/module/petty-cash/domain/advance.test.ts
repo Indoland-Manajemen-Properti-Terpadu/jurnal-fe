@@ -45,6 +45,7 @@ const settlement = (over: Partial<SettlementDraft> = {}): SettlementDraft => ({
   beneficiary: 'Resto',
   description: 'Konsumsi',
   receiptNumber: '',
+  pphDeclaration: 'NOT_REQUIRED',
   lines: [{ key: 'a', description: 'Makan siang', amount: 300000, expenseAccountId: null }],
   ...over,
 });
@@ -114,6 +115,7 @@ describe('toSettlementInput', () => {
     );
     expect(input).toEqual({
       date: TODAY,
+      pphDeclaration: 'NOT_REQUIRED',
       beneficiary: 'Resto',
       description: 'Konsumsi',
       receiptNumber: 'R-1',

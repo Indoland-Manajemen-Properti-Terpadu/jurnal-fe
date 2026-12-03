@@ -28,7 +28,7 @@ const custodian: PettyCashAccessProfile = {
 const approver: PettyCashAccessProfile = {
   userId: 'u-approver',
   isSuperAdmin: false,
-  rights: { 'JP-PC': right(false, true), 'JP-PC-APR': right(false, true, true) },
+  rights: { 'JP-PC': right(false, true), 'JP-PC-APR-VCH': right(false, true, true) },
 };
 
 const superAdmin: PettyCashAccessProfile = { userId: 'u-admin', isSuperAdmin: true, rights: {} };
@@ -62,10 +62,17 @@ describe('allowedVoucherActions', () => {
     status: 'PENDING_APPROVAL' as const,
     source: 'DIRECT' as const,
     requestedById: 'u-custodian',
+    canDecide: true,
   };
 
   it('gives the approver the decision but not the custodian actions', () => {
     expect(allowedVoucherActions(approver, pending, fund)).toEqual(['approve', 'reject']);
+  });
+
+  it('requires canDecide and the voucher-specific approval permission', () => {
+    const legacyApprover = profileWith('u-legacy', { 'JP-PC-APR': right(false, true, true) });
+    expect(allowedVoucherActions(legacyApprover, pending, fund)).toEqual([]);
+    expect(allowedVoucherActions(approver, { ...pending, canDecide: false }, fund)).toEqual([]);
   });
 
   it('keeps the creator from approving their own voucher', () => {
@@ -101,7 +108,9 @@ const profileWith = (userId: string, rights: Record<string, ReturnType<typeof ri
 
 describe('cash count rights', () => {
   const counter = profileWith('u-counter', { 'JP-PC-CNT': right(true, true) });
-  const approverOnly = profileWith('u-approver', { 'JP-PC-APR': right(false, true, true) });
+  const approverOnly = profileWith('u-approver', {
+    'JP-PC-APR-CNT': right(false, true, true),
+  });
 
   it('lets someone other than the custodian with the count right count a fund', () => {
     expect(canCountFund(counter, { custodianId: 'u-custodian' })).toBe(true);
@@ -124,11 +133,17 @@ describe('cash count rights', () => {
       status: 'SUBMITTED' as const,
       countedById: 'u-counter',
       custodianId: 'u-custodian',
+      canDecide: true,
+      pendingApprovers: [{ level: 'FINANCE', label: 'Finance' }],
     };
     expect(allowedCountActions(approverOnly, submitted)).toEqual(['approve', 'reject']);
-    const counterAlsoApprover = profileWith('u-counter', { 'JP-PC-APR': right(false, true, true) });
+    const counterAlsoApprover = profileWith('u-counter', {
+      'JP-PC-APR-CNT': right(false, true, true),
+    });
     expect(allowedCountActions(counterAlsoApprover, submitted)).toEqual([]);
-    const custodianApprover = profileWith('u-custodian', { 'JP-PC-APR': right(false, true, true) });
+    const custodianApprover = profileWith('u-custodian', {
+      'JP-PC-APR-CNT': right(false, true, true),
+    });
     expect(allowedCountActions(custodianApprover, submitted)).toEqual([]);
   });
 
@@ -146,12 +161,16 @@ describe('replenishment rights', () => {
   const custodianProfile = profileWith('u-custodian', {
     'JP-PC-RMB': right(true, true, false, true),
   });
-  const approverUser = profileWith('u-approver', { 'JP-PC-APR': right(false, true, true) });
+  const approverUser = profileWith('u-approver', {
+    'JP-PC-APR-RMB': right(false, true, true),
+  });
   const disburser = profileWith('u-disburser', { 'JP-PC-DSB': right(false, true, true) });
   const request = {
     status: 'SUBMITTED' as const,
     submittedById: 'u-custodian',
     approvedById: null,
+    canDecide: true,
+    pendingApprovers: [{ level: 'FINANCE', label: 'Finance' }],
   };
 
   it('lets only the custodian with the replenishment right ask for one', () => {
@@ -161,7 +180,10 @@ describe('replenishment rights', () => {
 
   it('offers approve and reject to an approver other than the submitter', () => {
     expect(allowedReimbursementActions(approverUser, request)).toEqual(['approve', 'reject']);
-    const selfApprover = profileWith('u-custodian', { 'JP-PC-APR': right(false, true, true) });
+    expect(allowedReimbursementActions(approverUser, { ...request, canDecide: false })).toEqual([]);
+    const selfApprover = profileWith('u-custodian', {
+      'JP-PC-APR-RMB': right(false, true, true),
+    });
     expect(allowedReimbursementActions(selfApprover, request)).toEqual([]);
   });
 
