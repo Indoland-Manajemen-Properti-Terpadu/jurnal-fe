@@ -143,17 +143,19 @@ describe('<PaymentTermFormPage />', () => {
       expect(screen.queryByRole('textbox', { name: /Tenggat \(hari\)/ })).not.toBeInTheDocument();
     });
 
-    it('asks for a name and sends nothing without it', async () => {
+    it('keeps save disabled until required fields are valid', async () => {
       const user = userEvent.setup();
       renderPage();
+      const save = await screen.findByRole('button', { name: 'Simpan Termin' });
 
-      await user.click(await screen.findByRole('button', { name: 'Simpan Termin' }));
+      expect(save).toBeDisabled();
+      await fillName(user, 'Termin Uji');
 
-      expect(await screen.findByText('Nama termin wajib diisi')).toBeVisible();
+      expect(save).toBeEnabled();
       expect(http.post).not.toHaveBeenCalled();
     });
 
-    it('checks only the fields that apply, with the same limits as the API', async () => {
+    it('keeps save disabled when a visible required field is invalid', async () => {
       const user = userEvent.setup();
       renderPage();
       await fillName(user, 'Termin Uji');
@@ -161,11 +163,29 @@ describe('<PaymentTermFormPage />', () => {
       await choose(user, 'Beberapa termin');
       await setNumber(user, /Jumlah termin/, '1');
 
-      await user.click(screen.getByRole('button', { name: 'Simpan Termin' }));
-
-      expect(await screen.findByText('Uang muka harus antara 1 dan 99 persen')).toBeVisible();
-      expect(screen.getByText('Jumlah termin minimal 2')).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Simpan Termin' })).toBeDisabled();
       expect(http.post).not.toHaveBeenCalled();
+    });
+
+    it('requires a positive retention duration before enabling save', async () => {
+      const user = userEvent.setup();
+      renderPage();
+      await fillName(user, 'Termin Uji');
+      await user.click(screen.getByRole('switch', { name: /Ada retensi/ }));
+      const save = screen.getByRole('button', { name: 'Simpan Termin' });
+
+      expect(save).toBeDisabled();
+      expect(screen.getByRole('textbox', { name: 'Satuan masa pemeliharaan' })).toBeVisible();
+      expect(screen.queryByText('Satuan masa pemeliharaan')).not.toBeInTheDocument();
+      await setNumber(user, /Retensi \(%\)/, '5');
+      await setNumber(user, /Durasi masa pemeliharaan/, '0');
+      expect(
+        await screen.findByText('Durasi masa pemeliharaan harus bilangan bulat lebih dari 0')
+      ).toBeVisible();
+      expect(save).toBeDisabled();
+
+      await setNumber(user, /Durasi masa pemeliharaan/, '1');
+      expect(save).toBeEnabled();
     });
 
     it('saves a plain term and returns to the list', async () => {

@@ -76,7 +76,7 @@ export const settingsPages = {
     installmentsMin: 'Jumlah termin minimal 2',
     periodsMin: 'Jumlah periode minimal 2',
     retentionPercentRequired: 'Persen retensi wajib diisi',
-    maintenanceDurationMin: 'Durasi masa pemeliharaan harus bilangan bulat 0 atau lebih',
+    maintenanceDurationMin: 'Durasi masa pemeliharaan harus bilangan bulat lebih dari 0',
     paymentMethodNameRequired: 'Nama metode pembayaran wajib diisi',
     adminFeeMin: 'Biaya admin harus >= 0',
     feeAccountRequired: 'Akun Beban Admin wajib dipilih jika terdapat Biaya Admin',
@@ -315,8 +315,6 @@ export const settingsPages = {
       maintenanceDuration: 'Durasi masa pemeliharaan',
       maintenanceUnit: 'Satuan masa pemeliharaan',
       maintenanceUnits: { day: 'Hari', month: 'Bulan', year: 'Tahun' },
-      maintenanceZeroHint:
-        'Nilai 0 diterima. Status dan tanggal pelepasan retensi tetap mengikuti server.',
       editNote:
         'Perubahan hanya berlaku untuk penawaran berikutnya, dokumen yang sudah ada tidak berubah.',
       usedBy: 'Dipakai {{count}} dokumen.',

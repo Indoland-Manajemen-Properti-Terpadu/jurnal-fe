@@ -1,4 +1,5 @@
 import {
+  Group,
   Input,
   NumberInput,
   Select,
@@ -18,6 +19,7 @@ import {
 } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import {
+  validatePaymentTermForm,
   visiblePaymentTermFields,
   type PaymentTermAdvanceType,
   type PaymentTermAppliesTo,
@@ -247,6 +249,7 @@ export function PaymentTermDueSection({ form }: Readonly<Props>) {
 export function PaymentTermRetentionSection({ form }: Readonly<Props>) {
   const { t: st } = useTranslation('settings');
   const visible = visiblePaymentTermFields(form.values);
+  const validation = validatePaymentTermForm(form.values);
   if (!visible.retention) {
     return null;
   }
@@ -273,31 +276,44 @@ export function PaymentTermRetentionSection({ form }: Readonly<Props>) {
               label={st('paymentTerm.form.retentionPercent')}
               {...form.getInputProps('retentionPercent')}
             />
-            <NumberInput
-              clampBehavior="none"
-              required
-              hideControls
-              allowDecimal={false}
-              min={0}
+            <Input.Wrapper
+              id="payment-term-maintenance-duration"
               label={st('paymentTerm.form.maintenanceDuration')}
-              {...form.getInputProps('maintenanceDuration')}
-            />
-            <Select
               required
-              allowDeselect={false}
-              label={st('paymentTerm.form.maintenanceUnit')}
-              data={(['day', 'month', 'year'] as const).map((unit) => ({
-                value: unit,
-                label: st(`paymentTerm.form.maintenanceUnits.${unit}`),
-              }))}
-              {...form.getInputProps('maintenanceUnit')}
-              onChange={(value) =>
-                value && form.setFieldValue('maintenanceUnit', value as PaymentTermMaintenanceUnit)
-              }
-            />
-            <Text size="xs" c="dimmed">
-              {st('paymentTerm.form.maintenanceZeroHint')}
-            </Text>
+            >
+              <Group gap="sm" align="flex-start" wrap="nowrap">
+                <NumberInput
+                  id="payment-term-maintenance-duration"
+                  clampBehavior="none"
+                  required
+                  hideControls
+                  allowDecimal={false}
+                  min={1}
+                  style={{ flex: 1, minWidth: 0 }}
+                  {...form.getInputProps('maintenanceDuration')}
+                  error={
+                    form.values.maintenanceDuration !== '' && validation.maintenanceDuration
+                      ? st(validation.maintenanceDuration)
+                      : form.errors.maintenanceDuration
+                  }
+                />
+                <Select
+                  required
+                  allowDeselect={false}
+                  aria-label={st('paymentTerm.form.maintenanceUnit')}
+                  w={160}
+                  data={(['day', 'month', 'year'] as const).map((unit) => ({
+                    value: unit,
+                    label: st(`paymentTerm.form.maintenanceUnits.${unit}`),
+                  }))}
+                  {...form.getInputProps('maintenanceUnit')}
+                  onChange={(value) =>
+                    value &&
+                    form.setFieldValue('maintenanceUnit', value as PaymentTermMaintenanceUnit)
+                  }
+                />
+              </Group>
+            </Input.Wrapper>
           </>
         )}
       </Stack>
