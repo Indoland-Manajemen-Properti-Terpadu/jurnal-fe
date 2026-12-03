@@ -110,6 +110,7 @@ export const salesOrders = {
     attachment: 'Lampiran',
     download: 'Unduh',
     previewTitle: 'Pratinjau pesanan {number}',
+    previewLoading: 'Memuat pratinjau PDF…',
     previewDocumentTitle: 'Pesanan Penjualan',
     previewHint:
       'Pratinjau ini menampilkan isi pesanan. Gunakan Unduh untuk memeriksa PDF yang akan dikirim.',
