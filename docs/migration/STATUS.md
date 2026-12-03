@@ -145,3 +145,7 @@ The Costs list now separates expense status from payment-request history and sho
 The combined branch was merged to `develop-frontend` in PR #381 and promoted to `staging` in PR #382. CI passed for both PRs; the staging image build, push, and SSH deployment succeeded in workflow [#47075589407](https://github.com/Indoland-Manajemen-Properti-Terpadu/jurnal-fe/actions/runs/47075589407). The `petty-cash`, `purchases`, and `settings` migration rows above remain unchanged.
 
 QA passed with notes. For PRO-146, domain retests covered document-specific permissions, `canDecide`, status, stale counts, and SoD; live role UI actions were not verified. For PRO-143, the prototype still shows months only, so the new units had no visual comparison. Manual staging smoke was skipped under the owner's pre-launch authorization recorded in earlier release entries.
+
+### PRO-143 Payment Term form follow-up (2026-12-03)
+
+The Payment Term form now shows retention duration and unit on one row with a single visible label. Duration must be a positive whole number, and Save remains disabled until all applicable required fields pass validation. This is client-side validation; API payloads and server-derived eligibility and release dates are unchanged. Focused tests cover zero/invalid duration and the Save button's disabled/enabled state. Visual role testing remains unavailable because the local session reaches login and the prototype still shows months only.

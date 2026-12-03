@@ -76,7 +76,7 @@ export const settingsPages = {
     installmentsMin: 'There must be at least 2 installments',
     periodsMin: 'There must be at least 2 periods',
     retentionPercentRequired: 'The retention percent is required',
-    maintenanceDurationMin: 'The maintenance duration must be a whole number of 0 or more',
+    maintenanceDurationMin: 'The maintenance duration must be a whole number greater than 0',
     paymentMethodNameRequired: 'Payment method name is required',
     adminFeeMin: 'The admin fee must be 0 or more',
     feeAccountRequired: 'An admin expense account is required when there is an admin fee',
@@ -316,8 +316,6 @@ export const settingsPages = {
       maintenanceDuration: 'Maintenance period duration',
       maintenanceUnit: 'Maintenance period unit',
       maintenanceUnits: { day: 'Day', month: 'Month', year: 'Year' },
-      maintenanceZeroHint:
-        'A value of 0 is accepted. Retention status and release date still come from the server.',
       editNote: 'Changes only apply to the next quotations; existing documents do not change.',
       usedBy: 'Used by {{count}} documents.',
       notFoundTitle: 'Term not found',
