@@ -8,6 +8,7 @@ import { routes } from '@/router/routes';
 import { useTranslation } from '@/i18n';
 import {
   toPaymentTermPayload,
+  validatePaymentTermForm,
   type PaymentTerm,
   type PaymentTermFormValues,
 } from '@/module/settings/domain/paymentTerm';
@@ -36,6 +37,7 @@ function PaymentTermFormBody({ term }: Readonly<BodyProps>) {
   const create = useCreatePaymentTerm();
   const update = useUpdatePaymentTerm();
   const pending = create.isPending || update.isPending;
+  const valid = Object.keys(validatePaymentTermForm(form.values)).length === 0;
   const saved = useRef(false);
 
   const toList = () => navigate(routes.settings.paymentTerms);
@@ -96,7 +98,14 @@ function PaymentTermFormBody({ term }: Readonly<BodyProps>) {
         <Grid.Col span={{ base: 12, lg: 4 }}>
           <Paper withBorder radius="lg" p="lg" shadow="none" bg="white" pos="sticky" top={20}>
             <Stack gap="xs">
-              <Button type="submit" size="md" radius="md" fullWidth loading={pending}>
+              <Button
+                type="submit"
+                size="md"
+                radius="md"
+                fullWidth
+                loading={pending}
+                disabled={!valid || pending}
+              >
                 {term ? st('common.saveChanges') : st('paymentTerm.form.save')}
               </Button>
               <Button

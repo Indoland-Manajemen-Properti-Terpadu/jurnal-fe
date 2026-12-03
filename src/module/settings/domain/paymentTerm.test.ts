@@ -185,22 +185,28 @@ describe('validatePaymentTermForm', () => {
     });
   });
 
-  it('accepts a zero whole-number maintenance duration in the selected unit', () => {
+  it.each([[''], [0], [-1], [0.5]] as const)(
+    'requires a positive whole maintenance duration, rejecting %s',
+    (maintenanceDuration) => {
+      expect(
+        validatePaymentTermForm(
+          form({ hasRetention: true, retentionPercent: 5, maintenanceDuration })
+        ).maintenanceDuration
+      ).toBe('validation.maintenanceDurationMin');
+    }
+  );
+
+  it('accepts a positive whole-number maintenance duration in the selected unit', () => {
     expect(
       validatePaymentTermForm(
         form({
           hasRetention: true,
           retentionPercent: 5,
-          maintenanceDuration: 0,
+          maintenanceDuration: 1,
           maintenanceUnit: 'day',
         })
       )
     ).toEqual({});
-    expect(
-      validatePaymentTermForm(
-        form({ hasRetention: true, retentionPercent: 5, maintenanceDuration: 0.5 })
-      ).maintenanceDuration
-    ).toBe('validation.maintenanceDurationMin');
   });
 });
 
