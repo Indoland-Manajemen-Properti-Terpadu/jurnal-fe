@@ -82,6 +82,7 @@ export const pettyCashCounts = {
     balancedNote: 'Uang fisik sama dengan pembukuan',
     submit: 'Ajukan opname',
     saveDraft: 'Simpan draf',
+    cancelCount: 'Batalkan opname',
     cancel: 'Batal',
     fixIssues: 'Lengkapi isian yang ditandai.',
     notAllowedTitle: 'Anda tidak bisa melakukan opname untuk kas kecil ini',
@@ -133,6 +134,9 @@ export const pettyCashCounts = {
     rejectedReason: 'Alasan penolakan',
     cancelledBy: 'Dibatalkan oleh',
     journalPosted: 'Jurnal sudah dibukukan ke buku besar.',
+    fundingJournal: 'Jurnal pencairan dana',
+    journals: 'Jurnal penggantian dana',
+    journalEntry: 'Jurnal {{number}}',
     loadFailed: 'Detail penggantian belum bisa ditampilkan',
   },
   replenishForm: {
@@ -205,6 +209,10 @@ export const pettyCashCounts = {
     },
   },
   decisions: {
+    cancelCountTitle: 'Batalkan opname {{number}}?',
+    cancelCountBody: 'Opname ini akan dibatalkan dan daftar opname dimuat ulang.',
+    cancelCountReason: 'Alasan pembatalan',
+    cancelCountPlaceholder: 'Jelaskan alasan opname dibatalkan',
     approveCountTitle: 'Setujui opname {{number}}?',
     approveCountBody:
       'Setelah disetujui, selisih kas (bila ada) ikut dibukukan pada penggantian dana berikutnya.',
@@ -227,3 +235,7 @@ export const pettyCashCounts = {
     disburseDateHint: 'Tanggal ini menjadi tanggal jurnal di buku besar.',
   },
 };
+
+export const countNotify = { countCancelled: 'Opname {{number}} dibatalkan.' };
+
+export const countStatuses = { CANCELLED: 'Dibatalkan' };

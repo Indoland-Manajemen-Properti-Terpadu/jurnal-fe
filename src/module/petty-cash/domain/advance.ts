@@ -59,11 +59,13 @@ export interface SettlementDraft {
   beneficiary: string;
   description: string;
   receiptNumber: string;
+  pphDeclaration: 'NOT_REQUIRED' | null;
   lines: SettlementLineDraft[];
 }
 
 export interface SettlementInput {
   date: string;
+  pphDeclaration: 'NOT_REQUIRED';
   /** Left out when nothing was spent. */
   beneficiary?: string;
   description?: string;
@@ -73,6 +75,7 @@ export interface SettlementInput {
 
 export type SettlementIssueCode =
   | 'REQUIRED'
+  | 'PPH_DECLARATION_REQUIRED'
   | 'FUTURE_DATE'
   | 'POSITIVE_AMOUNT'
   | 'WHOLE_RUPIAH'
@@ -97,6 +100,7 @@ export const emptySettlementDraft = (today: string): SettlementDraft => ({
   beneficiary: '',
   description: '',
   receiptNumber: '',
+  pphDeclaration: null,
   lines: [emptySettlementLine()],
 });
 
@@ -108,6 +112,9 @@ export const validateSettlementDraft = (
   const issues: SettlementIssue[] = [];
   if (draft.date.trim() === '') issues.push({ path: 'date', code: 'REQUIRED' });
   else if (draft.date > today) issues.push({ path: 'date', code: 'FUTURE_DATE' });
+  if (draft.pphDeclaration !== 'NOT_REQUIRED') {
+    issues.push({ path: 'pphDeclaration', code: 'PPH_DECLARATION_REQUIRED' });
+  }
   if (draft.lines.length > 0 && draft.beneficiary.trim() === '') {
     issues.push({ path: 'beneficiary', code: 'REQUIRED' });
   }
@@ -154,8 +161,12 @@ export const settlementBalance = (
 };
 
 export const toSettlementInput = (draft: SettlementDraft): SettlementInput => {
+  if (draft.pphDeclaration !== 'NOT_REQUIRED') {
+    throw new Error('A PPh declaration is required before submitting the settlement.');
+  }
   const input: SettlementInput = {
     date: draft.date,
+    pphDeclaration: draft.pphDeclaration,
     lines: draft.lines.map((line) => {
       const out: SettlementInput['lines'][number] = {
         description: line.description.trim(),

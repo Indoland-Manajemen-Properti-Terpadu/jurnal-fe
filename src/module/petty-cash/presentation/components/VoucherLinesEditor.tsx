@@ -7,6 +7,7 @@ import {
   Paper,
   Select,
   Stack,
+  Switch,
   Text,
   TextInput,
 } from '@mantine/core';
@@ -109,6 +110,18 @@ export function VoucherLinesEditor({
                     onChange={(value) => update(line.key, { taxId: value })}
                     error={errorFor(`lines.${index}.taxId`)}
                     clearable
+                  />
+                </Grid.Col>
+              )}
+              {taxEnabled && line.taxId && (
+                <Grid.Col span={12}>
+                  <Switch
+                    checked={line.taxInclusive ?? false}
+                    onChange={(event) =>
+                      update(line.key, { taxInclusive: event.currentTarget.checked })
+                    }
+                    label={t('form.taxInclusive')}
+                    description={t('form.taxInclusiveHint')}
                   />
                 </Grid.Col>
               )}

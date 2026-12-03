@@ -1,94 +1,109 @@
-import { activeApprover, approvalMenuFor } from '@/module/petty-cash/domain/approval';
+import { activeApprover, type PendingApprover } from '@/module/petty-cash/domain/approval';
 import {
   allowedCountActions,
   allowedReimbursementActions,
   type PettyCashAccessProfile,
 } from '@/module/petty-cash/domain/pettyCashAccess';
 
-const right = (update: boolean) => ({ create: false, read: true, update, delete: false });
+const right = () => ({ create: false, read: true, update: true, delete: false });
 const profile = (userId: string, menus: string[]): PettyCashAccessProfile => ({
   userId,
   isSuperAdmin: false,
-  rights: Object.fromEntries(menus.map((menu) => [menu, right(true)])),
+  rights: Object.fromEntries(menus.map((menu) => [menu, right()])),
 });
 
-const bm = { level: 'BM', label: 'Building Manager' };
-const cf = { level: 'CF', label: 'Chief Finance' };
-const finance = { level: 'FINANCE', label: 'Finance' };
+const bm: PendingApprover = {
+  level: '0',
+  label: 'Building Manager',
+  mode: 'ANY',
+  roles: [{ id: 'bm', name: 'Building Manager', approved: false }],
+};
+const cf: PendingApprover = {
+  level: '1',
+  label: 'Chief Finance',
+  mode: 'ANY',
+  roles: [{ id: 'cf', name: 'Chief Finance', approved: false }],
+};
+const finance: PendingApprover = {
+  level: '0',
+  label: 'Finance',
+  mode: 'ANY',
+  roles: [{ id: 'finance', name: 'Finance', approved: false }],
+};
 
-const buildingManager = profile('u-bm', ['JP-PC-APR-BM']);
-const chiefFinance = profile('u-cf', ['JP-PC-APR-CF']);
-const financeApprover = profile('u-fin', ['JP-PC-APR']);
+const countApprover = profile('u-count', ['JP-PC-APR-CNT']);
+const reimbursementApprover = profile('u-reimbursement', ['JP-PC-APR-RMB']);
 
-const count = (pendingApprovers: Array<{ level: string; label: string }>) => ({
+const count = (pendingApprovers: PendingApprover[], canDecide = true) => ({
   status: 'SUBMITTED' as const,
   countedById: 'u-counter',
   custodianId: 'u-custodian',
   pendingApprovers,
+  canDecide,
 });
 
-describe('approvalMenuFor', () => {
-  it('maps the stage being waited for to its menu', () => {
-    expect(approvalMenuFor([bm, cf])).toBe('JP-PC-APR-BM');
-    expect(approvalMenuFor([cf])).toBe('JP-PC-APR-CF');
-    expect(approvalMenuFor([finance])).toBe('JP-PC-APR');
-  });
-
-  it('falls back to the finance right when the server sends no stages', () => {
-    expect(approvalMenuFor([])).toBe('JP-PC-APR');
-  });
-
-  it('offers nothing for a stage the app does not know', () => {
-    expect(approvalMenuFor([{ level: 'GM', label: 'General Manager' }])).toBeNull();
-  });
-
-  it('reads the first pending stage as the active one', () => {
+describe('activeApprover', () => {
+  it('reads the first pending stage from the server', () => {
     expect(activeApprover([bm, cf])).toEqual(bm);
+  });
+
+  it('returns null when there is no pending stage', () => {
     expect(activeApprover([])).toBeNull();
   });
 });
 
 describe('staged approval of a count', () => {
-  it('lets only the Building Manager approve in the BM stage', () => {
-    expect(allowedCountActions(buildingManager, count([bm, cf]))).toEqual(['approve', 'reject']);
-    expect(allowedCountActions(chiefFinance, count([bm, cf]))).toEqual([]);
-    expect(allowedCountActions(financeApprover, count([bm, cf]))).toEqual([]);
+  it('uses the count approval permission and server decision flag', () => {
+    expect(allowedCountActions(countApprover, count([bm, cf]))).toEqual(['approve', 'reject']);
+    expect(allowedCountActions(countApprover, count([finance], false))).toEqual([]);
+    expect(allowedCountActions(countApprover, count([]))).toEqual([]);
   });
 
-  it('moves to Chief Finance once the BM stage is done', () => {
-    expect(allowedCountActions(chiefFinance, count([cf]))).toEqual(['approve', 'reject']);
-    expect(allowedCountActions(buildingManager, count([cf]))).toEqual([]);
+  it('does not substitute another document or legacy stage permission', () => {
+    const reimbursementRight = profile('u-other', ['JP-PC-APR-RMB']);
+    const legacyStageRight = profile('u-legacy', ['JP-PC-APR-BM']);
+    expect(allowedCountActions(reimbursementRight, count([bm]))).toEqual([]);
+    expect(allowedCountActions(legacyStageRight, count([bm]))).toEqual([]);
   });
 
-  it('keeps the single finance stage for a site without property management', () => {
-    expect(allowedCountActions(financeApprover, count([finance]))).toEqual(['approve', 'reject']);
+  it('keeps the counter and the custodian out of the decision', () => {
+    const counter = profile('u-counter', ['JP-PC-APR-CNT']);
+    const custodian = profile('u-custodian', ['JP-PC-APR-CNT']);
+    expect(allowedCountActions(counter, count([bm]))).toEqual([]);
+    expect(allowedCountActions(custodian, count([bm]))).toEqual([]);
   });
 
-  it('still keeps the counter and the custodian out of the decision', () => {
-    const counterAsBm = profile('u-counter', ['JP-PC-APR-BM']);
-    expect(allowedCountActions(counterAsBm, count([bm, cf]))).toEqual([]);
+  it('closes approve for a stale count while leaving reject available', () => {
+    expect(allowedCountActions(countApprover, { ...count([bm]), isStale: true })).toEqual([
+      'reject',
+    ]);
   });
 });
 
-describe('staged approval of a replenishment', () => {
-  const record = (pendingApprovers: Array<{ level: string; label: string }>) => ({
+describe('staged approval of a reimbursement', () => {
+  const record = (pendingApprovers: PendingApprover[], canDecide = true) => ({
     status: 'SUBMITTED' as const,
     submittedById: 'u-custodian',
     approvedById: null,
     pendingApprovers,
+    canDecide,
   });
 
-  it('offers approve and reject only to the holder of the active stage', () => {
-    expect(allowedReimbursementActions(buildingManager, record([bm, cf]))).toEqual([
+  it('uses the reimbursement approval permission and server decision flag', () => {
+    expect(allowedReimbursementActions(reimbursementApprover, record([bm, cf]))).toEqual([
       'approve',
       'reject',
     ]);
-    expect(allowedReimbursementActions(chiefFinance, record([bm, cf]))).toEqual([]);
-    expect(allowedReimbursementActions(chiefFinance, record([cf]))).toEqual(['approve', 'reject']);
+    expect(allowedReimbursementActions(reimbursementApprover, record([cf], false))).toEqual([]);
+    expect(allowedReimbursementActions(reimbursementApprover, record([]))).toEqual([]);
+  });
+
+  it('does not substitute the count approval permission', () => {
+    expect(allowedReimbursementActions(countApprover, record([finance]))).toEqual([]);
   });
 
   it('does not let the submitter approve their own request', () => {
-    const submitter = profile('u-custodian', ['JP-PC-APR-BM']);
+    const submitter = profile('u-custodian', ['JP-PC-APR-RMB']);
     expect(allowedReimbursementActions(submitter, record([bm, cf]))).toEqual([]);
   });
 });

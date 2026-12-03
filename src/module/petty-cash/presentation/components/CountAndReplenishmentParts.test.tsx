@@ -164,9 +164,14 @@ const preview: ReplenishmentPreview = {
   countId: 'c1',
   expenseBreakdown: [{ accountId: 'a1', account: '6-10000 - Beban Operasional', amount: 1050000 }],
   taxBreakdown: [{ accountId: 'a2', account: '1-10407 - PPN Masukan', amount: 11000 }],
-  journalPreview: [
-    { account: '6-10000 - Beban Operasional', debit: 1050000, credit: 0 },
-    { account: '1-10003 - Bank Mandiri', debit: 0, credit: 1311000 },
+  datedJournalPreview: [
+    {
+      date: '2026-10-31',
+      lines: [
+        { account: '6-10000 - Beban Operasional', debit: 1050000, credit: 0 },
+        { account: '1-10003 - Bank Mandiri', debit: 0, credit: 1311000 },
+      ],
+    },
   ],
   isBalanced: true,
   cashAfterDisbursement: 4600000,

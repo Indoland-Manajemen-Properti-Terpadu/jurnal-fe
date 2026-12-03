@@ -1,7 +1,9 @@
-import { Text } from '@mantine/core';
+import { Anchor, Stack, Text } from '@mantine/core';
+import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { dateFormatV1 } from '@/utils/formatDate';
+import { routes } from '@/router/routes';
 import { reimbursementJourney } from '@/module/petty-cash/domain/documentJourney';
 import { AuditTimeline } from '@/module/petty-cash/presentation/components/AuditTimeline';
 import {
@@ -104,12 +106,39 @@ export function ReplenishmentDetailDrawer({ replenishmentId, opened, onClose }: 
                   value: record.disbursementDate ? dateFormatV1(record.disbursementDate) : null,
                 },
                 {
-                  label: t('detail.journal'),
-                  value: record.journalId ? t('detail.journalPosted') : null,
+                  label: t('replenishmentDrawer.fundingJournal'),
+                  value:
+                    record.journalIds.length === 0 && record.journalId ? (
+                      <Anchor
+                        component={Link}
+                        to={routes.journalEntries.detail.replace(
+                          ':idTransaction',
+                          record.journalId
+                        )}
+                      >
+                        {t('detail.journalPosted')}
+                      </Anchor>
+                    ) : null,
                 },
               ]}
             />
           </DetailSection>
+
+          {record.journalIds.length > 0 && (
+            <DetailSection title={t('replenishmentDrawer.journals')}>
+              <Stack gap="xs">
+                {record.journalIds.map((journalId, index) => (
+                  <Anchor
+                    key={journalId}
+                    component={Link}
+                    to={routes.journalEntries.detail.replace(':idTransaction', journalId)}
+                  >
+                    {t('replenishmentDrawer.journalEntry', { number: index + 1 })}
+                  </Anchor>
+                ))}
+              </Stack>
+            </DetailSection>
+          )}
 
           <DetailSection
             title={t('replenishmentDrawer.vouchers')}

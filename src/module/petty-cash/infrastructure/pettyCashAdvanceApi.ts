@@ -140,6 +140,7 @@ export const submitAdvanceSettlement = async (
   if (input.beneficiary !== undefined) form.append('beneficiary', input.beneficiary);
   if (input.description !== undefined) form.append('description', input.description);
   if (input.receiptNumber !== undefined) form.append('receiptNumber', input.receiptNumber);
+  form.append('pphDeclaration', input.pphDeclaration);
   form.append('lines', JSON.stringify(input.lines));
   files.forEach((file) => form.append('attachments', file));
   return advanceFrom(

@@ -144,7 +144,7 @@ export const purchasesOrders = {
     retention: {
       title: 'Retention {percent}%',
       subtitle:
-        'Held back from every term bill, released after the {months}-month maintenance period ({doc})',
+        'Held back from every term bill, released after the {duration} {unit} maintenance period ({doc})',
       subtitleNone: 'No retention has been withheld on this document.',
       docService: 'BAST',
       docGoods: 'acceptance report',

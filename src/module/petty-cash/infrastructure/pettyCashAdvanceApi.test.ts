@@ -80,6 +80,7 @@ describe('advance API', () => {
         input: {
           date: '2026-10-31',
           beneficiary: 'Toko',
+          pphDeclaration: 'NOT_REQUIRED',
           lines: [{ description: 'a', amount: 1 }],
         },
         files: [file],

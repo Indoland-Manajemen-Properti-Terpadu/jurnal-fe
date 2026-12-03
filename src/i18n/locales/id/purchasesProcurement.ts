@@ -332,8 +332,11 @@ export const purchasesProcurement = {
     dueDays: 'Jatuh tempo',
     daysUnit: 'hari',
     retentionPercent: 'Retensi',
-    maintenanceMonths: 'Masa pemeliharaan',
-    monthsUnit: 'bulan',
+    maintenanceDuration: 'Masa pemeliharaan',
+    maintenanceUnit: 'Satuan masa pemeliharaan',
+    maintenanceUnits: { day: 'Hari', month: 'Bulan', year: 'Tahun' },
+    maintenanceZeroHint:
+      'Nilai 0 diterima. Status dan tanggal pelepasan retensi tetap mengikuti server.',
     percentsTitle: 'Persen tiap termin',
     customPercents: 'Atur persen sendiri',
     percentTotal: 'Total {total}% dari 100%',

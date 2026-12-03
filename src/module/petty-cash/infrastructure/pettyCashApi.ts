@@ -153,6 +153,7 @@ export const createVoucher = async (
       if (value !== undefined) form.append(field, value);
     }
   );
+  if (input.pphDeclaration) form.append('pphDeclaration', input.pphDeclaration);
   form.append('lines', JSON.stringify(input.lines));
   form.append('submit', submit ? 'true' : 'false');
   files.forEach((file) => form.append('attachments', file));
@@ -176,11 +177,15 @@ export const updateVoucher = async (
   return voucherFrom(body);
 };
 
-export const submitVoucher = async (voucherId: string, idempotencyKey: string) =>
+export const submitVoucher = async (
+  voucherId: string,
+  pphDeclaration: 'NOT_REQUIRED',
+  idempotencyKey: string
+) =>
   voucherFrom(
     await http.post<ApiEnvelope<VoucherDto>>(
       PETTY_CASH_API.voucherAction(voucherId, 'submit'),
-      undefined,
+      { pphDeclaration },
       { idempotencyKey }
     )
   );
@@ -189,7 +194,29 @@ export const approveVoucher = async (voucherId: string, idempotencyKey: string) 
   voucherFrom(
     await http.post<ApiEnvelope<VoucherDto>>(
       PETTY_CASH_API.voucherAction(voucherId, 'approve'),
-      undefined,
+      { pphReviewed: true },
+      { idempotencyKey }
+    )
+  );
+
+export const financeVerifyVoucher = async (voucherId: string, idempotencyKey: string) =>
+  voucherFrom(
+    await http.post<ApiEnvelope<VoucherDto>>(
+      PETTY_CASH_API.voucherAction(voucherId, 'finance-verify'),
+      { pphReviewed: true },
+      { idempotencyKey }
+    )
+  );
+
+export const financeReturnVoucher = async (
+  voucherId: string,
+  reason: string,
+  idempotencyKey: string
+) =>
+  voucherFrom(
+    await http.post<ApiEnvelope<VoucherDto>>(
+      PETTY_CASH_API.voucherAction(voucherId, 'finance-return'),
+      { reason: reason.trim() },
       { idempotencyKey }
     )
   );

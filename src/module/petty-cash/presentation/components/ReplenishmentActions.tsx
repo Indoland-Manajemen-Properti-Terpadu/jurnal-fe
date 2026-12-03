@@ -41,6 +41,7 @@ export function ReplenishmentActions({ record, onChanged }: Readonly<Props>) {
     submittedById: record.submittedBy?.id ?? null,
     approvedById: record.approvedBy?.id ?? null,
     pendingApprovers: record.pendingApprovers,
+    canDecide: record.canDecide,
   });
   if (actions.length === 0) return null;
 

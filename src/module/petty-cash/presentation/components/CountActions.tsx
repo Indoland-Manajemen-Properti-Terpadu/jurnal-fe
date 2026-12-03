@@ -16,16 +16,19 @@ interface Props {
 export function CountActions({ count, onChanged }: Readonly<Props>) {
   const { t } = useTranslation('pettyCash');
   const access = usePettyCashAccess();
-  const [dialog, setDialog] = useState<'approve' | 'reject' | null>(null);
+  const [dialog, setDialog] = useState<'approve' | 'reject' | 'cancel' | null>(null);
   const submit = useCountDecision(count.id, 'submit');
   const approve = useCountDecision(count.id, 'approve');
   const reject = useCountDecision(count.id, 'reject');
+  const cancel = useCountDecision(count.id, 'cancel');
 
   const actions = access.countActions({
     status: count.status,
     countedById: count.countedBy?.id ?? null,
     custodianId: count.fund.custodianId,
     pendingApprovers: count.pendingApprovers,
+    canDecide: count.canDecide,
+    isStale: count.isStale,
   });
   if (actions.length === 0) return null;
 
@@ -33,7 +36,7 @@ export function CountActions({ count, onChanged }: Readonly<Props>) {
     setDialog(null);
     onChanged?.();
   };
-  const busy = submit.isPending || approve.isPending || reject.isPending;
+  const busy = submit.isPending || approve.isPending || reject.isPending || cancel.isPending;
 
   return (
     <>
@@ -70,6 +73,11 @@ export function CountActions({ count, onChanged }: Readonly<Props>) {
             {t('actions.reject')}
           </Button>
         )}
+        {actions.includes('cancel') && (
+          <Button variant="subtle" color="red" disabled={busy} onClick={() => setDialog('cancel')}>
+            {t('countForm.cancelCount')}
+          </Button>
+        )}
       </Group>
       <DecisionDialog
         opened={dialog === 'approve'}
@@ -90,6 +98,18 @@ export function CountActions({ count, onChanged }: Readonly<Props>) {
         loading={reject.isPending}
         onClose={() => setDialog(null)}
         onConfirm={(reason) => reject.mutate({ reason }, { onSuccess: done })}
+      />
+      <DecisionDialog
+        opened={dialog === 'cancel'}
+        title={t('decisions.cancelCountTitle', { number: count.countNumber })}
+        body={t('decisions.cancelCountBody')}
+        reasonLabel={t('decisions.cancelCountReason')}
+        reasonPlaceholder={t('decisions.cancelCountPlaceholder')}
+        confirmLabel={t('countForm.cancelCount')}
+        confirmColor="red"
+        loading={cancel.isPending}
+        onClose={() => setDialog(null)}
+        onConfirm={(reason) => cancel.mutate({ reason }, { onSuccess: done })}
       />
     </>
   );

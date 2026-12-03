@@ -3,19 +3,13 @@ import { IconDeviceFloppy, IconSend } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { formatCurrency } from '@/utils/formatCurrency';
 import type { PettyCashFund } from '@/module/petty-cash/domain/pettyCashEntities';
-import {
-  approvalHint,
-  attachmentRequired,
-  cashCheck,
-} from '@/module/petty-cash/domain/voucherForm';
+import { attachmentRequired, cashCheck } from '@/module/petty-cash/domain/voucherForm';
 import type { AmountRow } from '@/module/petty-cash/presentation/components/DetailKit';
 import { FormSummaryCard } from '@/module/petty-cash/presentation/components/FormSummaryCard';
 
 interface Props {
   fund: PettyCashFund;
   net: number;
-  /** A line uses a tax code, so the saved total will be higher than the net shown. */
-  hasTax: boolean;
   hasAttachment: boolean;
   pending: boolean;
   showIssues: boolean;
@@ -30,7 +24,6 @@ const money = (amount: number) => formatCurrency(amount, false);
 export function VoucherFormSummary({
   fund,
   net,
-  hasTax,
   hasAttachment,
   pending,
   showIssues,
@@ -42,7 +35,6 @@ export function VoucherFormSummary({
   const cash = cashCheck(net, fund.balance.availableCash);
   const needsReceipt = attachmentRequired(net, fund.settings.attachmentRequiredThreshold);
   const receiptMissing = needsReceipt && !hasAttachment;
-  const approval = approvalHint(net, fund.settings.voucherApprovalThreshold, hasTax);
 
   const rows: AmountRow[] = [
     { label: t('form.fund'), value: `${fund.code} · ${fund.name}` },
@@ -51,19 +43,23 @@ export function VoucherFormSummary({
     ...(net > 0 && !cash.exceeds
       ? [
           {
-            label: t(hasTax ? 'form.remainingBeforeTax' : 'form.remaining'),
+            label: t('form.remaining'),
             value: money(cash.remaining),
           },
         ]
       : []),
   ];
 
-  const notes = [t('form.taxNote')];
+  const notes = [t('form.taxNote'), t('form.serverThresholdNote')];
   if (cash.exceeds) notes.push(t('form.exceedsBody'));
-  if (approval !== 'NONE') {
+  if (fund.settings.voucherApprovalThreshold === 0) notes.push(t('form.zeroApprovalThreshold'));
+  if (fund.settings.attachmentRequiredThreshold === 0) {
+    notes.push(t('form.zeroAttachmentThreshold'));
+  }
+  if (typeof fund.settings.voucherDailyRecipientLimit === 'number') {
     notes.push(
-      t(approval === 'REQUIRED' ? 'form.approvalNeeded' : 'form.approvalPossible', {
-        threshold: money(fund.settings.voucherApprovalThreshold),
+      t('form.dailyLimitServerNote', {
+        limit: money(fund.settings.voucherDailyRecipientLimit),
       })
     );
   }

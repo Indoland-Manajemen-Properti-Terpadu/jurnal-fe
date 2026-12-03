@@ -14,7 +14,25 @@ describe('toOrderRetention', () => {
         maintenanceFrom: '2026-11-25T10:02:30.677Z',
         releasableFrom: '2027-02-25T00:00:00.000Z',
       })
-    ).toMatchObject({ percent: 5, held: 50, balance: 50, state: 'HELD' });
+    ).toMatchObject({
+      percent: 5,
+      maintenanceDuration: 3,
+      maintenanceUnit: 'month',
+      held: 50,
+      balance: 50,
+      state: 'HELD',
+    });
+  });
+
+  it('reads the duration/unit snapshot from a new order', () => {
+    expect(
+      toOrderRetention({
+        percent: 5,
+        maintenanceDuration: 2,
+        maintenanceUnit: 'year',
+        state: 'RELEASABLE',
+      })
+    ).toMatchObject({ maintenanceDuration: 2, maintenanceUnit: 'year', state: 'RELEASABLE' });
   });
 
   it('is null when the order holds no retention', () => {

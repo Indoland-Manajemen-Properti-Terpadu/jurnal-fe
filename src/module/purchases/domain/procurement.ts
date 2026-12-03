@@ -2,6 +2,7 @@ import type {
   ApprovalMode,
   ApprovalState,
   Attachment,
+  MaintenanceUnit,
   PartyRef,
   PeriodUnit,
 } from '@/module/purchases/domain/purchaseCommon';
@@ -37,7 +38,8 @@ export interface TermSnapshot {
   /** The unit a recurring term bills by; null for a term that does not recur. */
   periodUnit: PeriodUnit | null;
   retentionPercent: number;
-  maintenanceMonths: number;
+  maintenanceDuration: number;
+  maintenanceUnit: MaintenanceUnit;
 }
 
 export interface QuoteLine {
@@ -196,7 +198,8 @@ export interface TermOverridesInput {
   /** Empty or null follows the unit of the master term. */
   periodUnit?: PeriodUnit;
   retentionPercent?: number;
-  maintenanceMonths?: number;
+  maintenanceDuration?: number;
+  maintenanceUnit?: MaintenanceUnit;
 }
 
 export interface QuoteInput {
@@ -251,7 +254,8 @@ export const termOverridesOf = (term: TermSnapshot | null): TermOverridesInput =
   if (term.hasDueTerm && term.dueDays !== null) overrides.dueDays = term.dueDays;
   if (term.hasRetention) {
     overrides.retentionPercent = term.retentionPercent;
-    overrides.maintenanceMonths = term.maintenanceMonths;
+    overrides.maintenanceDuration = term.maintenanceDuration;
+    overrides.maintenanceUnit = term.maintenanceUnit;
   }
   return overrides;
 };

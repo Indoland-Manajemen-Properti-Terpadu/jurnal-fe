@@ -156,12 +156,15 @@ export const pettyCashAdvances = {
     extraAmount: 'Ditalangi karyawan',
     evenAmount: 'Pas',
     submit: 'Ajukan pertanggungjawaban',
+    pphDeclaration: 'Saya menyatakan transaksi ini tidak wajib PPh',
+    pphDeclarationHint: 'Pernyataan ini akan dikirim saat pertanggungjawaban diajukan.',
     issue: {
       REQUIRED: 'Wajib diisi.',
       FUTURE_DATE: 'Tanggal tidak boleh di masa depan.',
       POSITIVE_AMOUNT: 'Jumlah harus lebih dari nol.',
       WHOLE_RUPIAH: 'Jumlah harus bilangan bulat rupiah.',
       TOO_LARGE: 'Jumlah terlalu besar.',
+      PPH_DECLARATION_REQUIRED: 'Nyatakan terlebih dahulu bahwa transaksi ini tidak wajib PPh.',
     },
   },
   restriction: {

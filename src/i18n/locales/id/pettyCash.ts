@@ -3,7 +3,8 @@ import { pettyCashDetail } from './pettyCashDetail';
 import { fundNotify, pettyCashFunds } from './pettyCashFunds';
 import { pettyCashPockets, pocketErrorCodes, pocketNotify } from './pettyCashPockets';
 import { pettyCashReports } from './pettyCashReports';
-import { pettyCashCounts } from './pettyCashCounts';
+import { countNotify, countStatuses, pettyCashCounts } from './pettyCashCounts';
+import { pettyCashVoucherReview } from './pettyCashVoucherReview';
 
 export const pettyCash = {
   common: {
@@ -29,6 +30,7 @@ export const pettyCash = {
     neverCounted: 'Belum pernah',
     voucherApproval: 'Persetujuan voucher mulai',
     attachmentRequired: 'Bukti wajib mulai',
+    ...pettyCashVoucherReview.workspace,
     fundsTruncated:
       'Menampilkan {{shown}} dari {{total}} kas kecil. Hubungi admin untuk menyaring daftar.',
     invalidFundId: 'Tautan kas kecil ini tidak valid.',
@@ -119,6 +121,7 @@ export const pettyCash = {
     tax: 'Pajak',
     total: 'Total',
     taxNote: 'Pajak ditambahkan di atas nominal baris.',
+    ...pettyCashVoucherReview.drawer,
     attachments: 'Bukti',
     noAttachments: 'Belum ada bukti terlampir.',
     openAttachment: 'Buka {{name}}',
@@ -214,7 +217,7 @@ export const pettyCash = {
     fund: 'Kas kecil',
     availableCash: 'Kas tersedia',
     net: 'Subtotal sebelum pajak',
-    taxNote: 'Pajak dihitung otomatis saat voucher disimpan.',
+    ...pettyCashVoucherReview.form,
     remaining: 'Sisa kas setelah ini',
     remainingBeforeTax: 'Sisa kas sebelum pajak',
     approvalPossible:
@@ -232,14 +235,14 @@ export const pettyCash = {
     notAllowedBody: 'Hanya pemegang kas dengan hak voucher yang bisa mencatat pengeluaran.',
     fundInactive: 'Kas kecil ini tidak aktif sehingga belum bisa dipakai.',
     notEditableTitle: 'Voucher ini tidak bisa diubah',
-    notEditableBody: 'Hanya voucher berstatus draf atau ditolak yang bisa diubah.',
+    notEditableBody: 'Hanya voucher draf, ditolak, atau dikembalikan Finance yang bisa diubah.',
     issues: {
+      ...pettyCashVoucherReview.form.issues,
       REQUIRED: 'Wajib diisi',
       FUTURE_DATE: 'Tanggal tidak boleh di masa depan',
       NO_LINES: 'Tambahkan minimal satu baris',
       POSITIVE_AMOUNT: 'Nominal harus lebih dari 0',
       WHOLE_RUPIAH: 'Isi dalam rupiah bulat',
-      TAX_NEEDS_INVOICE: 'Isi nomor faktur pajak untuk memakai pajak',
       TOO_LARGE: 'Nominal terlalu besar',
     },
     fileIssues: {
@@ -259,6 +262,7 @@ export const pettyCash = {
     deleteAttachment: 'Hapus bukti {{name}}',
     approveTitle: 'Setujui voucher {{number}}?',
     approveBody: 'Setelah disetujui, voucher masuk antrean penggantian dana.',
+    ...pettyCashVoucherReview.actions,
     cancelReplenishment: 'Batalkan penggantian',
     disburse: 'Cairkan dana',
     rejectTitle: 'Tolak voucher {{number}}',
@@ -278,6 +282,8 @@ export const pettyCash = {
     keep: 'Kembali',
   },
   notify: {
+    ...countNotify,
+    ...pettyCashVoucherReview.notify,
     ...advanceNotify,
     ...fundNotify,
     ...pocketNotify,
@@ -356,6 +362,7 @@ export const pettyCash = {
       REIMBURSED: 'Sudah diganti',
       REJECTED: 'Ditolak',
       VOID: 'Dibatalkan',
+      ...pettyCashVoucherReview.voucherStatuses,
     },
     count: {
       DRAFT: 'Draf',
@@ -364,6 +371,7 @@ export const pettyCash = {
       REJECTED: 'Ditolak',
       SUPERSEDED: 'Digantikan opname baru',
       SETTLED: 'Selesai',
+      ...countStatuses,
     },
     reimbursement: {
       SUBMITTED: 'Diajukan',

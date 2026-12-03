@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Grid, Stack, Switch, TextInput } from '@mantine/core';
+import { Checkbox, Grid, Stack, Switch, TextInput } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 import {
   IconCalendar,
@@ -79,7 +79,6 @@ export function VoucherForm({ fund, voucher }: Readonly<Props>) {
   const issues = validateVoucherDraft(draft, today);
   const fileIssues = validateAttachmentFiles(files, existing.length);
   const pending = create.isPending || update.isPending || submitStep.isPending;
-  const hasTax = draft.lines.some((line) => Boolean(line.taxId));
 
   // An existing voucher may use an account or tax that is no longer offered; keep it selectable so
   // it is not shown blank and still posted.
@@ -136,7 +135,10 @@ export function VoucherForm({ fund, voucher }: Readonly<Props>) {
 
   const save = async (submit: boolean) => {
     setShowIssues(true);
-    if (issues.length > 0 || fileIssues.length > 0) {
+    const blockingIssues = submit
+      ? issues
+      : issues.filter((issue) => issue.code !== 'PPH_DECLARATION_REQUIRED');
+    if (blockingIssues.length > 0 || fileIssues.length > 0) {
       focusFirstInvalid();
       return;
     }
@@ -154,7 +156,12 @@ export function VoucherForm({ fund, voucher }: Readonly<Props>) {
           savedRef.current = fingerprint;
           setFiles([]);
         }
-        if (submit) await submitStep.mutateAsync({});
+        if (submit) {
+          await submitStep.mutateAsync({
+            pphDeclaration:
+              draft.pphDeclaration === 'NOT_REQUIRED' ? draft.pphDeclaration : undefined,
+          });
+        }
       }
       done();
     } catch {
@@ -265,6 +272,7 @@ export function VoucherForm({ fund, voucher }: Readonly<Props>) {
                         label={t('form.taxInvoice')}
                         value={draft.taxInvoiceNumber}
                         onChange={(event) => patch({ taxInvoiceNumber: event.currentTarget.value })}
+                        error={errorFor('taxInvoiceNumber')}
                       />
                     </Grid.Col>
                     <Grid.Col span={{ base: 12, sm: 6 }}>
@@ -276,6 +284,17 @@ export function VoucherForm({ fund, voucher }: Readonly<Props>) {
                     </Grid.Col>
                   </Grid>
                 )}
+                <Checkbox
+                  checked={draft.pphDeclaration === 'NOT_REQUIRED'}
+                  onChange={(event) =>
+                    patch({
+                      pphDeclaration: event.currentTarget.checked ? 'NOT_REQUIRED' : null,
+                    })
+                  }
+                  label={t('form.pphDeclaration')}
+                  description={t('form.pphDeclarationHint')}
+                  error={errorFor('pphDeclaration')}
+                />
               </Stack>
             </SectionCard>
 
@@ -311,7 +330,6 @@ export function VoucherForm({ fund, voucher }: Readonly<Props>) {
             <VoucherFormSummary
               fund={fund}
               net={draftNet(draft)}
-              hasTax={hasTax}
               hasAttachment={files.length + existing.length > 0}
               pending={pending}
               showIssues={showIssues && (issues.length > 0 || fileIssues.length > 0)}
