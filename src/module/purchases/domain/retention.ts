@@ -1,3 +1,5 @@
+import type { MaintenanceUnit } from '@/module/purchases/domain/purchaseCommon';
+
 /** What the supplier invoices of a service order hold back until the final handover (BAST). */
 export interface RetentionRow {
   purchaseOrderId: string;
@@ -7,7 +9,8 @@ export interface RetentionRow {
   /** The order's own status; `MAINTENANCE` while retention is still held. */
   status: string;
   percent: number;
-  maintenanceMonths: number;
+  maintenanceDuration: number;
+  maintenanceUnit: MaintenanceUnit;
   total: number;
   held: number;
   released: number;

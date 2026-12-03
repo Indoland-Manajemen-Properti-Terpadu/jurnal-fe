@@ -3,6 +3,8 @@ export const FUND_STATUSES = ['ACTIVE', 'INACTIVE', 'CLOSED'] as const;
 export const VOUCHER_STATUSES = [
   'DRAFT',
   'PENDING_APPROVAL',
+  'PENDING_FINANCE_VERIFICATION',
+  'FINANCE_RETURNED',
   'PENDING_REIMBURSE',
   'IN_REIMBURSEMENT',
   'REIMBURSED',
@@ -16,6 +18,7 @@ export const COUNT_STATUSES = [
   'REJECTED',
   'SUPERSEDED',
   'SETTLED',
+  'CANCELLED',
 ] as const;
 export const REIMBURSEMENT_STATUSES = [
   'SUBMITTED',
@@ -55,6 +58,8 @@ export const fundStatusTone: Record<FundStatus, StatusTone> = {
 export const voucherStatusTone: Record<VoucherStatus, StatusTone> = {
   DRAFT: 'neutral',
   PENDING_APPROVAL: 'warning',
+  PENDING_FINANCE_VERIFICATION: 'warning',
+  FINANCE_RETURNED: 'danger',
   PENDING_REIMBURSE: 'info',
   IN_REIMBURSEMENT: 'info',
   REIMBURSED: 'success',
@@ -69,6 +74,7 @@ export const countStatusTone: Record<CountStatus, StatusTone> = {
   REJECTED: 'danger',
   SUPERSEDED: 'muted',
   SETTLED: 'success',
+  CANCELLED: 'muted',
 };
 
 export const reimbursementStatusTone: Record<ReimbursementStatus, StatusTone> = {
@@ -96,6 +102,8 @@ export type VoucherAction =
   | 'submit'
   | 'approve'
   | 'reject'
+  | 'financeVerify'
+  | 'financeReturn'
   | 'void'
   | 'uploadAttachment'
   | 'deleteAttachment';
@@ -104,7 +112,9 @@ const VOUCHER_ACTIONS: Record<VoucherStatus, VoucherAction[]> = {
   DRAFT: ['edit', 'submit', 'uploadAttachment', 'deleteAttachment'],
   // A rejected voucher returns to DRAFT through edit, then it is submitted again.
   REJECTED: ['edit', 'uploadAttachment', 'deleteAttachment'],
+  FINANCE_RETURNED: ['edit', 'submit', 'uploadAttachment', 'deleteAttachment'],
   PENDING_APPROVAL: ['approve', 'reject', 'void', 'uploadAttachment'],
+  PENDING_FINANCE_VERIFICATION: ['financeVerify', 'financeReturn'],
   PENDING_REIMBURSE: ['void', 'uploadAttachment'],
   IN_REIMBURSEMENT: [],
   REIMBURSED: [],

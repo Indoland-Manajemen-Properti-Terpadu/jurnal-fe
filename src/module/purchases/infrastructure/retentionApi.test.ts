@@ -51,6 +51,8 @@ describe('retention reads', () => {
       purchaseOrderId: 'po1',
       number: 'SPK/2026/11/0007',
       percent: 5,
+      maintenanceDuration: 0,
+      maintenanceUnit: 'month',
       held: 50,
       balance: 50,
       releasableFrom: '2026-11-25',

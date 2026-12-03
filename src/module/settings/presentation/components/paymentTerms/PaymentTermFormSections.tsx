@@ -23,6 +23,7 @@ import {
   type PaymentTermAppliesTo,
   type PaymentTermBillingSplit,
   type PaymentTermDueBasis,
+  type PaymentTermMaintenanceUnit,
   type PaymentTermPeriodUnit,
 } from '@/module/settings/domain/paymentTerm';
 import type { PaymentTermForm } from '@/module/settings/presentation/hooks/usePaymentTermForm';
@@ -277,10 +278,26 @@ export function PaymentTermRetentionSection({ form }: Readonly<Props>) {
               required
               hideControls
               allowDecimal={false}
-              min={1}
-              label={st('paymentTerm.form.maintenanceMonths')}
-              {...form.getInputProps('maintenanceMonths')}
+              min={0}
+              label={st('paymentTerm.form.maintenanceDuration')}
+              {...form.getInputProps('maintenanceDuration')}
             />
+            <Select
+              required
+              allowDeselect={false}
+              label={st('paymentTerm.form.maintenanceUnit')}
+              data={(['day', 'month', 'year'] as const).map((unit) => ({
+                value: unit,
+                label: st(`paymentTerm.form.maintenanceUnits.${unit}`),
+              }))}
+              {...form.getInputProps('maintenanceUnit')}
+              onChange={(value) =>
+                value && form.setFieldValue('maintenanceUnit', value as PaymentTermMaintenanceUnit)
+              }
+            />
+            <Text size="xs" c="dimmed">
+              {st('paymentTerm.form.maintenanceZeroHint')}
+            </Text>
           </>
         )}
       </Stack>

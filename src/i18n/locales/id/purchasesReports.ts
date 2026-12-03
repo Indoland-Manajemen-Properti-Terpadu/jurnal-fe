@@ -80,7 +80,7 @@ export const purchasesReports = {
       bastHintGoods: 'Bukti garansi selesai tanpa cacat',
       bastPlaceholderGoods: 'Contoh: BA-GARANSI-0012',
       date: 'Tanggal pelepasan',
-      dateHint: 'Masa pemeliharaan {months} bulan selesai {date}',
+      dateHint: 'Masa pemeliharaan {duration} {unit} selesai {date}',
       withholdingField: 'Potongan PPh',
       withholdingHint: 'Mengikuti faktur termin',
       fileServiceLabel: 'BAST akhir bertanda tangan',

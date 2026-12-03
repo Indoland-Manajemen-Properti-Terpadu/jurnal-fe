@@ -35,7 +35,8 @@ const term = (overrides: Partial<PaymentTermOption> = {}): PaymentTermOption => 
   periodUnit: 'monthly',
   defaultDueDays: 30,
   defaultRetentionPercent: null,
-  defaultMaintenanceMonths: null,
+  defaultMaintenanceDuration: null,
+  defaultMaintenanceUnit: 'month',
   paymentLabel: '',
   billingLabel: '',
   dueLabel: '',
@@ -106,16 +107,19 @@ describe('single-billing retention defaults', () => {
       billingSplit: 'single',
       hasRetention: true,
       defaultRetentionPercent: 0,
-      defaultMaintenanceMonths: 0,
+      defaultMaintenanceDuration: 0,
+      defaultMaintenanceUnit: 'day',
     });
     const form = withTermDefaults(valid(), singleRetention);
 
     expect(form.retentionPercent).toBe(0);
-    expect(form.maintenanceMonths).toBe(0);
+    expect(form.maintenanceDuration).toBe(0);
+    expect(form.maintenanceUnit).toBe('day');
     expect(toQuoteInput(form, singleRetention).termOverrides).toEqual({
       dueDays: 30,
       retentionPercent: 0,
-      maintenanceMonths: 0,
+      maintenanceDuration: 0,
+      maintenanceUnit: 'day',
     });
   });
 });

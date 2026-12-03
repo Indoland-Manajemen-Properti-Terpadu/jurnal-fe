@@ -8,6 +8,7 @@ export interface VoucherLineDraft {
   description: string;
   amount: number | '';
   taxId: string | null;
+  taxInclusive?: boolean;
   tagIds: string[];
 }
 
@@ -20,6 +21,7 @@ export interface VoucherDraft {
   description: string;
   taxInvoiceNumber: string;
   vendorTaxId: string;
+  pphDeclaration: 'NOT_REQUIRED' | null;
   lines: VoucherLineDraft[];
 }
 
@@ -32,11 +34,13 @@ export interface VoucherInput {
   description?: string;
   taxInvoiceNumber?: string;
   vendorTaxId?: string;
+  pphDeclaration?: 'NOT_REQUIRED';
   lines: Array<{
     expenseAccountId: string;
     description?: string;
     amount: number;
-    taxId?: string;
+    taxId: string | null;
+    taxInclusive: boolean;
     tagIds?: string[];
   }>;
 }
@@ -48,7 +52,8 @@ export type VoucherDraftIssueCode =
   | 'POSITIVE_AMOUNT'
   | 'WHOLE_RUPIAH'
   | 'TOO_LARGE'
-  | 'TAX_NEEDS_INVOICE';
+  | 'TAX_INVOICE_NEEDS_TAX'
+  | 'PPH_DECLARATION_REQUIRED';
 
 export interface VoucherDraftIssue {
   path: string;
@@ -66,6 +71,7 @@ export const emptyLine = (key: string = newLineKey()): VoucherLineDraft => ({
   description: '',
   amount: '',
   taxId: null,
+  taxInclusive: false,
   tagIds: [],
 });
 
@@ -77,6 +83,7 @@ export const emptyDraft = (today: string): VoucherDraft => ({
   description: '',
   taxInvoiceNumber: '',
   vendorTaxId: '',
+  pphDeclaration: null,
   lines: [emptyLine()],
 });
 
@@ -101,10 +108,13 @@ export const validateVoucherDraft = (draft: VoucherDraft, today: string): Vouche
     } else if (!Number.isInteger(line.amount)) {
       issues.push({ path: `${at}.amount`, code: 'WHOLE_RUPIAH' });
     }
-    if (line.taxId && !filled(draft.taxInvoiceNumber)) {
-      issues.push({ path: `${at}.taxId`, code: 'TAX_NEEDS_INVOICE' });
-    }
   });
+  if (filled(draft.taxInvoiceNumber) && !draft.lines.some((line) => Boolean(line.taxId))) {
+    issues.push({ path: 'taxInvoiceNumber', code: 'TAX_INVOICE_NEEDS_TAX' });
+  }
+  if (draft.pphDeclaration !== 'NOT_REQUIRED') {
+    issues.push({ path: 'pphDeclaration', code: 'PPH_DECLARATION_REQUIRED' });
+  }
   return issues;
 };
 
@@ -142,9 +152,10 @@ export const toVoucherInput = (draft: VoucherDraft): VoucherInput => {
       const out: VoucherInput['lines'][number] = {
         expenseAccountId: line.expenseAccountId as string,
         amount: line.amount as number,
+        taxId: line.taxId,
+        taxInclusive: line.taxInclusive ?? false,
       };
       if (filled(line.description)) out.description = line.description.trim();
-      if (line.taxId && invoice) out.taxId = line.taxId;
       if (line.tagIds.length > 0) out.tagIds = line.tagIds;
       return out;
     }),
@@ -154,6 +165,7 @@ export const toVoucherInput = (draft: VoucherDraft): VoucherInput => {
   if (filled(draft.description)) input.description = draft.description.trim();
   if (invoice) input.taxInvoiceNumber = invoice;
   if (filled(draft.vendorTaxId)) input.vendorTaxId = draft.vendorTaxId.trim();
+  if (draft.pphDeclaration === 'NOT_REQUIRED') input.pphDeclaration = draft.pphDeclaration;
   return input;
 };
 
@@ -168,12 +180,14 @@ export const draftFromVoucher = (
   description: voucher.description ?? '',
   taxInvoiceNumber: voucher.taxInvoiceNumber ?? '',
   vendorTaxId: voucher.vendorTaxId ?? '',
+  pphDeclaration: voucher.pphDeclaration ?? null,
   lines: voucher.lines.map((line) => ({
     key: makeKey(),
     expenseAccountId: line.expenseAccountId,
     description: line.description ?? '',
     amount: line.amount,
     taxId: line.tax?.id ?? null,
+    taxInclusive: line.taxInclusive,
     tagIds: line.tagIds,
   })),
 });
@@ -186,18 +200,6 @@ export const cashCheck = (net: number, availableCash: number) => {
     return { exceeds: net > availableCash, remaining: availableCash - net };
   }
   return { exceeds: netMinor > cashMinor, remaining: (cashMinor - netMinor) / 100 };
-};
-
-export type ApprovalHint = 'REQUIRED' | 'POSSIBLE' | 'NONE';
-
-/**
- * The backend sends a voucher to approval when its TOTAL (net plus tax) reaches the fund threshold.
- * The tax is only known after saving, so with a tax code on a line a net below the threshold can
- * still cross it.
- */
-export const approvalHint = (net: number, threshold: number, hasTax: boolean): ApprovalHint => {
-  if (net >= threshold) return 'REQUIRED';
-  return hasTax && net > 0 ? 'POSSIBLE' : 'NONE';
 };
 
 /** The backend asks for a receipt from the fund's threshold upward. */

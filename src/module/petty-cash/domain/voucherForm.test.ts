@@ -1,5 +1,4 @@
 import {
-  approvalHint,
   attachmentRequired,
   MAX_AMOUNT,
   cashCheck,
@@ -25,9 +24,11 @@ const valid = (over: Partial<VoucherDraft> = {}): VoucherDraft => ({
       description: '',
       amount: 50000,
       taxId: null,
+      taxInclusive: false,
       tagIds: [],
     },
   ],
+  pphDeclaration: 'NOT_REQUIRED',
   ...over,
 });
 
@@ -96,7 +97,7 @@ describe('validateVoucherDraft', () => {
     ]);
   });
 
-  it('allows a tax code on a line only when a tax invoice number is given', () => {
+  it('requires a tax code on at least one line when a tax invoice number is given', () => {
     const lines = [
       {
         key: 'a',
@@ -107,7 +108,15 @@ describe('validateVoucherDraft', () => {
         tagIds: [],
       },
     ];
-    expect(paths(valid({ lines }))).toContain('lines.0.taxId:TAX_NEEDS_INVOICE');
+    expect(paths(valid({ lines }))).toEqual([]);
+    expect(
+      paths(
+        valid({
+          lines: [{ ...lines[0], taxId: null }],
+          taxInvoiceNumber: '010.000-26.1',
+        })
+      )
+    ).toContain('taxInvoiceNumber:TAX_INVOICE_NEEDS_TAX');
     expect(paths(valid({ lines, taxInvoiceNumber: '010.000-26.1' }))).toEqual([]);
   });
 });
@@ -165,11 +174,20 @@ describe('toVoucherInput', () => {
       date: TODAY,
       beneficiary: 'Toko Buku A',
       receiptNumber: 'R-1',
-      lines: [{ expenseAccountId: 'acc1', description: 'Kertas', amount: 50000 }],
+      pphDeclaration: 'NOT_REQUIRED',
+      lines: [
+        {
+          expenseAccountId: 'acc1',
+          description: 'Kertas',
+          amount: 50000,
+          taxId: null,
+          taxInclusive: false,
+        },
+      ],
     });
   });
 
-  it('keeps a tax code only together with the tax invoice number and drops it otherwise', () => {
+  it('keeps tax fields regardless of whether a tax invoice number is provided', () => {
     const lines = [
       {
         key: 'a',
@@ -185,9 +203,10 @@ describe('toVoucherInput', () => {
     ).toMatchObject({
       taxInvoiceNumber: '010.1',
       vendorTaxId: '01.2',
-      lines: [{ taxId: 'tax1' }],
+      pphDeclaration: 'NOT_REQUIRED',
+      lines: [{ taxId: 'tax1', taxInclusive: false }],
     });
-    expect(toVoucherInput(valid({ lines })).lines[0]).not.toHaveProperty('taxId');
+    expect(toVoucherInput(valid({ lines })).lines[0]).toMatchObject({ taxId: 'tax1' });
   });
 });
 
@@ -347,22 +366,6 @@ describe('amounts that cannot be represented', () => {
   it('keeps the cash check alive for an amount that cannot be represented', () => {
     expect(() => cashCheck(100.123, 1000)).not.toThrow();
     expect(cashCheck(100000000000000, 1000).exceeds).toBe(true);
-  });
-});
-
-describe('approvalHint', () => {
-  it('requires approval when the net already reaches the threshold', () => {
-    expect(approvalHint(1000000, 1000000, false)).toBe('REQUIRED');
-    expect(approvalHint(1050000, 1000000, true)).toBe('REQUIRED');
-  });
-
-  it('says approval is possible when a tax code could push the total over the threshold', () => {
-    expect(approvalHint(950000, 1000000, true)).toBe('POSSIBLE');
-  });
-
-  it('shows no hint for a small amount without tax, or no amount at all', () => {
-    expect(approvalHint(950000, 1000000, false)).toBe('NONE');
-    expect(approvalHint(0, 1000000, true)).toBe('NONE');
   });
 });
 

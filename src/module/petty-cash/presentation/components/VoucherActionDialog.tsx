@@ -1,7 +1,7 @@
 import { useTranslation } from '@/i18n';
 import { DecisionDialog } from '@/module/petty-cash/presentation/components/DecisionDialog';
 
-export type VoucherDialogKind = 'approve' | 'reject' | 'void';
+export type VoucherDialogKind = 'approve' | 'reject' | 'void' | 'financeVerify' | 'financeReturn';
 
 interface Props {
   kind: VoucherDialogKind | null;
@@ -28,26 +28,28 @@ export function VoucherActionDialog({
       body={
         kind === 'approve'
           ? t('actions.approveBody')
-          : kind === 'void'
-            ? t('actions.voidBody')
-            : undefined
+          : kind === 'financeVerify'
+            ? t('actions.financeVerifyBody')
+            : kind === 'void'
+              ? t('actions.voidBody')
+              : undefined
       }
       reasonLabel={
-        kind === 'reject'
+        kind === 'reject' || kind === 'financeReturn'
           ? t('actions.rejectReason')
           : kind === 'void'
             ? t('actions.voidReason')
             : undefined
       }
       reasonPlaceholder={
-        kind === 'reject'
+        kind === 'reject' || kind === 'financeReturn'
           ? t('actions.rejectReasonPlaceholder')
           : kind === 'void'
             ? t('actions.voidReasonPlaceholder')
             : undefined
       }
       confirmLabel={kind ? t(`actions.${kind}`) : ''}
-      confirmColor={kind === 'approve' ? 'primary' : 'red'}
+      confirmColor={kind === 'approve' || kind === 'financeVerify' ? 'primary' : 'red'}
       loading={loading}
       onClose={onClose}
       onConfirm={onConfirm}

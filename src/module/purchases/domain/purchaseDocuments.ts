@@ -2,6 +2,7 @@ import type { DocumentJournal } from '@/module/purchases/domain/documentJournal'
 import type {
   ApprovalState,
   DocumentBase,
+  MaintenanceUnit,
   NamedRef,
   PartyRef,
   PaymentMethodRef,
@@ -155,7 +156,8 @@ export interface OrderAdvance {
 /** What the term bills of an order hold back until the final handover; null when it holds none. */
 export interface OrderRetention {
   percent: number;
-  maintenanceMonths: number;
+  maintenanceDuration: number;
+  maintenanceUnit: MaintenanceUnit;
   total: number;
   held: number;
   released: number;

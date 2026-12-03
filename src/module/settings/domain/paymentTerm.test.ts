@@ -32,7 +32,8 @@ const term = (patch: Partial<PaymentTerm> = {}): PaymentTerm => ({
   dueBasis: 'vendor_invoice_date',
   hasRetention: false,
   defaultRetentionPercent: null,
-  defaultMaintenanceMonths: null,
+  defaultMaintenanceDuration: null,
+  defaultMaintenanceUnit: 'month',
   isActive: true,
   isDefault: false,
   summary: { paymentLabel: 'Tanpa uang muka', billingLabel: 'Sekali tagih', dueLabel: '30 hari' },
@@ -167,12 +168,12 @@ describe('validatePaymentTermForm', () => {
     expect(validatePaymentTermForm(form({ hasDueTerm: false, dueDays: '' }))).toEqual({});
   });
 
-  it('requires the retention percent and maintenance months when retention is on', () => {
+  it('requires a retention percent and whole maintenance duration when retention is on', () => {
     const errors = validatePaymentTermForm(
       form({ billingSplit: 'milestone', installments: 3, hasRetention: true })
     );
     expect(errors.retentionPercent).toBe('validation.retentionPercentRequired');
-    expect(errors.maintenanceMonths).toBe('validation.maintenanceMonthsMin');
+    expect(errors.maintenanceDuration).toBe('validation.maintenanceDurationMin');
   });
 
   it('requires retention details for single billing too', () => {
@@ -180,8 +181,26 @@ describe('validatePaymentTermForm', () => {
       validatePaymentTermForm(form({ billingSplit: 'single', hasRetention: true }))
     ).toMatchObject({
       retentionPercent: 'validation.retentionPercentRequired',
-      maintenanceMonths: 'validation.maintenanceMonthsMin',
+      maintenanceDuration: 'validation.maintenanceDurationMin',
     });
+  });
+
+  it('accepts a zero whole-number maintenance duration in the selected unit', () => {
+    expect(
+      validatePaymentTermForm(
+        form({
+          hasRetention: true,
+          retentionPercent: 5,
+          maintenanceDuration: 0,
+          maintenanceUnit: 'day',
+        })
+      )
+    ).toEqual({});
+    expect(
+      validatePaymentTermForm(
+        form({ hasRetention: true, retentionPercent: 5, maintenanceDuration: 0.5 })
+      ).maintenanceDuration
+    ).toBe('validation.maintenanceDurationMin');
   });
 });
 
@@ -232,7 +251,8 @@ describe('toPaymentTermPayload', () => {
           advanceOutsideInstallments: true,
           hasRetention: true,
           retentionPercent: 5,
-          maintenanceMonths: 6,
+          maintenanceDuration: 6,
+          maintenanceUnit: 'month',
         })
       )
     ).toMatchObject({
@@ -242,7 +262,8 @@ describe('toPaymentTermPayload', () => {
       advanceOutsideInstallments: true,
       hasRetention: true,
       defaultRetentionPercent: 5,
-      defaultMaintenanceMonths: 6,
+      defaultMaintenanceDuration: 6,
+      defaultMaintenanceUnit: 'month',
     });
   });
 
@@ -254,12 +275,14 @@ describe('toPaymentTermPayload', () => {
         advanceOutsideInstallments: true,
         hasRetention: true,
         retentionPercent: 5,
-        maintenanceMonths: 6,
+        maintenanceDuration: 6,
+        maintenanceUnit: 'month',
       })
     );
     expect(payload.hasRetention).toBe(true);
     expect(payload.defaultRetentionPercent).toBe(5);
-    expect(payload.defaultMaintenanceMonths).toBe(6);
+    expect(payload.defaultMaintenanceDuration).toBe(6);
+    expect(payload.defaultMaintenanceUnit).toBe('month');
     for (const key of ['defaultInstallments', 'advanceOutsideInstallments']) {
       expect(payload).not.toHaveProperty(key);
     }
@@ -328,7 +351,8 @@ describe('toPaymentTermFormValues', () => {
           defaultDueDays: 14,
           hasRetention: true,
           defaultRetentionPercent: 5,
-          defaultMaintenanceMonths: 6,
+          defaultMaintenanceDuration: 6,
+          defaultMaintenanceUnit: 'month',
         })
       )
     ).toMatchObject({
@@ -343,7 +367,8 @@ describe('toPaymentTermFormValues', () => {
       dueDays: 14,
       hasRetention: true,
       retentionPercent: 5,
-      maintenanceMonths: 6,
+      maintenanceDuration: 6,
+      maintenanceUnit: 'month',
     });
   });
 
@@ -362,7 +387,8 @@ describe('toPaymentTermFormValues', () => {
       advanceOutsideInstallments: true,
       hasRetention: true,
       defaultRetentionPercent: 5,
-      defaultMaintenanceMonths: 6,
+      defaultMaintenanceDuration: 6,
+      defaultMaintenanceUnit: 'month',
     });
     expect(toPaymentTermPayload(toPaymentTermFormValues(milestone))).toMatchObject({
       name: 'Net 30',
@@ -370,7 +396,8 @@ describe('toPaymentTermFormValues', () => {
       defaultInstallments: 3,
       advanceOutsideInstallments: true,
       defaultRetentionPercent: 5,
-      defaultMaintenanceMonths: 6,
+      defaultMaintenanceDuration: 6,
+      defaultMaintenanceUnit: 'month',
       defaultDueDays: 30,
     });
   });

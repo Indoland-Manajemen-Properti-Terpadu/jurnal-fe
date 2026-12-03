@@ -112,6 +112,10 @@ export function VoucherDetailDrawer({ fund, voucherId, opened, onClose }: Readon
                 { label: t('drawer.receipt'), value: voucher.receiptNumber },
                 { label: t('detail.pocket'), value: pocketLabel(fund.pockets, voucher.pocket) },
                 { label: t('drawer.taxInvoice'), value: voucher.taxInvoiceNumber },
+                {
+                  label: t('drawer.pphDeclaration'),
+                  value: voucher.pphDeclaration ? t('form.pphNotRequired') : null,
+                },
                 { label: t('drawer.vendorTaxId'), value: voucher.vendorTaxId },
                 { label: t('drawer.description'), value: voucher.description, wide: true },
               ]}
@@ -128,6 +132,7 @@ export function VoucherDetailDrawer({ fund, voucherId, opened, onClose }: Readon
                     : line.description,
                   subtitle: [
                     line.expenseAccount ? line.description : null,
+                    line.taxInclusive ? t('detail.taxInclusive') : null,
                     line.tagIds.length > 0
                       ? t('detail.tagsLine', { names: tagNames(line.tagIds) })
                       : null,

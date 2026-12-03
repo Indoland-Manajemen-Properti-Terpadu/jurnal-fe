@@ -2,6 +2,7 @@ import type { CountRecord } from '@/module/petty-cash/domain/pettyCashEntities';
 import type { CountInput } from '@/module/petty-cash/domain/cashCount';
 import {
   approveCount,
+  cancelCount,
   createCount,
   rejectCount,
   submitCount,
@@ -36,12 +37,13 @@ export const useCreateCount = (fundId: string) => {
   );
 };
 
-export type CountDecision = 'submit' | 'approve' | 'reject';
+export type CountDecision = 'submit' | 'approve' | 'reject' | 'cancel';
 
 const COUNT_NOTIFY: Record<CountDecision, string> = {
   submit: 'countSubmitted',
   approve: 'countApproved',
   reject: 'countRejected',
+  cancel: 'countCancelled',
 };
 
 /** Submit a draft count, or approve or reject a submitted one (reject carries a reason). */
@@ -52,9 +54,9 @@ export const useCountDecision = (countId: string, decision: CountDecision) => {
     `count:${decision}:${countId}`,
     ({ reason = '' }, key) => {
       if (decision === 'submit') return submitCount(countId, reason || null, key);
-      return decision === 'approve'
-        ? approveCount(countId, key)
-        : rejectCount(countId, reason, key);
+      if (decision === 'approve') return approveCount(countId, key);
+      if (decision === 'reject') return rejectCount(countId, reason, key);
+      return cancelCount(countId, reason, key);
     },
     {
       onSuccess: async (count) => {

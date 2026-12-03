@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   ActionIcon,
   Button,
+  Checkbox,
   FileButton,
   Group,
   NumberInput,
@@ -148,6 +149,18 @@ export function SettlementDialog({ advance, opened, onClose, onSubmitted }: Read
             }}
           />
         </Group>
+        <Checkbox
+          checked={draft.pphDeclaration === 'NOT_REQUIRED'}
+          onChange={(event) =>
+            setDraft((current) => ({
+              ...current,
+              pphDeclaration: event.currentTarget.checked ? 'NOT_REQUIRED' : null,
+            }))
+          }
+          label={t('settlementForm.pphDeclaration')}
+          description={t('settlementForm.pphDeclarationHint')}
+          error={issueOf('pphDeclaration')}
+        />
 
         <Stack gap="xs">
           <Text fw={650} size="sm">

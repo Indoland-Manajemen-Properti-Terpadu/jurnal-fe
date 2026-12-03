@@ -80,7 +80,7 @@ export const purchasesReports = {
       bastHintGoods: 'Proof the warranty ended without defects',
       bastPlaceholderGoods: 'For example: BA-GARANSI-0012',
       date: 'Release date',
-      dateHint: '{months}-month maintenance period ends {date}',
+      dateHint: '{duration} {unit} maintenance period ends {date}',
       withholdingField: 'Withholding tax',
       withholdingHint: 'Follows the term bills',
       fileServiceLabel: 'Signed final handover (BAST)',

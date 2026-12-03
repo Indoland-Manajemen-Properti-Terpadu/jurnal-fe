@@ -9,7 +9,7 @@ import type {
   TermSchedule,
   TermSnapshot,
 } from '@/module/purchases/domain/procurement';
-import type { NamedRef, UserInfo } from '@/module/purchases/domain/purchaseCommon';
+import type { MaintenanceUnit, NamedRef, UserInfo } from '@/module/purchases/domain/purchaseCommon';
 import type {
   PurchaseRequest,
   PurchaseRequestStatus,
@@ -70,7 +70,8 @@ const toTerm = (dto: TermSnapshotDto | null | undefined): TermSnapshot | null =>
         periods: dto.periods ?? null,
         periodUnit: dto.billingSplit === 'recurring' ? (dto.periodUnit ?? 'monthly') : null,
         retentionPercent: dto.retentionPercent ?? 0,
-        maintenanceMonths: dto.maintenanceMonths ?? 0,
+        maintenanceDuration: dto.maintenanceDuration ?? dto.maintenanceMonths ?? 0,
+        maintenanceUnit: (dto.maintenanceUnit ?? 'month') as MaintenanceUnit,
       }
     : null;
 

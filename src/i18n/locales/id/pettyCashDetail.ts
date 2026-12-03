@@ -46,6 +46,7 @@ export const pettyCashDetail = {
     requested: 'Diminta {{amount}}',
     approvedAmount: 'Disetujui {{amount}}',
     taxOnLine: '+ {{name}} {{amount}}',
+    taxInclusive: 'Pajak termasuk nominal',
     tagsLine: 'Tag: {{names}}',
     reasonTitle: 'Alasan',
   },

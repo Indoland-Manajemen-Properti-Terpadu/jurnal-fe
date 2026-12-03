@@ -100,6 +100,8 @@ interface PaymentTermDto {
   periodUnit?: PaymentTermOption['periodUnit'] | null;
   defaultDueDays?: number | null;
   defaultRetentionPercent?: number | null;
+  defaultMaintenanceDuration?: number | null;
+  defaultMaintenanceUnit?: 'day' | 'month' | 'year' | null;
   defaultMaintenanceMonths?: number | null;
   summary?: { paymentLabel?: string; billingLabel?: string; dueLabel?: string } | null;
   isActive?: boolean | null;
@@ -131,7 +133,9 @@ export const listPaymentTerms = async (
     periodUnit: term.periodUnit ?? 'monthly',
     defaultDueDays: term.defaultDueDays ?? null,
     defaultRetentionPercent: term.defaultRetentionPercent ?? null,
-    defaultMaintenanceMonths: term.defaultMaintenanceMonths ?? null,
+    defaultMaintenanceDuration:
+      term.defaultMaintenanceDuration ?? term.defaultMaintenanceMonths ?? null,
+    defaultMaintenanceUnit: term.defaultMaintenanceUnit ?? 'month',
     paymentLabel: term.summary?.paymentLabel ?? '',
     billingLabel: term.summary?.billingLabel ?? '',
     dueLabel: term.summary?.dueLabel ?? '',

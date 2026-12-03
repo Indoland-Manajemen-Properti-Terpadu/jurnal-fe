@@ -8,14 +8,16 @@ export const PETTY_CASH_API = {
   attachmentUrl: (attachmentId: string) => `${BASE}/attachments/${attachmentId}/url`,
   vouchers: `${BASE}/vouchers`,
   voucher: (voucherId: string) => `${BASE}/vouchers/${voucherId}`,
-  voucherAction: (voucherId: string, action: 'submit' | 'approve' | 'reject' | 'void') =>
-    `${BASE}/vouchers/${voucherId}/${action}`,
+  voucherAction: (
+    voucherId: string,
+    action: 'submit' | 'approve' | 'reject' | 'void' | 'finance-verify' | 'finance-return'
+  ) => `${BASE}/vouchers/${voucherId}/${action}`,
   voucherAttachments: (voucherId: string) => `${BASE}/vouchers/${voucherId}/attachments`,
   voucherAttachment: (voucherId: string, attachmentId: string) =>
     `${BASE}/vouchers/${voucherId}/attachments/${attachmentId}`,
   counts: `${BASE}/counts`,
   count: (countId: string) => `${BASE}/counts/${countId}`,
-  countAction: (countId: string, action: 'submit' | 'approve' | 'reject') =>
+  countAction: (countId: string, action: 'submit' | 'approve' | 'reject' | 'cancel') =>
     `${BASE}/counts/${countId}/${action}`,
   reimbursements: `${BASE}/reimbursements`,
   reimbursementPreview: `${BASE}/reimbursements/preview`,

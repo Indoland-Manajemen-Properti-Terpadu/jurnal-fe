@@ -111,7 +111,8 @@ export const OrderRetentionCard = ({
           none
             ? t('orders.detail.retention.subtitleNone')
             : t('orders.detail.retention.subtitle', {
-                months: retention.maintenanceMonths,
+                duration: retention.maintenanceDuration,
+                unit: t(`procurement.quote.maintenanceUnits.${retention.maintenanceUnit}`),
                 doc,
               })
         }
