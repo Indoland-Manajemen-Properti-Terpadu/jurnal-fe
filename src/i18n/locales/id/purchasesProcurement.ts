@@ -1,3 +1,5 @@
+import { purchasesProcurementReject } from './purchasesProcurementReject';
+
 export const purchasesProcurement = {
   confirmSingleTitle: 'Ajukan pengadaan untuk persetujuan?',
   confirmSingleBody: 'Pastikan penawaran dan alasan vendor tunggal sudah sesuai sebelum diajukan.',
@@ -82,7 +84,7 @@ export const purchasesProcurement = {
   incomplete: 'Belum lengkap',
   expired: 'Kedaluwarsa',
   rejected: {
-    badge: 'Ditolak',
+    badge: 'Ditolak approver',
     notSelectable: 'Tidak bisa dipilih',
     nextSingle:
       'Langkah berikutnya: ubah penawaran ini dengan vendor lain, atau pindah ke jalur Bidding.',
@@ -93,6 +95,7 @@ export const purchasesProcurement = {
     noReason: 'Alasan penolakan tidak dicatat.',
     cannotChoose: 'Vendor ini sudah ditolak pada pengajuan sebelumnya dan tidak bisa dipilih lagi.',
   },
+  reject: purchasesProcurementReject,
   vendorOld: 'vendor lama, {count} PO',
   vendorNew: 'vendor baru',
   validUntilShort: 'berlaku s.d. {date}',
@@ -173,6 +176,7 @@ export const purchasesProcurement = {
     submitSingle: 'Ajukan approval vendor tunggal',
     quoteFileMissing: 'Penawaran {vendor}: unggah berkas penawaran',
     completeFirst: 'Lengkapi isian wajib untuk mengajukan.',
+    savingChanges: 'Tunggu penyimpanan perubahan terakhir selesai sebelum mengajukan ulang.',
     title: 'Form bidding',
     subtitle:
       'Nilai tiap vendor, bandingkan harganya, lalu pilih satu pemenang untuk seluruh permintaan.',

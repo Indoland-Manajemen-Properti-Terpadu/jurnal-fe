@@ -56,6 +56,7 @@ export const purchasesCommon = {
     WAITING_BILL: 'Menunggu tagihan',
     BAPP_REJECTED: 'BAPP ditolak',
     WAITING_BAPP: 'Menunggu BAPP',
+    MAINTENANCE: 'Masa pemeliharaan',
   },
   wizard: {
     stepperAria: 'Langkah pengisian',

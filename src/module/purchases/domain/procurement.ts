@@ -9,6 +9,7 @@ import type {
 import type { ProcurementRoute } from '@/module/purchases/domain/purchaseRequest';
 
 export type ProcurementStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'REJECTED';
+export type ProcurementRejectKind = 'REVISION' | 'VENDOR';
 
 export type ScoreKey = 'price' | 'spec' | 'delivery' | 'term';
 
@@ -143,8 +144,21 @@ export interface RejectedWinner {
   amount: number | null;
 }
 
+/** One saved approval rejection, used to explain each resubmission to the next approver. */
+export interface ProcurementRejection {
+  kind: ProcurementRejectKind;
+  reason: string;
+  rejectedAt: string | null;
+  rejectedByName: string;
+  winningVendorId: string | null;
+  total: number | null;
+}
+
 export interface Procurement {
   route: ProcurementRoute | null;
+  rejectKind: ProcurementRejectKind | null;
+  revisionNote: string;
+  rejections: ProcurementRejection[];
   /** Vendors turned down on earlier submissions, newest first. */
   rejectedWinners: RejectedWinner[];
   status: ProcurementStatus;
@@ -312,6 +326,28 @@ export const procurementToInput = (
 export const quotesNeeded = (procurement: Procurement): number =>
   procurement.route === 'SINGLE' ? 1 : procurement.minQuotes;
 
+export const isRejectedVendor = (procurement: Procurement, vendorId: string): boolean =>
+  procurement.rejectedWinners.some((entry) => entry.vendorId === vendorId) ||
+  procurement.quotes.some(
+    (quote) => quote.vendor.id === vendorId && procurement.totals[quote.id]?.rejected
+  );
+
+/** A vendor rejection removes that quote from comparisons and the minimum bidding count. */
+export const eligibleQuotes = (procurement: Procurement): Quote[] =>
+  procurement.quotes.filter((quote) => !isRejectedVendor(procurement, quote.vendor.id));
+
+/** Only complete, non-rejected quotes satisfy the minimum bidding count. */
+export const eligibleCompleteQuoteCount = (procurement: Procurement): number =>
+  eligibleQuotes(procurement).filter((quote) => procurement.totals[quote.id]?.complete).length;
+
+/** A vendor-rejected submission needs a selected winner that is not among the rejected vendors. */
+export const needsReplacementWinner = (procurement: Procurement): boolean => {
+  if (procurement.status !== 'REJECTED') return false;
+  const rejectKind = procurement.rejectKind ?? procurement.rejections.at(-1)?.kind;
+  if (rejectKind !== 'VENDOR') return false;
+  return !procurement.winnerId || isRejectedVendor(procurement, procurement.winnerId);
+};
+
 /** The steps of the procurement card, each with whether it is done. */
 export type ProcurementStepKey = 'quotes' | 'winner' | 'notes' | 'approval';
 
@@ -321,7 +357,7 @@ export interface ProcurementStep {
 }
 
 export const procurementSteps = (procurement: Procurement): ProcurementStep[] => {
-  const complete = Object.values(procurement.totals).filter((totals) => totals.complete).length;
+  const complete = eligibleCompleteQuoteCount(procurement);
   const hasWinner = procurement.winnerId !== null;
   const submitted = procurement.status === 'SUBMITTED' || procurement.status === 'APPROVED';
   const quotesDone = complete >= quotesNeeded(procurement);

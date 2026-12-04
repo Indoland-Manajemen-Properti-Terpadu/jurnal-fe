@@ -53,6 +53,7 @@ describe('allScored', () => {
 describe('highestScoreQuoteIds', () => {
   const totals = (list: [string, number | null][]) =>
     ({
+      quotes: [],
       totals: Object.fromEntries(list.map(([id, score]) => [id, { score }])),
     }) as unknown as Procurement;
 
@@ -87,6 +88,19 @@ describe('highestScoreQuoteIds', () => {
         ])
       )
     ).toEqual([]);
+  });
+
+  it('excludes a rejected vendor from highest-score comparisons', () => {
+    const procurement = {
+      quotes: [],
+      totals: {
+        rejected: { score: 5, rejected: true },
+        first: { score: 4, rejected: false },
+        second: { score: 3, rejected: false },
+      },
+    } as unknown as Procurement;
+
+    expect(highestScoreQuoteIds(procurement)).toEqual(['first']);
   });
 });
 

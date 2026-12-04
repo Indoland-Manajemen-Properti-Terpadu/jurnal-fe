@@ -26,7 +26,6 @@ import type {
 import type { BillSourceDto } from '@/module/purchases/infrastructure/billSourceDto';
 import { toBillSource } from '@/module/purchases/infrastructure/billSourceMappers';
 import type { BillSourceDoc } from '@/module/purchases/domain/billSources';
-import type { ProcurementInput } from '@/module/purchases/domain/procurement';
 import type { PurchaseRequest } from '@/module/purchases/domain/purchaseRequest';
 import {
   toBillPreview,
@@ -163,38 +162,6 @@ export const submitRequest = (id: string) => requests.act(id, 'submit');
 export const verifyRequest = (id: string) => requests.act(id, 'verify');
 export const returnRequest = (id: string, note: string) => requests.act(id, 'return', { note });
 export const cancelRequest = (id: string, reason: string) => requests.act(id, 'cancel', { reason });
-
-/* ---------- Procurement (a part of the FPPBJ) ---------- */
-const procurementCall = async (call: Promise<ApiEnvelope<PurchaseRequestDto>>) =>
-  toPurchaseRequest((await call).data);
-
-export const saveProcurement = (id: string, input: ProcurementInput) =>
-  procurementCall(
-    http.put<ApiEnvelope<PurchaseRequestDto>>(PURCHASE_API.requestProcurement(id), input)
-  );
-export const submitProcurement = (id: string) =>
-  procurementCall(
-    http.post<ApiEnvelope<PurchaseRequestDto>>(PURCHASE_API.requestProcurementAction(id, 'submit'))
-  );
-export const approveProcurement = (id: string, note?: string) =>
-  procurementCall(
-    http.post<ApiEnvelope<PurchaseRequestDto>>(
-      PURCHASE_API.requestProcurementAction(id, 'approve'),
-      note ? { note } : undefined
-    )
-  );
-export const rejectProcurement = (id: string, reason: string) =>
-  procurementCall(
-    http.post<ApiEnvelope<PurchaseRequestDto>>(
-      PURCHASE_API.requestProcurementAction(id, 'reject'),
-      { reason }
-    )
-  );
-/** Backup for an approved procurement that has no order: creates the draft PO / SPK. */
-export const createOrdersFromProcurement = (id: string) =>
-  procurementCall(
-    http.post<ApiEnvelope<PurchaseRequestDto>>(PURCHASE_API.requestProcurementAction(id, 'orders'))
-  );
 
 /* ---------- Purchase order (PO / SPK) ---------- */
 export const listOrders = (params: ListParams = {}) => orders.list(params);

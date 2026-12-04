@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Button, Textarea } from '@mantine/core';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
@@ -19,6 +20,7 @@ interface ReasonModalProps {
   maxLength?: number;
   label?: string;
   placeholder?: string;
+  children?: ReactNode;
   loading?: boolean;
   onClose: () => void;
   onConfirm: (reason: string) => void;
@@ -36,6 +38,7 @@ export const ReasonModal = ({
   maxLength = 500,
   label,
   placeholder,
+  children,
   loading,
   onClose,
   onConfirm,
@@ -73,6 +76,7 @@ export const ReasonModal = ({
         </>
       }
     >
+      {children}
       <Textarea
         label={label ?? t('shared.reasonLabel')}
         placeholder={placeholder ?? t('shared.reasonPlaceholder')}

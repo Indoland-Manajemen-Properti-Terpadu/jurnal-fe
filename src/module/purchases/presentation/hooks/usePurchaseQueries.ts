@@ -348,5 +348,25 @@ export const useOpenBillsOfVendors = (vendorIds: readonly string[], enabled = tr
   return {
     items: results.flatMap((result) => result.data?.items ?? []),
     isLoading: results.some((result) => result.isLoading),
+    isError: results.some((result) => result.isError),
+    refetch: () => Promise.all(results.map((result) => result.refetch())),
+  };
+};
+
+/** Bill details for the visible report rows, without relying on a per-vendor list page limit. */
+export const useBillsById = (billIds: readonly string[], enabled = true) => {
+  const scope = usePurchaseScope();
+  const results = useQueries({
+    queries: billIds.map((id) => ({
+      queryKey: purchaseKeys.detail(scope, 'bills', id),
+      queryFn: () => getBill(id),
+      enabled,
+    })),
+  });
+  return {
+    items: results.flatMap((result) => (result.data ? [result.data] : [])),
+    isLoading: results.some((result) => result.isLoading),
+    isError: results.some((result) => result.isError),
+    refetch: () => Promise.all(results.map((result) => result.refetch())),
   };
 };
