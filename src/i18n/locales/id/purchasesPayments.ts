@@ -25,6 +25,7 @@ export const purchasesPayments = {
     dateRequired: 'Tanggal wajib diisi',
     method: 'Metode Pembayaran',
     methodPlaceholder: 'Pilih metode pembayaran',
+    methodRequired: 'Pilih metode pembayaran sebelum menerbitkan voucher.',
     methodHint: 'Rekening: {account}. Biaya admin: {fee}.',
     methodNoAccount: 'rekening bawaan',
     deposit: 'Rekening Pembayaran',

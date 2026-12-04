@@ -84,17 +84,56 @@ describe('BillEstimateSummary', () => {
           taxAmount: 83600,
           total: 843600,
           withholdingAmount: 0,
-          finalAmount: 843600,
+          retentionAmount: 3000,
+          finalAmount: 840600,
           dueDate: null,
           precision: 2,
           priceChangePending: false,
           pendingPriceChange: null,
+          advanceDeductionAmount: 125000,
+          payableAfterAdvance: 715600,
+          advanceApplications: [{ amount: 125000 }],
+          paymentStages: [{ label: 'Termin 1 dari 3 — 40% setelah BAPP' }],
+          advanceOnlyPriceChangeEligible: false,
         }}
       />
     );
 
     expect(screen.queryByText(/Dihitung oleh sistem/)).not.toBeInTheDocument();
-    expect(screen.getByText(/843\.600/)).toBeInTheDocument();
+    expect(screen.getByText(/840\.600/)).toBeInTheDocument();
+    expect(screen.getByText('Hutang sebelum potongan DP')).toBeInTheDocument();
+    expect(screen.getByText('Potongan DP')).toBeInTheDocument();
+    expect(screen.getByText('Retensi ditahan')).toBeInTheDocument();
+    expect(screen.getByText('Hutang setelah DP')).toBeInTheDocument();
+    expect(screen.getByText(/715\.600/)).toBeInTheDocument();
+  });
+
+  it('shows the complete service stage labels returned by the preview', () => {
+    render(
+      <BillEstimateSummary
+        estimate={estimateBill([doc])}
+        preview={{
+          taxBase: 760000,
+          taxAmount: 83600,
+          total: 843600,
+          withholdingAmount: 0,
+          retentionAmount: 0,
+          finalAmount: 843600,
+          dueDate: null,
+          precision: 2,
+          priceChangePending: false,
+          pendingPriceChange: null,
+          advanceDeductionAmount: null,
+          payableAfterAdvance: null,
+          advanceApplications: null,
+          paymentStages: [{ label: 'Termin jasa Januari hingga Maret' }],
+          advanceOnlyPriceChangeEligible: false,
+        }}
+        showPaymentStages
+      />
+    );
+
+    expect(screen.getByText('Termin jasa Januari hingga Maret')).toBeInTheDocument();
   });
 
   it('tells which line is the advance of the order', () => {

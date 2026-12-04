@@ -50,6 +50,8 @@ export interface BillSourceDoc {
   orderLines: BillSourceLine[];
   /** An order that still has an advance line open to bill (DP). */
   hasAdvance: boolean;
+  /** Whether the server explicitly permits a price change for an ADVANCE-only CBD bill. */
+  advanceOnlyPriceChangeEligible: boolean;
   /** The order the page was opened for (the "Catat faktur DP" button); the service puts it first. */
   selected: boolean;
 }

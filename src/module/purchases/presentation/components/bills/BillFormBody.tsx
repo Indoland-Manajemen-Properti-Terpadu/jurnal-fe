@@ -358,6 +358,7 @@ export const BillFormBody = ({
         picked={picked}
         quantities={quantities}
         priceChange={priceChange}
+        preview={preview}
       />
       {dialog}
     </FormFrame>

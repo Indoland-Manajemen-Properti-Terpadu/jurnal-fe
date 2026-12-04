@@ -27,8 +27,8 @@ const doc = (overrides: Partial<PaymentRequest>): PaymentRequest =>
     vendorTotals: [],
     advanceAppliedAmount: 0,
     items: [
-      { bill: bill('b1'), amount: 100, vendorId: 'v1' },
-      { bill: bill('b2'), amount: 200, vendorId: 'v2' },
+      { bill: bill('b1'), amount: 100, vendorId: 'v1', paymentStages: [] },
+      { bill: bill('b2'), amount: 200, vendorId: 'v2', paymentStages: [] },
     ],
     ...overrides,
   }) as unknown as PaymentRequest;
@@ -83,7 +83,14 @@ describe('PaymentRequestItemsCard', () => {
   it('uses allocation and remaining-balance columns for settlement bills', () => {
     renderCard(
       doc({
-        items: [{ bill: { ...bill('b1'), remainingAmount: 0 }, amount: 300, vendorId: 'v1' }],
+        items: [
+          {
+            bill: { ...bill('b1'), remainingAmount: 0 },
+            amount: 300,
+            vendorId: 'v1',
+            paymentStages: [],
+          },
+        ],
       })
     );
 
@@ -100,10 +107,28 @@ describe('PaymentRequestItemsCard', () => {
     renderCard(
       doc({
         items: [
-          { bill: bill('b1'), amount: 100, vendorId: 'v1', sourceStage: 'ADVANCE' },
-          { bill: bill('b2'), amount: 100, vendorId: 'v1' },
-          { bill: bill('b3'), amount: 100, vendorId: 'v1', sourceStage: null },
-          { bill: bill('b4'), amount: 100, vendorId: 'v1', sourceStage: 'TERM' },
+          {
+            bill: bill('b1'),
+            amount: 100,
+            vendorId: 'v1',
+            sourceStage: 'ADVANCE',
+            paymentStages: [],
+          },
+          { bill: bill('b2'), amount: 100, vendorId: 'v1', paymentStages: [] },
+          {
+            bill: bill('b3'),
+            amount: 100,
+            vendorId: 'v1',
+            sourceStage: null,
+            paymentStages: [],
+          },
+          {
+            bill: bill('b4'),
+            amount: 100,
+            vendorId: 'v1',
+            sourceStage: 'TERM',
+            paymentStages: [],
+          },
         ],
       })
     );

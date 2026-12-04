@@ -7,6 +7,8 @@ import { OrderActionBar } from '@/module/purchases/presentation/components/order
 import { OrderRetentionCard } from '@/module/purchases/presentation/components/orders/OrderRetentionCard';
 import { OrderReorderApprovalCard } from '@/module/purchases/presentation/components/orders/OrderReorderApprovalCard';
 import { PriceChangeApprovalCard } from '@/module/purchases/presentation/components/orders/PriceChangeApprovalCard';
+import { PriceChangeHistoryCard } from '@/module/purchases/presentation/components/orders/PriceChangeHistoryCard';
+import { PaymentStagesCard } from '@/module/purchases/presentation/components/shared/PaymentStagesCard';
 import { OrderSummaryCard } from '@/module/purchases/presentation/components/orders/OrderSummaryCard';
 import { orderStatusLabelKey } from '@/module/purchases/presentation/components/orders/orderStatusLabel';
 import { StateFrame } from '@/module/purchases/presentation/components/requests/StateFrame';
@@ -115,16 +117,12 @@ export default function OrderDetailPage() {
               order={doc}
               orderBills={orderBills.data?.items ?? []}
               canCancelAdvancePermission={can(PURCHASE_MENU.advanceCancel, 'delete')}
-              canCancelAdvance={
-                can(PURCHASE_MENU.advanceCancel, 'delete') &&
-                orderBills.data?.totalResults === 0 &&
-                orderBills.data.items.length === 0
-              }
               isCancelAdvancePending={cancelAdvance.isPending}
               onCancelAdvance={(requestId, reason) =>
                 cancelAdvance.mutateAsync({ orderId: doc.id, requestId, reason })
               }
             />
+            {doc.isService && <PaymentStagesCard stages={doc.paymentStages} />}
             <PriceChangeApprovalCard
               request={doc.pendingPriceChange}
               canApprove={can(PURCHASE_MENU.approvePriceChange, 'update')}
@@ -149,6 +147,10 @@ export default function OrderDetailPage() {
                   });
                 }
               }}
+            />
+            <PriceChangeHistoryCard
+              history={doc.priceChangeHistory}
+              activeRequestId={doc.pendingPriceChange?.id}
             />
             <OrderReorderApprovalCard order={doc} />
             <RelatedDocsCard

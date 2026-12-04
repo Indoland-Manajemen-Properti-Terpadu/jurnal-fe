@@ -109,6 +109,8 @@ export const purchasesRequests = {
     waitingAccounting: 'Menunggu verifikasi Accounting',
     verificationApproval: 'Persetujuan verifikasi FPPBJ',
     backToList: 'Kembali ke daftar permintaan',
+    downloadFppbj: 'Unduh PDF FPPBJ',
+    downloadProcurement: 'Unduh PDF Pengadaan',
     neededOn: 'Dibutuhkan pada',
     requestedBy: 'Diajukan oleh',
     route: 'Jalur pengadaan',

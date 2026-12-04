@@ -25,6 +25,7 @@ export const purchasesPayments = {
     dateRequired: 'Date is required',
     method: 'Payment Method',
     methodPlaceholder: 'Choose a payment method',
+    methodRequired: 'Choose a payment method before issuing the voucher.',
     methodHint: 'Account: {account}. Admin fee: {fee}.',
     methodNoAccount: 'default account',
     deposit: 'Paying Account',

@@ -151,6 +151,7 @@ export const purchasesPaymentRequests = {
     notReadyDescription: 'Only a verified bill with an amount not yet requested can be paid.',
   },
   detail: {
+    downloadPdf: 'Download PDF',
     proformaTitle: 'Vendor proforma invoice',
     proformaRequired: 'Proforma invoice is missing',
     supportingFilesTitle: 'Supporting attachments',

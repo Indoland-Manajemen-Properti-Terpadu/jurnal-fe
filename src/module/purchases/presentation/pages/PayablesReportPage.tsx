@@ -6,7 +6,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { downloadPayablesExcel } from '@/module/purchases/infrastructure/purchaseApi';
-import { saveBlob } from '@/module/purchases/presentation/components/orders/saveBlob';
+import { saveBlob } from '@/module/purchases/presentation/components/shared/saveBlob';
 import { StateFrame } from '@/module/purchases/presentation/components/requests/StateFrame';
 import { PayablesKpis } from '@/module/purchases/presentation/components/reports/PayablesKpis';
 import { PayableBillsTable } from '@/module/purchases/presentation/components/reports/PayableBillsTable';

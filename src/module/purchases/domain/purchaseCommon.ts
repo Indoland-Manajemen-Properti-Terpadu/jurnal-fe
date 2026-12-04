@@ -115,6 +115,7 @@ export interface ApprovalLevelProgress {
 export interface ApprovalEntry {
   level: number;
   roleId: string;
+  roleName?: string;
   byId: string;
   at: string;
   note?: string;
@@ -141,4 +142,9 @@ export interface DocumentBase {
   createdById: string;
   createdAt: string;
   attachments: Attachment[];
+}
+
+/** A payment stage label returned ready to display by the purchasing API. */
+export interface PaymentStageLabel {
+  label: string;
 }

@@ -402,6 +402,13 @@ export const uploadBillFiles = async (id: string, files: BillFiles) => {
 };
 
 export const downloadOrderPdf = (id: string) => http.blob(PURCHASE_API.orderPrint(id));
+export const downloadRequestPdf = (id: string) => http.blob(PURCHASE_API.requestPrint(id));
+export const downloadProcurementPdf = (id: string) =>
+  http.blob(PURCHASE_API.requestProcurementPrint(id));
+export const downloadReceiptPdf = (id: string) => http.blob(PURCHASE_API.receiptPrint(id));
+export const downloadBillPdf = (id: string) => http.blob(PURCHASE_API.billPrint(id));
+export const downloadPaymentRequestPdf = (id: string) =>
+  http.blob(PURCHASE_API.paymentRequestPrint(id));
 export const downloadPaymentPdf = (id: string) => http.blob(PURCHASE_API.paymentPrint(id));
 export const downloadPayablesExcel = (params: { asOf?: string; vendor?: string }) =>
   http.blob(PURCHASE_API.payablesExport, params);

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { render } from '@test-utils';
 import { afterEach } from 'vitest';
@@ -64,7 +64,7 @@ describe('BillPriceChangeDialog', () => {
       target: { value: '125' },
     });
     expect(screen.getByRole('row', { name: /Meja/ })).toHaveTextContent(/\+Rp\s*50/);
-    expect(screen.getByText(/Rp\s*250,00/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Rp\s*250,00/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Naik Rp\s*50,00/)).toBeInTheDocument();
     expect(
       screen.queryByRole('textbox', { name: /Total invoice vendor/i })
@@ -93,11 +93,7 @@ describe('BillPriceChangeDialog', () => {
       target: { value: '75' },
     });
 
-    expect(
-      within(screen.getByText('Total faktur dengan harga baru').parentElement!).getByText(
-        /Rp\s*150,00/
-      )
-    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Rp\s*150,00/)[0]).toBeInTheDocument();
     expect(screen.getByText(/Turun Rp\s*50,00/)).toBeInTheDocument();
   });
 
@@ -141,11 +137,151 @@ describe('BillPriceChangeDialog', () => {
     fireEvent.change(screen.getByLabelText('Harga satuan baru di invoice vendor — Kertas'), {
       target: { value: '65000' },
     });
-    expect(
-      within(screen.getByText('Total faktur dengan harga baru').parentElement!).getByText(
-        /Rp\s*1\.942\.500,00/
-      )
-    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Rp\s*1\.942\.500,00/)[0]).toBeInTheDocument();
+  });
+
+  it('submits only the ADVANCE order item selected on the invoice', () => {
+    const onSubmit = renderDialog({
+      orderItems: [
+        {
+          id: 'advance-line',
+          description: 'Uang muka',
+          quantity: 1,
+          billedQty: 0,
+          unitPrice: 500_000,
+        },
+        {
+          id: 'goods-line',
+          description: 'Barang fisik',
+          quantity: 4,
+          billedQty: 0,
+          unitPrice: 100_000,
+        },
+      ],
+      billLines: [
+        {
+          purchaseOrderItemId: 'advance-line',
+          description: 'Uang muka',
+          quantity: 1,
+          unitPrice: 500_000,
+          taxRate: 0,
+        },
+      ],
+    });
+
+    expect(screen.getByText('Uang muka')).toBeInTheDocument();
+    expect(screen.queryByText('Barang fisik')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Harga satuan baru di invoice vendor — Uang muka'), {
+      target: { value: '600000' },
+    });
+    const reasonLabel = screen.getByText('Alasan perubahan harga', { selector: 'label' });
+    const reasonInput = document.getElementById(reasonLabel.getAttribute('for') ?? '');
+    expect(reasonInput).not.toBeNull();
+    fireEvent.change(reasonInput as HTMLTextAreaElement, {
+      target: { value: 'Penyesuaian untuk DP' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Ajukan approval' }));
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      items: [{ purchaseOrderItem: 'advance-line', newUnitPrice: 600_000 }],
+      reason: 'Penyesuaian untuk DP',
+      vendorInvoiceNumber: 'INV-01',
+      vendorInvoiceTotal: 600_000,
+    });
+  });
+
+  it('uses the CBD advance price and VAT to compare the vendor invoice total', () => {
+    const onSubmit = renderDialog({
+      orderItems: [
+        {
+          id: 'advance-line',
+          description: 'Uang muka CBD 100%',
+          quantity: 1,
+          billedQty: 0,
+          unitPrice: 3_000_000,
+        },
+        {
+          id: 'goods-line',
+          description: 'Barang fisik',
+          quantity: 50,
+          billedQty: 0,
+          unitPrice: 0,
+        },
+      ],
+      billLines: [
+        {
+          purchaseOrderItemId: 'advance-line',
+          description: 'Uang muka CBD 100%',
+          quantity: 1,
+          unitPrice: 3_000_000,
+          taxRate: 11,
+        },
+      ],
+    });
+
+    expect(screen.getByText(/Sebelumnya Rp\s*3\.330\.000,00/)).toBeInTheDocument();
+    expect(screen.queryByText('Barang fisik')).not.toBeInTheDocument();
+    fireEvent.change(
+      screen.getByLabelText('Harga satuan baru di invoice vendor — Uang muka CBD 100%'),
+      {
+        target: { value: '3250000' },
+      }
+    );
+    const reasonLabel = screen.getByText('Alasan perubahan harga', { selector: 'label' });
+    const reasonInput = document.getElementById(reasonLabel.getAttribute('for') ?? '');
+    fireEvent.change(reasonInput as HTMLTextAreaElement, {
+      target: { value: 'Harga invoice vendor CBD berubah' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Ajukan approval' }));
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      items: [{ purchaseOrderItem: 'advance-line', newUnitPrice: 3_250_000 }],
+      reason: 'Harga invoice vendor CBD berubah',
+      vendorInvoiceNumber: 'INV-01',
+      vendorInvoiceTotal: 3_607_500,
+    });
+  });
+
+  it('shows the proposed payable breakdown without changing the invoice comparison total', () => {
+    const onSubmit = renderDialog({
+      billLines: [
+        {
+          purchaseOrderItemId: 'item-1',
+          description: 'Meja',
+          quantity: 2,
+          unitPrice: 100,
+          taxRate: 11,
+        },
+      ],
+      discountType: 'nominal',
+      discountValue: 20,
+      withholdingType: 'percentage',
+      withholdingValue: 2,
+      retentionAmount: 18,
+      advanceDeductionAmount: 50,
+    });
+
+    fireEvent.change(screen.getByLabelText('Harga satuan baru di invoice vendor — Meja'), {
+      target: { value: '125' },
+    });
+
+    expect(screen.getByText('DPP').parentElement).toHaveTextContent(/Rp\s*230,00/);
+    expect(screen.getByText('PPN').parentElement).toHaveTextContent(/Rp\s*25,30/);
+    expect(screen.getByText('Potongan DP').parentElement).toHaveTextContent(/Rp\s*50,00/);
+    expect(screen.getByText('Retensi pada pratinjau').parentElement).toHaveTextContent(
+      /Rp\s*18,00/
+    );
+    expect(screen.getByText('Potongan PPh').parentElement).toHaveTextContent(/Rp\s*4,60/);
+    expect(screen.getByText('Perkiraan hutang ke vendor').parentElement).toHaveTextContent(
+      /Rp\s*182,70/
+    );
+
+    const reasonLabel = screen.getByText('Alasan perubahan harga', { selector: 'label' });
+    fireEvent.change(document.getElementById(reasonLabel.getAttribute('for') ?? '')!, {
+      target: { value: 'Harga berubah' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Ajukan approval' }));
+    expect(onSubmit.mock.calls[0][0].vendorInvoiceTotal).toBe(255.3);
   });
 
   it('keeps its title and actions outside the scrollable body', () => {

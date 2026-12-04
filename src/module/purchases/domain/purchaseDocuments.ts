@@ -5,6 +5,7 @@ import type {
   MaintenanceUnit,
   NamedRef,
   PartyRef,
+  PaymentStageLabel,
   PaymentMethodRef,
   ProductRef,
   TaxRef,
@@ -196,7 +197,9 @@ export interface PurchaseOrder extends DocumentBase, DocumentAmounts {
   /** What the vendor is owed on this order, and how much of it is billed. */
   payableAmount: number;
   billedAmount: number;
+  paymentStages: PaymentStageLabel[];
   pendingPriceChange: PriceChangeRequest | null;
+  priceChangeHistory: PriceChangeRequest[];
   sent: { byEmail: boolean; to: string; cc: string[]; note: string };
   canReorder: boolean;
   reorderBlockReason: string | null;
@@ -255,6 +258,7 @@ export interface GoodsReceipt extends DocumentBase {
   items: ReceiptItem[];
   /** What the receipt recognises as accrued before the bill. */
   amount: number;
+  paymentStages: PaymentStageLabel[];
   journalId: string | null;
   /** The bills made from this receipt. */
   billRefs: DocumentRef[];
@@ -298,13 +302,17 @@ export interface CreditApplication {
 
 export interface PurchaseBill extends DocumentBase, DocumentAmounts {
   journals: DocumentJournal[];
+  paymentStages: PaymentStageLabel[];
   source: BillSource;
   /** True for a manual bill: no order or receipt to compare it with. */
   noMatch: boolean;
   /** `RETENTION_RELEASE` for a bill that pays out held retention. */
   kind: 'BILL' | 'RETENTION_RELEASE';
+  retentionAmount?: number;
   /** The final handover number a retention release was made against; empty for other bills. */
   bastNumber: string;
+  /** Final handover date sent with the retention release, if the service returns it. */
+  bastDate?: string | null;
   statusLabel: string;
   displayStatus: BillDisplayStatus;
   displayStatusLabel: string;
@@ -348,6 +356,7 @@ export interface PaymentVoucherItem {
   vendorInvoiceNumber: string;
   orderId: string | null;
   orderNumber: string | null;
+  paymentStages: PaymentStageLabel[];
 }
 
 export interface PaymentVoucher extends DocumentBase {

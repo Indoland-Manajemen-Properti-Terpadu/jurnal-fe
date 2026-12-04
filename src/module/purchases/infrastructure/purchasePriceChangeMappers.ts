@@ -28,6 +28,10 @@ export const toPriceChangeRequest = (
         description: item.description ?? orderItem?.description ?? '',
         oldUnitPrice: item.previousUnitPrice ?? item.oldUnitPrice ?? 0,
         newUnitPrice: item.newUnitPrice,
+        unitPriceDelta: item.unitPriceDelta ?? null,
+        unbilledQty: item.unbilledQty ?? null,
+        unbilledReceivedQty: item.unbilledReceivedQty ?? null,
+        unbilledAmountImpact: item.unbilledAmountImpact ?? null,
       };
     }),
     plan: (dto.approvalPlan ?? []).map((level) => ({
@@ -38,6 +42,7 @@ export const toPriceChangeRequest = (
     entries: (dto.approvals ?? []).map((entry) => ({
       level: entry.level,
       roleId: entry.role,
+      ...(entry.roleName ? { roleName: entry.roleName } : {}),
       byId: entry.by,
       at: entry.at,
       ...(entry.note ? { note: entry.note } : {}),
@@ -52,5 +57,7 @@ export const toPriceChangeRequest = (
     rejectionReason: dto.rejectionReason ?? null,
     rejectedAt: dto.rejectedAt ?? null,
     approvalStage: dto.approvalStage ?? null,
+    createdAt: dto.createdAt ?? null,
+    submittedAt: dto.submittedAt ?? null,
   };
 };

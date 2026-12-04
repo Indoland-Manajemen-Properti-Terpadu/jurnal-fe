@@ -22,6 +22,7 @@ import { AttachmentsCard } from '@/module/purchases/presentation/components/shar
 import { StateFrame } from '@/module/purchases/presentation/components/requests/StateFrame';
 import { ApprovalCard } from '@/module/purchases/presentation/components/shared/ApprovalCard';
 import { DocumentFrame } from '@/module/purchases/presentation/components/shared/DocumentFrame';
+import { PaymentStagesCard } from '@/module/purchases/presentation/components/shared/PaymentStagesCard';
 import { DocumentJourney } from '@/module/purchases/presentation/components/shared/DocumentJourney';
 import { formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
@@ -230,6 +231,7 @@ export default function PaymentRequestDetailPage() {
                 relatedOrders={relatedOrders}
                 paymentTermName={paymentTermName ?? undefined}
               />
+              {doc.order?.isService && <PaymentStagesCard stages={doc.paymentStages} />}
               {(doc.attachments.length > 0 || doc.status === 'DRAFT') && (
                 <AttachmentsCard
                   target="paymentRequest"

@@ -52,6 +52,48 @@ describe('billPriceChangeGate', () => {
     ).toMatchObject({ canSave: true, canRequest: false });
   });
 
+  it('allows an ADVANCE-only price change only when both ORDER and preview mark CBD eligibility', () => {
+    const advanceOnly = { ...base, source: 'ORDER' as const, advanceOnly: true };
+
+    expect(
+      billPriceChangeGate({
+        ...advanceOnly,
+        advanceOnlySourceEligible: true,
+        advanceOnlyPreviewEligible: true,
+      })
+    ).toMatchObject({ canSave: true, canRequest: true });
+
+    expect(
+      billPriceChangeGate({
+        ...advanceOnly,
+        advanceOnlySourceEligible: false,
+        advanceOnlyPreviewEligible: true,
+      })
+    ).toMatchObject({ canRequest: false });
+
+    expect(
+      billPriceChangeGate({
+        ...advanceOnly,
+        advanceOnlySourceEligible: true,
+        advanceOnlyPreviewEligible: false,
+      })
+    ).toMatchObject({ canRequest: false });
+  });
+
+  it('keeps the ADVANCE-only request closed when eligibility is missing or its preview is stale', () => {
+    const advanceOnly = { ...base, source: 'ORDER' as const, advanceOnly: true };
+
+    expect(billPriceChangeGate(advanceOnly)).toMatchObject({ canRequest: false });
+    expect(
+      billPriceChangeGate({
+        ...advanceOnly,
+        previewReady: false,
+        advanceOnlySourceEligible: true,
+        advanceOnlyPreviewEligible: true,
+      })
+    ).toMatchObject({ canRequest: false });
+  });
+
   it('keeps manual bills independent from an order preview', () => {
     expect(
       billPriceChangeGate({

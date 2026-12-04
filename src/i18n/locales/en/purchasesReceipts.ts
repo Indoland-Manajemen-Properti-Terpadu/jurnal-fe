@@ -83,6 +83,7 @@ export const purchasesReceipts = {
   },
   detail: {
     backToList: 'Back to the receipts list',
+    downloadPdf: 'Download PDF',
     infoSubtitle: 'Vendor, who recorded it, the order and the delivery note',
     infoSubtitleService: 'Vendor, who recorded it, the order and the acceptance document',
     journalLabel: 'Journal',
