@@ -9,6 +9,17 @@
   white-space: nowrap;
 }
 
+.documentCard {
+  overflow: hidden;
+}
+
+.documentFile {
+  min-width: 0;
+  padding: var(--mantine-spacing-sm);
+  border: 1px solid var(--mantine-color-gray-3);
+  border-radius: var(--mantine-radius-md);
+}
+
 .files {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));

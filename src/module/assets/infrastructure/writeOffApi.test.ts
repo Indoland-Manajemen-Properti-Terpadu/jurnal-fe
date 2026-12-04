@@ -34,6 +34,10 @@ const draft = (patch: Partial<WriteOffDraft> = {}): WriteOffDraft => ({
   proceedsAccount: '',
   gainLossAccount: '',
   evidence: [new File(['x'], 'bukti.png', { type: 'image/png' })],
+  documentSource: 'GENERATED',
+  companyDocumentNumber: '',
+  documentFile: null,
+  uploadedDocumentConfirmed: false,
   signature,
   ...patch,
 });
@@ -58,7 +62,28 @@ describe('writeOffApi', () => {
     expect(form.has('proceedsAccount')).toBe(false);
     expect(form.has('gainLossAccount')).toBe(false);
     expect(form.get('signature')).toBeInstanceOf(Blob);
+    expect(form.get('documentSource')).toBe('GENERATED');
     expect(form.getAll('attachments')).toHaveLength(1);
+  });
+
+  it('uploads an official report without a drawn signature', async () => {
+    const documentFile = new File(['%PDF'], 'company.pdf', { type: 'application/pdf' });
+    await createWriteOff(
+      'a1',
+      draft({
+        documentSource: 'UPLOADED',
+        documentFile,
+        signature: null,
+        companyDocumentNumber: 'BA/12',
+        uploadedDocumentConfirmed: true,
+      })
+    );
+    const form = sentForm();
+    expect(form.get('documentSource')).toBe('UPLOADED');
+    expect(form.get('companyDocumentNumber')).toBe('BA/12');
+    expect(form.get('uploadedDocumentConfirmed')).toBe('true');
+    expect(form.get('documentFile')).toBeInstanceOf(File);
+    expect(form.has('signature')).toBe(false);
   });
 
   it('sends the price and its account for a sale', async () => {
@@ -96,6 +121,12 @@ describe('writeOffApi', () => {
     expect(http.post.mock.calls[0][0]).toBe('/v1/asset-reports/r1/approve');
     expect(sentForm().get('signature')).toBeInstanceOf(Blob);
     expect(sentForm().has('note')).toBe(false);
+  });
+
+  it('approves an uploaded report by verifying it without a signature', async () => {
+    await approveWriteOff('r1', null, '', true);
+    expect(sentForm().get('verifiedDocument')).toBe('true');
+    expect(sentForm().has('signature')).toBe(false);
   });
 
   it('rejects with a reason as JSON', async () => {

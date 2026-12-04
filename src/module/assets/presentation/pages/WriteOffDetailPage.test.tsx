@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@test-utils';
 import { WriteOffDetailPage } from './WriteOffDetailPage';
+import { approved, pending, rejected, submitter } from './writeOffDetailFixtures';
 
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('@/lib/http/apiClient', () => ({ default: http }));
@@ -13,90 +14,6 @@ beforeAll(() => {
   URL.createObjectURL = vi.fn(() => 'blob:x');
   URL.revokeObjectURL = vi.fn();
   HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as never;
-});
-
-const submitter = {
-  title: 'Dibuat oleh',
-  name: 'Edi Firman Asep Santoso',
-  role: 'Pengaju',
-  signedAt: '2026-11-17T09:40:23.587Z',
-  state: 'signed',
-  image: { filePath: 'uploads/sig.png', mimeType: 'image/png' },
-};
-
-const pending = {
-  id: 'r1',
-  number: 'BA/ASET/2026/11/0002',
-  asset: 'a1',
-  type: 'scrapped',
-  status: 'PENDING_APPROVAL',
-  incidentDate: '2026-11-10T00:00:00.000Z',
-  description: 'Mesin dihapuskan karena sudah tidak layak pakai.',
-  attachments: [
-    { id: 'f1', filePath: 'uploads/ev.png', fileName: 'ev.png', mimeType: 'image/png' },
-  ],
-  proceedsAmount: 0,
-  snapshot: {
-    code: 'ZZ-TEST/009',
-    name: 'Mesin Uji',
-    acquisitionDate: '2026-10-15T00:00:00.000Z',
-    acquisitionCost: 13000000,
-    accumulatedDepreciation: 229166.67,
-    bookValue: 12770833.33,
-    estimatedGainLoss: -12770833.33,
-  },
-  createdBy: { id: 'u1', name: 'Edi Firman Asep Santoso' },
-  submittedAt: '2026-11-17T09:40:23.576Z',
-  pendingApprovers: [{ roles: [{ name: 'Chief Finance', approved: false }] }],
-  canDecide: true,
-  signatures: [
-    submitter,
-    {
-      title: 'Disetujui oleh',
-      name: null,
-      role: 'Chief Finance',
-      signedAt: null,
-      state: 'waiting',
-    },
-  ],
-};
-
-const approved = {
-  ...pending,
-  status: 'APPROVED',
-  canDecide: false,
-  pendingApprovers: [],
-  result: { accumulatedDepreciation: 229166.67, bookValue: 12770833.33, gainLoss: -12770833.33 },
-  approvals: [{ at: '2026-11-17T09:42:42.493Z' }],
-  signatures: [
-    submitter,
-    {
-      title: 'Disetujui oleh',
-      name: 'Raga',
-      role: 'Chief Finance',
-      signedAt: '2026-11-17T09:42:42.493Z',
-      state: 'signed',
-    },
-  ],
-};
-
-const rejected = (reason: string) => ({
-  ...pending,
-  status: 'REJECTED',
-  canDecide: false,
-  pendingApprovers: [],
-  rejectedAt: '2026-11-17T09:42:31.295Z',
-  signatures: [
-    submitter,
-    {
-      title: 'Ditolak oleh',
-      name: 'Raga',
-      role: 'Penyetuju',
-      signedAt: '2026-11-17T09:42:31.295Z',
-      state: 'rejected',
-      note: reason,
-    },
-  ],
 });
 
 let current: Record<string, unknown> = pending;
@@ -135,6 +52,35 @@ beforeEach(() => {
 });
 
 describe('WriteOffDetailPage', { timeout: 20_000 }, () => {
+  it('shows the uploaded company report and requires verification instead of a new signature', async () => {
+    current = {
+      ...pending,
+      documentSource: 'UPLOADED',
+      companyDocumentNumber: 'BA-ENG/11/2026/007',
+      sourceDocument: {
+        filePath: 'uploads/company.pdf',
+        fileName: 'company.pdf',
+        mimeType: 'application/pdf',
+      },
+    };
+    renderPage();
+    expect(await screen.findByText('company.pdf')).toBeInTheDocument();
+    expect(screen.getByText('Nomor BA ProApps')).toBeInTheDocument();
+    expect(screen.getByText('BA-ENG/11/2026/007')).toBeInTheDocument();
+    expect(screen.getByText('Berkas utama')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Lihat company.pdf' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Unduh company.pdf' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bagikan company.pdf' })).toBeInTheDocument();
+    expect(screen.queryByText('Seperti yang tercetak di berita acara.')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Periksa & setujui' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).queryByLabelText('Unggah gambar')).not.toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Setujui & bukukan' }));
+    expect(
+      within(dialog).getByText('Periksa dan konfirmasi dokumen sebelum menyetujui.')
+    ).toBeInTheDocument();
+    expect(http.post).not.toHaveBeenCalled();
+  });
   it('offers the decision only to someone who can decide', async () => {
     renderPage();
     expect(

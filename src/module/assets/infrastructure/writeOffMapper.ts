@@ -61,6 +61,16 @@ export const mapWriteOff = (dto: WriteOffDto): WriteOffReport => {
     proceedsAccount: mapAccountRef(dto.proceedsAccount ?? null),
     gainLossAccount: mapAccountRef(dto.gainLossAccount ?? null),
     attachments,
+    documentSource: dto.documentSource === 'UPLOADED' ? 'UPLOADED' : 'GENERATED',
+    companyDocumentNumber: dto.companyDocumentNumber ?? null,
+    sourceDocument: dto.sourceDocument
+      ? {
+          id: dto.sourceDocument.id ?? '',
+          url: fileUrl(dto.sourceDocument.filePath) ?? '',
+          fileName: dto.sourceDocument.fileName ?? '',
+          mimeType: dto.sourceDocument.mimeType ?? '',
+        }
+      : null,
     snapshot: {
       code: snapshot.code ?? '',
       name: snapshot.name ?? '',

@@ -14,6 +14,7 @@ export const isWriteOffType = (value: unknown): value is WriteOffType =>
   typeof value === 'string' && (WRITE_OFF_TYPES as readonly string[]).includes(value);
 
 export type WriteOffStatus = 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED';
+export type WriteOffDocumentSource = 'GENERATED' | 'UPLOADED';
 
 /** The asset as it was when the report was filed. */
 export interface WriteOffSnapshot {
@@ -70,6 +71,9 @@ export interface WriteOffReport {
   proceedsAccount: AccountRef | null;
   gainLossAccount: AccountRef | null;
   attachments: WriteOffFile[];
+  documentSource: WriteOffDocumentSource;
+  companyDocumentNumber: string | null;
+  sourceDocument: WriteOffFile | null;
   snapshot: WriteOffSnapshot;
   result: WriteOffResult | null;
   signatures: WriteOffSignature[];
@@ -95,6 +99,10 @@ export interface WriteOffDraft {
   /** Optional: empty lets the API use its mapped gain or loss account. */
   gainLossAccount: string;
   evidence: File[];
+  documentSource: WriteOffDocumentSource;
+  companyDocumentNumber: string;
+  documentFile: File | null;
+  uploadedDocumentConfirmed: boolean;
   signature: Blob | null;
 }
 

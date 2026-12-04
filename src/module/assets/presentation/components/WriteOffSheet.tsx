@@ -40,6 +40,7 @@ export type WriteOffSheetModel = {
   figuresLoading?: boolean;
   attachments: { name: string; url: string | null; isImage: boolean }[];
   signatures: WriteOffSignature[];
+  approvalHint?: string | null;
 };
 
 function Fact({ label, value }: Readonly<{ label: string; value?: string | null }>) {
@@ -101,10 +102,10 @@ function SignatureBlock({ signature }: Readonly<{ signature: WriteOffSignature }
           </Text>
         )}
       </Box>
-      <Text size="sm" fw={600} lh={1.3}>
+      <Text className={classes.signatureName} fw={600} lh={1.3}>
         {signature.name ?? '—'}
       </Text>
-      <Text size="xs" c="dimmed">
+      <Text className={classes.signatureRole} c="dimmed">
         {signature.role}
         {signature.signedAt ? ` · ${formatAssetDate(signature.signedAt)}` : ''}
       </Text>
@@ -255,7 +256,16 @@ export function WriteOffSheet({ model }: Readonly<{ model: WriteOffSheetModel }>
         </Box>
       )}
 
-      <SimpleGrid cols={2} spacing="md" className={classes.signatures}>
+      {model.approvalHint && (
+        <Text size="xs" c="dimmed" mt="sm">
+          {model.approvalHint}
+        </Text>
+      )}
+      <SimpleGrid
+        cols={Math.max(1, Math.min(model.signatures.length, 3))}
+        spacing="xl"
+        className={classes.signatures}
+      >
         {model.signatures.map((signature, index) => (
           <SignatureBlock key={`${signature.title}-${index}`} signature={signature} />
         ))}
