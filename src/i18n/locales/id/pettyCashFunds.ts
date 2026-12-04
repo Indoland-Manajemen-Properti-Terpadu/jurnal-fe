@@ -24,7 +24,7 @@ export const pettyCashFunds = {
       'Batas dana yang dipegang. Kas, voucher menunggu, dan uang muka selalu berjumlah sama dengan pagu.',
     fundingBank: 'Rekening bank sumber (opsional)',
     fundingBankHint:
-      'Bila dipilih, pagu dipindahkan dari bank ke akun kas kecil lewat jurnal. Bila kosong, saldo akun kas kecil harus sudah sama dengan pagu.',
+      'Pilih rekening bank jika pagu akan dipindahkan: jurnal Dr Kas Kecil / Cr Bank sebesar pagu dan saldo akun kas kecil harus 0. Jika dikosongkan, gunakan akun kas kecil yang sudah memiliki saldo; saldonya harus sama dengan pagu dan tidak ada jurnal yang dibuat.',
     fundingDate: 'Tanggal pendanaan',
     status: 'Status',
     statusActive: 'Aktif',
