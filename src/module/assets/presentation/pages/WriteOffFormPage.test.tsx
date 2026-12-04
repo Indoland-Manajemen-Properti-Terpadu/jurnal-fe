@@ -41,11 +41,39 @@ const emptyPage = {
   data: { data: { data: [], pagination: { total: 0, page: 1, limit: 1, totalPages: 0 } } },
 };
 
+const approvalLevels = [
+  {
+    name: 'Chief Finance',
+    mode: 'ANY',
+    minAmount: 0,
+    roles: [{ id: 'r1', name: 'Chief Finance' }],
+  },
+  {
+    name: 'Building Manager',
+    mode: 'ANY',
+    minAmount: 0,
+    roles: [{ id: 'r2', name: 'Building Manager' }],
+  },
+];
+
 const mockApi = ({
   assetDto = asset,
   pending = false,
-}: { assetDto?: Record<string, unknown>; pending?: boolean } = {}) => {
+  levels = approvalLevels,
+}: {
+  assetDto?: Record<string, unknown>;
+  pending?: boolean;
+  levels?: typeof approvalLevels;
+} = {}) => {
   http.get.mockImplementation((url: string) => {
+    if (url === '/v1/users/me/permissions') {
+      return Promise.resolve({ data: { role: 'superadmin' } });
+    }
+    if (url === '/v1/approval-rules') {
+      return Promise.resolve({
+        data: { data: [{ step: { key: 'ASSET_WRITE_OFF' }, rule: { levels } }] },
+      });
+    }
     if (url === '/v1/assets/a1') return Promise.resolve({ data: { data: assetDto } });
     if (url === '/v1/assets/a1/dispose-preview') {
       return Promise.resolve({ data: { data: preview } });
@@ -115,11 +143,43 @@ beforeEach(() => {
 });
 
 describe('WriteOffFormPage', { timeout: 20_000 }, () => {
+  it('previews the configured approval levels in order for a generated report', async () => {
+    mockApi();
+    renderPage();
+    expect(await screen.findByText('Disetujui oleh (Chief Finance)')).toBeInTheDocument();
+    expect(screen.getByText('Disetujui oleh (Building Manager)')).toBeInTheDocument();
+  });
+
+  it('omits a higher approval level when the book value is below its threshold', async () => {
+    mockApi({ levels: [approvalLevels[0], { ...approvalLevels[1], minAmount: 4_000_000 }] });
+    renderPage();
+    expect(await screen.findByText('Disetujui oleh')).toBeInTheDocument();
+    expect(screen.queryByText('Building Manager')).not.toBeInTheDocument();
+  });
+  it('offers one official report through the drag and drop area', async () => {
+    mockApi();
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('radio', { name: 'Pakai dokumen sendiri' }));
+    expect(screen.getByText('Satu berkas PDF, JPG, atau PNG, maksimal 5 MB.')).toBeInTheDocument();
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+    await user.upload(fileInput, new File(['%PDF'], 'bapp.pdf', { type: 'application/pdf' }));
+    expect(screen.getByText('bapp.pdf')).toBeInTheDocument();
+    expect(screen.getByText('PDF · Siap dilampirkan')).toBeInTheDocument();
+    expect(screen.getByText('Ganti berkas: pilih berkas')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hapus bapp.pdf' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Hapus bapp.pdf' }));
+    expect(screen.queryByText('bapp.pdf')).not.toBeInTheDocument();
+  });
   it('shows the five types and titles the document by the chosen one', async () => {
     mockApi();
     const user = userEvent.setup();
     renderPage();
-    expect(await screen.findAllByRole('radio')).toHaveLength(5);
+    expect(
+      await screen.findAllByRole('radio', {
+        name: /Dijual|Dimusnahkan|Habis disusutkan|Rusak|Hilang/,
+      })
+    ).toHaveLength(5);
     expect(screen.getByText('Berita Acara Pelepasan Aset')).toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: /Rusak/ }));
     expect(screen.getByText('Berita Acara Kerusakan Aset')).toBeInTheDocument();

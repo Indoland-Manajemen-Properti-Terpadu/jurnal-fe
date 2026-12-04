@@ -75,7 +75,11 @@ export function WriteOffApprovalCard({ report }: Readonly<{ report: WriteOffRepo
                   {active && report.canDecide
                     ? t('configuredApproverRole', { roles })
                     : active
-                      ? t('stepSignature')
+                      ? t(
+                          report.documentSource === 'UPLOADED'
+                            ? 'stepVerifyDocument'
+                            : 'stepSignature'
+                        )
                       : t('stepUpcoming')}
                 </Text>
               </>
@@ -110,7 +114,13 @@ export function WriteOffApprovalCard({ report }: Readonly<{ report: WriteOffRepo
                   {report.canDecide ? t('journeyYourDecision') : t('journeyWaiting', { roles })}
                 </Text>
                 <Text size="xs" c="dimmed">
-                  {report.canDecide ? t('configuredApproverRole', { roles }) : t('stepSignature')}
+                  {report.canDecide
+                    ? t('configuredApproverRole', { roles })
+                    : t(
+                        report.documentSource === 'UPLOADED'
+                          ? 'stepVerifyDocument'
+                          : 'stepSignature'
+                      )}
                 </Text>
               </>
             ),
@@ -122,7 +132,15 @@ export function WriteOffApprovalCard({ report }: Readonly<{ report: WriteOffRepo
     <AssetCard
       icon={IconShieldCheck}
       title={t('approvalTitle')}
-      subtitle={waiting ? t('approvalWaiting') : t(`status_${report.status}`)}
+      subtitle={
+        waiting
+          ? t(
+              report.documentSource === 'UPLOADED'
+                ? 'approvalWaitingVerification'
+                : 'approvalWaiting'
+            )
+          : t(`status_${report.status}`)
+      }
     >
       <Stack gap="md">
         <StepTimeline items={steps} />
@@ -148,7 +166,7 @@ export function WriteOffApprovalCard({ report }: Readonly<{ report: WriteOffRepo
               leftSection={<IconCheck size={16} />}
               onClick={() => setOpen('approve')}
             >
-              {t('approve')}
+              {t(report.documentSource === 'UPLOADED' ? 'approveUploaded' : 'approve')}
             </Button>
           </Group>
         )}

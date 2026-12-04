@@ -24,6 +24,10 @@ const draft = (patch: Partial<WriteOffDraft> = {}): WriteOffDraft => ({
   proceedsAccount: '',
   gainLossAccount: '',
   evidence: [file()],
+  documentSource: 'GENERATED',
+  companyDocumentNumber: '',
+  documentFile: null,
+  uploadedDocumentConfirmed: false,
   signature,
   ...patch,
 });
@@ -37,6 +41,10 @@ const empty: WriteOffDraft = {
   proceedsAccount: '',
   gainLossAccount: '',
   evidence: [],
+  documentSource: 'GENERATED',
+  companyDocumentNumber: '',
+  documentFile: null,
+  uploadedDocumentConfirmed: false,
   signature: null,
 };
 
@@ -51,6 +59,37 @@ describe('validateWriteOffDraft', () => {
 
   it('accepts a complete scrapped draft', () => {
     expect(validateWriteOffDraft(draft(), ctx)).toEqual({});
+  });
+
+  it('requires an official file and signature confirmation for an uploaded report', () => {
+    const uploaded = draft({ documentSource: 'UPLOADED', signature: null });
+    expect(validateWriteOffDraft(uploaded, ctx)).toMatchObject({
+      documentFile: 'errDocumentRequired',
+      uploadedDocumentConfirmed: 'errDocumentConfirmation',
+    });
+    expect(validateWriteOffDraft(uploaded, ctx).signature).toBeUndefined();
+    const complete = { ...uploaded, documentFile: file(), uploadedDocumentConfirmed: true };
+    expect(validateWriteOffDraft(complete, ctx)).toEqual({});
+    expect(writeOffChecklist(complete, ctx).map(({ key }) => key)).toContain('documentFile');
+  });
+
+  it('rejects oversized or unsupported official documents', () => {
+    const uploaded = draft({ documentSource: 'UPLOADED', uploadedDocumentConfirmed: true });
+    expect(
+      validateWriteOffDraft({ ...uploaded, documentFile: file('bad.txt', 'text/plain') }, ctx)
+        .documentFile
+    ).toBe('errDocumentType');
+    expect(
+      validateWriteOffDraft(
+        {
+          ...uploaded,
+          documentFile: new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'large.pdf', {
+            type: 'application/pdf',
+          }),
+        },
+        ctx
+      ).documentFile
+    ).toBe('errDocumentSize');
   });
 
   it('needs a price and a receiving account for a sale', () => {

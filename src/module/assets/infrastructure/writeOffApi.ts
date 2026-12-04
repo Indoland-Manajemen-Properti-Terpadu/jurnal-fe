@@ -58,13 +58,25 @@ export const createWriteOff = async (
   form.append('type', draft.type ?? '');
   form.append('incidentDate', draft.incidentDate);
   form.append('description', draft.description.trim());
+  form.append('documentSource', draft.documentSource);
+  if (draft.documentSource === 'UPLOADED') {
+    if (draft.companyDocumentNumber.trim()) {
+      form.append('companyDocumentNumber', draft.companyDocumentNumber.trim());
+    }
+    form.append('uploadedDocumentConfirmed', String(draft.uploadedDocumentConfirmed));
+    if (draft.documentFile) {
+      form.append('documentFile', draft.documentFile, draft.documentFile.name);
+    }
+  }
   form.append('proceedsAmount', String(amount));
   if (amount > 0 && draft.proceedsAccount) form.append('proceedsAccount', draft.proceedsAccount);
   // The account field sits with the money received, which a fully depreciated asset has none of.
   if (draft.gainLossAccount && proceedsAllowed(draft.type)) {
     form.append('gainLossAccount', draft.gainLossAccount);
   }
-  if (draft.signature) form.append('signature', draft.signature, SIGNATURE_FILE);
+  if (draft.documentSource === 'GENERATED' && draft.signature) {
+    form.append('signature', draft.signature, SIGNATURE_FILE);
+  }
   draft.evidence.forEach((file) => form.append('attachments', file, file.name));
   const { data } = await apiClient.post<ApiEnvelope<WriteOffDto>>(WRITE_OFF_ENDPOINTS.list, form);
   return mapWriteOff(data.data);
@@ -72,11 +84,13 @@ export const createWriteOff = async (
 
 export const approveWriteOff = async (
   id: string,
-  signature: Blob,
-  note: string
+  signature: Blob | null,
+  note: string,
+  verifiedDocument = false
 ): Promise<WriteOffReport> => {
   const form = new FormData();
-  form.append('signature', signature, SIGNATURE_FILE);
+  if (signature) form.append('signature', signature, SIGNATURE_FILE);
+  if (verifiedDocument) form.append('verifiedDocument', 'true');
   if (note.trim()) form.append('note', note.trim());
   const { data } = await apiClient.post<ApiEnvelope<WriteOffDto>>(
     WRITE_OFF_ENDPOINTS.approve(id),

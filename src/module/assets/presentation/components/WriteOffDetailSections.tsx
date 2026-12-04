@@ -295,7 +295,7 @@ export function WriteOffSignaturesCard({ report }: Readonly<Props>) {
   const { t } = useTranslation('assetWriteOffs');
   return (
     <AssetCard icon={IconSignature} title={t('cardSignatures')} subtitle={t('cardSignaturesSub')}>
-      <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="md">
+      <SimpleGrid cols={Math.max(1, Math.min(report.signatures.length, 3))} spacing="xs">
         {report.signatures.map((signature, index) => (
           <SignatureBlock key={`${signature.title}-${index}`} signature={signature} />
         ))}
