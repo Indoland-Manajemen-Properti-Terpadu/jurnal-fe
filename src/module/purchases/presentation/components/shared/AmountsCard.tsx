@@ -12,6 +12,7 @@ interface AmountsCardProps {
   discountAmount: number;
   taxAmount: number;
   withholdingAmount: number;
+  retentionAmount?: number;
   /** Rows between the figures above and the closing band: what was returned, what was paid. */
   extra?: SummaryRow[];
   /** The band at the bottom: the total of an order, what a bill still owes. */
@@ -25,6 +26,7 @@ export const AmountsCard = ({
   discountAmount,
   taxAmount,
   withholdingAmount,
+  retentionAmount = 0,
   extra = [],
   closing,
   subtitle,
@@ -36,6 +38,9 @@ export const AmountsCard = ({
       ? [{ label: t('amounts.discount'), value: `-${formatAmount(discountAmount)}` }]
       : []),
     ...(taxAmount > 0 ? [{ label: t('amounts.tax'), value: formatAmount(taxAmount) }] : []),
+    ...(retentionAmount > 0
+      ? [{ label: t('amounts.retention'), value: `-${formatAmount(retentionAmount)}` }]
+      : []),
     ...(withholdingAmount > 0
       ? [{ label: t('amounts.withholding'), value: `-${formatAmount(withholdingAmount)}` }]
       : []),

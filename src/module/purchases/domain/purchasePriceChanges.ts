@@ -165,6 +165,10 @@ export interface PriceChangeRequestItem {
   description: string;
   oldUnitPrice: number;
   newUnitPrice: number;
+  unitPriceDelta?: number | null;
+  unbilledQty?: number | null;
+  unbilledReceivedQty?: number | null;
+  unbilledAmountImpact?: number | null;
 }
 
 export interface PriceChangeRequest extends ApprovalState {
@@ -177,4 +181,6 @@ export interface PriceChangeRequest extends ApprovalState {
   vendorInvoiceTotal: number | null;
   items: PriceChangeRequestItem[];
   approvalStage: number | null;
+  createdAt?: string | null;
+  submittedAt?: string | null;
 }

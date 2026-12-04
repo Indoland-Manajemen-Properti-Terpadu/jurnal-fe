@@ -33,13 +33,20 @@ describe('voucher form', () => {
     expect(compatibleRequest([a], request('c', 'v2', 50))).toBe(false);
   });
 
-  it('needs a date and at least one request', () => {
+  it('needs a date, payment method and at least one request', () => {
     expect(hasPaymentErrors(validatePaymentForm(emptyPaymentForm('2026-11-21'), []))).toBe(true);
     expect(validatePaymentForm(emptyPaymentForm(''), [request('a', 'v1', 1)]).date).toBe(
       'dateRequired'
     );
     expect(
-      hasPaymentErrors(validatePaymentForm(emptyPaymentForm('2026-11-21'), [request('a', 'v1', 1)]))
+      validatePaymentForm(emptyPaymentForm('2026-11-21'), [request('a', 'v1', 1)]).paymentMethodId
+    ).toBe('methodRequired');
+    expect(
+      hasPaymentErrors(
+        validatePaymentForm({ ...emptyPaymentForm('2026-11-21'), paymentMethodId: 'method-1' }, [
+          request('a', 'v1', 1),
+        ])
+      )
     ).toBe(false);
   });
 

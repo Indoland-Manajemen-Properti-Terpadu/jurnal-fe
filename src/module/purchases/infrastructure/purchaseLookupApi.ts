@@ -13,12 +13,12 @@ import type {
   ApiEnvelope,
   ContactListDto,
   ListDto,
-  MyPermissionsDto,
   PartyDto,
   PaymentMethodDto,
   ProductDto,
   TaxDto,
 } from '@/module/purchases/infrastructure/purchaseDto';
+import type { MyPermissionsDto } from '@/module/purchases/infrastructure/purchaseLookupDto';
 import { http } from '@/module/purchases/infrastructure/purchaseHttp';
 import {
   toParty,

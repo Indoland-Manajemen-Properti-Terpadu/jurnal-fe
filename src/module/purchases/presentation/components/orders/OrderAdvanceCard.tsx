@@ -55,7 +55,6 @@ interface OrderAdvanceCardProps {
   advance: OrderAdvanceState;
   advanceLines?: AdvanceLineAmounts[];
   orderId?: string;
-  canCancelAdvance?: boolean;
   canCancelAdvancePermission?: boolean;
   isCancelPending?: boolean;
   onCancelAdvance?: (requestId: string, reason: string) => Promise<unknown>;
@@ -66,7 +65,6 @@ export const OrderAdvanceCard = ({
   advance,
   advanceLines = [],
   orderId,
-  canCancelAdvance = false,
   canCancelAdvancePermission = false,
   isCancelPending = false,
   onCancelAdvance,
@@ -191,7 +189,7 @@ export const OrderAdvanceCard = ({
           requestDocs.map((request) => {
             const requestCanBeCancelled = canCancelAdvanceRequest(advance, request);
             const canCancel =
-              canCancelAdvance &&
+              canCancelAdvancePermission &&
               Boolean(orderId) &&
               Boolean(onCancelAdvance) &&
               requestCanBeCancelled;

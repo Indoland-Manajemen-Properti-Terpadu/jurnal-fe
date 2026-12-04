@@ -7,7 +7,7 @@ import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { voucherActions } from '@/module/purchases/domain/purchaseActions';
 import type { PaymentVoucher } from '@/module/purchases/domain/purchaseDocuments';
 import { downloadPaymentPdf } from '@/module/purchases/infrastructure/purchaseApi';
-import { saveBlob } from '@/module/purchases/presentation/components/orders/saveBlob';
+import { saveBlob } from '@/module/purchases/presentation/components/shared/saveBlob';
 import { PayDialog } from '@/module/purchases/presentation/components/payments/PayDialog';
 import { ReasonModal } from '@/module/purchases/presentation/components/shared/ReasonModal';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';

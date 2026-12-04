@@ -14,6 +14,19 @@ const dto = (overrides: Partial<PurchaseOrderDto> = {}): PurchaseOrderDto =>
   }) as unknown as PurchaseOrderDto;
 
 describe('toPurchaseOrder, advance state', () => {
+  it('maps payment stage labels from the purchase order response', () => {
+    const order = toPurchaseOrder(
+      dto({
+        paymentStages: [{ label: 'Termin 1: 40% setelah BAPP' }, { label: 'Pelunasan: 60%' }],
+      })
+    );
+
+    expect(order.paymentStages).toEqual([
+      { label: 'Termin 1: 40% setelah BAPP' },
+      { label: 'Pelunasan: 60%' },
+    ]);
+  });
+
   it('has no advance state when the order has no advance', () => {
     expect(toPurchaseOrder(dto({ advanceState: null })).advanceState).toBeNull();
     expect(toPurchaseOrder(dto()).advanceState).toBeNull();

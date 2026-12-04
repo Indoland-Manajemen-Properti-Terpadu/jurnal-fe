@@ -63,7 +63,13 @@ export const BillItemsStep = ({
         source === 'MANUAL' ? undefined : (
           <Stack gap="md">
             <Box w="100%" maw={460} ml="auto">
-              <BillEstimateSummary estimate={estimate} preview={preview} />
+              <BillEstimateSummary
+                estimate={estimate}
+                preview={preview}
+                showPaymentStages={
+                  picked.length > 0 && picked.every((document) => document.kind === 'SERVICE')
+                }
+              />
               {pricing.hasQuantity && priceChange.gate.canRequest && (
                 <Box mt="md" ta="right">
                   <Button

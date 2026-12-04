@@ -27,6 +27,7 @@ import {
   formatAmount,
   formatQuantity,
 } from '@/module/purchases/presentation/components/shared/format';
+import { BillPriceChangeBreakdown } from './BillPriceChangeBreakdown';
 
 interface PriceChangeBillLine {
   purchaseOrderItemId: string;
@@ -46,6 +47,8 @@ interface BillPriceChangeDialogProps {
   discountValue: number;
   withholdingType: 'percentage' | 'nominal' | null;
   withholdingValue: number;
+  retentionAmount?: number;
+  advanceDeductionAmount?: number;
   orderLoading: boolean;
   orderError: boolean;
   loading: boolean;
@@ -70,6 +73,8 @@ export const BillPriceChangeDialog = ({
   discountValue,
   withholdingType,
   withholdingValue,
+  retentionAmount = 0,
+  advanceDeductionAmount = 0,
   orderLoading,
   orderError,
   loading,
@@ -80,7 +85,15 @@ export const BillPriceChangeDialog = ({
   const { t } = useTranslation('purchases');
   const [proposedPrices, setProposedPrices] = useState<PriceChangeFormValues['proposedPrices']>({});
   const [reason, setReason] = useState('');
-  const items = useMemo(() => openPriceChangeItems(orderItems), [orderItems]);
+  const billLineItemIds = useMemo(
+    () => new Set(billLines.map((line) => line.purchaseOrderItemId)),
+    [billLines]
+  );
+  const invoiceOrderItems = useMemo(
+    () => orderItems.filter((item) => billLineItemIds.has(item.id)),
+    [billLineItemIds, orderItems]
+  );
+  const items = useMemo(() => openPriceChangeItems(invoiceOrderItems), [invoiceOrderItems]);
   const orderPrices = useMemo(
     () => new Map(items.map((item) => [item.purchaseOrderItem, item.oldUnitPrice])),
     [items]
@@ -115,7 +128,7 @@ export const BillPriceChangeDialog = ({
         discountValue,
         withholdingType,
         withholdingValue,
-      }).total;
+      });
     return { before: calculate({}), after: calculate(proposedPrices) };
   }, [
     billLines,
@@ -127,8 +140,7 @@ export const BillPriceChangeDialog = ({
     withholdingType,
     withholdingValue,
   ]);
-  const totalAfterPriceChange = totals.after;
-  const totalDifference = totals.after - totals.before;
+  const totalAfterPriceChange = totals.after.total;
   const values: PriceChangeFormValues = {
     proposedPrices,
     reason,
@@ -145,7 +157,7 @@ export const BillPriceChangeDialog = ({
 
   const submit = () => {
     if (Object.keys(errors).length > 0) return;
-    onSubmit(buildPriceChangeInput(orderItems, values));
+    onSubmit(buildPriceChangeInput(invoiceOrderItems, values));
   };
 
   return (
@@ -292,56 +304,12 @@ export const BillPriceChangeDialog = ({
           </Paper>
         )}
 
-        <Paper
-          w="100%"
-          maw={520}
-          ml="auto"
-          withBorder
-          radius="md"
-          p="md"
-          bg="var(--jurnal-color-surface-muted)"
-        >
-          <Stack gap={4} align="flex-end">
-            <Text size="sm" fw={600} ta="right">
-              {t('bills.priceChange.totalAfterPrice')}
-            </Text>
-            <Text size="xs" c="dimmed">
-              {t('bills.priceChange.includesTax')}
-            </Text>
-            <Text
-              fz={28}
-              fw={700}
-              c="primary.8"
-              ta="right"
-              style={{ fontVariantNumeric: 'tabular-nums' }}
-            >
-              {formatAmount(totalAfterPriceChange, 2)}
-            </Text>
-          </Stack>
-          <Group
-            justify="space-between"
-            wrap="wrap"
-            gap="xs"
-            mt="sm"
-            pt="sm"
-            style={{ borderTop: '1px solid var(--jurnal-color-border-subtle)' }}
-          >
-            <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
-              {t('bills.priceChange.totalBeforePrice')} {formatAmount(totals.before, 2)}
-            </Text>
-            <Text size="sm" fw={600} c="primary.8" style={{ fontVariantNumeric: 'tabular-nums' }}>
-              {totalDifference > 0
-                ? t('bills.priceChange.changeIncrease', {
-                    amount: formatAmount(totalDifference, 2),
-                  })
-                : totalDifference < 0
-                  ? t('bills.priceChange.changeDecrease', {
-                      amount: formatAmount(Math.abs(totalDifference), 2),
-                    })
-                  : t('bills.priceChange.changeUnchanged')}
-            </Text>
-          </Group>
-        </Paper>
+        <BillPriceChangeBreakdown
+          before={totals.before}
+          after={totals.after}
+          retentionAmount={retentionAmount}
+          advanceDeductionAmount={advanceDeductionAmount}
+        />
 
         <Alert color="orange" variant="light" title={t('bills.priceChange.approvalTitle')}>
           {t('bills.priceChange.approvalHint')}

@@ -56,5 +56,6 @@ export const toBillSource = (dto: BillSourceDto): BillSourceDoc => ({
   lines: (dto.lines ?? []).map(toSourceLine),
   orderLines: (dto.orderLines ?? []).map(toSourceLine),
   hasAdvance: dto.hasAdvance === true,
+  advanceOnlyPriceChangeEligible: dto.advanceOnlyPriceChangeEligible === true,
   selected: dto.selected === true,
 });

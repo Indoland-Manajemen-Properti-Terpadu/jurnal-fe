@@ -26,6 +26,26 @@ vi.mock('@/module/purchases/presentation/hooks/usePurchaseMutations', () => ({
 vi.mock('@/module/purchases/presentation/components/payments/DepositAccountField', () => ({
   DepositAccountField: () => <div />,
 }));
+vi.mock('@/module/purchases/presentation/components/payments/PaymentMethodField', () => ({
+  PaymentMethodField: ({
+    value,
+    onChange,
+    error,
+  }: {
+    value: string;
+    onChange: (id: string) => void;
+    error?: string;
+  }) => (
+    <label>
+      Metode Pembayaran
+      <select value={value} onChange={(event) => onChange(event.currentTarget.value)}>
+        <option value="">Pilih</option>
+        <option value="method-1">Transfer bank</option>
+      </select>
+      {error && <span role="alert">{error}</span>}
+    </label>
+  ),
+}));
 
 const total = (vendorId: string, amount: number, voucher = false) => ({
   vendorId,
@@ -80,10 +100,14 @@ describe('IssueVoucherDialog with several vendors', () => {
   it('issues all of them together through the by-vendor call', async () => {
     renderDialog(several);
 
+    await userEvent.selectOptions(screen.getByLabelText('Metode Pembayaran'), 'method-1');
     await userEvent.click(await screen.findByRole('button', { name: 'Terbitkan PV' }));
 
     expect(mutations.byVendor).toHaveBeenCalledTimes(1);
-    expect(mutations.byVendor.mock.calls[0][0]).toMatchObject({ paymentRequests: ['pp1'] });
+    expect(mutations.byVendor.mock.calls[0][0]).toMatchObject({
+      paymentRequests: ['pp1'],
+      paymentMethod: 'method-1',
+    });
     expect(mutations.byVendor.mock.calls[0][0]).not.toHaveProperty('vendor');
     expect(mutations.create).not.toHaveBeenCalled();
   });
@@ -92,12 +116,14 @@ describe('IssueVoucherDialog with several vendors', () => {
     renderDialog(several);
 
     await userEvent.click(await screen.findByLabelText(/Hanya Vendor v2/));
+    await userEvent.selectOptions(screen.getByLabelText('Metode Pembayaran'), 'method-1');
     await userEvent.click(screen.getByRole('button', { name: 'Terbitkan PV' }));
 
     expect(mutations.create).toHaveBeenCalledTimes(1);
     expect(mutations.create.mock.calls[0][0]).toMatchObject({
       paymentRequests: ['pp1'],
       vendor: 'v2',
+      paymentMethod: 'method-1',
     });
     expect(mutations.byVendor).not.toHaveBeenCalled();
   });
@@ -118,11 +144,21 @@ describe('IssueVoucherDialog with several vendors', () => {
   it('keeps the old single voucher for a request with one vendor', async () => {
     renderDialog(request());
 
+    await userEvent.selectOptions(screen.getByLabelText('Metode Pembayaran'), 'method-1');
     await userEvent.click(await screen.findByRole('button', { name: 'Terbitkan PV' }));
 
     expect(mutations.create).toHaveBeenCalledTimes(1);
     expect(mutations.create.mock.calls[0][0]).not.toHaveProperty('vendor');
     expect(screen.queryByLabelText(/Semua vendor sekaligus/)).not.toBeInTheDocument();
+  });
+
+  it('blocks voucher issuance until a payment method is selected', async () => {
+    renderDialog(request());
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Terbitkan PV' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/Pilih metode pembayaran/);
+    expect(mutations.create).not.toHaveBeenCalled();
   });
 });
 

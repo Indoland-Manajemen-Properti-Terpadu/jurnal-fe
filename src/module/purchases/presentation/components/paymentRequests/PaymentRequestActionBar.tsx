@@ -7,10 +7,12 @@ import {
   paymentRequestActions,
   type PaymentRequest,
 } from '@/module/purchases/domain/paymentRequest';
+import { downloadPaymentRequestPdf } from '@/module/purchases/infrastructure/purchaseApi';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { IssueVoucherDialog } from '@/module/purchases/presentation/components/paymentRequests/IssueVoucherDialog';
 import type { PaymentRequestReadiness } from '@/module/purchases/presentation/hooks/usePaymentRequestReadiness';
 import { ReasonModal } from '@/module/purchases/presentation/components/shared/ReasonModal';
+import { PdfDownloadButton } from '@/module/purchases/presentation/components/shared/PdfDownloadButton';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
 import {
   useCancelPaymentRequest,
@@ -40,6 +42,11 @@ export const PaymentRequestActionBar = ({
 
   return (
     <>
+      <PdfDownloadButton
+        label={t('paymentRequests.detail.downloadPdf')}
+        fileName={`${doc.number}.pdf`}
+        download={() => downloadPaymentRequestPdf(doc.id)}
+      />
       {actions.edit && canUpdate && (
         <Button
           variant="default"

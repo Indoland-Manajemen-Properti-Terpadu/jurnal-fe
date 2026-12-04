@@ -3,6 +3,7 @@ import type {
   ApprovalState,
   DocumentBase,
   PartyRef,
+  PaymentStageLabel,
 } from '@/module/purchases/domain/purchaseCommon';
 import type { DocumentRef, PurchaseBill } from '@/module/purchases/domain/purchaseDocuments';
 
@@ -75,6 +76,7 @@ export interface PaymentRequestItem {
   sourceStage?: string | null;
   /** The vendor of the bill; for a single-vendor request it is the request's vendor. */
   vendorId: string;
+  paymentStages: PaymentStageLabel[];
 }
 
 /** What one vendor of a request is asked for, and the voucher that was issued to it, if any. */
@@ -119,6 +121,7 @@ export interface PaymentRequest extends DocumentBase {
   vendorTotals: PaymentRequestVendorTotal[];
   vendorBankAccounts?: PaymentRequestVendorBanks[];
   amount: number;
+  paymentStages: PaymentStageLabel[];
   dueDate: string | null;
   order: PaymentRequestOrder | null;
   items: PaymentRequestItem[];

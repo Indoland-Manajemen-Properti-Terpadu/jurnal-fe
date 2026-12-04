@@ -92,6 +92,7 @@ export const purchasesCommon = {
     subtotal: 'Subtotal',
     discount: 'Diskon',
     tax: 'Pajak',
+    retention: 'Retensi ditahan',
     total: 'Total',
     withholding: 'Potongan PPh',
     payable: 'Hutang ke Vendor',
@@ -239,6 +240,7 @@ export const purchasesCommon = {
     invalidType: 'Gunakan berkas PDF, Word, Excel, atau gambar.',
   },
   shared: {
+    paymentStagesTitle: 'Termin pembayaran',
     reasonLabel: 'Alasan',
     reasonPlaceholder: 'Tuliskan alasan (minimal 3 karakter)',
     supplierPlaceholder: 'Cari vendor',

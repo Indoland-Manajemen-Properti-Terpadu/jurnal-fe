@@ -84,6 +84,7 @@ export const purchasesReceipts = {
   },
   detail: {
     backToList: 'Kembali ke daftar penerimaan',
+    downloadPdf: 'Unduh PDF',
     infoSubtitle: 'Vendor, pencatat, pesanan asal, dan nomor surat jalan',
     infoSubtitleService: 'Vendor, pencatat, pesanan asal, dan nomor berita acara',
     journalLabel: 'Jurnal',

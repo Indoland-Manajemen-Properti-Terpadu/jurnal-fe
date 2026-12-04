@@ -160,7 +160,7 @@ describe('OrderAdvanceCard', () => {
             ],
           })}
           orderId="po1"
-          canCancelAdvance
+          canCancelAdvancePermission
           onCancelAdvance={() => Promise.resolve()}
         />
       </MemoryRouter>
@@ -182,7 +182,6 @@ describe('OrderAdvanceCard', () => {
         <OrderAdvanceCard
           advance={advance}
           orderId="po1"
-          canCancelAdvance={false}
           canCancelAdvancePermission={false}
           onCancelAdvance={() => Promise.resolve()}
         />
@@ -199,7 +198,6 @@ describe('OrderAdvanceCard', () => {
             bills: [{ id: 'bill-1', number: 'B/1', status: 'VOID' }],
           }}
           orderId="po1"
-          canCancelAdvance
           canCancelAdvancePermission
           onCancelAdvance={() => Promise.resolve()}
         />
@@ -218,7 +216,7 @@ describe('OrderAdvanceCard', () => {
             paymentRequests: [{ id: 'r1', number: 'PR/1', status: 'DRAFT' }],
           })}
           orderId="po1"
-          canCancelAdvance
+          canCancelAdvancePermission
           onCancelAdvance={() => Promise.resolve()}
         />
       </MemoryRouter>
@@ -237,7 +235,7 @@ describe('OrderAdvanceCard', () => {
             paymentRequests: [{ id: 'r1', number: 'PR/1', status: 'APPROVED' }],
           })}
           orderId="po1"
-          canCancelAdvance
+          canCancelAdvancePermission
           onCancelAdvance={onCancelAdvance}
         />
       </MemoryRouter>
