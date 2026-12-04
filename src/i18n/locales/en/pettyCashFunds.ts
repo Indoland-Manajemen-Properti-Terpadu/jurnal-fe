@@ -24,7 +24,7 @@ export const pettyCashFunds = {
       'The most the fund holds. Cash, pending vouchers and advances always add up to the ceiling.',
     fundingBank: 'Source bank account (optional)',
     fundingBankHint:
-      'When chosen, the ceiling moves from the bank to the petty cash account by journal. When empty, the account balance must already equal the ceiling.',
+      'Choose a bank account to transfer the ceiling: the journal debits petty cash and credits bank for the ceiling, and the petty cash account balance must be 0. If left empty, use an existing petty cash account balance; it must equal the ceiling and no journal is created.',
     fundingDate: 'Funding date',
     status: 'Status',
     statusActive: 'Active',
