@@ -86,6 +86,7 @@ export const purchasesReturns = {
     date: 'Tanggal Retur',
     reason: 'Alasan',
     journal: 'Jurnal retur telah dibuat dan tercatat di buku besar.',
+    journalLoadError: 'Jurnal retur gagal dimuat.',
     linesTitle: 'Barang yang Diretur',
     col: {
       item: 'Barang',

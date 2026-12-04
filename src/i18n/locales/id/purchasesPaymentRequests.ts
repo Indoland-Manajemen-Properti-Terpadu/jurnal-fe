@@ -155,6 +155,7 @@ export const purchasesPaymentRequests = {
       'Hanya faktur terverifikasi yang masih memiliki sisa yang belum diajukan yang dapat dibayar.',
   },
   detail: {
+    downloadPdf: 'Unduh PDF',
     proformaTitle: 'Invoice proforma vendor',
     proformaRequired: 'Invoice proforma belum dilampirkan',
     supportingFilesTitle: 'Lampiran pendukung',

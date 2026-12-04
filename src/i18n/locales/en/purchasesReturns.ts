@@ -86,6 +86,7 @@ export const purchasesReturns = {
     date: 'Return Date',
     reason: 'Reason',
     journal: 'The return journal has been created and is in the general ledger.',
+    journalLoadError: 'Could not load the return journal.',
     linesTitle: 'Items Returned',
     col: {
       item: 'Item',

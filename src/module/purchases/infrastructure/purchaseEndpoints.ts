@@ -15,6 +15,8 @@ export const PURCHASE_API = {
   request: (id: string) => `${PR}/${id}`,
   requestAction: (id: string, action: string) => `${PR}/${id}/${action}`,
   requestProcurement: (id: string) => `${PR}/${id}/procurement`,
+  requestPrint: (id: string) => `${PR}/${id}/print`,
+  requestProcurementPrint: (id: string) => `${PR}/${id}/procurement/print`,
   requestProcurementAction: (id: string, action: string) => `${PR}/${id}/procurement/${action}`,
   requestAttachments: (id: string) => `${PR}/${id}/attachments`,
 
@@ -33,11 +35,13 @@ export const PURCHASE_API = {
 
   receipts: GR,
   receipt: (id: string) => `${GR}/${id}`,
+  receiptPrint: (id: string) => `${GR}/${id}/print`,
   receiptVoid: (id: string) => `${GR}/${id}/void`,
   receiptAttachments: (id: string) => `${GR}/${id}/attachments`,
 
   bills: BILL,
   bill: (id: string) => `${BILL}/${id}`,
+  billPrint: (id: string) => `${BILL}/${id}/print`,
   billAction: (id: string, action: string) => `${BILL}/${id}/${action}`,
   billAttachments: (id: string) => `${BILL}/${id}/attachments`,
   billCreditApplications: (id: string) => `${BILL}/${id}/credit-applications`,
@@ -55,6 +59,7 @@ export const PURCHASE_API = {
 
   paymentRequests: PAYREQ,
   paymentRequest: (id: string) => `${PAYREQ}/${id}`,
+  paymentRequestPrint: (id: string) => `${PAYREQ}/${id}/print`,
   paymentRequestAction: (id: string, action: string) => `${PAYREQ}/${id}/${action}`,
   paymentRequestAttachments: (id: string) => `${PAYREQ}/${id}/attachments`,
   paymentRequestVendorOptions: `${PAYREQ}/vendor-options`,

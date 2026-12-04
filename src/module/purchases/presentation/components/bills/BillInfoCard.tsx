@@ -20,6 +20,52 @@ interface BillInfoCardProps {
 /** Vendor, invoice, dates and where the bill comes from. */
 export const BillInfoCard = ({ bill }: Readonly<BillInfoCardProps>) => {
   const { t, currentLanguage } = useTranslation('purchases');
+  if (bill.kind === 'RETENTION_RELEASE') {
+    return (
+      <SectionCard
+        icon={IconClipboardText}
+        label
+        flush
+        title={t('bills.detail.retentionTitle')}
+        subtitle={t('bills.detail.retentionSubtitle')}
+      >
+        <InfoGrid
+          items={[
+            { label: t('common.vendor'), value: bill.vendor.name },
+            {
+              label: t('bills.detail.documents'),
+              value: (
+                <Group gap={8}>
+                  {bill.purchaseOrderRefs.map((ref) => (
+                    <Anchor
+                      key={ref.id}
+                      component={Link}
+                      to={routes.purchases.orderDetail.replace(':id', ref.id)}
+                      size="sm"
+                      fw={700}
+                    >
+                      {ref.number}
+                    </Anchor>
+                  ))}
+                </Group>
+              ),
+            },
+            { label: t('bills.detail.bastNumber'), value: bill.bastNumber || '—' },
+            ...(bill.bastDate
+              ? [
+                  {
+                    label: t('bills.detail.bastDate'),
+                    value: formatDay(bill.bastDate, currentLanguage),
+                  },
+                ]
+              : []),
+            { label: t('bills.detail.billDate'), value: formatDay(bill.date, currentLanguage) },
+            ...(bill.memo ? [{ label: t('common.memo'), value: bill.memo, span: 2 as const }] : []),
+          ]}
+        />
+      </SectionCard>
+    );
+  }
   const overdue = isBillOverdue(bill, todayIso());
 
   return (

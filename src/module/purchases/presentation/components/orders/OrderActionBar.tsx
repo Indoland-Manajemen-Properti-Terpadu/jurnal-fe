@@ -23,7 +23,7 @@ import { downloadOrderPdf } from '@/module/purchases/infrastructure/purchaseApi'
 import { ReorderDialog } from '@/module/purchases/presentation/components/orders/ReorderDialog';
 import { OrderDraftModal } from '@/module/purchases/presentation/components/orders/OrderDraftModal';
 import { SendOrderDialog } from '@/module/purchases/presentation/components/orders/SendOrderDialog';
-import { saveBlob } from '@/module/purchases/presentation/components/orders/saveBlob';
+import { saveBlob } from '@/module/purchases/presentation/components/shared/saveBlob';
 import { ReasonModal } from '@/module/purchases/presentation/components/shared/ReasonModal';
 import { usePurchaseErrorMessage } from '@/module/purchases/presentation/hooks/purchaseErrorMessage';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';

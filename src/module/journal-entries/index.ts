@@ -1,4 +1,5 @@
 export { default as JournalEntriesTable } from './presentation/components/JournalEntriesTable';
+export { default as JournalEntryLinesTable } from './presentation/components/JournalEntryLinesTable';
 export { useTransactionStore } from './presentation/store/useTransactionStore';
 export { useFileStore } from './presentation/store/useFileStore';
 export { default as useFilterTransaction } from './presentation/store/useFilterTransactionStore';

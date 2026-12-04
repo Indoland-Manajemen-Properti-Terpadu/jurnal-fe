@@ -17,6 +17,7 @@ import {
 } from '@/module/purchases/domain/paymentForm';
 import { vendorLabel, type PaymentRequest } from '@/module/purchases/domain/paymentRequest';
 import { DepositAccountField } from '@/module/purchases/presentation/components/payments/DepositAccountField';
+import { PaymentMethodField } from '@/module/purchases/presentation/components/payments/PaymentMethodField';
 import { DateField } from '@/module/purchases/presentation/components/requests/DateField';
 import { detailPath } from '@/module/purchases/presentation/components/hub/documentPaths';
 import { formatAmount, todayIso } from '@/module/purchases/presentation/components/shared/format';
@@ -182,6 +183,12 @@ export const IssueVoucherDialog = ({
           onChange={(id) => patch({ depositAccountId: id })}
         />
       </Group>
+      <PaymentMethodField
+        value={values.paymentMethodId}
+        onChange={(id) => patch({ paymentMethodId: id })}
+        required
+        error={showErrors && errors.paymentMethodId ? t('payments.form.methodRequired') : undefined}
+      />
       <Textarea
         radius="md"
         label={t('common.memo')}

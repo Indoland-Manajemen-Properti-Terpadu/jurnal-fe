@@ -55,10 +55,11 @@ export const emptyPaymentForm = (date: string): PaymentFormValues => ({
 export interface PaymentFormErrors {
   date?: 'dateRequired';
   requests?: 'noRequests';
+  paymentMethodId?: 'methodRequired';
 }
 
 export const hasPaymentErrors = (errors: PaymentFormErrors): boolean =>
-  Boolean(errors.date || errors.requests);
+  Boolean(errors.date || errors.requests || errors.paymentMethodId);
 
 export const validatePaymentForm = (
   values: PaymentFormValues,
@@ -66,6 +67,7 @@ export const validatePaymentForm = (
 ): PaymentFormErrors => ({
   ...(values.date ? {} : { date: 'dateRequired' as const }),
   ...(picked.length > 0 ? {} : { requests: 'noRequests' as const }),
+  ...(values.paymentMethodId ? {} : { paymentMethodId: 'methodRequired' as const }),
 });
 
 export interface PaymentVoucherInput {

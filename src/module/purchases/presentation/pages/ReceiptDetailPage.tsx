@@ -13,6 +13,8 @@ import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { receiptActions } from '@/module/purchases/domain/purchaseActions';
 import { OpnameBlockAlert } from '@/module/purchases/presentation/components/receipts/OpnameBlockAlert';
 import { ReceiptSummaryCard } from '@/module/purchases/presentation/components/receipts/ReceiptSummaryCard';
+import { downloadReceiptPdf } from '@/module/purchases/infrastructure/purchaseApi';
+import { PdfDownloadButton } from '@/module/purchases/presentation/components/shared/PdfDownloadButton';
 import { StateFrame } from '@/module/purchases/presentation/components/requests/StateFrame';
 import { ApprovalCard } from '@/module/purchases/presentation/components/shared/ApprovalCard';
 import { AttachmentsCard } from '@/module/purchases/presentation/components/shared/AttachmentsCard';
@@ -26,6 +28,7 @@ import {
 } from '@/module/purchases/presentation/components/shared/format';
 import { BillsTableCard } from '@/module/purchases/presentation/components/shared/BillsTableCard';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
+import { PaymentStagesCard } from '@/module/purchases/presentation/components/shared/PaymentStagesCard';
 import { StatGrid } from '@/module/purchases/presentation/components/shared/StatGrid';
 import { ReasonModal } from '@/module/purchases/presentation/components/shared/ReasonModal';
 import { ReceiptStatusBadge } from '@/module/purchases/presentation/components/receipts/ReceiptStatusBadge';
@@ -113,6 +116,11 @@ export default function ReceiptDetailPage() {
       backLabel={cameFrom?.backLabel ?? t('receipts.detail.backToList')}
       actions={
         <>
+          <PdfDownloadButton
+            label={t('receipts.detail.downloadPdf')}
+            fileName={`${doc.number}.pdf`}
+            download={() => downloadReceiptPdf(doc.id)}
+          />
           {canBill && (
             <Button
               radius="md"
@@ -152,6 +160,7 @@ export default function ReceiptDetailPage() {
           <Grid.Col span={{ base: 12, lg: 8 }}>
             <Stack gap="lg">
               <ReceiptSummaryCard receipt={doc} section="info" />
+              {doc.kind === 'SERVICE' && <PaymentStagesCard stages={doc.paymentStages} />}
               <AttachmentsCard
                 target="receipt"
                 documentId={doc.id}

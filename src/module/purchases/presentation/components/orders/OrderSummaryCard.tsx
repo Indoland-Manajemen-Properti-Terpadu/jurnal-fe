@@ -38,14 +38,12 @@ const Progress2 = ({
 export const OrderSummaryCard = ({
   order,
   orderBills,
-  canCancelAdvance,
   canCancelAdvancePermission,
   isCancelAdvancePending,
   onCancelAdvance,
 }: Readonly<{
   order: PurchaseOrder;
   orderBills: PurchaseBill[];
-  canCancelAdvance?: boolean;
   canCancelAdvancePermission?: boolean;
   isCancelAdvancePending?: boolean;
   onCancelAdvance?: (requestId: string, reason: string) => Promise<unknown>;
@@ -131,7 +129,6 @@ export const OrderSummaryCard = ({
           advance={order.advanceState}
           advanceLines={advanceLines}
           orderId={order.id}
-          canCancelAdvance={canCancelAdvance}
           canCancelAdvancePermission={canCancelAdvancePermission}
           isCancelPending={isCancelAdvancePending}
           onCancelAdvance={onCancelAdvance}
