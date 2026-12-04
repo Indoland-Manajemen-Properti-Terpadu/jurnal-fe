@@ -83,17 +83,45 @@ describe('toGoodsReceipt', () => {
 
 describe('receiptActions', () => {
   const doc = (status: string, canDecide = false) =>
-    toGoodsReceipt({ ...bapp, status, canDecide } as unknown as GoodsReceiptDto);
+    toGoodsReceipt({
+      ...bapp,
+      status,
+      displayStatus: status === 'POSTED' ? 'UNBILLED' : status,
+      canDecide,
+    } as unknown as GoodsReceiptDto);
 
   it('voids a confirmed receipt, resubmits a rejected BAPP and lets an approver decide a pending one', () => {
-    expect(receiptActions(doc('POSTED'))).toEqual({ void: true, resubmit: false, decide: false });
-    expect(receiptActions(doc('REJECTED'))).toEqual({ void: false, resubmit: true, decide: false });
+    expect(receiptActions(doc('POSTED'))).toEqual({
+      bill: true,
+      void: true,
+      resubmit: false,
+      decide: false,
+    });
+    expect(receiptActions(doc('REJECTED'))).toEqual({
+      bill: false,
+      void: false,
+      resubmit: true,
+      decide: false,
+    });
     expect(receiptActions(doc('PENDING_APPROVAL', true))).toEqual({
+      bill: false,
       void: false,
       resubmit: false,
       decide: true,
     });
     expect(receiptActions(doc('PENDING_APPROVAL', false)).decide).toBe(false);
-    expect(receiptActions(doc('VOID'))).toEqual({ void: false, resubmit: false, decide: false });
+    expect(receiptActions(doc('VOID'))).toEqual({
+      bill: false,
+      void: false,
+      resubmit: false,
+      decide: false,
+    });
+  });
+
+  it('hides billing and cancellation after a receipt has been billed', () => {
+    expect(receiptActions({ ...doc('POSTED'), displayStatus: 'BILLED' })).toMatchObject({
+      bill: false,
+      void: false,
+    });
   });
 });

@@ -6,7 +6,17 @@ import type {
   PaymentRequestUpdate,
 } from '@/module/purchases/domain/paymentRequest';
 import type { RefundInput } from '@/module/purchases/domain/returnForm';
-import type { ProcurementInput } from '@/module/purchases/domain/procurement';
+import type {
+  ProcurementInput,
+  ProcurementRejectKind,
+} from '@/module/purchases/domain/procurement';
+import {
+  approveProcurement,
+  createOrdersFromProcurement,
+  rejectProcurement,
+  saveProcurement,
+  submitProcurement,
+} from '@/module/purchases/infrastructure/procurementApi';
 import type { PriceChangeInput } from '@/module/purchases/domain/purchasePriceChanges';
 import { cancelOrderAdvance } from '@/module/purchases/infrastructure/purchaseAdvanceApi';
 import { createPaymentRequestWithAttachments } from '@/module/purchases/infrastructure/paymentRequestCreateApi';
@@ -96,20 +106,24 @@ export const useCancelRequest = () =>
 /* ---------- Procurement ---------- */
 export const useSaveProcurement = () =>
   useAction('procurementSaved', ({ id, input }: WithId & { input: ProcurementInput }) =>
-    api.saveProcurement(id, input)
+    saveProcurement(id, input)
   );
 export const useSubmitProcurement = () =>
-  useAction('procurementSubmitted', ({ id }: WithId) => api.submitProcurement(id));
+  useAction('procurementSubmitted', ({ id, revisionNote }: WithId & { revisionNote?: string }) =>
+    submitProcurement(id, revisionNote)
+  );
 export const useApproveProcurement = () =>
   useAction('procurementApproved', ({ id, note }: WithId & { note?: string }) =>
-    api.approveProcurement(id, note)
+    approveProcurement(id, note)
   );
 export const useRejectProcurement = () =>
-  useAction('procurementRejected', ({ id, reason }: WithReason) =>
-    api.rejectProcurement(id, reason)
+  useAction(
+    'procurementRejected',
+    ({ id, reason, rejectKind }: WithReason & { rejectKind: ProcurementRejectKind }) =>
+      rejectProcurement(id, reason, rejectKind)
   );
 export const useCreateOrdersFromProcurement = () =>
-  useAction('ordersCreated', ({ id }: WithId) => api.createOrdersFromProcurement(id));
+  useAction('ordersCreated', ({ id }: WithId) => createOrdersFromProcurement(id));
 
 /* ---------- Purchase order ---------- */
 export const useUpdateOrder = (onDone?: (doc: WithId & Doc) => void) =>

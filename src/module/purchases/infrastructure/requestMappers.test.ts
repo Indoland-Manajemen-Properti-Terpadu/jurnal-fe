@@ -278,4 +278,56 @@ describe('toPurchaseRequest, rejected vendors', () => {
       toPurchaseRequest(dto as unknown as PurchaseRequestDto).procurement.rejectedWinners
     ).toEqual([]);
   });
+
+  it('maps revision rejections in chronological order for resubmission summaries', () => {
+    const request = toPurchaseRequest({
+      ...(dto as unknown as PurchaseRequestDto),
+      procurement: {
+        ...(dto as unknown as PurchaseRequestDto).procurement,
+        rejectKind: 'REVISION',
+        revisionNote: 'Harga dinego ulang',
+        rejectionHistory: [
+          {
+            rejectKind: 'REVISION',
+            reason: 'Harga terlalu tinggi',
+            rejectedAt: '2026-12-02T08:00:00.000Z',
+            rejectedBy: { id: 'u1', name: 'CFO' },
+            winner: 'v1',
+            amount: 1200,
+            snapshot: { winner: 'v1', amount: 1200 },
+          },
+          {
+            rejectKind: 'VENDOR',
+            reason: 'Vendor tidak merespons',
+            rejectedAt: '2026-12-03T08:00:00.000Z',
+            rejectedBy: 'u2',
+            winner: { id: 'v2' },
+            amount: 1100,
+            snapshot: null,
+          },
+        ],
+      },
+    } as unknown as PurchaseRequestDto);
+
+    expect(request.procurement).toMatchObject({
+      rejectKind: 'REVISION',
+      revisionNote: 'Harga dinego ulang',
+      rejections: [
+        {
+          kind: 'REVISION',
+          reason: 'Harga terlalu tinggi',
+          rejectedByName: 'CFO',
+          winningVendorId: 'v1',
+          total: 1200,
+        },
+        {
+          kind: 'VENDOR',
+          reason: 'Vendor tidak merespons',
+          rejectedByName: '',
+          winningVendorId: 'v2',
+          total: 1100,
+        },
+      ],
+    });
+  });
 });

@@ -4,6 +4,7 @@ import type {
   ScoreCriterion,
   ScoreKey,
 } from '@/module/purchases/domain/procurement';
+import { isRejectedVendor } from '@/module/purchases/domain/procurement';
 
 const KEYS: ScoreKey[] = ['price', 'spec', 'delivery', 'term'];
 
@@ -31,9 +32,14 @@ export const weightedScore = (scores: QuoteScores, criteria: ScoreCriterion[]): 
  * scored quotes to compare.
  */
 export const highestScoreQuoteIds = (procurement: Procurement): string[] => {
-  const scored = Object.entries(procurement.totals).flatMap(([id, totals]) =>
-    totals.score === null ? [] : [[id, totals.score] as const]
-  );
+  const scored = Object.entries(procurement.totals).flatMap(([id, totals]) => {
+    const quote = procurement.quotes.find((entry) => entry.id === id);
+    return totals.score === null ||
+      totals.rejected ||
+      (quote && isRejectedVendor(procurement, quote.vendor.id))
+      ? []
+      : [[id, totals.score] as const];
+  });
   if (scored.length < 2) return [];
   const top = Math.max(...scored.map(([, score]) => score));
   return scored.filter(([, score]) => score === top).map(([id]) => id);

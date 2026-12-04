@@ -20,14 +20,11 @@ describe('billNewFilesMissing', () => {
 });
 
 describe('billNewDataStepReady', () => {
-  it('blocks the next step until the invoice number, date, and required files are complete', () => {
-    expect(billNewDataStepReady('', '2026-11-30', 1, 1, 110, false)).toBe(false);
-    expect(billNewDataStepReady('INV-1', '', 1, 1, 110, false)).toBe(false);
-    expect(billNewDataStepReady('INV-1', '2026-11-30', 0, 1, 110, false)).toBe(false);
-    expect(billNewDataStepReady('INV-1', '2026-11-30', 1, 0, 110, false)).toBe(false);
-    expect(billNewDataStepReady('INV-1', '2026-11-30', 1, 1, 110, true)).toBe(false);
-    expect(billNewDataStepReady('INV-1', '2026-11-30', 1, 1, 110, false)).toBe(true);
-    expect(billNewDataStepReady('INV-1', '2026-11-30', 1, 0, 0, false)).toBe(true);
+  it('requires the vendor invoice number and date, but allows missing files on a draft', () => {
+    expect(billNewDataStepReady('', '2026-11-30', false)).toBe(false);
+    expect(billNewDataStepReady('INV-1', '', false)).toBe(false);
+    expect(billNewDataStepReady('INV-1', '2026-11-30', true)).toBe(false);
+    expect(billNewDataStepReady('INV-1', '2026-11-30', false)).toBe(true);
   });
 });
 

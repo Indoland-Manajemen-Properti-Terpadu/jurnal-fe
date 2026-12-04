@@ -1,18 +1,41 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--mantine-spacing-md);
+}
+
+.action {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  border-radius: var(--mantine-radius-md);
+  text-align: left;
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+.action:disabled {
+  cursor: not-allowed;
 }
 
 .card {
   min-width: 0;
+  height: 100%;
   background: var(--mantine-color-white);
+}
+
+.action:not(:disabled):hover .card,
+.action[aria-pressed='true'] .card {
+  border-color: var(--mantine-primary-color-filled);
 }
 
 .amount {
   margin-top: var(--mantine-spacing-xs);
   font-variant-numeric: tabular-nums;
-  font-size: var(--mantine-font-size-md);
+  font-size: var(--mantine-font-size-lg);
   overflow-wrap: normal;
 }
 
