@@ -92,6 +92,7 @@ export const purchasesCommon = {
     subtotal: 'Subtotal',
     discount: 'Discount',
     tax: 'Tax',
+    retention: 'Retention withheld',
     total: 'Total',
     withholding: 'Income Tax Withheld',
     payable: 'Payable to Vendor',
@@ -239,6 +240,7 @@ export const purchasesCommon = {
     invalidType: 'Choose a PDF, Word, Excel, or image file.',
   },
   shared: {
+    paymentStagesTitle: 'Payment stages',
     reasonLabel: 'Reason',
     reasonPlaceholder: 'Write the reason (at least 3 characters)',
     supplierPlaceholder: 'Search vendor',

@@ -6,6 +6,7 @@ import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { BillActionBar } from '@/module/purchases/presentation/components/bills/BillActionBar';
 import { BillInfoCard } from '@/module/purchases/presentation/components/bills/BillInfoCard';
 import { BillItemsCard } from '@/module/purchases/presentation/components/bills/BillItemsCard';
+import { BillRetentionReleaseAmountsCard } from '@/module/purchases/presentation/components/bills/BillRetentionReleaseAmountsCard';
 import { BillVariancesCard } from '@/module/purchases/presentation/components/bills/BillVariancesCard';
 import { CreditApplicationsCard } from '@/module/purchases/presentation/components/bills/CreditApplicationsCard';
 import { useBillExtras } from '@/module/purchases/presentation/components/bills/billExtras';
@@ -17,6 +18,7 @@ import { DocumentJourney } from '@/module/purchases/presentation/components/shar
 import { DocumentFrame } from '@/module/purchases/presentation/components/shared/DocumentFrame';
 import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { RelatedDocsCard } from '@/module/purchases/presentation/components/shared/RelatedDocsCard';
+import { PaymentStagesCard } from '@/module/purchases/presentation/components/shared/PaymentStagesCard';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
 import { useDocumentChain } from '@/module/purchases/presentation/hooks/useDashboard';
@@ -57,6 +59,7 @@ export default function BillDetailPage() {
     return <StateFrame kind="loading" />;
   }
   const open = doc.status === 'VERIFIED' || doc.status === 'PARTIAL_PAID';
+  const isRetentionRelease = doc.kind === 'RETENTION_RELEASE';
   const amountRows = [
     { label: t('bills.detail.payableLabel'), value: formatAmount(doc.finalAmount) },
     ...(doc.returnedAmount > 0
@@ -97,12 +100,15 @@ export default function BillDetailPage() {
       backLabel={t('bills.detail.backToList')}
       actions={<BillActionBar bill={doc} />}
     >
-      <BillVariancesCard bill={doc} findings={extras.data?.variances ?? []} />
+      {!isRetentionRelease && (
+        <BillVariancesCard bill={doc} findings={extras.data?.variances ?? []} />
+      )}
       <Grid gutter="lg" align="flex-start">
         <Grid.Col span={{ base: 12, lg: 8 }}>
           <Stack gap="lg">
             <BillInfoCard bill={doc} />
-            <BillItemsCard bill={doc} />
+            <PaymentStagesCard stages={doc.paymentStages} />
+            {!isRetentionRelease && <BillItemsCard bill={doc} />}
             <RelatedDocsCard
               icon={IconWallet}
               title={t('bills.detail.paymentsTitle')}
@@ -141,15 +147,20 @@ export default function BillDetailPage() {
         </Grid.Col>
         <Grid.Col span={{ base: 12, lg: 4 }}>
           <Stack gap="lg">
-            <AmountsCard
-              subtotal={doc.subtotal}
-              discountAmount={doc.discountAmount}
-              taxAmount={doc.taxAmount}
-              withholdingAmount={doc.withholdingAmount}
-              extra={amountRows}
-              closing={{ label: t('bills.detail.remaining'), value: doc.remainingAmount }}
-              subtitle={t('bills.detail.amountsSubtitle')}
-            />
+            {isRetentionRelease ? (
+              <BillRetentionReleaseAmountsCard bill={doc} />
+            ) : (
+              <AmountsCard
+                subtotal={doc.subtotal}
+                discountAmount={doc.discountAmount}
+                taxAmount={doc.taxAmount}
+                retentionAmount={doc.retentionAmount}
+                withholdingAmount={doc.withholdingAmount}
+                extra={amountRows}
+                closing={{ label: t('bills.detail.remaining'), value: doc.remainingAmount }}
+                subtitle={t('bills.detail.amountsSubtitle')}
+              />
+            )}
             <DocumentJourney steps={journey.steps} flowDriven={journey.flowDriven} />
           </Stack>
         </Grid.Col>

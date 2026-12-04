@@ -109,6 +109,8 @@ export const purchasesRequests = {
     waitingAccounting: 'Waiting for Accounting to verify',
     verificationApproval: 'Purchase request verification',
     backToList: 'Back to the requests list',
+    downloadFppbj: 'Download FPPBJ PDF',
+    downloadProcurement: 'Download procurement PDF',
     neededOn: 'Needed on',
     requestedBy: 'Requested by',
     route: 'Procurement route',

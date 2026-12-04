@@ -48,6 +48,9 @@ export const useBillPriceChange = (
     previewReady: pricing.previewReady,
     priceChangePending,
     advanceOnly,
+    advanceOnlySourceEligible:
+      picked.length === 1 && picked[0].advanceOnlyPriceChangeEligible === true,
+    advanceOnlyPreviewEligible: pricing.preview?.advanceOnlyPriceChangeEligible === true,
   });
   const orderNumber =
     order.data?.number ?? picked.find((doc) => doc.orderNumber)?.orderNumber ?? '';

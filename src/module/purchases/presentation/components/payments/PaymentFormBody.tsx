@@ -122,6 +122,12 @@ export const PaymentFormBody = ({ initialRequest }: Readonly<{ initialRequest?: 
                   <PaymentMethodField
                     value={values.paymentMethodId}
                     onChange={(id) => patch({ paymentMethodId: id })}
+                    required
+                    error={
+                      showErrors && errors.paymentMethodId
+                        ? t('payments.form.methodRequired')
+                        : undefined
+                    }
                   />
                 </Grid.Col>
                 <Grid.Col span={{ base: 12, sm: 6 }}>

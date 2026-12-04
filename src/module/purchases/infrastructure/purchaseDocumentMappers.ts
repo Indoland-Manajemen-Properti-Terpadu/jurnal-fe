@@ -101,7 +101,12 @@ export const toPurchaseOrder = (dto: PurchaseOrderDto): PurchaseOrder => ({
   retention: toOrderRetention(dto.retention),
   payableAmount: dto.payableAmount ?? 0,
   billedAmount: dto.billedAmount ?? 0,
+  paymentStages: dto.paymentStages ?? [],
   pendingPriceChange: toPriceChangeRequest(dto.pendingPriceChange),
+  priceChangeHistory: (dto.priceChangeHistory ?? []).flatMap((entry) => {
+    const request = toPriceChangeRequest(entry);
+    return request ? [request] : [];
+  }),
   sent: toOrderSent(dto),
   ...toReorderOrderFields(dto),
 });
@@ -134,6 +139,7 @@ export const toGoodsReceipt = (dto: GoodsReceiptDto): GoodsReceipt => ({
     accrualAmount: item.accrualAmount,
   })),
   amount: dto.amount ?? 0,
+  paymentStages: dto.paymentStages ?? [],
   journalId: dto.journalTransaction ?? null,
   billRefs: (dto.billRefs ?? []).map((ref) => ({
     id: ref.id,
@@ -186,10 +192,13 @@ export const toPurchaseBill = (dto: PurchaseBillDto): PurchaseBill => {
     ...base(dto),
     ...toAmounts(dto),
     journals: toDocumentJournals(dto.journals),
+    paymentStages: dto.paymentStages ?? [],
     source: dto.source ?? 'RECEIPT',
     noMatch: Boolean(dto.noMatch),
     kind: dto.kind === 'RETENTION_RELEASE' ? 'RETENTION_RELEASE' : 'BILL',
+    retentionAmount: dto.retentionAmount ?? 0,
     bastNumber: dto.retentionRelease?.bastNumber ?? '',
+    bastDate: toDateOrNull(dto.retentionRelease?.releaseDate),
     statusLabel: dto.statusLabel ?? '',
     displayStatus: (dto.displayStatus ?? dto.status) as PurchaseBill['displayStatus'],
     displayStatusLabel: dto.displayStatusLabel ?? '',
@@ -240,6 +249,7 @@ export const toPaymentVoucher = (dto: PaymentVoucherDto): PaymentVoucher => ({
     vendorInvoiceNumber: line.bill?.vendorInvoiceNumber ?? '',
     orderId: line.purchaseOrder?.id ?? null,
     orderNumber: line.purchaseOrder?.transactionNumber ?? null,
+    paymentStages: line.paymentStages ?? [],
   })),
   totalAmount: dto.totalAmount,
   paymentMethod: typeof dto.paymentMethod === 'object' ? toPaymentMethod(dto.paymentMethod) : null,
@@ -283,6 +293,7 @@ export const toPaymentRequest = (dto: PaymentRequestDto): PaymentRequest => ({
     })),
   })),
   amount: dto.amount,
+  paymentStages: dto.paymentStages ?? [],
   dueDate: toDateOrNull(dto.dueDate),
   order: dto.purchaseOrderRef
     ? {
@@ -297,6 +308,7 @@ export const toPaymentRequest = (dto: PaymentRequestDto): PaymentRequest => ({
     amount: line.amount,
     sourceStage: line.sourceStage,
     vendorId: line.vendor ?? dto.vendor?.id ?? '',
+    paymentStages: line.paymentStages ?? [],
     bill: {
       id: line.bill.id,
       number: line.bill.transactionNumber ?? '',

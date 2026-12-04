@@ -7,3 +7,17 @@ describe('purchase advance cancellation endpoint', () => {
     );
   });
 });
+
+describe('purchase document PDF endpoints', () => {
+  it('addresses the documented print routes for each purchasing document', () => {
+    expect(PURCHASE_API.requestPrint('pr-1')).toBe('/v1/purchase-requests/pr-1/print');
+    expect(PURCHASE_API.requestProcurementPrint('pr-1')).toBe(
+      '/v1/purchase-requests/pr-1/procurement/print'
+    );
+    expect(PURCHASE_API.receiptPrint('gr-1')).toBe('/v1/goods-receipts/gr-1/print');
+    expect(PURCHASE_API.billPrint('bill-1')).toBe('/v1/purchase-bills/bill-1/print');
+    expect(PURCHASE_API.paymentRequestPrint('request-1')).toBe(
+      '/v1/purchase-payment-requests/request-1/print'
+    );
+  });
+});

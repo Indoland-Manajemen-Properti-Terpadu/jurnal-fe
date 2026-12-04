@@ -149,3 +149,9 @@ QA passed with notes. For PRO-146, domain retests covered document-specific perm
 ### PRO-143 Payment Term form follow-up (2026-12-03)
 
 The Payment Term form now shows retention duration and unit on one row with a single visible label. Duration must be a positive whole number, and Save remains disabled until all applicable required fields pass validation. This is client-side validation; API payloads and server-derived eligibility and release dates are unchanged. Focused tests cover zero/invalid duration and the Save button's disabled/enabled state. Visual role testing remains unavailable because the local session reaches login and the prototype still shows months only.
+
+### PRO-120 invoice and payment follow-up (2026-12-04)
+
+Frontend PR #392 is merged to `develop-frontend` as `52c1d00f`. It adds the retention-release invoice display, authenticated PDF downloads for purchase documents, PO/SPK price-change details and history, advance cancellation controls, payment-stage labels, PV payment-method submission, and related return-journal links. The `purchases` migration row above remains unchanged; this release does not add a schema migration.
+
+PR #392 verification passed in CI, including purchase tests, typecheck, lint, and build. PR #394 promoted the changes to `staging` as `cd4fa366` on 2026-12-04. Workflow [#47289188748](https://github.com/Indoland-Manajemen-Properti-Terpadu/jurnal-fe/actions/runs/47289188748) passed the deploy guard, image build/push, and SSH deploy. Manual staging smoke and soak remain pending. Manual QA still needs to retest PO/PV PDFs and verify the retention-release BAST date against the live response. Goods payment-stage schedules remain server-provided; #10400 has no PO schedule contract yet.

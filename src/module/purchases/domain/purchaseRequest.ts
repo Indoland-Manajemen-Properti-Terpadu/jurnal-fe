@@ -4,6 +4,7 @@ import type {
   ApprovalState,
   DocumentBase,
   NamedRef,
+  PaymentStageLabel,
   ProductRef,
   UserInfo,
 } from '@/module/purchases/domain/purchaseCommon';
@@ -49,6 +50,7 @@ export interface PurchaseRequest extends DocumentBase {
   returnNote: string;
   cancelReason: string;
   items: RequestItem[];
+  paymentStages: PaymentStageLabel[];
   /** The signed-in user created this request. */
   isOwner: boolean;
   /** Verification approval, separate from procurement approval. */

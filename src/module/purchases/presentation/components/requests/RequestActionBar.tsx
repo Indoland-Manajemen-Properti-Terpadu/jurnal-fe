@@ -13,8 +13,13 @@ import { useTranslation } from '@/i18n';
 import { requestActions } from '@/module/purchases/domain/purchaseActions';
 import type { PurchaseRequest } from '@/module/purchases/domain/purchaseRequest';
 import { requestRights } from '@/module/purchases/domain/requestAccess';
+import {
+  downloadProcurementPdf,
+  downloadRequestPdf,
+} from '@/module/purchases/infrastructure/purchaseApi';
 import { VerifyRequestDialog } from '@/module/purchases/presentation/components/requests/VerifyRequestDialog';
 import { ReasonModal } from '@/module/purchases/presentation/components/shared/ReasonModal';
+import { PdfDownloadButton } from '@/module/purchases/presentation/components/shared/PdfDownloadButton';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
 import {
   useCancelRequest,
@@ -48,6 +53,16 @@ export const RequestActionBar = ({ request }: Readonly<{ request: PurchaseReques
 
   return (
     <>
+      <PdfDownloadButton
+        label={t('requests.detail.downloadFppbj')}
+        fileName={`${request.number}-FPPBJ.pdf`}
+        download={() => downloadRequestPdf(request.id)}
+      />
+      <PdfDownloadButton
+        label={t('requests.detail.downloadProcurement')}
+        fileName={`${request.number}-Pengadaan.pdf`}
+        download={() => downloadProcurementPdf(request.id)}
+      />
       {showEdit && (
         <Button
           variant="default"

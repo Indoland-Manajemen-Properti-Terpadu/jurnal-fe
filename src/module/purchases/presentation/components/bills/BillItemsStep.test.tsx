@@ -50,7 +50,7 @@ describe('BillItemsStep', () => {
     }
   );
 
-  it('hides the PO/SPK price action for a DP invoice', () => {
+  it('hides the PO/SPK price action for a DP invoice without CBD eligibility', () => {
     const advance = {
       id: 'spk1',
       number: 'SPK/1',

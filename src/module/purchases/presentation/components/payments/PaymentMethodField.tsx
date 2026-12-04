@@ -6,10 +6,17 @@ import { usePaymentMethodOptions } from '@/module/purchases/presentation/hooks/u
 interface PaymentMethodFieldProps {
   value: string;
   onChange: (id: string) => void;
+  required?: boolean;
+  error?: string;
 }
 
 /** How the money leaves: the method suggests the account and carries the default admin fee. */
-export const PaymentMethodField = ({ value, onChange }: Readonly<PaymentMethodFieldProps>) => {
+export const PaymentMethodField = ({
+  value,
+  onChange,
+  required,
+  error,
+}: Readonly<PaymentMethodFieldProps>) => {
   const { t } = useTranslation('purchases');
   const { data: methods = [], isLoading } = usePaymentMethodOptions();
   const selected = methods.find((method) => method.id === value);
@@ -21,6 +28,8 @@ export const PaymentMethodField = ({ value, onChange }: Readonly<PaymentMethodFi
         searchable
         clearable
         label={t('payments.form.method')}
+        withAsterisk={required}
+        error={error}
         placeholder={t('payments.form.methodPlaceholder')}
         data={methods.map((method) => ({ value: method.id, label: method.name }))}
         value={value || null}

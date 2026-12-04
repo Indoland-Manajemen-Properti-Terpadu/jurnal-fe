@@ -248,6 +248,7 @@ export const toPurchaseRequest = (dto: PurchaseRequestDto): PurchaseRequest => (
   returnNote: dto.returnNote ?? '',
   cancelReason: dto.cancelReason ?? '',
   items: dto.items.map(toRequestItem),
+  paymentStages: dto.paymentStages ?? [],
   isOwner: Boolean(dto.isOwner),
   requestApproval: toApproval({ ...dto.requestApproval, ...dto.requestApprovalView }),
   route: dto.procurement?.route ?? null,

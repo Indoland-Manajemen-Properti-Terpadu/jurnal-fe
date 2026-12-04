@@ -5,6 +5,7 @@ import { useTranslation } from '@/i18n';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { ReturnActionBar } from '@/module/purchases/presentation/components/returns/ReturnActionBar';
 import { ReturnInfoCard } from '@/module/purchases/presentation/components/returns/ReturnInfoCard';
+import { ReturnJournalCard } from '@/module/purchases/presentation/components/returns/ReturnJournalCard';
 import { ReturnLinesCard } from '@/module/purchases/presentation/components/returns/ReturnLinesCard';
 import { ReturnSettlementCard } from '@/module/purchases/presentation/components/returns/ReturnSettlementCard';
 import { ReturnValueRows } from '@/module/purchases/presentation/components/returns/ReturnValueRows';
@@ -69,6 +70,7 @@ export default function ReturnDetailPage() {
           <Stack gap="lg">
             <ReturnInfoCard doc={data} billNumber={bill.data?.number ?? null} />
             <ReturnLinesCard items={data.items} />
+            {data.journalId && <ReturnJournalCard journalId={data.journalId} />}
           </Stack>
         </Grid.Col>
         <Grid.Col span={{ base: 12, lg: 4 }}>

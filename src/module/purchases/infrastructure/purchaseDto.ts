@@ -160,8 +160,12 @@ export interface PurchaseOrderDto
   retention?: OrderRetentionDto | null;
   payableAmount?: number | null;
   billedAmount?: number | null;
+  paymentStages?: { label: string }[] | null;
   pendingPriceChange?:
     | import('@/module/purchases/infrastructure/purchasePriceChangeDto').PriceChangeDto
+    | null;
+  priceChangeHistory?:
+    | import('@/module/purchases/infrastructure/purchasePriceChangeDto').PriceChangeDto[]
     | null;
   sentByEmail?: boolean | null;
   sentTo?: string | null;
@@ -182,6 +186,7 @@ export interface GoodsReceiptDto extends DocumentDto, ApprovalFieldsDto {
   status: string;
   displayStatus?: GoodsReceiptDisplayStatus | null;
   amount?: number | null;
+  paymentStages?: { label: string }[] | null;
   billRefs?: { id: string; transactionNumber?: string | null; status?: string | null }[] | null;
   items: {
     _id: string;
@@ -220,11 +225,13 @@ export interface DocumentRefDto {
 }
 
 export interface PurchaseBillDto extends DocumentDto, AmountsDto {
+  retentionAmount?: number | null;
   journals?: DocumentJournalDto[] | null;
+  paymentStages?: { label: string }[] | null;
   source?: 'RECEIPT' | 'ORDER' | 'MANUAL' | null;
   noMatch?: boolean | null;
   kind?: 'BILL' | 'RETENTION_RELEASE' | null;
-  retentionRelease?: { bastNumber?: string | null } | null;
+  retentionRelease?: { bastNumber?: string | null; releaseDate?: string | null } | null;
   statusLabel?: string | null;
   displayStatus?: string | null;
   displayStatusLabel?: string | null;
@@ -277,6 +284,7 @@ export interface PaymentVoucherDto extends DocumentDto {
           vendorInvoiceNumber?: string | null;
         } | null;
         purchaseOrder?: { id: string; transactionNumber?: string | null } | null;
+        paymentStages?: { label: string }[] | null;
       }[]
     | null;
 }
@@ -312,6 +320,7 @@ export interface PaymentRequestDto extends DocumentDto, ApprovalFieldsDto {
       }[]
     | null;
   amount: number;
+  paymentStages?: { label: string }[] | null;
   dueDate?: string | null;
   advanceAccount?: string | null;
   advanceAppliedAmount?: number | null;
@@ -345,6 +354,7 @@ export interface PaymentRequestDto extends DocumentDto, ApprovalFieldsDto {
           remainingAmount?: number | null;
           status?: string | null;
         };
+        paymentStages?: { label: string }[] | null;
       }[]
     | null;
 }
@@ -414,15 +424,4 @@ export interface PayablesAgingDto {
     days61to90: number;
     over90: number;
   };
-}
-
-export interface MyPermissionsDto {
-  role: string;
-  permissions: {
-    menuId: string;
-    create?: boolean;
-    read?: boolean;
-    update?: boolean;
-    delete?: boolean;
-  }[];
 }

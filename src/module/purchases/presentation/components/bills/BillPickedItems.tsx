@@ -129,8 +129,24 @@ export const BillPickedItems = ({
 export const BillEstimateSummary = ({
   estimate,
   preview,
-}: Readonly<{ estimate: BillEstimate; preview?: BillPreview }>) => {
+  showPaymentStages = false,
+}: Readonly<{
+  estimate: BillEstimate;
+  preview?: BillPreview;
+  showPaymentStages?: boolean;
+}>) => {
   const { t } = useTranslation('purchases');
+  const hasAdvanceOffset =
+    preview?.advanceDeductionAmount !== null && preview?.advanceDeductionAmount !== undefined;
+  const hasAdvanceContext =
+    hasAdvanceOffset ||
+    (preview?.payableAfterAdvance !== null && preview?.payableAfterAdvance !== undefined);
+  const closingLabel = hasAdvanceContext
+    ? t('bills.wizard.summary.payableAfterAdvance')
+    : t('bills.wizard.summary.payable');
+  const closingAmount = hasAdvanceContext
+    ? (preview?.payableAfterAdvance ?? preview?.finalAmount ?? estimate.total)
+    : (preview?.finalAmount ?? estimate.total);
   const row = (label: string, value: string) => (
     <Group key={label} justify="space-between" wrap="nowrap" gap="xl">
       <Text size="sm" c="dimmed">
@@ -156,10 +172,25 @@ export const BillEstimateSummary = ({
             `+${formatAmount(preview?.taxAmount ?? estimate.tax, 2)}`
           )}
         {preview &&
+          preview.retentionAmount > 0 &&
+          row(t('bills.wizard.summary.retention'), `-${formatAmount(preview.retentionAmount, 2)}`)}
+        {preview &&
           preview.withholdingAmount > 0 &&
           row(
             t('bills.wizard.summary.withholding'),
             `-${formatAmount(preview.withholdingAmount, 2)}`
+          )}
+        {preview &&
+          hasAdvanceContext &&
+          row(t('bills.wizard.summary.payableBeforeAdvance'), formatAmount(preview.finalAmount, 2))}
+        {preview &&
+          hasAdvanceOffset &&
+          preview.advanceDeductionAmount !== null &&
+          preview.advanceDeductionAmount !== undefined &&
+          preview.advanceDeductionAmount > 0 &&
+          row(
+            t('bills.wizard.summary.advanceDeduction'),
+            `-${formatAmount(preview.advanceDeductionAmount, 2)}`
           )}
       </Stack>
       <Group
@@ -176,12 +207,24 @@ export const BillEstimateSummary = ({
         }}
       >
         <Text size="sm" fw={700} c="primary.8">
-          {t('bills.wizard.summary.payable')}
+          {closingLabel}
         </Text>
         <Text fz={22} fw={700} c="primary.8" style={{ fontVariantNumeric: 'tabular-nums' }}>
-          {formatAmount(preview?.finalAmount ?? estimate.total, 2)}
+          {formatAmount(closingAmount, 2)}
         </Text>
       </Group>
+      {showPaymentStages && (preview?.paymentStages?.length ?? 0) > 0 && (
+        <Stack gap={4} mt="sm">
+          <Text size="xs" c="dimmed" fw={600}>
+            {t('bills.wizard.summary.paymentStages')}
+          </Text>
+          {preview?.paymentStages?.map((stage, index) => (
+            <Text key={`${stage.label}-${index}`} size="sm">
+              {stage.label}
+            </Text>
+          ))}
+        </Stack>
+      )}
     </Box>
   );
 };

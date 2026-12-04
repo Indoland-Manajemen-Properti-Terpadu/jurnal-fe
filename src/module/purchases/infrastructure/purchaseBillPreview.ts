@@ -5,11 +5,18 @@ export interface BillPreview {
   /** The comparable total, or null if the service did not return it. */
   total: number | null;
   withholdingAmount: number;
+  retentionAmount: number;
   /** What the bill adds to payables. */
   finalAmount: number;
+  advanceDeductionAmount?: number | null;
+  payableAfterAdvance?: number | null;
+  advanceApplications?: unknown[] | null;
+  paymentStages?: { label: string }[];
   dueDate: string | null;
   /** Decimal places the server uses when comparing the vendor invoice total. */
   precision: number | null;
+  /** Server eligibility for a price change on an ADVANCE-only CBD bill. */
+  advanceOnlyPriceChangeEligible: boolean;
   priceChangePending: boolean;
   pendingPriceChange: {
     id: string;
@@ -23,9 +30,15 @@ export interface BillPreviewDto {
   taxAmount?: number | null;
   total?: number | null;
   withholdingAmount?: number | null;
+  retentionAmount?: number | null;
   finalAmount?: number | null;
+  advanceDeductionAmount?: number | null;
+  payableAfterAdvance?: number | null;
+  advanceApplications?: unknown[] | null;
+  paymentStages?: { label: string }[] | null;
   dueDate?: string | null;
   precision?: number | null;
+  advanceOnlyPriceChangeEligible?: boolean | null;
   priceChangePending?: boolean | null;
   pendingPriceChange?: {
     id: string;
@@ -68,9 +81,15 @@ export const toBillPreview = (dto: BillPreviewDto): BillPreview => {
     taxAmount: finiteOrNull(dto.taxAmount) ?? 0,
     total,
     withholdingAmount: finiteOrNull(dto.withholdingAmount) ?? 0,
+    retentionAmount: finiteOrNull(dto.retentionAmount) ?? 0,
     finalAmount: finiteOrNull(dto.finalAmount) ?? total ?? 0,
+    advanceDeductionAmount: finiteOrNull(dto.advanceDeductionAmount),
+    payableAfterAdvance: finiteOrNull(dto.payableAfterAdvance),
+    advanceApplications: dto.advanceApplications ?? null,
+    paymentStages: dto.paymentStages ?? [],
     dueDate: dto.dueDate ? dto.dueDate.slice(0, 10) : null,
     precision,
+    advanceOnlyPriceChangeEligible: dto.advanceOnlyPriceChangeEligible === true,
     priceChangePending: dto.priceChangePending ?? Boolean(dto.pendingPriceChange),
     pendingPriceChange,
   };

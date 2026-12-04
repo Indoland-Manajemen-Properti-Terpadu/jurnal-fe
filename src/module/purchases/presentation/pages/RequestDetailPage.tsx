@@ -22,6 +22,7 @@ import { SectionCard } from '@/module/purchases/presentation/components/shared/S
 import { DocumentApprovalLog } from '@/module/purchases/presentation/components/shared/DocumentApprovalLog';
 import { DocumentJourney } from '@/module/purchases/presentation/components/shared/DocumentJourney';
 import { DocumentFrame } from '@/module/purchases/presentation/components/shared/DocumentFrame';
+import { PaymentStagesCard } from '@/module/purchases/presentation/components/shared/PaymentStagesCard';
 import { formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
@@ -132,6 +133,9 @@ export default function RequestDetailPage() {
           <Stack gap="lg">
             <ProcurementSection request={doc} />
             <RequestSummaryCard request={doc} />
+            {doc.items.length > 0 && doc.items.every((item) => item.kind === 'SERVICE') && (
+              <PaymentStagesCard stages={doc.paymentStages} />
+            )}
           </Stack>
         </Grid.Col>
         <Grid.Col span={{ base: 12, lg: 4 }}>

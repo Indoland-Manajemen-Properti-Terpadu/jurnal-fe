@@ -172,6 +172,7 @@ export interface PurchaseRequestDto extends DocumentDto, ApprovalFieldsDto {
   returnNote?: string | null;
   cancelReason?: string | null;
   items: RequestItemDto[];
+  paymentStages?: { label: string }[] | null;
   isOwner?: boolean | null;
   procurement?: ProcurementDto | null;
   procurementView?: ProcurementViewDto | null;

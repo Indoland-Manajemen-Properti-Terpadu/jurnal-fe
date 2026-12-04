@@ -4,11 +4,17 @@ export interface PriceChangeItemDto {
   oldUnitPrice?: number | null;
   previousUnitPrice?: number | null;
   newUnitPrice: number;
+  unitPriceDelta?: number | null;
+  unbilledQty?: number | null;
+  unbilledReceivedQty?: number | null;
+  unbilledAmountImpact?: number | null;
 }
 
 export interface PriceChangeDto {
   id: string;
   status: string;
+  createdAt?: string | null;
+  submittedAt?: string | null;
   purchaseOrder?: string | { id: string; transactionNumber?: string | null } | null;
   purchaseOrderRef?: {
     id: string;
@@ -27,7 +33,14 @@ export interface PriceChangeDto {
       }[]
     | null;
   approvals?:
-    | { level: number; role: string; by: string; at: string; note?: string | null }[]
+    | {
+        level: number;
+        role: string;
+        roleName?: string | null;
+        by: string;
+        at: string;
+        note?: string | null;
+      }[]
     | null;
   pendingApprovers?:
     | {

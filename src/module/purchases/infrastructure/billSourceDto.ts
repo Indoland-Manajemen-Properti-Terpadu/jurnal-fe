@@ -35,5 +35,6 @@ export interface BillSourceDto {
   lines?: BillSourceLineDto[] | null;
   orderLines?: BillSourceLineDto[] | null;
   hasAdvance?: boolean | null;
+  advanceOnlyPriceChangeEligible?: boolean | null;
   selected?: boolean | null;
 }

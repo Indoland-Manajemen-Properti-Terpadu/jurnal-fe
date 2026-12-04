@@ -20,4 +20,14 @@ describe('toBillSource, advance flags', () => {
   it('treats a source that says nothing as having no advance and not selected', () => {
     expect(toBillSource(dto())).toMatchObject({ hasAdvance: false, selected: false });
   });
+
+  it('maps the explicit CBD eligibility field and keeps missing values closed', () => {
+    expect(toBillSource(dto({ advanceOnlyPriceChangeEligible: true }))).toMatchObject({
+      advanceOnlyPriceChangeEligible: true,
+    });
+    expect(toBillSource(dto({ advanceOnlyPriceChangeEligible: false }))).toMatchObject({
+      advanceOnlyPriceChangeEligible: false,
+    });
+    expect(toBillSource(dto())).toMatchObject({ advanceOnlyPriceChangeEligible: false });
+  });
 });

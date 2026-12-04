@@ -1,5 +1,5 @@
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { Anchor, Table, Text } from '@mantine/core';
+import { Anchor, Stack, Table, Text } from '@mantine/core';
 import { IconCalculator, IconClipboardText, IconListDetails } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
@@ -7,6 +7,7 @@ import { cashOutOf } from '@/module/purchases/domain/paymentForm';
 import type { PaymentVoucher } from '@/module/purchases/domain/purchaseDocuments';
 import { InfoGrid } from '@/module/purchases/presentation/components/shared/InfoGrid';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
+import { PaymentStagesList } from '@/module/purchases/presentation/components/shared/PaymentStagesCard';
 import { SummaryRows } from '@/module/purchases/presentation/components/shared/SummaryRows';
 import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { routes } from '@/router/routes';
@@ -91,21 +92,27 @@ export const PaymentItemsCard = ({ doc }: Readonly<{ doc: PaymentVoucher }>) => 
                 </Table.Td>
                 <Table.Td>
                   {item.billId ? (
-                    <Anchor
-                      component={Link}
-                      to={routes.purchases.billDetail.replace(':id', item.billId)}
-                      size="sm"
-                    >
-                      {item.billNumber}
-                    </Anchor>
+                    <Stack gap={4}>
+                      <Anchor
+                        component={Link}
+                        to={routes.purchases.billDetail.replace(':id', item.billId)}
+                        size="sm"
+                      >
+                        {item.billNumber}
+                      </Anchor>
+                      <PaymentStagesList stages={item.paymentStages} />
+                    </Stack>
                   ) : item.orderId ? (
-                    <Anchor
-                      component={Link}
-                      to={routes.purchases.orderDetail.replace(':id', item.orderId)}
-                      size="sm"
-                    >
-                      {t('payments.detail.advanceFor', { order: item.orderNumber ?? '' })}
-                    </Anchor>
+                    <Stack gap={4}>
+                      <Anchor
+                        component={Link}
+                        to={routes.purchases.orderDetail.replace(':id', item.orderId)}
+                        size="sm"
+                      >
+                        {t('payments.detail.advanceFor', { order: item.orderNumber ?? '' })}
+                      </Anchor>
+                      <PaymentStagesList stages={item.paymentStages} />
+                    </Stack>
                   ) : (
                     '-'
                   )}
