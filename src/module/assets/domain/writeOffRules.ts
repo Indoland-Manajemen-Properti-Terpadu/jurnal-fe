@@ -7,6 +7,7 @@ export const WRITE_OFF_LIMITS = {
   descriptionMax: 5000,
   maxFiles: 5,
   maxFileBytes: 10 * 1024 * 1024,
+  maxDocumentBytes: 5 * 1024 * 1024,
   evidenceMime: ['image/jpeg', 'image/png', 'application/pdf'],
   signatureMime: ['image/png', 'image/jpeg'],
   rejectReasonMin: 3,
@@ -19,6 +20,8 @@ export type WriteOffField =
   | 'proceedsAmount'
   | 'proceedsAccount'
   | 'evidence'
+  | 'documentFile'
+  | 'uploadedDocumentConfirmed'
   | 'signature';
 
 export interface WriteOffContext {
@@ -93,7 +96,22 @@ export const validateWriteOffDraft = (
     errors.evidence = 'errEvidenceRequired';
   }
 
-  if (!draft.signature) errors.signature = 'errSignatureRequired';
+  if (draft.documentSource === 'UPLOADED') {
+    if (!draft.documentFile) {
+      errors.documentFile = 'errDocumentRequired';
+    } else if (
+      !(WRITE_OFF_LIMITS.evidenceMime as readonly string[]).includes(draft.documentFile.type)
+    ) {
+      errors.documentFile = 'errDocumentType';
+    } else if (draft.documentFile.size > WRITE_OFF_LIMITS.maxDocumentBytes) {
+      errors.documentFile = 'errDocumentSize';
+    }
+    if (!draft.uploadedDocumentConfirmed) {
+      errors.uploadedDocumentConfirmed = 'errDocumentConfirmation';
+    }
+  } else if (!draft.signature) {
+    errors.signature = 'errSignatureRequired';
+  }
   return errors;
 };
 
@@ -107,7 +125,8 @@ export const writeOffChecklist = (
   if (proceedsRequired(draft.type)) keys.push('proceedsAmount', 'proceedsAccount');
   else if (draft.hasProceeds && proceedsAllowed(draft.type)) keys.push('proceedsAccount');
   if (evidenceRequired(draft.type)) keys.push('evidence');
-  keys.push('signature');
+  if (draft.documentSource === 'UPLOADED') keys.push('documentFile', 'uploadedDocumentConfirmed');
+  else keys.push('signature');
   return keys.map((key) => ({ key, done: !errors[key] }));
 };
 

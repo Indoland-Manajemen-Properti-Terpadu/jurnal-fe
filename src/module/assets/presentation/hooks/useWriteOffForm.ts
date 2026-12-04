@@ -13,6 +13,8 @@ import {
 } from '@/module/assets/domain/writeOffRules';
 import type { WriteOffSheetModel } from '@/module/assets/presentation/components/WriteOffSheet';
 import { useDisposalPreview } from '@/module/assets/presentation/hooks/useAssetQueries';
+import { useApprovalRules } from '@/module/settings';
+import { useMyGrants } from '@/module/user-management';
 
 const EMPTY_DRAFT: WriteOffDraft = {
   type: null,
@@ -23,6 +25,10 @@ const EMPTY_DRAFT: WriteOffDraft = {
   proceedsAccount: '',
   gainLossAccount: '',
   evidence: [],
+  documentSource: 'GENERATED',
+  companyDocumentNumber: '',
+  documentFile: null,
+  uploadedDocumentConfirmed: false,
   signature: null,
 };
 
@@ -30,6 +36,8 @@ const isImage = (file: File) => file.type.startsWith('image/');
 
 /** State, checks and the live document of the report form for one asset. */
 export const useWriteOffForm = (asset: AssetItem, submitterName: string) => {
+  const { can } = useMyGrants();
+  const approvalRules = useApprovalRules(can('JP-SETT-AF', 'read'));
   const [today] = useState(() => dayjs().format('YYYY-MM-DD'));
   // The incident usually happened today; an asset acquired after today has no valid date yet.
   const [draft, setDraft] = useState<WriteOffDraft>(() => ({
@@ -86,6 +94,15 @@ export const useWriteOffForm = (asset: AssetItem, submitterName: string) => {
 
   const tr = (key: string) => t(key, undefined, 'assetWriteOffs');
 
+  // The backend copies these levels into the report, filtering by the book value on the incident date.
+  const approvalStep = approvalRules.data?.find((item) => item.step.key === 'ASSET_WRITE_OFF');
+  const levels =
+    approvalStep?.step.enabled !== false
+      ? approvalStep?.rule.levels.filter(
+          (level) => preview.data && level.minAmount <= preview.data.bookValue
+        )
+      : undefined;
+
   const signatures: WriteOffSignature[] = [
     {
       title: tr('signSubmitter'),
@@ -96,15 +113,22 @@ export const useWriteOffForm = (asset: AssetItem, submitterName: string) => {
       imageUrl: signatureUrl,
       note: null,
     },
-    {
-      title: tr('signApprover'),
+    ...(levels ?? []).map((level, index, applicable) => ({
+      title:
+        applicable.length > 1
+          ? `${tr('signApprover')} (${level.name || t('approvalLevel', { number: index + 1 }, 'assetWriteOffs')})`
+          : tr('signApprover'),
       name: null,
-      role: tr('roleApprover'),
+      role:
+        level.roles
+          .map((role) => role.name)
+          .filter(Boolean)
+          .join(' / ') || tr('roleApprover'),
       signedAt: null,
-      state: 'waiting',
+      state: 'waiting' as const,
       imageUrl: null,
       note: null,
-    },
+    })),
   ];
 
   const previewModel: WriteOffSheetModel = {
@@ -140,6 +164,7 @@ export const useWriteOffForm = (asset: AssetItem, submitterName: string) => {
       isImage: isImage(file),
     })),
     signatures,
+    approvalHint: levels?.length ? null : tr('approvalPreviewUnavailable'),
   };
 
   return {

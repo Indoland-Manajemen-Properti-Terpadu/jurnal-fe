@@ -4,6 +4,7 @@ import {
   Box,
   Button,
   Collapse,
+  Divider,
   Grid,
   Group,
   Paper,
@@ -11,6 +12,7 @@ import {
   Switch,
   Text,
   Textarea,
+  ThemeIcon,
   Tooltip,
   UnstyledButton,
 } from '@mantine/core';
@@ -22,6 +24,7 @@ import {
   IconChevronDown,
   IconListDetails,
   IconPaperclip,
+  IconFileCertificate,
   IconSignature,
   IconSend,
 } from '@tabler/icons-react';
@@ -44,6 +47,7 @@ import { MoneyInput } from '@/module/assets/presentation/components/MoneyInput';
 import { SignaturePad } from '@/module/assets/presentation/components/SignaturePad';
 import { WriteOffChecklist } from '@/module/assets/presentation/components/WriteOffChecklist';
 import { WriteOffEvidenceDropzone } from '@/module/assets/presentation/components/WriteOffEvidenceDropzone';
+import { WriteOffDocumentSource } from '@/module/assets/presentation/components/WriteOffDocumentSource';
 import classes from '@/module/assets/presentation/components/WriteOffForm.module.css';
 import { WriteOffSheet } from '@/module/assets/presentation/components/WriteOffSheet';
 import { WriteOffTypeCards } from '@/module/assets/presentation/components/WriteOffTypeCards';
@@ -120,7 +124,7 @@ export function WriteOffFormContent({ asset }: Readonly<{ asset: AssetItem }>) {
           illustration="hero"
         />
         <Grid gutter="lg" align="flex-start">
-          <Grid.Col span={{ base: 12, lg: 7 }}>
+          <Grid.Col span={{ base: 12, lg: 8 }}>
             <Stack gap="lg">
               {failure && (
                 <Alert
@@ -273,6 +277,35 @@ export function WriteOffFormContent({ asset }: Readonly<{ asset: AssetItem }>) {
                 </AssetCard>
               )}
 
+              <Paper withBorder radius="lg" bg="white">
+                <Group p={{ base: 'md', sm: 'lg' }} gap="sm" wrap="nowrap">
+                  <ThemeIcon size={38} radius="md" variant="light" color="primary">
+                    <IconFileCertificate size={20} stroke={1.8} />
+                  </ThemeIcon>
+                  <Box>
+                    <Text size="xs" fw={700} tt="uppercase" c="primary.9">
+                      {t('sectionDocumentSource')}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {t('sectionDocumentSourceSub')}
+                    </Text>
+                  </Box>
+                </Group>
+                <Divider />
+                <Box p={{ base: 'md', sm: 'lg' }}>
+                  <WriteOffDocumentSource draft={draft} set={set} errors={errors} />
+                </Box>
+              </Paper>
+
+              {draft.documentSource === 'GENERATED' && (
+                <Stack gap="sm">
+                  <Text size="xs" fw={700} c="dimmed" tt="uppercase">
+                    {t('previewLabel')}
+                  </Text>
+                  <WriteOffSheet model={form.previewModel} />
+                </Stack>
+              )}
+
               <AssetCard
                 icon={IconPaperclip}
                 title={t('sectionEvidence')}
@@ -287,27 +320,25 @@ export function WriteOffFormContent({ asset }: Readonly<{ asset: AssetItem }>) {
                 />
               </AssetCard>
 
-              <AssetCard
-                icon={IconSignature}
-                title={t('sectionSignature')}
-                subtitle={t('sectionSignatureSub')}
-              >
-                <SignaturePad
-                  value={draft.signature}
-                  onChange={(signature) => set('signature', signature)}
-                  label={t('signatureLabel')}
-                  error={errors.signature && t(errors.signature)}
-                />
-              </AssetCard>
+              {draft.documentSource === 'GENERATED' && (
+                <AssetCard
+                  icon={IconSignature}
+                  title={t('sectionSignature')}
+                  subtitle={t('sectionSignatureSub')}
+                >
+                  <SignaturePad
+                    value={draft.signature}
+                    onChange={(signature) => set('signature', signature)}
+                    label={t('signatureLabel')}
+                    error={errors.signature && t(errors.signature)}
+                  />
+                </AssetCard>
+              )}
             </Stack>
           </Grid.Col>
 
-          <Grid.Col span={{ base: 12, lg: 5 }}>
+          <Grid.Col span={{ base: 12, lg: 4 }}>
             <Stack gap="md" className={classes.aside}>
-              <Text size="xs" fw={700} c="dimmed" tt="uppercase">
-                {t('previewLabel')}
-              </Text>
-              <WriteOffSheet model={form.previewModel} />
               <Paper withBorder radius="lg" p="md" bg="white">
                 <WriteOffChecklist rows={form.checklist} />
                 <Tooltip

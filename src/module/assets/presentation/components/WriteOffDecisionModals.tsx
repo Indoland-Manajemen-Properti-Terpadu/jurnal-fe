@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { Alert, Button, Group, Modal, Stack, Text, Textarea } from '@mantine/core';
+import {
+  Alert,
+  Anchor,
+  Button,
+  Checkbox,
+  Group,
+  Modal,
+  Stack,
+  Text,
+  Textarea,
+} from '@mantine/core';
 import { IconAlertCircle, IconCheck, IconX } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { WriteOffReport } from '@/module/assets/domain/writeOff';
@@ -20,18 +30,27 @@ export function WriteOffApproveModal({ report, onClose }: Readonly<ModalProps>) 
   const { t } = useTranslation('assetWriteOffs');
   const approve = useApproveWriteOff(report.id);
   const [signature, setSignature] = useState<Blob | null>(null);
+  const [verifiedDocument, setVerifiedDocument] = useState(false);
   const [note, setNote] = useState('');
   const [signatureError, setSignatureError] = useState<string | undefined>();
   const [failure, setFailure] = useState<{ message: string; refused: boolean } | null>(null);
 
   const submit = async () => {
-    if (!signature) {
+    if (report.documentSource === 'GENERATED' && !signature) {
       setSignatureError(t('errSignatureRequired'));
+      return;
+    }
+    if (report.documentSource === 'UPLOADED' && !verifiedDocument) {
+      setSignatureError(t('errVerifyDocument'));
       return;
     }
     setFailure(null);
     try {
-      await approve.mutateAsync({ signature, note });
+      await approve.mutateAsync({
+        signature: report.documentSource === 'GENERATED' ? signature : null,
+        note,
+        verifiedDocument: report.documentSource === 'UPLOADED' && verifiedDocument,
+      });
       onClose();
     } catch (error) {
       setFailure({ message: writeOffErrorMessage(error), refused: isRefusedByServer(error) });
@@ -76,15 +95,39 @@ export function WriteOffApproveModal({ report, onClose }: Readonly<ModalProps>) 
             </Text>
           </Alert>
         )}
-        <SignaturePad
-          value={signature}
-          onChange={(next) => {
-            setSignature(next);
-            setSignatureError(undefined);
-          }}
-          label={t('signatureLabel')}
-          error={signatureError}
-        />
+        {report.documentSource === 'UPLOADED' ? (
+          <Stack gap="sm">
+            {report.sourceDocument?.url && (
+              <Anchor href={report.sourceDocument.url} target="_blank" rel="noreferrer">
+                {t('openUploadedDocument')}
+              </Anchor>
+            )}
+            {report.companyDocumentNumber && (
+              <Text size="sm">
+                {t('companyDocumentNumberLabel')}: {report.companyDocumentNumber}
+              </Text>
+            )}
+            <Checkbox
+              label={t('verifyDocumentLabel')}
+              checked={verifiedDocument}
+              onChange={(event) => {
+                setVerifiedDocument(event.currentTarget.checked);
+                setSignatureError(undefined);
+              }}
+              error={signatureError}
+            />
+          </Stack>
+        ) : (
+          <SignaturePad
+            value={signature}
+            onChange={(next) => {
+              setSignature(next);
+              setSignatureError(undefined);
+            }}
+            label={t('signatureLabel')}
+            error={signatureError}
+          />
+        )}
         <Textarea
           label={t('approveNoteLabel')}
           autosize

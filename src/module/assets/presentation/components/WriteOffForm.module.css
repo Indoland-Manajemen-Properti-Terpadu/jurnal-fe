@@ -31,6 +31,66 @@
   border-color: var(--mantine-color-red-6);
 }
 
+.documentModeTabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-gray-1);
+}
+
+.documentModeTab {
+  min-width: 0;
+  padding: 8px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-dark-5);
+  text-align: center;
+}
+
+.documentModeTab[data-checked] {
+  border-color: var(--mantine-color-gray-3);
+  background: var(--mantine-color-white);
+  color: var(--mantine-color-dark-9);
+  box-shadow: var(--mantine-shadow-xs);
+}
+
+.documentInfo {
+  padding: var(--mantine-spacing-sm);
+  border: 1px solid var(--mantine-color-primary-3);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-primary-9);
+  background: var(--mantine-color-primary-0);
+}
+
+.documentFileCard {
+  padding: var(--mantine-spacing-sm);
+  border: 1px solid var(--mantine-color-gray-3);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.documentFileIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-primary-8);
+  background: var(--mantine-color-primary-0);
+}
+
+.documentReplaceDropzone {
+  border: 1px dashed var(--mantine-color-gray-4);
+  background: var(--mantine-color-gray-0);
+  text-align: center;
+}
+
+.documentReplaceDropzone[data-error] {
+  border-color: var(--mantine-color-red-6);
+}
+
 .fileTile {
   position: relative;
   width: 96px;

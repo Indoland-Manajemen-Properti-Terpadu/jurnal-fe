@@ -20,6 +20,7 @@ import { AssetHighlights } from '@/module/assets/presentation/components/AssetHi
 import { formatAssetDate } from '@/module/assets/presentation/components/formatAssetDate';
 import { formatAssetMoney } from '@/module/assets/presentation/components/formatAssetMoney';
 import { WriteOffApprovalCard } from '@/module/assets/presentation/components/WriteOffApprovalCard';
+import { WriteOffDocumentCard } from '@/module/assets/presentation/components/WriteOffDocumentCard';
 import {
   WriteOffAssetCard,
   WriteOffChronologyCard,
@@ -122,7 +123,11 @@ export function WriteOffDetailPage() {
           : data.canDecide
             ? {
                 title: t('bannerDecideTitle'),
-                body: t('bannerDecideBody'),
+                body: t(
+                  data.documentSource === 'UPLOADED'
+                    ? 'bannerDecideUploadedBody'
+                    : 'bannerDecideBody'
+                ),
                 art: 'submitted' as const,
               }
             : {
@@ -166,10 +171,11 @@ export function WriteOffDetailPage() {
           <Grid.Col span={{ base: 12, lg: 8 }} order={{ base: 2, lg: 1 }}>
             <Stack gap="lg">
               <WriteOffChronologyCard report={data} />
+              {data.documentSource === 'UPLOADED' && <WriteOffDocumentCard report={data} />}
               <WriteOffValuesCard report={data} />
               <WriteOffEvidenceCard report={data} />
               <WriteOffAssetCard report={data} />
-              <WriteOffSignaturesCard report={data} />
+              {data.documentSource === 'GENERATED' && <WriteOffSignaturesCard report={data} />}
             </Stack>
           </Grid.Col>
           <Grid.Col span={{ base: 12, lg: 4 }} order={{ base: 1, lg: 2 }}>
@@ -223,7 +229,11 @@ export function WriteOffDetailPage() {
                     loading={download.isPending}
                     onClick={() => download.mutate(data.id)}
                   >
-                    {t('downloadPdf')}
+                    {t(
+                      data.documentSource === 'UPLOADED'
+                        ? 'downloadUploadedDocument'
+                        : 'downloadPdf'
+                    )}
                   </Button>
                   <Menu position="bottom-end" withinPortal>
                     <Menu.Target>

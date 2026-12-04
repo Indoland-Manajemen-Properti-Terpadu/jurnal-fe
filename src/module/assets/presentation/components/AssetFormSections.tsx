@@ -89,11 +89,17 @@ export function AssetSpecFields({ form, editable }: Readonly<FormProp & { editab
   return (
     <Grid gutter="md">
       <Grid.Col span={{ base: 12, sm: 6 }}>
-        <TextInput label={t('brandLabel')} disabled={!editable} {...form.getInputProps('brand')} />
+        <TextInput
+          label={t('brandLabel')}
+          placeholder={t('brandPlaceholder')}
+          disabled={!editable}
+          {...form.getInputProps('brand')}
+        />
       </Grid.Col>
       <Grid.Col span={{ base: 12, sm: 6 }}>
         <TextInput
           label={t('modelTypeLabel')}
+          placeholder={t('modelTypePlaceholder')}
           disabled={!editable}
           {...form.getInputProps('modelType')}
         />
@@ -101,6 +107,7 @@ export function AssetSpecFields({ form, editable }: Readonly<FormProp & { editab
       <Grid.Col span={12}>
         <TextInput
           label={t('serialNumberLabel')}
+          placeholder={t('serialNumberPlaceholder')}
           disabled={!editable}
           {...form.getInputProps('serialNumber')}
         />
