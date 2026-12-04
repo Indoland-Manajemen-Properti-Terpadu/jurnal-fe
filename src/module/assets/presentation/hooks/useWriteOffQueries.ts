@@ -146,8 +146,15 @@ export const useCreateWriteOff = (assetId: string) => {
 export const useApproveWriteOff = (id: string) => {
   const invalidate = useInvalidatePosting();
   return useMutation({
-    mutationFn: ({ signature, note }: { signature: Blob; note: string }) =>
-      approveWriteOff(id, signature, note),
+    mutationFn: ({
+      signature,
+      note,
+      verifiedDocument,
+    }: {
+      signature: Blob | null;
+      note: string;
+      verifiedDocument?: boolean;
+    }) => approveWriteOff(id, signature, note, verifiedDocument),
     onSuccess: (report) => {
       invalidate();
       notifications.show({

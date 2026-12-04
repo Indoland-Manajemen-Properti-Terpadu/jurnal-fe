@@ -27,6 +27,9 @@ export type WriteOffDto = {
   incidentDate?: string | null;
   description?: string | null;
   attachments?: FileDto[] | null;
+  documentSource?: 'GENERATED' | 'UPLOADED' | null;
+  companyDocumentNumber?: string | null;
+  sourceDocument?: FileDto | null;
   proceedsAmount?: number | null;
   proceedsAccount?: AccountRefDto | null;
   gainLossAccount?: AccountRefDto | null;

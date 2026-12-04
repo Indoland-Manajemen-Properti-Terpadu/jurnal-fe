@@ -71,6 +71,23 @@ const pending: WriteOffDto = {
 };
 
 describe('mapWriteOff', () => {
+  it('maps an uploaded company document separately from supporting evidence', () => {
+    const report = mapWriteOff({
+      ...pending,
+      documentSource: 'UPLOADED',
+      companyDocumentNumber: 'BA/12',
+      sourceDocument: {
+        id: 'doc1',
+        filePath: 'uploads/company.pdf',
+        fileName: 'company.pdf',
+        mimeType: 'application/pdf',
+      },
+    });
+    expect(report.documentSource).toBe('UPLOADED');
+    expect(report.companyDocumentNumber).toBe('BA/12');
+    expect(report.sourceDocument?.url).toBe(`${BASE_URL}/uploads/company.pdf`);
+    expect(report.attachments).toHaveLength(1);
+  });
   it('maps a pending report', () => {
     const report = mapWriteOff(pending);
     expect(report).toMatchObject({
