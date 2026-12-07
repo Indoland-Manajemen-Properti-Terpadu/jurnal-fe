@@ -145,7 +145,8 @@ export const beginningBalances = {
     debit: 'Debit (Rp)',
     credit: 'Credit (Rp)',
     contra: 'Contra account',
-    normalLegend: 'The blue column is the normal side of the account.',
+    normalLegend:
+      'The white column is the account’s normal side. The gray column can still be filled if needed.',
     offSideDebit: 'Usually entered as credit',
     offSideCredit: 'Usually entered as debit',
     negative: 'An amount cannot be negative. Enter it on the opposite debit or credit side.',

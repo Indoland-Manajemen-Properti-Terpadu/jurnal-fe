@@ -139,6 +139,20 @@ describe('OrderAdvanceCard', () => {
     expect(screen.queryByText(/baru bisa dicatat/)).not.toBeInTheDocument();
   });
 
+  it('directs the user to void an active advance invoice before cancelling the advance', () => {
+    renderCard(state({ bills: [{ id: 'bill-1', number: 'FKT/1', status: 'VERIFIED' }] }));
+
+    expect(
+      screen.getByText(
+        'Faktur DP masih aktif. Batalkan faktur DP terlebih dahulu untuk membatalkan uang muka.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Buka faktur DP FKT/1' })).toHaveAttribute(
+      'href',
+      '/purchases/bills/bill-1'
+    );
+  });
+
   it('skips the bill row for an advance that goes only through a payment request', () => {
     renderCard(state({ mode: 'REQUEST', canCreateBill: false }));
 

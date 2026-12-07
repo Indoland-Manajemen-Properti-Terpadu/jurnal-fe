@@ -8,7 +8,7 @@ describe('BillFileFields', () => {
   it('marks the vendor invoice as required for verification and explains that drafts can omit it', () => {
     const { container } = render(<BillFileFields files={files} onChange={vi.fn()} />);
 
-    expect(screen.getByText(/Invoice vendor/).closest('p')).toHaveTextContent('Invoice vendor *');
+    expect(screen.getByText(/Invoice vendor/).closest('label')).toHaveAttribute('data-required');
     const invoiceRule = screen.getByText(
       /Boleh kosong saat simpan draf\. Wajib saat verifikasi\./i
     );
@@ -26,13 +26,13 @@ describe('BillFileFields', () => {
       <BillFileFields files={files} onChange={vi.fn()} taxRequired={false} />
     );
 
-    expect(screen.getByText(/^Faktur pajak/).closest('p')).not.toHaveTextContent('*');
+    expect(screen.getByText(/^Faktur pajak/).closest('label')).not.toHaveAttribute('data-required');
     expect(
       screen.getByText(/wajib saat verifikasi jika tagihan memiliki PPN/i)
     ).toBeInTheDocument();
 
     rerender(<BillFileFields files={files} onChange={vi.fn()} taxRequired />);
-    expect(screen.getByText(/^Faktur pajak/).closest('p')).toHaveTextContent('Faktur pajak *');
+    expect(screen.getByText(/^Faktur pajak/).closest('label')).toHaveAttribute('data-required');
   });
 
   it('uses a compact replacement control after an invoice file is selected', () => {

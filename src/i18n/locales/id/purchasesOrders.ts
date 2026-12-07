@@ -116,6 +116,11 @@ export const purchasesOrders = {
       cancelTitle: 'Batalkan uang muka',
       cancelDescription:
         'Pembatalan ditolak jika PO/SPK pernah difakturkan atau DP pernah dibayar. Jika voucher draf juga memuat pembayaran lain, batalkan voucher draf lalu buat ulang pembayaran tersebut.',
+      cancelOrderDescription:
+        'Nilai total PO/SPK tetap. Porsi uang muka akan dialihkan ke pelunasan atau termin.',
+      activeBillWarning:
+        'Faktur DP masih aktif. Batalkan faktur DP terlebih dahulu untuk membatalkan uang muka.',
+      activeBillLink: 'Buka faktur DP {number}',
       cancelPermissionMissing:
         'Akun ini tidak memiliki akses untuk membatalkan DP. Minta administrator memberi akses pembatalan DP.',
       cancelReasonLabel: 'Alasan pembatalan',

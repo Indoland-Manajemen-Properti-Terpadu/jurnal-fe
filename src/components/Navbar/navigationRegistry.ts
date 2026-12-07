@@ -99,20 +99,6 @@ export const navigationSections: NavSection[] = [
     items: [
       { id: 'dashboard', labelKey: 'dashboard', icon: HouseLine, link: routes.dashboard },
       {
-        id: 'reports',
-        labelKey: 'financialReports',
-        icon: ChartPieSlice,
-        link: routes.reports.main,
-        menus: [...NAV_MENU.ledger],
-      },
-      {
-        id: 'budgetPlanning',
-        labelKey: 'budgetPlanning',
-        icon: Money,
-        link: routes.budgeting.planning,
-        menus: [...NAV_MENU.budgeting],
-      },
-      {
         id: 'contacts',
         labelKey: 'contacts',
         icon: AddressBook,
@@ -253,11 +239,25 @@ export const navigationSections: NavSection[] = [
         badge: 'assetDecisions',
       },
       {
+        id: 'budgetPlanning',
+        labelKey: 'budgetMenu',
+        icon: Money,
+        link: routes.budgeting.planning,
+        menus: [...NAV_MENU.budgeting],
+      },
+      {
         id: 'closingBooks',
         labelKey: 'closingBooksMenu',
         icon: Lock,
         link: routes.periodClosing.main,
         menus: [...NAV_MENU.periodClosing],
+      },
+      {
+        id: 'reports',
+        labelKey: 'financialReports',
+        icon: ChartPieSlice,
+        link: routes.reports.main,
+        menus: [...NAV_MENU.ledger],
       },
     ],
   },

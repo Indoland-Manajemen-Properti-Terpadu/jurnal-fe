@@ -144,7 +144,7 @@ export const beginningBalances = {
     debit: 'Debit (Rp)',
     credit: 'Kredit (Rp)',
     contra: 'Akun kontra',
-    normalLegend: 'Kolom berlatar biru adalah sisi normal akun.',
+    normalLegend: 'Kolom putih adalah sisi normal akun. Kolom abu-abu tetap bisa diisi bila perlu.',
     offSideDebit: 'Biasanya diisi di kredit',
     offSideCredit: 'Biasanya diisi di debit',
     negative: 'Nominal tidak boleh negatif. Isi di sisi debit atau kredit yang berlawanan.',

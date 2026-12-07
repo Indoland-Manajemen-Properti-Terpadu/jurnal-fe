@@ -100,6 +100,7 @@ export const PayDialog = ({ doc, opened, onClose }: Readonly<PayDialogProps>) =>
     <ModalFrame
       opened={opened}
       onClose={onClose}
+      size="min(720px, 94vw)"
       title={t('payments.detail.payTitle')}
       description={t('payments.detail.payDescription', { amount: formatAmount(doc.totalAmount) })}
       footer={
@@ -172,7 +173,8 @@ export const PayDialog = ({ doc, opened, onClose }: Readonly<PayDialogProps>) =>
           </Text>
         )}
         <CustomDropzone
-          title={`${t('payments.detail.transferProof')} *`}
+          title={t('payments.detail.transferProof')}
+          required
           description={t('payments.detail.transferProofHint')}
           subDescription={t('attachments.limit')}
           accept={PROOF_TYPES}

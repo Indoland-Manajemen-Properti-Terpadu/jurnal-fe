@@ -18,7 +18,6 @@ import { DocumentJourney } from '@/module/purchases/presentation/components/shar
 import { DocumentFrame } from '@/module/purchases/presentation/components/shared/DocumentFrame';
 import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { RelatedDocsCard } from '@/module/purchases/presentation/components/shared/RelatedDocsCard';
-import { PaymentStagesCard } from '@/module/purchases/presentation/components/shared/PaymentStagesCard';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
 import { useDocumentChain } from '@/module/purchases/presentation/hooks/useDashboard';
@@ -107,7 +106,6 @@ export default function BillDetailPage() {
         <Grid.Col span={{ base: 12, lg: 8 }}>
           <Stack gap="lg">
             <BillInfoCard bill={doc} />
-            <PaymentStagesCard stages={doc.paymentStages} />
             {!isRetentionRelease && <BillItemsCard bill={doc} />}
             <RelatedDocsCard
               icon={IconWallet}
