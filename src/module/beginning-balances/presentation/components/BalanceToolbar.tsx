@@ -46,7 +46,7 @@ const BalanceToolbar: React.FC<Props> = ({
 
   return (
     <Stack gap="xs">
-      <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+      <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
         <Group gap="md" style={{ flex: 1, minWidth: 280 }} wrap="wrap">
           <TextInput
             aria-label={t('toolbar.search')}
@@ -99,7 +99,7 @@ const BalanceToolbar: React.FC<Props> = ({
           />
         </Group>
 
-        <Group gap="sm" wrap="wrap">
+        <Group gap="sm" align="flex-start" wrap="wrap" ml="auto">
           <DatePickerInput
             aria-label={t('toolbar.conversionDate')}
             placeholder={t('toolbar.conversionDate')}
@@ -112,7 +112,7 @@ const BalanceToolbar: React.FC<Props> = ({
             error={dateError}
             minDate={minDate}
             maxDate={maxDate}
-            style={{ width: 170 }}
+            style={{ width: 220 }}
           />
           {canReset && (
             <Button
