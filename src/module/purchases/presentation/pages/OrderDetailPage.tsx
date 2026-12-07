@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { OrderActionBar } from '@/module/purchases/presentation/components/orders/OrderActionBar';
+import { AdvanceCancellationApprovalCard } from '@/module/purchases/presentation/components/orders/AdvanceCancellationApprovalCard';
 import { OrderRetentionCard } from '@/module/purchases/presentation/components/orders/OrderRetentionCard';
 import { OrderReorderApprovalCard } from '@/module/purchases/presentation/components/orders/OrderReorderApprovalCard';
 import { PriceChangeApprovalCard } from '@/module/purchases/presentation/components/orders/PriceChangeApprovalCard';
@@ -19,6 +20,7 @@ import { DocumentFrame } from '@/module/purchases/presentation/components/shared
 import { formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { BillsTableCard } from '@/module/purchases/presentation/components/shared/BillsTableCard';
 import { RelatedDocsCard } from '@/module/purchases/presentation/components/shared/RelatedDocsCard';
+import { ApprovalLogCard } from '@/module/purchases/presentation/components/shared/ApprovalLogCard';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
 import { useDocumentChain } from '@/module/purchases/presentation/hooks/useDashboard';
@@ -29,7 +31,9 @@ import {
 } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
 import {
   useApprovePriceChange,
+  useApproveOrderAdvanceCancellation,
   useCancelAdvanceRequest,
+  useRejectOrderAdvanceCancellation,
   useRejectPriceChange,
 } from '@/module/purchases/presentation/hooks/usePurchaseMutations';
 import { routes } from '@/router/routes';
@@ -44,7 +48,9 @@ export default function OrderDetailPage() {
   const approvePriceChange = useApprovePriceChange();
   const rejectPriceChange = useRejectPriceChange();
   const cancelAdvanceRequest = useCancelAdvanceRequest();
-  const journey = useDocumentChain('purchaseOrder', id);
+  const approveAdvanceCancellation = useApproveOrderAdvanceCancellation();
+  const rejectAdvanceCancellation = useRejectOrderAdvanceCancellation();
+  const journey = useDocumentChain('purchaseOrder', id, { withReceipt: order.data?.withReceipt });
   const orderReceipts = useReceipts({ purchaseOrder: id, limit: 50 }, Boolean(id));
   const orderBills = useBills({ purchaseOrder: id, limit: 50 }, Boolean(id));
 
@@ -122,6 +128,13 @@ export default function OrderDetailPage() {
                 cancelAdvanceRequest.mutateAsync({ orderId: doc.id, requestId, reason })
               }
             />
+            <AdvanceCancellationApprovalCard
+              cancellation={doc.advanceCancellationApproval}
+              busy={approveAdvanceCancellation.isPending || rejectAdvanceCancellation.isPending}
+              onApprove={(note) => approveAdvanceCancellation.mutate({ orderId: doc.id, note })}
+              onReject={(reason) => rejectAdvanceCancellation.mutate({ orderId: doc.id, reason })}
+            />
+            {doc.activityLog.length > 0 && <ApprovalLogCard entries={doc.activityLog} />}
             {doc.isService && <PaymentStagesCard stages={doc.paymentStages} />}
             <PriceChangeApprovalCard
               request={doc.pendingPriceChange}

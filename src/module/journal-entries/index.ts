@@ -8,3 +8,5 @@ export { useVoidJournalEntries } from './presentation/hooks/useVoidJournalEntrie
 export { useJournalEntryDetail } from './presentation/hooks/useJournalEntryDetail';
 export type { JournalEntryByAccount } from './domain/journalEntry';
 export { voidGate } from './domain/journalVoid';
+export { emptyHistoryFilters } from './domain/journalHistory';
+export { useJournalHistory } from './presentation/hooks/useJournalHistory';

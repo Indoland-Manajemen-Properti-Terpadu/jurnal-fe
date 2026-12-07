@@ -168,7 +168,9 @@ describe('PaymentRequestItemsCard', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getAllByText('—')).toHaveLength(2);
+    expect(screen.getByText('Rekening sumber dana')).toBeInTheDocument();
+    expect(screen.getByText('Jadwal transfer')).toBeInTheDocument();
+    expect(screen.getAllByText('—')).toHaveLength(4);
     expect(screen.queryByText(/300,00/)).not.toBeInTheDocument();
   });
 });

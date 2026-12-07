@@ -117,16 +117,17 @@ describe('OrderActionBar and the advance', () => {
     expect(await screen.findByRole('menuitem', { name: 'Batalkan DP' })).toBeInTheDocument();
   });
 
-  it('hides PO-level DP cancellation while an advance invoice is active', async () => {
+  it('shows why PO-level DP cancellation is unavailable while an advance invoice is active', async () => {
     renderBar(advance({ bills: [{ id: 'bill-1', number: 'FKT/1', status: 'VERIFIED' }] }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Aksi Lainnya' }));
 
     await screen.findByRole('menu');
-    expect(screen.queryByRole('menuitem', { name: 'Batalkan DP' })).not.toBeInTheDocument();
+    expect(screen.getByText('Batalkan DP').closest('button')).toHaveAttribute('data-disabled');
+    expect(screen.getByText('Batalkan faktur DP terlebih dahulu.')).toBeInTheDocument();
   });
 
-  it('asks for a reason and cancels the PO-level advance', async () => {
+  it('asks for a reason and submits the PO-level advance cancellation for approval', async () => {
     mutations.cancelAdvance.mockClear();
     renderBar(advance());
 
@@ -136,7 +137,10 @@ describe('OrderActionBar and the advance', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Alasan pembatalan' }), {
       target: { value: '  Tidak jadi DP  ' },
     });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Batalkan DP' }));
+    expect(
+      within(dialog).getByText(/tetap berlaku sampai seluruh tahap approval selesai/i)
+    ).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ajukan pembatalan DP' }));
 
     expect(mutations.cancelAdvance).toHaveBeenCalledWith(
       { orderId: 'po1', reason: 'Tidak jadi DP' },

@@ -14,6 +14,61 @@ const dto = (overrides: Partial<PurchaseOrderDto> = {}): PurchaseOrderDto =>
   }) as unknown as PurchaseOrderDto;
 
 describe('toPurchaseOrder, advance state', () => {
+  it('maps the cancellation approval, activity log, and effective payment term', () => {
+    const order = toPurchaseOrder(
+      dto({
+        advanceCancellationApproval: {
+          status: 'PENDING_APPROVAL',
+          reason: 'DP tidak lagi diperlukan',
+          requestedAt: '2026-12-08T03:00:00.000Z',
+          requestedBy: { id: 'user-1', name: 'Rizky' },
+          approvalPlan: [
+            {
+              name: 'Finance',
+              mode: 'ANY',
+              roles: [{ role: 'chief-finance', name: 'Chief Finance' }],
+            },
+          ],
+          pendingApprovers: [
+            {
+              level: 1,
+              name: 'Finance',
+              mode: 'ANY',
+              roles: [{ id: 'chief-finance', name: 'Chief Finance', approved: false }],
+            },
+          ],
+          canDecide: true,
+        },
+        effectivePaymentTermLabel: 'Pembayaran di akhir',
+        activityLog: [
+          {
+            id: 'event-1',
+            action: 'REQUEST_CANCEL_ADVANCE',
+            actionLabel: 'Pembatalan DP diajukan',
+            by: { id: 'user-1', name: 'Rizky' },
+            at: '2026-12-08T03:00:00.000Z',
+            note: 'DP tidak lagi diperlukan',
+          },
+        ],
+      } as Partial<PurchaseOrderDto>)
+    );
+
+    expect(order.advanceCancellationApproval).toMatchObject({
+      status: 'PENDING_APPROVAL',
+      reason: 'DP tidak lagi diperlukan',
+      requestedBy: 'Rizky',
+      approval: { canDecide: true, pending: [{ name: 'Finance' }] },
+    });
+    expect(order.effectivePaymentTermLabel).toBe('Pembayaran di akhir');
+    expect(order.activityLog[0]).toMatchObject({
+      id: 'event-1',
+      action: 'REQUEST_CANCEL_ADVANCE',
+      label: 'Pembatalan DP diajukan',
+      byName: 'Rizky',
+      note: 'DP tidak lagi diperlukan',
+    });
+  });
+
   it('maps payment stage labels from the purchase order response', () => {
     const order = toPurchaseOrder(
       dto({

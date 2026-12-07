@@ -132,9 +132,17 @@ export const PaymentFormBody = ({ initialRequest }: Readonly<{ initialRequest?: 
                 </Grid.Col>
                 <Grid.Col span={{ base: 12, sm: 6 }}>
                   <DepositAccountField
-                    value={values.depositAccountId}
+                    value={picked[0]?.depositAccountId ?? values.depositAccountId}
+                    disabled={Boolean(picked[0]?.depositAccountId)}
                     onChange={(id) => patch({ depositAccountId: id })}
                   />
+                  {picked[0]?.paymentSchedule && (
+                    <Text size="xs" c="dimmed" mt={4}>
+                      {t('paymentRequests.issue.paymentSchedule', {
+                        date: picked[0].paymentSchedule,
+                      })}
+                    </Text>
+                  )}
                 </Grid.Col>
                 <Grid.Col span={12}>
                   <Textarea

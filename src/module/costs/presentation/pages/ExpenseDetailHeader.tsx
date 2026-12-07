@@ -2,6 +2,7 @@ import {
   ActionIcon,
   Badge,
   Button,
+  CopyButton,
   Group,
   Menu,
   Paper,
@@ -94,14 +95,20 @@ export default function ExpenseDetailHeader({
               <Group gap="xs" align="center">
                 <Title order={3}>{expense.transactionNumber || t('detail.title')}</Title>
                 {expense.transactionNumber && (
-                  <ActionIcon
-                    variant="subtle"
-                    color="gray"
-                    aria-label={t('detail.copyNumber')}
-                    onClick={() => navigator.clipboard?.writeText(expense.transactionNumber)}
-                  >
-                    <IconCopy size={16} />
-                  </ActionIcon>
+                  <CopyButton value={window.location.href} timeout={1500}>
+                    {({ copied, copy }) => (
+                      <Button
+                        variant="subtle"
+                        color="gray"
+                        size="xs"
+                        leftSection={copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+                        onClick={copy}
+                        aria-label={t('detail.copyLink')}
+                      >
+                        {copied ? t('detail.linkCopied') : t('detail.copyLink')}
+                      </Button>
+                    )}
+                  </CopyButton>
                 )}
                 <Badge color={expenseStatusTone(expenseStatusKey(expense))} variant="light">
                   {stageStatusText}

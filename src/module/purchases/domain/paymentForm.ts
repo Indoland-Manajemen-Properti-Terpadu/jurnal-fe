@@ -14,6 +14,8 @@ export interface ReadyRequest {
   vendorName: string;
   amount: number;
   dueDate: string | null;
+  depositAccountId: string | null;
+  paymentSchedule: string | null;
   /** The bill or the order the money goes to, for the list. */
   target: string;
 }
@@ -26,15 +28,34 @@ export const toReadyRequest = (doc: PaymentRequest): ReadyRequest => ({
   vendorName: doc.vendor?.name ?? '-',
   amount: doc.amount,
   dueDate: doc.dueDate,
+  depositAccountId: doc.depositAccountId,
+  paymentSchedule: doc.paymentSchedule,
   target:
     doc.kind === 'DP'
       ? (doc.order?.number ?? '')
       : doc.items.map((item) => item.bill.number).join(', '),
 });
 
-/** Requests of one vendor can share a voucher; the first one picked decides the vendor. */
+export type RequestCompatibilityIssue = 'vendor' | 'fundingAccount' | 'paymentSchedule';
+
+/** Requests can share a voucher only when the vendor, source account and schedule all match. */
+export const requestCompatibilityIssue = (
+  picked: ReadyRequest[],
+  candidate: ReadyRequest
+): RequestCompatibilityIssue | null => {
+  if (picked.length === 0) return null;
+  if (picked.some((request) => request.vendorId !== candidate.vendorId)) return 'vendor';
+  if (picked.some((request) => request.depositAccountId !== candidate.depositAccountId)) {
+    return 'fundingAccount';
+  }
+  if (picked.some((request) => request.paymentSchedule !== candidate.paymentSchedule)) {
+    return 'paymentSchedule';
+  }
+  return null;
+};
+
 export const compatibleRequest = (picked: ReadyRequest[], candidate: ReadyRequest): boolean =>
-  picked.length === 0 || picked.every((request) => request.vendorId === candidate.vendorId);
+  requestCompatibilityIssue(picked, candidate) === null;
 
 export interface PaymentFormValues {
   date: string;
@@ -55,11 +76,12 @@ export const emptyPaymentForm = (date: string): PaymentFormValues => ({
 export interface PaymentFormErrors {
   date?: 'dateRequired';
   requests?: 'noRequests';
+  depositAccountId?: 'depositRequired';
   paymentMethodId?: 'methodRequired';
 }
 
 export const hasPaymentErrors = (errors: PaymentFormErrors): boolean =>
-  Boolean(errors.date || errors.requests || errors.paymentMethodId);
+  Boolean(errors.date || errors.requests || errors.depositAccountId || errors.paymentMethodId);
 
 export const validatePaymentForm = (
   values: PaymentFormValues,
@@ -67,6 +89,9 @@ export const validatePaymentForm = (
 ): PaymentFormErrors => ({
   ...(values.date ? {} : { date: 'dateRequired' as const }),
   ...(picked.length > 0 ? {} : { requests: 'noRequests' as const }),
+  ...(picked[0]?.depositAccountId || values.depositAccountId
+    ? {}
+    : { depositAccountId: 'depositRequired' as const }),
   ...(values.paymentMethodId ? {} : { paymentMethodId: 'methodRequired' as const }),
 });
 
@@ -77,6 +102,7 @@ export interface PaymentVoucherInput {
   vendor?: string;
   paymentMethod?: string;
   depositAccount?: string;
+  paymentSchedule?: string;
   referenceNumber?: string;
   memo?: string;
 }
@@ -90,7 +116,10 @@ export const toPaymentInput = (
   paymentRequests: picked.map((request) => request.id),
   ...(vendorId ? { vendor: vendorId } : {}),
   ...(values.paymentMethodId ? { paymentMethod: values.paymentMethodId } : {}),
-  ...(values.depositAccountId ? { depositAccount: values.depositAccountId } : {}),
+  ...(picked[0]?.depositAccountId || values.depositAccountId
+    ? { depositAccount: picked[0]?.depositAccountId || values.depositAccountId }
+    : {}),
+  ...(picked[0]?.paymentSchedule ? { paymentSchedule: picked[0].paymentSchedule } : {}),
   ...(values.referenceNumber.trim() ? { referenceNumber: values.referenceNumber.trim() } : {}),
   ...(values.memo.trim() ? { memo: values.memo.trim() } : {}),
 });
@@ -108,7 +137,6 @@ export interface PayFormValues {
   paidAt: string;
   depositAccountId: string;
   paymentMethodId: string;
-  adminFee: number | '';
   referenceNumber: string;
 }
 
@@ -117,7 +145,6 @@ export interface PayFormErrors {
   depositAccountId?: 'depositRequired';
   referenceNumber?: 'referenceRequired';
   attachments?: 'attachmentRequired';
-  adminFee?: 'feeInvalid';
 }
 
 export const hasPayErrors = (errors: PayFormErrors): boolean => Object.keys(errors).length > 0;
@@ -131,16 +158,12 @@ export const validatePayForm = (values: PayFormValues, hasProof: boolean): PayFo
   ...(values.depositAccountId ? {} : { depositAccountId: 'depositRequired' as const }),
   ...(values.referenceNumber.trim() ? {} : { referenceNumber: 'referenceRequired' as const }),
   ...(hasProof ? {} : { attachments: 'attachmentRequired' as const }),
-  ...(values.adminFee !== '' && (!Number.isFinite(values.adminFee) || values.adminFee < 0)
-    ? { adminFee: 'feeInvalid' as const }
-    : {}),
 });
 
 export interface PayInput {
   paidAt: string;
   depositAccount: string;
   paymentMethod?: string;
-  adminFee?: number;
   referenceNumber: string;
 }
 
@@ -148,7 +171,6 @@ export const toPayInput = (values: PayFormValues): PayInput => ({
   paidAt: values.paidAt,
   depositAccount: values.depositAccountId,
   ...(values.paymentMethodId ? { paymentMethod: values.paymentMethodId } : {}),
-  ...(values.adminFee === '' ? {} : { adminFee: values.adminFee }),
   referenceNumber: values.referenceNumber.trim(),
 });
 

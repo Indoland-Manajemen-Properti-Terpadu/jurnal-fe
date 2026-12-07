@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   compatibleRequest,
+  requestCompatibilityIssue,
   emptyPaymentForm,
   hasPayErrors,
   hasPaymentErrors,
@@ -23,6 +24,8 @@ const request = (id: string, vendorId: string, amount: number): ReadyRequest => 
   amount,
   dueDate: null,
   target: 'FKT/1',
+  depositAccountId: 'account-1',
+  paymentSchedule: '2026-11-30',
 });
 
 describe('voucher form', () => {
@@ -31,6 +34,36 @@ describe('voucher form', () => {
     expect(compatibleRequest([], a)).toBe(true);
     expect(compatibleRequest([a], request('b', 'v1', 50))).toBe(true);
     expect(compatibleRequest([a], request('c', 'v2', 50))).toBe(false);
+    expect(requestCompatibilityIssue([a], request('c', 'v2', 50))).toBe('vendor');
+  });
+
+  it('only groups requests with the same funding account and schedule', () => {
+    const a = request('a', 'v1', 100);
+    expect(
+      compatibleRequest([a], { ...request('b', 'v1', 50), depositAccountId: 'account-2' })
+    ).toBe(false);
+    expect(
+      compatibleRequest([a], { ...request('c', 'v1', 50), paymentSchedule: '2026-12-15' })
+    ).toBe(false);
+    expect(
+      requestCompatibilityIssue([a], { ...request('b', 'v1', 50), depositAccountId: 'account-2' })
+    ).toBe('fundingAccount');
+    expect(
+      requestCompatibilityIssue([a], { ...request('c', 'v1', 50), paymentSchedule: '2026-12-15' })
+    ).toBe('paymentSchedule');
+  });
+
+  it('requires a paying account when the approved request predates funding setup', () => {
+    const legacy = { ...request('legacy', 'v1', 50), depositAccountId: null };
+    expect(validatePaymentForm(emptyPaymentForm('2026-11-21'), [legacy]).depositAccountId).toBe(
+      'depositRequired'
+    );
+    expect(
+      validatePaymentForm(
+        { ...emptyPaymentForm('2026-11-21'), depositAccountId: 'manual-account' },
+        [legacy]
+      ).depositAccountId
+    ).toBeUndefined();
   });
 
   it('needs a date, payment method and at least one request', () => {
@@ -58,6 +91,8 @@ describe('voucher form', () => {
     expect(input).toEqual({
       transactionDate: '2026-11-21',
       paymentRequests: ['a', 'b'],
+      depositAccount: 'account-1',
+      paymentSchedule: '2026-11-30',
       memo: 'uji',
     });
   });
@@ -72,7 +107,6 @@ describe('pay form', () => {
     paidAt: '2026-11-22',
     depositAccountId: 'acc',
     paymentMethodId: '',
-    adminFee: '' as const,
     referenceNumber: 'TRF-001',
   };
 
@@ -92,23 +126,17 @@ describe('pay form', () => {
     expect(validatePayForm(ok, true)).toEqual({});
   });
 
-  it('rejects a negative fee and a missing date', () => {
-    expect(validatePayForm({ ...ok, adminFee: -1 }, true).adminFee).toBe('feeInvalid');
+  it('validates a missing date without asking for a new admin fee', () => {
     expect(validatePayForm({ ...ok, paidAt: '' }, true).paidAt).toBe('dateRequired');
   });
 
-  it('leaves an empty fee to the payment method default', () => {
+  it('does not send a new admin fee when paying', () => {
     expect(toPayInput(ok)).toEqual({
       paidAt: '2026-11-22',
       depositAccount: 'acc',
       referenceNumber: 'TRF-001',
     });
-    expect(toPayInput({ ...ok, adminFee: 2500, referenceNumber: ' TRF ' })).toEqual({
-      paidAt: '2026-11-22',
-      depositAccount: 'acc',
-      adminFee: 2500,
-      referenceNumber: 'TRF',
-    });
+    expect(toPayInput({ ...ok, referenceNumber: ' TRF ' })).not.toHaveProperty('adminFee');
   });
 });
 

@@ -14,6 +14,7 @@ import { PaymentRequestActionBar } from '@/module/purchases/presentation/compone
 import { PaymentRequestReadinessNotice } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestReadinessNotice';
 import {
   PaymentRequestInfoCard,
+  PaymentRequestFundingTransfersCard,
   PaymentRequestItemsCard,
   PaymentRequestSummaryCard,
   PaymentRequestVoucherCard,
@@ -48,12 +49,14 @@ export default function PaymentRequestDetailPage() {
   const { t, currentLanguage } = useTranslation('purchases');
   const { can, isLoading: accessLoading } = usePurchaseAccess();
   const canReadPayments = can(PURCHASE_MENU.payments, 'read');
+  const canReadPaymentRequests = can(PURCHASE_MENU.paymentRequests, 'read');
   const canUpdateRequest = can(PURCHASE_MENU.paymentRequests, 'update');
   const request = usePaymentRequest(id);
   const voucherDetail = usePayment(request.data?.voucher?.id, canReadPayments);
   const { accounts: paymentAccounts } = useSimpleAccounts(
     { isBankAndCash: true },
-    Boolean(request.data?.voucher?.id) && canReadPayments
+    Boolean(request.data?.voucher?.id || request.data?.depositAccountId) &&
+      (canReadPayments || canReadPaymentRequests)
   );
   const order = useOrder(request.data?.kind === 'DP' ? request.data.order?.id : undefined);
   const visibleValues = request.data
@@ -98,9 +101,13 @@ export default function PaymentRequestDetailPage() {
     canReadPayments && depositAccountId
       ? paymentAccounts.find((account) => account.id === depositAccountId)
       : undefined;
-  const depositAccountLabel = depositAccount
-    ? `${depositAccount.accountNumber} · ${depositAccount.name}`
+  const fundingAccount = doc.depositAccount ?? doc.funding?.account ?? depositAccount;
+  const fundingAccountLabel = fundingAccount
+    ? `${fundingAccount.accountNumber || '—'} · ${fundingAccount.name}`
     : undefined;
+  const voucherDepositAccountLabel = depositAccount
+    ? `${depositAccount.accountNumber} · ${depositAccount.name}`
+    : fundingAccountLabel;
   const detailBankAccounts =
     (doc.vendorBankAccounts ?? [])
       .find((vendor) => vendor.vendorId === doc.vendor?.id)
@@ -228,9 +235,11 @@ export default function PaymentRequestDetailPage() {
               <PaymentRequestInfoCard
                 doc={doc}
                 vendorBankLabel={vendorBankLabel}
+                depositAccountLabel={fundingAccountLabel}
                 relatedOrders={relatedOrders}
                 paymentTermName={paymentTermName ?? undefined}
               />
+              <PaymentRequestFundingTransfersCard doc={doc} />
               {doc.order?.isService && <PaymentStagesCard stages={doc.paymentStages} />}
               {(doc.attachments.length > 0 || doc.status === 'DRAFT') && (
                 <AttachmentsCard
@@ -248,7 +257,10 @@ export default function PaymentRequestDetailPage() {
               <PaymentRequestVendorsCard doc={doc} />
               <PaymentRequestItemsCard doc={doc} paymentTermName={paymentTermName ?? undefined} />
               {!doc.isMultiVendor && (
-                <PaymentRequestVoucherCard doc={doc} depositAccountLabel={depositAccountLabel} />
+                <PaymentRequestVoucherCard
+                  doc={doc}
+                  depositAccountLabel={voucherDepositAccountLabel}
+                />
               )}
               {!doc.isMultiVendor &&
                 canReadPayments &&

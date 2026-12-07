@@ -6,6 +6,24 @@ import type {
   PaymentStageLabel,
 } from '@/module/purchases/domain/purchaseCommon';
 import type { DocumentRef, PurchaseBill } from '@/module/purchases/domain/purchaseDocuments';
+import type {
+  PaymentRequestFunding,
+  PaymentRequestFundingAccount,
+  PaymentRequestFundingTransfer,
+} from '@/module/purchases/domain/paymentRequestFunding';
+
+export {
+  eligiblePaymentRequestFundingTransfers,
+  paymentRequestFundingReady,
+} from '@/module/purchases/domain/paymentRequestFunding';
+export type {
+  PaymentRequestFunding,
+  PaymentRequestFundingAccount,
+  PaymentRequestFundingJournalEntry,
+  PaymentRequestFundingOption,
+  PaymentRequestFundingOptions,
+  PaymentRequestFundingTransfer,
+} from '@/module/purchases/domain/paymentRequestFunding';
 
 /** `DP` asks for the advance of an order; `SETTLEMENT` asks to pay one or more bills of one vendor. */
 export type PaymentRequestKind = 'DP' | 'SETTLEMENT';
@@ -123,6 +141,12 @@ export interface PaymentRequest extends DocumentBase {
   amount: number;
   paymentStages: PaymentStageLabel[];
   dueDate: string | null;
+  paymentSchedule: string | null;
+  depositAccountId: string | null;
+  depositAccount: PaymentRequestFundingAccount | null;
+  fundingTransferJournalIds: string[];
+  funding: PaymentRequestFunding | null;
+  fundingTransferRefs: PaymentRequestFundingTransfer[];
   order: PaymentRequestOrder | null;
   items: PaymentRequestItem[];
   advanceAccountId: string | null;
@@ -198,6 +222,9 @@ export interface PaymentRequestFormValues {
   purchaseOrderId: string;
   advanceAmount: number | '';
   advanceAccountId: string;
+  paymentSchedule: string;
+  depositAccountId: string;
+  fundingTransferJournalIds: string[];
 }
 
 export const emptyPaymentRequestForm = (kind: PaymentRequestKind): PaymentRequestFormValues => ({
@@ -208,6 +235,9 @@ export const emptyPaymentRequestForm = (kind: PaymentRequestKind): PaymentReques
   purchaseOrderId: '',
   advanceAmount: '',
   advanceAccountId: '',
+  paymentSchedule: '',
+  depositAccountId: '',
+  fundingTransferJournalIds: [],
 });
 
 export const paymentRequestToForm = (doc: PaymentRequest): PaymentRequestFormValues => ({
@@ -223,6 +253,9 @@ export const paymentRequestToForm = (doc: PaymentRequest): PaymentRequestFormVal
   purchaseOrderId: doc.order?.id ?? '',
   advanceAmount: doc.kind === 'DP' ? doc.amount : '',
   advanceAccountId: doc.advanceAccountId ?? '',
+  paymentSchedule: doc.paymentSchedule ?? '',
+  depositAccountId: doc.depositAccountId ?? '',
+  fundingTransferJournalIds: doc.fundingTransferRefs.map((transfer) => transfer.journalId),
 });
 
 export interface PaymentRequestErrors {
@@ -304,6 +337,9 @@ export const validatePaymentRequestForm = (
 export interface PaymentRequestInput {
   kind: PaymentRequestKind;
   transactionDate: string;
+  paymentSchedule?: string;
+  depositAccount?: string;
+  fundingTransferJournals?: string[];
   memo?: string;
   /** The vendors chosen for a settlement; each must have a bill in `items`. */
   vendors?: string[];
@@ -328,6 +364,11 @@ export const toPaymentRequestInput = (
   kind: values.kind,
   transactionDate,
   ...(values.memo.trim() ? { memo: values.memo.trim() } : {}),
+  ...(values.paymentSchedule ? { paymentSchedule: values.paymentSchedule } : {}),
+  ...(values.depositAccountId ? { depositAccount: values.depositAccountId } : {}),
+  ...(values.fundingTransferJournalIds.length > 0
+    ? { fundingTransferJournals: values.fundingTransferJournalIds }
+    : {}),
   ...(values.kind === 'SETTLEMENT'
     ? {
         ...(values.vendorIds.length > 0 ? { vendors: values.vendorIds } : {}),
@@ -344,6 +385,9 @@ export const toPaymentRequestUpdate = (
   const input = toPaymentRequestInput(values, transactionDate);
   return {
     transactionDate: input.transactionDate,
+    paymentSchedule: input.paymentSchedule,
+    depositAccount: input.depositAccount,
+    fundingTransferJournals: input.fundingTransferJournals,
     memo: values.memo.trim(),
     vendors: input.vendors,
     items: input.items,

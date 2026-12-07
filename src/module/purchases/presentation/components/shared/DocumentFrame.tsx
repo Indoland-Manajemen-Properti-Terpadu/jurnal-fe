@@ -1,15 +1,14 @@
 import type { ReactNode } from 'react';
 import {
-  ActionIcon,
   Anchor,
   Box,
+  Button,
   CopyButton,
   Group,
   Paper,
   Stack,
   Text,
   ThemeIcon,
-  Tooltip,
 } from '@mantine/core';
 import { IconArrowLeft, IconCheck, IconCopy, IconInfoCircle, type Icon } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
@@ -99,19 +98,18 @@ export const DocumentFrame = ({
                     <Text component="h1" fz={{ base: 22, sm: 28 }} fw={700} lh={1.2} m={0}>
                       {number}
                     </Text>
-                    <CopyButton value={number} timeout={1500}>
+                    <CopyButton value={window.location.href} timeout={1500}>
                       {({ copied, copy }) => (
-                        <Tooltip label={copied ? t('common.copied') : t('common.copy')} withArrow>
-                          <ActionIcon
-                            variant="subtle"
-                            color="gray"
-                            size="sm"
-                            onClick={copy}
-                            aria-label={t('common.copy')}
-                          >
-                            {copied ? <IconCheck size={15} /> : <IconCopy size={15} />}
-                          </ActionIcon>
-                        </Tooltip>
+                        <Button
+                          variant="subtle"
+                          color="gray"
+                          size="xs"
+                          leftSection={copied ? <IconCheck size={15} /> : <IconCopy size={15} />}
+                          onClick={copy}
+                          aria-label={t('common.copyLink')}
+                        >
+                          {copied ? t('common.copied') : t('common.copyLink')}
+                        </Button>
                       )}
                     </CopyButton>
                     {badges}

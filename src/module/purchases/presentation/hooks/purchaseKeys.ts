@@ -21,6 +21,8 @@ export const purchaseKeys = {
     [...purchaseKeys.lookups(scope), 'suppliers', search] as const,
   paymentRequestVendors: (scope: string, source: 'REGULAR' | 'ADVANCE') =>
     [...purchaseKeys.lookups(scope), 'payment-request-vendors', source] as const,
+  paymentRequestFunding: (scope: string, amount: number) =>
+    [...purchaseKeys.lookups(scope), 'payment-request-funding', amount] as const,
   products: (scope: string, search: string) =>
     [...purchaseKeys.lookups(scope), 'products', search] as const,
   documents: (scope: string, kind: DocumentKind) => [...purchaseKeys.all(scope), kind] as const,

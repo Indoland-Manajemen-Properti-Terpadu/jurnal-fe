@@ -12,6 +12,27 @@ export const cancelOrderAdvance = async (orderId: string, reason: string): Promi
   (await http.post<ApiEnvelope<unknown>>(PURCHASE_API.orderAdvanceCancel(orderId), { reason }))
     .data;
 
+export const approveOrderAdvanceCancellation = async (
+  orderId: string,
+  note?: string
+): Promise<unknown> =>
+  (
+    await http.post<ApiEnvelope<unknown>>(
+      PURCHASE_API.orderAdvanceCancelApprove(orderId),
+      note ? { note } : {}
+    )
+  ).data;
+
+export const rejectOrderAdvanceCancellation = async (
+  orderId: string,
+  reason: string
+): Promise<unknown> =>
+  (
+    await http.post<ApiEnvelope<unknown>>(PURCHASE_API.orderAdvanceCancelReject(orderId), {
+      reason,
+    })
+  ).data;
+
 export const cancelOrderAdvanceRequest = async (
   orderId: string,
   requestId: string,

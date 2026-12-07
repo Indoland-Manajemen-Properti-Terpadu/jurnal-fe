@@ -179,10 +179,16 @@ export const IssueVoucherDialog = ({
         />
         <DepositAccountField
           label={t('paymentRequests.issue.paidFrom')}
-          value={values.depositAccountId}
+          value={picked[0]?.depositAccountId ?? values.depositAccountId}
+          disabled={Boolean(picked[0]?.depositAccountId)}
           onChange={(id) => patch({ depositAccountId: id })}
         />
       </Group>
+      {picked[0]?.paymentSchedule && (
+        <Text size="xs" c="dimmed" mt="xs">
+          {t('paymentRequests.issue.paymentSchedule', { date: picked[0].paymentSchedule })}
+        </Text>
+      )}
       <PaymentMethodField
         value={values.paymentMethodId}
         onChange={(id) => patch({ paymentMethodId: id })}

@@ -1,7 +1,14 @@
-import { routes } from '@/router/routes';
 import type { PurchaseStatus } from '@/module/purchases/domain/purchaseStatus';
 import { isPaidPaymentStage } from '@/module/purchases/domain/documentChainPaymentStage';
 import { enforceCompletionPrefix } from '@/module/purchases/domain/documentChainSequence';
+import {
+  ALL_COLLECTIONS,
+  COLLECTION_ROUTE,
+  COLLECTION_TYPE,
+  FLOW_COLLECTION_ORDER,
+  normalizeFlowStages,
+} from '@/module/purchases/domain/documentChainFlow';
+import { routes } from '@/router/routes';
 
 /** What the chain endpoint calls the document the chain was asked from. */
 export type ChainType =
@@ -144,54 +151,17 @@ const toDocs = (
     current: doc.id === currentId,
   }));
 
-const FLOW_COLLECTION_ORDER: Record<string, ChainDocumentCollection[]> = {
-  request: ['purchaseRequests'],
-  procurement: ['purchaseRequests'],
-  order: ['purchaseOrders'],
-  advance: ['purchaseBills', 'paymentRequests', 'purchasePayments'],
-  receipt: ['goodsReceipts', 'purchaseBills', 'paymentRequests', 'purchasePayments'],
-  bill: ['purchaseBills', 'paymentRequests', 'purchasePayments'],
-  retention: ['purchaseBills', 'paymentRequests', 'purchasePayments'],
-  return: ['purchaseReturns'],
-};
-
-const ALL_COLLECTIONS: ChainDocumentCollection[] = [
-  'purchaseRequests',
-  'purchaseOrders',
-  'goodsReceipts',
-  'purchaseBills',
-  'paymentRequests',
-  'purchasePayments',
-  'purchaseReturns',
-];
-
-const COLLECTION_TYPE: Record<ChainDocumentCollection, ChainType> = {
-  purchaseRequests: 'purchaseRequest',
-  purchaseOrders: 'purchaseOrder',
-  goodsReceipts: 'goodsReceipt',
-  purchaseBills: 'purchaseBill',
-  paymentRequests: 'paymentRequest',
-  purchasePayments: 'purchasePayment',
-  purchaseReturns: 'purchaseReturn',
-};
-
-const COLLECTION_ROUTE: Record<ChainDocumentCollection, string> = {
-  purchaseRequests: routes.purchases.requestDetail,
-  purchaseOrders: routes.purchases.orderDetail,
-  goodsReceipts: routes.purchases.receiptDetail,
-  purchaseBills: routes.purchases.billDetail,
-  paymentRequests: routes.purchases.paymentRequestDetail,
-  purchasePayments: routes.purchases.paymentDetail,
-  purchaseReturns: routes.purchases.returnDetail,
-};
-
 /** Preserve the service's event order and its per-event document associations. */
 export const flowSteps = (
   chain: DocumentChain,
-  current?: { type: ChainType; id: string }
+  current?: { type: ChainType; id: string },
+  options: { withReceipt?: boolean } = {}
 ): JourneyStepData[] => {
   let currentDocumentShown = false;
-  const stages = chain.flow ?? [];
+  const stages = normalizeFlowStages(chain.flow ?? [], chain, {
+    ...options,
+    orderId: current?.type === 'purchaseOrder' ? current.id : undefined,
+  });
   const orderStages = stages.filter((stage) => stage.type === 'order');
   const linkedOrders = [
     ...chain.purchaseOrders,
@@ -316,9 +286,10 @@ export const flowSteps = (
  */
 export const chainSteps = (
   chain: DocumentChain,
-  current?: { type: ChainType; id: string }
+  current?: { type: ChainType; id: string },
+  options: { withReceipt?: boolean } = {}
 ): JourneyStepData[] => {
-  if (chain.flow !== undefined) return flowSteps(chain, current);
+  if (chain.flow !== undefined) return flowSteps(chain, current, options);
 
   const advances = chain.paymentRequests.filter((doc) => doc.kind === 'DP');
   const settlements = chain.paymentRequests.filter((doc) => doc.kind !== 'DP');

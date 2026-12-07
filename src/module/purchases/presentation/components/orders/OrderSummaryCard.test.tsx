@@ -73,6 +73,21 @@ const bill = (id: string, amount: number, discountAmount: number, taxAmount: num
   }) as unknown as PurchaseBill;
 
 describe('OrderSummaryCard', () => {
+  it('shows the effective payment term returned after DP cancellation', () => {
+    render(
+      <MemoryRouter>
+        <OrderSummaryCard
+          order={{ ...order, effectivePaymentTermLabel: 'Pembayaran di akhir' }}
+          orderBills={[]}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Termin Pembayaran').parentElement).toHaveTextContent(
+      'Pembayaran di akhir'
+    );
+  });
+
   it('uses matching advance bill lines for the breakdown and keeps paid and held amounts', () => {
     render(
       <MemoryRouter>

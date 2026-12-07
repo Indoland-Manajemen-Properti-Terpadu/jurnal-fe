@@ -15,6 +15,7 @@ import {
   type RequestableBill,
   type PaymentRequest,
 } from '@/module/purchases/domain/paymentRequest';
+import * as paymentRequest from '@/module/purchases/domain/paymentRequest';
 
 const settlement = (amounts: Record<string, number>) => ({
   ...emptyPaymentRequestForm('SETTLEMENT'),
@@ -135,6 +136,87 @@ describe('advance validation', () => {
   });
 });
 
+describe('payment request funding readiness', () => {
+  it('requires a schedule, a returned source account, and enough balance to submit', () => {
+    const option = {
+      account: { id: 'bank-1', name: 'BCA', accountNumber: '123' },
+      balance: 100,
+      needed: 100,
+      shortage: 0,
+      sufficient: true,
+    };
+    const ready = paymentRequest.paymentRequestFundingReady;
+
+    expect(ready('', 'bank-1', [option])).toBe(false);
+    expect(ready('2026-12-10', '', [option])).toBe(false);
+    expect(ready('2026-12-10', 'bank-2', [option])).toBe(false);
+    expect(ready('2026-12-10', 'bank-1', [{ ...option, sufficient: false }])).toBe(false);
+    expect(ready('2026-12-10', 'bank-1', [option])).toBe(true);
+  });
+
+  it('offers only active transfers credited to the selected source account', () => {
+    const candidates = paymentRequest.eligiblePaymentRequestFundingTransfers(
+      [
+        {
+          id: 'j1',
+          transactionNumber: 'JRN/1',
+          transactionDate: '2026-12-08',
+          transactionType: 'TRANSFER_MONEY',
+          status: 'ACTIVE',
+          lines: [
+            { accountId: 'bank-1', debit: 50, credit: 0 },
+            { accountId: 'cash-1', debit: 0, credit: 50 },
+          ],
+        },
+        {
+          id: 'j2',
+          transactionNumber: 'JRN/2',
+          transactionDate: '2026-12-08',
+          transactionType: 'TRANSFER_MONEY',
+          status: 'VOID',
+          lines: [
+            { accountId: 'bank-1', debit: 50, credit: 0 },
+            { accountId: 'cash-1', debit: 0, credit: 50 },
+          ],
+        },
+        {
+          id: 'j3',
+          transactionNumber: 'JRN/3',
+          transactionDate: '2026-12-08',
+          transactionType: 'TRANSFER_MONEY',
+          status: 'ACTIVE',
+          lines: [
+            { accountId: 'cash-1', debit: 50, credit: 0 },
+            { accountId: 'bank-1', debit: 0, credit: 50 },
+          ],
+        },
+        {
+          id: 'j4',
+          transactionNumber: 'JRN/4',
+          transactionDate: '2026-12-08',
+          transactionType: 'DEFAULT',
+          status: 'ACTIVE',
+          lines: [
+            { accountId: 'bank-1', debit: 50, credit: 0 },
+            { accountId: 'cash-1', debit: 0, credit: 50 },
+          ],
+        },
+      ],
+      'bank-1'
+    );
+
+    expect(candidates).toEqual([
+      {
+        journalId: 'j1',
+        transactionNumber: 'JRN/1',
+        transactionDate: '2026-12-08',
+        status: 'ACTIVE',
+        amount: 50,
+      },
+    ]);
+  });
+});
+
 describe('payload', () => {
   it('builds a settlement from the chosen bills', () => {
     expect(toPaymentRequestInput(settlement({ b1: 10, b2: 20 }), '2026-11-30')).toEqual({
@@ -154,6 +236,26 @@ describe('payload', () => {
       purchaseOrder: 'po1',
       amount: 1000,
       advanceAccount: 'acc',
+    });
+  });
+
+  it('sends the funding account, payment schedule, and linked transfer journals', () => {
+    const values = advance({
+      advanceAccountId: 'advance-expense-account',
+      paymentSchedule: '2026-12-10',
+      depositAccountId: 'bank-account',
+      fundingTransferJournalIds: ['transfer-1', 'transfer-2'],
+    });
+
+    expect(toPaymentRequestInput(values, '2026-11-30')).toMatchObject({
+      paymentSchedule: '2026-12-10',
+      depositAccount: 'bank-account',
+      fundingTransferJournals: ['transfer-1', 'transfer-2'],
+    });
+    expect(toPaymentRequestUpdate(values, '2026-11-30')).toMatchObject({
+      paymentSchedule: '2026-12-10',
+      depositAccount: 'bank-account',
+      fundingTransferJournals: ['transfer-1', 'transfer-2'],
     });
   });
 

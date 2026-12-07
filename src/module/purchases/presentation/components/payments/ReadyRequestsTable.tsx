@@ -1,7 +1,10 @@
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
 import { Checkbox, Table, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
-import { compatibleRequest, type ReadyRequest } from '@/module/purchases/domain/paymentForm';
+import {
+  requestCompatibilityIssue,
+  type ReadyRequest,
+} from '@/module/purchases/domain/paymentForm';
 import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
 
 interface ReadyRequestsTableProps {
@@ -37,7 +40,8 @@ export const ReadyRequestsTable = ({
         <Table.Tbody>
           {requests.map((request) => {
             const isPicked = picked.includes(request.id);
-            const blocked = !isPicked && !compatibleRequest(chosen, request);
+            const issue = isPicked ? null : requestCompatibilityIssue(chosen, request);
+            const blocked = issue !== null;
             return (
               <Table.Tr key={request.id} style={blocked ? { opacity: 0.5 } : undefined}>
                 <Table.Td>
@@ -66,7 +70,7 @@ export const ReadyRequestsTable = ({
                   <Text size="sm">{request.vendorName}</Text>
                   {blocked && (
                     <Text size="xs" c="dimmed">
-                      {t('payments.form.otherVendor')}
+                      {t(`payments.form.incompatible.${issue}`)}
                     </Text>
                   )}
                 </Table.Td>
