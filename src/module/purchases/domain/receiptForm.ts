@@ -40,11 +40,16 @@ export interface ReceiptErrors {
   deliveryNote: boolean;
   /** A BAPP needs the signed file. */
   files: boolean;
-  /** Lines whose quantity is above what is still open. */
+  /** Lines whose received and rejected quantity together exceed what is still open. */
   overIds: string[];
 }
 
 const QTY_EPSILON = 1e-4;
+
+const exceedsRemaining = (quantity: number, remaining: number): boolean => {
+  const floatTolerance = Number.EPSILON * Math.max(1, Math.abs(quantity), Math.abs(remaining));
+  return quantity > remaining + floatTolerance;
+};
 
 export const itemName = (item: Pick<OrderItem, 'product' | 'description'>): string =>
   item.description || item.product?.name || '-';
@@ -119,7 +124,12 @@ export const validateReceipt = (
   if (!values.date) date = 'required';
   else if (values.date < order.date) date = 'beforeOrder';
   const overIds = lines
-    .filter((line) => (values.quantities[line.itemId] ?? 0) > line.remaining + QTY_EPSILON)
+    .filter((line) =>
+      exceedsRemaining(
+        (values.quantities[line.itemId] ?? 0) + (values.rejected[line.itemId] ?? 0),
+        line.remaining
+      )
+    )
     .map((line) => line.itemId);
   const noQuantity = !lines.some((line) => (values.quantities[line.itemId] ?? 0) > QTY_EPSILON);
   const warehouse = needsWarehouse(order, lines, values, activeWarehouses) && !values.warehouseId;

@@ -39,8 +39,10 @@ export const http = {
         timeout: READ_TIMEOUT_MS,
       })
     ),
-  post: <T>(url: string, body?: unknown) =>
-    request(() => apiClient.post<T>(url, body ?? {}, { timeout: WRITE_TIMEOUT_MS })),
+  post: <T>(url: string, body?: unknown, options?: { signal?: AbortSignal }) =>
+    request(() =>
+      apiClient.post<T>(url, body ?? {}, { timeout: WRITE_TIMEOUT_MS, signal: options?.signal })
+    ),
   put: <T>(url: string, body?: unknown) =>
     request(() => apiClient.put<T>(url, body ?? {}, { timeout: WRITE_TIMEOUT_MS })),
   upload: <T>(url: string, form: FormData) =>

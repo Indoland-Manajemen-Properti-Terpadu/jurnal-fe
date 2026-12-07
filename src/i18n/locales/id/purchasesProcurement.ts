@@ -231,6 +231,7 @@ export const purchasesProcurement = {
     },
     breakdown: 'DPP {base} · PPN {tax}',
     notScored: 'Skor penilaian belum diisi',
+    allScoresRequired: 'Isi keempat skor untuk setiap vendor aktif sebelum memilih pemenang.',
     scoreValue: 'Skor penilaian {score}',
     choose: 'Pilih vendor ini',
     chosen: 'Vendor terpilih',

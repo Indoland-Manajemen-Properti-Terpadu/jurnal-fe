@@ -3,7 +3,10 @@ import { Anchor, Badge, Button, Group, Paper, Table, Text, Tooltip } from '@mant
 import { IconCircleCheck } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { TermScheduleTable } from '@/module/purchases/presentation/components/procurement/TermScheduleTable';
-import { lineDifference } from '@/module/purchases/domain/biddingScore';
+import {
+  activeBiddingScoresComplete,
+  lineDifference,
+} from '@/module/purchases/domain/biddingScore';
 import {
   eligibleQuotes,
   isRejectedVendor,
@@ -43,6 +46,7 @@ export const BiddingWinner = ({
   const { t } = useTranslation('purchases');
   const [showOthers, setShowOthers] = useState(false);
   const { totals, winnerId } = procurement;
+  const scoresComplete = activeBiddingScoresComplete(procurement);
   const eligibleComplete = eligibleQuotes(procurement).filter(
     (quote) => totals[quote.id]?.complete
   );
@@ -60,6 +64,11 @@ export const BiddingWinner = ({
 
   return (
     <>
+      {editable && !scoresComplete && (
+        <Text size="sm" c="orange.8">
+          {t('procurement.bidding.allScoresRequired')}
+        </Text>
+      )}
       {!editable && winner && (
         <Group justify="flex-end">
           <Anchor
@@ -232,7 +241,7 @@ export const BiddingWinner = ({
                       radius="md"
                       variant={chosen ? 'filled' : 'light'}
                       leftSection={chosen ? <IconCircleCheck size={14} /> : undefined}
-                      disabled={busy || !complete || rejected}
+                      disabled={busy || !complete || rejected || !scoresComplete}
                       onClick={() => onChoose(quote)}
                     >
                       {rejected

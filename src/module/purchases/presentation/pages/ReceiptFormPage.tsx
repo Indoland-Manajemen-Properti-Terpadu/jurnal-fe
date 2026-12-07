@@ -288,7 +288,18 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
             </Button>
             <Button
               loading={create.isPending}
-              onClick={() => create.mutate(toReceiptInput(effective, order.id))}
+              onClick={() => {
+                if (
+                  hasReceiptErrors(
+                    validateReceipt(effective, order, lines, activeWarehouses.length)
+                  )
+                ) {
+                  setConfirming(false);
+                  setShowErrors(true);
+                  return;
+                }
+                create.mutate(toReceiptInput(effective, order.id));
+              }}
             >
               {t('receipts.form.submit')}
             </Button>

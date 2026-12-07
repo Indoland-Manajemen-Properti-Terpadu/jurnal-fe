@@ -56,6 +56,7 @@ export const purchasesReceipts = {
     rejectedAria: 'Quantity rejected for {item}',
     quantityAria: 'Quantity received for {item}',
     overQuantity: 'At most {max}',
+    overCombinedQuantity: 'Received + rejected quantity may not exceed {max}',
     noQuantity: 'Enter a received quantity for at least one item.',
     noOrderTitle: 'No order selected',
     noOrderDescription:

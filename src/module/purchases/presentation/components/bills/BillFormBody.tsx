@@ -84,6 +84,7 @@ export const BillFormBody = ({
   // can only go to a bill that exists. Verifying comes after the files are sent.
   const verifyAfterRef = useRef(false);
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [savingOrSaved, setSavingOrSaved] = useState(false);
   const isVarianceRefusal = (error: unknown) =>
     readVariances(toPurchaseError(error).details).length > 0;
   const verify = useVerifyBill(isVarianceRefusal);
@@ -155,7 +156,7 @@ export const BillFormBody = ({
     subtotal: existing?.subtotal,
     headerOnly: Boolean(existing),
   });
-  const pricing = useBillPricing(source, values, picked, quantities);
+  const pricing = useBillPricing(source, values, picked, quantities, savingOrSaved);
   const { estimate, preview, hasQuantity } = pricing;
   const priceChange = useBillPriceChange(source, values, picked, pricing);
   const saveBlocked = !existing && !priceChange.gate.canSave;
@@ -202,7 +203,10 @@ export const BillFormBody = ({
       return;
     }
     verifyAfterRef.current = post;
-    create.mutate(toBillInput(source, values, picked, false, quantities));
+    setSavingOrSaved(true);
+    create
+      .mutateAsync(toBillInput(source, values, picked, false, quantities))
+      .catch(() => setSavingOrSaved(false));
   };
 
   const calculatedDueDate =

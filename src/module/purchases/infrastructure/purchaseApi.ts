@@ -380,8 +380,13 @@ export const downloadPaymentPdf = (id: string) => http.blob(PURCHASE_API.payment
 export const downloadPayablesExcel = (params: { asOf?: string; vendor?: string }) =>
   http.blob(PURCHASE_API.payablesExport, params);
 
-export const previewBill = async (input: PurchaseBillInput): Promise<BillPreview> => {
-  const dto = (await http.post<ApiEnvelope<BillPreviewDto>>(PURCHASE_API.billPreview, input)).data;
+export const previewBill = async (
+  input: PurchaseBillInput,
+  signal?: AbortSignal
+): Promise<BillPreview> => {
+  const dto = (
+    await http.post<ApiEnvelope<BillPreviewDto>>(PURCHASE_API.billPreview, input, { signal })
+  ).data;
   return toBillPreview(dto);
 };
 

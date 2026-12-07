@@ -1,16 +1,22 @@
-import type {
-  Procurement,
-  QuoteScores,
-  ScoreCriterion,
-  ScoreKey,
+import {
+  eligibleQuotes,
+  isRejectedVendor,
+  type Procurement,
+  type QuoteScores,
+  type ScoreCriterion,
+  type ScoreKey,
 } from '@/module/purchases/domain/procurement';
-import { isRejectedVendor } from '@/module/purchases/domain/procurement';
 
 const KEYS: ScoreKey[] = ['price', 'spec', 'delivery', 'term'];
 
 /** Every criterion has a value from 1 to 5. */
 export const allScored = (scores: QuoteScores): boolean =>
   KEYS.every((key) => scores[key] !== null);
+
+/** A winner cannot be picked while an active bidding vendor has an incomplete assessment. */
+export const activeBiddingScoresComplete = (procurement: Procurement): boolean =>
+  procurement.route === 'SINGLE' ||
+  eligibleQuotes(procurement).every((quote) => allScored(quote.scores));
 
 /**
  * The weighted average of the criteria, 1 to 5, as the service computes it: shown at once while the

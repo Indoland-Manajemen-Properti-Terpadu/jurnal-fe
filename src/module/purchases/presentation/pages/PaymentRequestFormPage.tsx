@@ -2,6 +2,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import {
   emptyPaymentRequestForm,
+  isAdvancePaymentBill,
   paymentRequestToForm,
   type PaymentRequestFormValues,
 } from '@/module/purchases/domain/paymentRequest';
@@ -71,12 +72,21 @@ export default function PaymentRequestFormPage() {
         />
       );
     }
+    const sourceItem = doc.items.length === 1 ? doc.items[0] : undefined;
+    const advanceBillId =
+      doc.kind === 'SETTLEMENT' &&
+      sourceItem &&
+      (sourceItem.sourceStage === 'ADVANCE' ||
+        isAdvancePaymentBill({ paymentStages: sourceItem.paymentStages }))
+        ? sourceItem.bill.id
+        : undefined;
     return (
       <PaymentRequestFormBody
         key={doc.id}
         initial={paymentRequestToForm(doc)}
         initialVendor={doc.vendor}
         editing={doc}
+        advanceBillId={advanceBillId}
         backTo={back}
       />
     );
@@ -105,6 +115,7 @@ export default function PaymentRequestFormPage() {
         key={doc.id}
         initial={initial}
         initialVendor={doc.vendor}
+        advanceBillId={isAdvancePaymentBill(doc) ? doc.id : undefined}
         backTo={back}
       />
     );

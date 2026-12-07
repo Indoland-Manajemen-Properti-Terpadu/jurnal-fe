@@ -1,9 +1,11 @@
 import type {
   Procurement,
+  Quote,
   QuoteScores,
   ScoreCriterion,
 } from '@/module/purchases/domain/procurement';
 import {
+  activeBiddingScoresComplete,
   allScored,
   highestScoreQuoteIds,
   lineDifference,
@@ -26,6 +28,44 @@ const scores = (
   spec,
   delivery,
   term,
+});
+
+describe('activeBiddingScoresComplete', () => {
+  const quote = (id: string, score: QuoteScores): Quote =>
+    ({
+      id,
+      vendor: { id, name: id },
+      scores: score,
+    }) as Quote;
+
+  it('blocks bidding until every active vendor has four scores', () => {
+    const procurement = {
+      route: 'BIDDING',
+      quotes: [quote('a', scores(5, 4, 3, 2)), quote('b', scores(5, 4, null, 2))],
+      rejectedWinners: [],
+      totals: {},
+    } as unknown as Procurement;
+
+    expect(activeBiddingScoresComplete(procurement)).toBe(false);
+    expect(
+      activeBiddingScoresComplete({
+        ...procurement,
+        quotes: [quote('a', scores(5, 4, 3, 2)), quote('b', scores(5, 4, 3, 2))],
+      })
+    ).toBe(true);
+  });
+
+  it('ignores rejected vendors and does not gate the single-vendor route', () => {
+    const procurement = {
+      route: 'BIDDING',
+      quotes: [quote('a', scores(5, 4, 3, 2)), quote('b', scores(null, null, null, null))],
+      rejectedWinners: [{ vendorId: 'b' }],
+      totals: {},
+    } as unknown as Procurement;
+
+    expect(activeBiddingScoresComplete(procurement)).toBe(true);
+    expect(activeBiddingScoresComplete({ ...procurement, route: 'SINGLE' })).toBe(true);
+  });
 });
 
 describe('weightedScore', () => {

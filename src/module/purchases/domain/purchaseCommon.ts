@@ -144,7 +144,10 @@ export interface DocumentBase {
   attachments: Attachment[];
 }
 
-/** A payment stage label returned ready to display by the purchasing API. */
+export type PaymentStageKind = 'ADVANCE' | 'TERM' | 'PERIOD' | 'RETENTION' | 'FULL';
+
+/** A payment stage returned ready to display by the purchasing API. */
 export interface PaymentStageLabel {
   label: string;
+  kind?: PaymentStageKind | null;
 }

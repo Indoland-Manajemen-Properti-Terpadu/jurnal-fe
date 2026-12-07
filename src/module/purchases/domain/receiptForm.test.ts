@@ -114,6 +114,55 @@ describe('receiptForm', () => {
     expect(over.overIds).toEqual(['a']);
   });
 
+  it('rejects received plus rejected quantity above the open PO quantity', () => {
+    const po = order([item('a', 4, 0), item('b', 6, 2)]);
+    const lines = receiptLines(po);
+    const base = {
+      ...emptyReceiptForm(po, '2026-11-05'),
+      deliveryNote: 'SJ-1',
+      quantities: { a: 4, b: 3 },
+      rejected: { a: 1, b: 1 },
+    };
+
+    expect(validateReceipt(base, po, lines).overIds).toEqual(['a']);
+    expect(validateReceipt({ ...base, rejected: { a: 0, b: 1 } }, po, lines).overIds).toEqual([]);
+    expect(validateReceipt({ ...base, quantities: { a: 3, b: 3 } }, po, lines).overIds).toEqual([]);
+    expect(
+      validateReceipt(
+        { ...base, quantities: { a: 3.5, b: 3 }, rejected: { a: 0.5, b: 1 } },
+        po,
+        lines
+      ).overIds
+    ).toEqual([]);
+    expect(
+      validateReceipt(
+        { ...base, quantities: { a: 3.5, b: 3 }, rejected: { a: 0.5002, b: 1 } },
+        po,
+        lines
+      ).overIds
+    ).toEqual(['a']);
+    expect(
+      validateReceipt(
+        { ...base, quantities: { a: 4, b: 3 }, rejected: { a: 0.0001, b: 1 } },
+        po,
+        lines
+      ).overIds
+    ).toEqual(['a']);
+
+    const fractionalPo = order([item('fractional', 0.3, 0)]);
+    expect(
+      validateReceipt(
+        {
+          ...emptyReceiptForm(fractionalPo, '2026-11-05'),
+          quantities: { fractional: 0.1 },
+          rejected: { fractional: 0.2 },
+        },
+        fractionalPo,
+        receiptLines(fractionalPo)
+      ).overIds
+    ).toEqual([]);
+  });
+
   it('builds the payload from lines above zero only and trims optional text', () => {
     const po = order([item('a', 4, 0), item('b', 2, 0)]);
     const lines = receiptLines(po);
