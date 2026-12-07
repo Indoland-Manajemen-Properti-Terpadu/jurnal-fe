@@ -1,16 +1,8 @@
 import { useState } from 'react';
-import { Alert, Box, Button, Grid, Group, Modal, SimpleGrid, Stack, Text } from '@mantine/core';
+import { Alert, Box, Button, Grid, Group, Stack, Text } from '@mantine/core';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
-import {
-  IconAlertTriangle,
-  IconBrandInstagram,
-  IconBrandTelegram,
-  IconBrandWhatsapp,
-  IconCopy,
-  IconMailForward,
-  IconShare,
-} from '@tabler/icons-react';
+import { IconAlertTriangle } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { describeApiError, toApiError } from '@/lib/http/apiError';
 import { latestRejectedPaymentRequest } from '@/module/costs/domain/expense';
@@ -37,6 +29,7 @@ import ExpenseProofPanel from './ExpenseProofPanel';
 import ExpenseDecisionLogPanel from './ExpenseDecisionLogPanel';
 import ExpenseJournalPanel from './ExpenseJournalPanel';
 import ExpenseDecisionModal, { type ExpenseDecisionAction } from './ExpenseDecisionModal';
+import ExpenseApprovalShareModal from './ExpenseApprovalShareModal';
 
 const EXPENSE_MENU = 'JP-EXP';
 const APPROVAL_MENU = 'JP-EXP-APR';
@@ -261,65 +254,16 @@ export default function ExpenseDetailPage() {
   return (
     <Box p={{ base: 'md', sm: 'xl' }}>
       <Stack gap="lg">
-        <Modal
+        <ExpenseApprovalShareModal
           opened={shareOptionsOpen}
           onClose={() => setShareOptionsOpen(false)}
-          title={t('detail.shareApproval')}
-          centered
-          size="sm"
-        >
-          <Stack gap="md">
-            <Text size="sm" c="dimmed">
-              {t('detail.shareOptionsDescription')}
-            </Text>
-            <SimpleGrid cols={1} spacing="xs">
-              <Button
-                variant="light"
-                leftSection={<IconBrandWhatsapp size={18} />}
-                onClick={shareApprovalViaWhatsApp}
-              >
-                WhatsApp
-              </Button>
-              <Button
-                variant="light"
-                leftSection={<IconBrandTelegram size={18} />}
-                onClick={shareApprovalViaTelegram}
-              >
-                Telegram
-              </Button>
-              <Button
-                variant="light"
-                leftSection={<IconMailForward size={18} />}
-                onClick={shareApprovalViaEmail}
-              >
-                {t('detail.shareViaEmail')}
-              </Button>
-              <Button
-                variant="light"
-                leftSection={<IconBrandInstagram size={18} />}
-                onClick={shareApprovalViaInstagram}
-              >
-                {t('detail.shareViaInstagram')}
-              </Button>
-              <Button
-                variant="light"
-                leftSection={<IconCopy size={18} />}
-                onClick={copyApprovalLink}
-              >
-                {t('detail.copyApprovalLink')}
-              </Button>
-              {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
-                <Button
-                  variant="default"
-                  leftSection={<IconShare size={18} />}
-                  onClick={shareApprovalViaOtherApps}
-                >
-                  {t('detail.shareViaOtherApps')}
-                </Button>
-              )}
-            </SimpleGrid>
-          </Stack>
-        </Modal>
+          onWhatsApp={shareApprovalViaWhatsApp}
+          onTelegram={shareApprovalViaTelegram}
+          onEmail={shareApprovalViaEmail}
+          onInstagram={shareApprovalViaInstagram}
+          onCopyLink={copyApprovalLink}
+          onOtherApps={shareApprovalViaOtherApps}
+        />
         <ExpenseDetailHeader
           expense={expense}
           saving={saving}
