@@ -5,7 +5,7 @@ export const costs = {
   add: 'Ajukan biaya',
   search: 'Cari nomor biaya, no. tagihan, penerima, atau keterangan',
   filterStatus: 'Semua status',
-  filterCategory: 'Semua kategori',
+  filterCategory: 'Cari nama biaya',
   summary: {
     pendingVerification: 'Menunggu Verifikasi',
     pendingApproval: 'Menunggu Persetujuan',
@@ -19,7 +19,7 @@ export const costs = {
   table: {
     expense: 'BIAYA & TANGGAL',
     recipient: 'PENERIMA',
-    category: 'KATEGORI',
+    category: 'NAMA BIAYA',
     invoiceValue: 'NILAI TAGIHAN',
     remaining: 'SISA DIBAYAR',
     dueDate: 'JATUH TEMPO',
@@ -85,8 +85,8 @@ export const costs = {
     paymentAccount: 'Rekening Kas/Bank',
     linesTitle: 'Rincian Biaya',
     linesHint: 'Jumlah sesuai tagihan, termasuk pajak bila ada.',
-    category: 'Kategori',
-    categoryPlaceholder: 'Pilih kategori',
+    category: 'Nama biaya',
+    categoryPlaceholder: 'Contoh: Biaya listrik kantor',
     descriptionLine: 'Keterangan',
     gross: 'Jumlah sesuai tagihan',
     amountPositive: 'Jumlah harus lebih dari 0.',
@@ -112,7 +112,7 @@ export const costs = {
     fileRequired: 'Lampirkan minimal satu bukti sebelum mengajukan.',
     duplicateInvoiceNumber:
       'No. tagihan ini sudah digunakan pada biaya aktif untuk vendor yang sama.',
-    lineRequired: 'Lengkapi kategori, keterangan, dan nilai pada setiap baris.',
+    lineRequired: 'Lengkapi nama biaya, keterangan, dan nilai pada setiap baris.',
     saved: 'Draf biaya berhasil disimpan.',
   },
   detail: {
@@ -131,7 +131,7 @@ export const costs = {
     dueDate: 'Jatuh Tempo',
     paidDirectInfo: 'Dibayar',
     invoiceNumber: 'No. tagihan',
-    category: 'Kategori',
+    category: 'Nama biaya',
     line: 'Keterangan',
     linesDescription: 'Akun beban dan pajak hasil verifikasi Accounting.',
     account: 'Akun Beban',

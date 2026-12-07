@@ -94,7 +94,7 @@ export default function ExpenseFormPage() {
           (values.paidDirect.date < values.transactionDate || values.paidDirect.date > todayIso())
         ),
       lines: values.lines.some(
-        (line) => !line.category || !line.description.trim() || !(Number(line.gross) > 0)
+        (line) => !line.category.trim() || !line.description.trim() || !(Number(line.gross) > 0)
       ),
     }),
     [values]

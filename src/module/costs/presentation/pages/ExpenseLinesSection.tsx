@@ -3,7 +3,6 @@ import {
   Button,
   Group,
   NumberInput,
-  Select,
   Stack,
   Table,
   Text,
@@ -12,11 +11,7 @@ import {
 import { IconPlus, IconReceipt2, IconTrash } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { sumMinor, toMinor } from '@/lib/money/money';
-import {
-  expenseCategoryLabel,
-  EXPENSE_CATEGORIES,
-  type ExpenseDraftInput,
-} from '@/module/costs/domain/expense';
+import { type ExpenseDraftInput } from '@/module/costs/domain/expense';
 import { formatExpenseAmount } from '@/module/costs/presentation/format';
 import ExpenseFormSectionCard from './ExpenseFormSectionCard';
 
@@ -36,10 +31,6 @@ export default function ExpenseLinesSection({
   onLineChange,
 }: Readonly<ExpenseLinesSectionProps>) {
   const { t } = useTranslation('costs');
-  const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
-    value: category.id,
-    label: expenseCategoryLabel(category.id, currentLanguage),
-  }));
   const total = Number(sumMinor(lines.map((line) => toMinor(line.gross || 0))) / 100);
 
   return (
@@ -61,16 +52,17 @@ export default function ExpenseLinesSection({
             </Table.Thead>
             <Table.Tbody>
               {lines.map((line, index) => (
-                <Table.Tr key={`${index}-${line.category}`}>
+                <Table.Tr key={index}>
                   <Table.Td>
-                    <Select
+                    <TextInput
                       aria-label={t('form.category')}
                       placeholder={t('form.categoryPlaceholder')}
-                      data={categoryOptions}
-                      searchable
-                      value={line.category || null}
-                      onChange={(category) => onLineChange(index, { category: category ?? '' })}
-                      error={hasErrors && !line.category ? t('form.required') : undefined}
+                      maxLength={100}
+                      value={line.category}
+                      onChange={(event) =>
+                        onLineChange(index, { category: event.currentTarget.value })
+                      }
+                      error={hasErrors && !line.category.trim() ? t('form.required') : undefined}
                     />
                   </Table.Td>
                   <Table.Td>

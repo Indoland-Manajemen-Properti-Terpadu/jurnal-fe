@@ -5,7 +5,7 @@ export const costs = {
   add: 'Submit expense',
   search: 'Search expense no., bill no., recipient, or description',
   filterStatus: 'All statuses',
-  filterCategory: 'All categories',
+  filterCategory: 'Search expense name',
   summary: {
     pendingVerification: 'Pending Verification',
     pendingApproval: 'Pending Approval',
@@ -19,7 +19,7 @@ export const costs = {
   table: {
     expense: 'EXPENSE & DATE',
     recipient: 'RECIPIENT',
-    category: 'CATEGORY',
+    category: 'EXPENSE NAME',
     invoiceValue: 'INVOICE AMOUNT',
     remaining: 'REMAINING',
     dueDate: 'DUE DATE',
@@ -85,8 +85,8 @@ export const costs = {
     paymentAccount: 'Cash/Bank Account',
     linesTitle: 'Expense Details',
     linesHint: 'Enter the amount shown on the bill, including tax if any.',
-    category: 'Category',
-    categoryPlaceholder: 'Choose category',
+    category: 'Expense name',
+    categoryPlaceholder: 'e.g. Office electricity expense',
     descriptionLine: 'Description',
     gross: 'Amount on bill',
     amountPositive: 'Amount must be greater than 0.',
@@ -112,7 +112,7 @@ export const costs = {
     fileRequired: 'Attach at least one proof before submitting.',
     duplicateInvoiceNumber:
       'This vendor invoice number is already used by an active expense for the same vendor.',
-    lineRequired: 'Complete the category, description, and amount for every line.',
+    lineRequired: 'Complete the expense name, description, and amount for every line.',
     saved: 'Expense draft saved.',
   },
   detail: {
@@ -131,7 +131,7 @@ export const costs = {
     dueDate: 'Due Date',
     paidDirectInfo: 'Paid',
     invoiceNumber: 'Bill No.',
-    category: 'Category',
+    category: 'Expense name',
     line: 'Description',
     linesDescription: 'Expense accounts and taxes confirmed by Accounting.',
     account: 'Expense Account',
