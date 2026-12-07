@@ -453,6 +453,7 @@ export interface PayablesAging {
 
 export interface PayableInvoice {
   id: string;
+  vendorId?: string;
   transactionNumber: string;
   vendorInvoiceNumber: string;
   vendorName: string;

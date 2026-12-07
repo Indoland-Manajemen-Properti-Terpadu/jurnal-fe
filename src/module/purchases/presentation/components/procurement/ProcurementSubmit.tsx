@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Group, List, Text } from '@mantine/core';
+import { Button, Group, List, Stack, Text } from '@mantine/core';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
 import { IconAlertTriangle, IconSend } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
@@ -33,21 +33,28 @@ export const ProcurementSubmit = ({
 
   return (
     <>
-      {!ready && procurement.submitErrors.length + extraErrors.length > 0 && (
-        <List size="xs" spacing={2} c="dimmed">
-          {[...procurement.submitErrors, ...extraErrors].map((message) => (
-            <List.Item key={message}>{message}</List.Item>
-          ))}
-        </List>
-      )}
-      <Group justify={ready ? 'flex-end' : 'space-between'} wrap="wrap" gap="sm">
-        {!ready && (
-          <Group gap={6} wrap="nowrap">
-            <IconAlertTriangle size={14} color="var(--mantine-color-orange-7)" />
-            <Text size="xs" c="orange.8">
-              {t('procurement.bidding.completeFirst')}
-            </Text>
-          </Group>
+      <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
+        {!ready ? (
+          <Stack gap={4} style={{ minWidth: 0, flex: '1 1 300px' }}>
+            {[...procurement.submitErrors, ...extraErrors].length > 0 ? (
+              <List size="xs" spacing={2} c="orange.8">
+                {[...procurement.submitErrors, ...extraErrors].map((message, index) => (
+                  <List.Item key={`${index}-${message}`}>{message}</List.Item>
+                ))}
+              </List>
+            ) : (
+              <Group gap={6} wrap="nowrap">
+                <IconAlertTriangle size={14} color="var(--mantine-color-orange-7)" />
+                <Text size="xs" c="orange.8">
+                  {loading
+                    ? t('procurement.bidding.savingChanges')
+                    : t('procurement.bidding.completeFirst')}
+                </Text>
+              </Group>
+            )}
+          </Stack>
+        ) : (
+          <span />
         )}
         <Button
           leftSection={<IconSend size={16} />}

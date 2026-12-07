@@ -56,6 +56,7 @@ export const purchasesCommon = {
     WAITING_BILL: 'Waiting for bill',
     BAPP_REJECTED: 'BAPP rejected',
     WAITING_BAPP: 'Waiting for BAPP',
+    MAINTENANCE: 'Maintenance',
   },
   wizard: {
     stepperAria: 'Form steps',

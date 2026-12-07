@@ -28,6 +28,7 @@ export const useMyGrants = () => {
   return {
     grants,
     isLoading: query.isLoading,
+    isError: query.isError,
     /** True once the rights are known; callers that only hide things should not hide before that. */
     isReady: query.isSuccess,
     canRead: (menuId: string) => mayDo(grants, menuId, 'read'),

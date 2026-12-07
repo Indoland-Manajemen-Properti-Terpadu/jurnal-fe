@@ -2,7 +2,12 @@ import tableClasses from '@/module/purchases/presentation/components/shared/Tabl
 import { ActionIcon, Badge, Group, Menu, Table, Text, Tooltip } from '@mantine/core';
 import { IconDots, IconEdit, IconEye, IconPaperclip, IconTrash } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
-import type { Procurement, Quote } from '@/module/purchases/domain/procurement';
+import {
+  eligibleQuotes,
+  isRejectedVendor,
+  type Procurement,
+  type Quote,
+} from '@/module/purchases/domain/procurement';
 import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
 
 interface QuotesTableProps {
@@ -24,7 +29,13 @@ export const QuotesTable = ({
   onRemove,
 }: Readonly<QuotesTableProps>) => {
   const { t, currentLanguage } = useTranslation('purchases');
-  const { totals, cheapestVendorId } = procurement;
+  const { totals } = procurement;
+  const eligibleComplete = eligibleQuotes(procurement).filter(
+    (quote) => totals[quote.id]?.complete
+  );
+  const cheapestTotal = Math.min(
+    ...eligibleComplete.map((quote) => totals[quote.id]?.total ?? Infinity)
+  );
 
   return (
     <Table.ScrollContainer type="native" minWidth={760}>
@@ -49,7 +60,12 @@ export const QuotesTable = ({
         <Table.Tbody>
           {procurement.quotes.map((quote) => {
             const amounts = totals[quote.id];
-            const cheapest = cheapestVendorId === quote.vendor.id && procurement.quotes.length > 1;
+            const rejected = isRejectedVendor(procurement, quote.vendor.id);
+            const cheapest =
+              !rejected &&
+              amounts?.complete === true &&
+              eligibleComplete.length > 1 &&
+              amounts.total === cheapestTotal;
             const expired = Boolean(quote.validUntil) && (quote.validUntil as string) < todayKey();
             return (
               <Table.Tr key={quote.id}>
@@ -63,7 +79,7 @@ export const QuotesTable = ({
                         {t('procurement.incomplete')}
                       </Badge>
                     )}
-                    {amounts?.rejected && (
+                    {rejected && (
                       <Badge size="xs" radius="sm" variant="light" color="red">
                         {t('procurement.rejected.badge')}
                       </Badge>
@@ -159,13 +175,15 @@ export const QuotesTable = ({
                             >
                               {t('procurement.menu.edit')}
                             </Menu.Item>
-                            <Menu.Item
-                              color="red"
-                              leftSection={<IconTrash size={14} />}
-                              onClick={() => onRemove(quote)}
-                            >
-                              {t('procurement.menu.remove')}
-                            </Menu.Item>
+                            {!rejected && (
+                              <Menu.Item
+                                color="red"
+                                leftSection={<IconTrash size={14} />}
+                                onClick={() => onRemove(quote)}
+                              >
+                                {t('procurement.menu.remove')}
+                              </Menu.Item>
+                            )}
                           </>
                         )}
                       </Menu.Dropdown>

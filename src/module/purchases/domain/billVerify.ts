@@ -13,14 +13,8 @@ export const billNewFilesMissing = (invoiceCount: number, taxCount: number, taxA
 export const billNewDataStepReady = (
   vendorInvoiceNumber: string,
   invoiceDate: string,
-  invoiceCount: number,
-  taxCount: number,
-  taxAmount: number,
   hasHeaderErrors: boolean
-): boolean =>
-  Boolean(vendorInvoiceNumber.trim() && invoiceDate) &&
-  !hasHeaderErrors &&
-  !billNewFilesMissing(invoiceCount, taxCount, taxAmount);
+): boolean => Boolean(vendorInvoiceNumber.trim() && invoiceDate) && !hasHeaderErrors;
 
 /**
  * What a draft bill still lacks before it can be verified (QA decision, PRO-111, 2026-11-23).

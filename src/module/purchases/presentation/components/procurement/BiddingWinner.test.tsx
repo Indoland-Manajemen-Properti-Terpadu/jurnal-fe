@@ -52,6 +52,9 @@ const quote: Quote = {
 
 const procurement: Procurement = {
   route: 'BIDDING',
+  rejectKind: null,
+  revisionNote: '',
+  rejections: [],
   rejectedWinners: [],
   status: 'APPROVED',
   singleReason: '',

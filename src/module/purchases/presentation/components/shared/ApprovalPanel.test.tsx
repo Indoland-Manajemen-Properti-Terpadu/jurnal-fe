@@ -149,3 +149,41 @@ describe('ApprovalPanel, confirming an approval', () => {
     expect(await screen.findByText('Setujui dokumen ini?')).toBeInTheDocument();
   });
 });
+
+describe('ApprovalPanel, rejection kind', () => {
+  it('sends the selected reject kind with the required reason and matching confirm label', async () => {
+    const onReject = vi.fn();
+    render(
+      <ApprovalPanel
+        approval={twoLevels()}
+        status="SUBMITTED"
+        waitingStatus="SUBMITTED"
+        canApprove
+        onApprove={vi.fn()}
+        onReject={onReject}
+        rejectOptions={[
+          {
+            value: 'REVISION',
+            label: 'Minta revisi',
+            description: 'Vendor boleh tetap sama.',
+            confirmLabel: 'Minta revisi',
+          },
+          {
+            value: 'VENDOR',
+            label: 'Tolak vendor',
+            description: 'Vendor harus diganti.',
+            confirmLabel: 'Tolak vendor',
+          },
+        ]}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tolak' }));
+    await userEvent.click(await screen.findByRole('radio', { name: /Tolak vendor/ }));
+    expect(screen.getByRole('button', { name: 'Tolak vendor' })).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Alasan'), 'Vendor tidak memenuhi syarat');
+    await userEvent.click(screen.getByRole('button', { name: 'Tolak vendor' }));
+
+    expect(onReject).toHaveBeenCalledWith('Vendor tidak memenuhi syarat', 'VENDOR');
+  });
+});
