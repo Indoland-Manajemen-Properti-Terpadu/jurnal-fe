@@ -69,6 +69,8 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
     order.advanceState.mode === 'BILL' &&
     can(PURCHASE_MENU.advanceCancel, 'delete');
   const advanceBillActive = order.advanceState !== null && hasActiveAdvanceBill(order.advanceState);
+  const cancellationApprovalPending =
+    order.advanceCancellationApproval?.status === 'PENDING_APPROVAL';
   const closeDialog = () => setDialog(null);
 
   const print = async () => {
@@ -175,13 +177,17 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
                 <Menu.Item
                   color="red"
                   leftSection={<IconX size={14} />}
-                  disabled={advanceBillActive}
+                  disabled={advanceBillActive || cancellationApprovalPending}
                   onClick={() => setDialog('cancelAdvance')}
                 >
                   {t('orders.detail.dp.cancel')}
                 </Menu.Item>
-                {advanceBillActive && (
-                  <Menu.Label>{t('orders.detail.dp.cancelAfterVoid')}</Menu.Label>
+                {(advanceBillActive || cancellationApprovalPending) && (
+                  <Menu.Label>
+                    {advanceBillActive
+                      ? t('orders.detail.dp.cancelAfterVoid')
+                      : t('orders.detail.dp.cancelApprovalPending')}
+                  </Menu.Label>
                 )}
               </>
             )}

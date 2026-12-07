@@ -249,6 +249,8 @@ export const purchasesPaymentRequests = {
     fundingTransfersTitle: 'Transfer dana terkait',
     fundingTransfersSubtitle: 'Pemindahbukuan yang menambah saldo rekening sumber dana',
     fundingTransferStatus: 'Status jurnal',
+    fundingTransferActive: 'Aktif',
+    fundingTransferVoided: 'Dibatalkan',
     basisTitle: 'Dasar pembayaran',
     basisSubtitle: 'Nilai yang ditagih di muka, dihitung dari nilai pesanan',
     termLabel: 'Term',

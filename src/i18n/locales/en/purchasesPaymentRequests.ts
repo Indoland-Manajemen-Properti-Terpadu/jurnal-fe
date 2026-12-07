@@ -245,6 +245,8 @@ export const purchasesPaymentRequests = {
     fundingTransfersTitle: 'Linked funding transfers',
     fundingTransfersSubtitle: 'Transfers that add funds to the selected account',
     fundingTransferStatus: 'Journal status',
+    fundingTransferActive: 'Active',
+    fundingTransferVoided: 'Voided',
     basisTitle: 'Payment basis',
     basisSubtitle: 'Advance amount based on the order value',
     termLabel: 'Term',

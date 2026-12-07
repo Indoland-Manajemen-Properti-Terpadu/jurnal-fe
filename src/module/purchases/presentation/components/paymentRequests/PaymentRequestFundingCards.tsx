@@ -128,7 +128,14 @@ export const PaymentRequestFundingTransfersCard = ({ doc }: Readonly<{ doc: Paym
                 ? formatDay(transfer.transactionDate, currentLanguage)
                 : '—'}
               {' · '}
-              {t('paymentRequests.detail.fundingTransferStatus')}: {transfer.status || '—'}
+              {t('paymentRequests.detail.fundingTransferStatus')}:{' '}
+              {transfer.status
+                ? transfer.status === 'ACTIVE'
+                  ? t('paymentRequests.detail.fundingTransferActive')
+                  : transfer.status === 'VOID'
+                    ? t('paymentRequests.detail.fundingTransferVoided')
+                    : transfer.status
+                : '—'}
             </Text>
             <Text size="sm" fw={600}>
               {formatAmount(transfer.amount)}
