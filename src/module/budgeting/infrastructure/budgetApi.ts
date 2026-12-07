@@ -41,8 +41,9 @@ export async function getBudgetAccounts(): Promise<{
   return response.data.data;
 }
 
-export async function createBudget(year: number, input: SaveBudget): Promise<void> {
-  await apiClient.post(BASE, { year, ...input });
+export async function createBudget(year: number, input: SaveBudget): Promise<BudgetSummary> {
+  const response = await apiClient.post<Envelope<BudgetSummary>>(BASE, { year, ...input });
+  return response.data.data;
 }
 
 export async function updateBudget(
@@ -50,6 +51,36 @@ export async function updateBudget(
   revision: number,
   note: string,
   input: SaveBudget
+): Promise<BudgetSummary> {
+  const response = await apiClient.put<Envelope<BudgetSummary>>(`${BASE}/${year}`, {
+    ...input,
+    revision,
+    note,
+  });
+  return response.data.data;
+}
+export async function submitBudget(year: number): Promise<void> {
+  await apiClient.post(`${BASE}/${year}/submit`);
+}
+export async function decideBudget(
+  year: number,
+  decision: 'approve' | 'reject',
+  note: string
 ): Promise<void> {
-  await apiClient.put(`${BASE}/${year}`, { ...input, revision, note });
+  await apiClient.post(
+    `${BASE}/${year}/${decision}`,
+    decision === 'reject' ? { reason: note } : { note }
+  );
+}
+export async function downloadBudget(
+  year: number,
+  format: 'pdf' | 'xlsx' | 'csv',
+  mode: 'month' | 'ytd' | 'year' = 'year',
+  month = 12
+): Promise<Blob> {
+  const response = await apiClient.get<Blob>(`${BASE}/${year}/export/${format}`, {
+    responseType: 'blob',
+    params: { mode, month },
+  });
+  return response.data;
 }

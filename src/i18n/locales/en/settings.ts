@@ -77,12 +77,16 @@ export const settings = {
   companyTitle: 'Company Profile',
   approvalFlow: {
     title: 'Approval Flow',
+    search: 'Search approval flows',
+    searchPlaceholder: 'Search workflows, groups, or approving roles…',
+    noSearchResults: 'No matching approval flows.',
     description:
       'Set who approves each step. Changes apply to documents submitted after they are saved.',
     amountHint:
       'Documents pass through each level in order. The next level applies when the document reaches its minimum amount.',
     sequenceHint: 'Documents pass through each approval level in order.',
     groups: {
+      BUDGET: 'Budget',
       PURCHASE: 'Purchasing',
       ASSET: 'Assets',
       STOCK: 'Inventory',
@@ -90,6 +94,7 @@ export const settings = {
       PETTY_CASH: 'Petty Cash',
     },
     steps: {
+      BUDGET: 'Annual budget and revision approval',
       PURCHASE_REQUEST_VERIFY: 'Purchase Request Verification (FPPBJ)',
       PURCHASE_PROCUREMENT: 'Procurement (winning bid / sole vendor)',
       PURCHASE_REORDER: 'PO/SPK Reorder',
@@ -104,6 +109,7 @@ export const settings = {
       PETTY_CASH_VOUCHER: 'Petty Cash Voucher',
       PETTY_CASH_ADVANCE: 'Petty Cash Advance Request',
       PETTY_CASH_ADVANCE_VERIFY: 'Petty Cash Advance Accountability Verification (Finance)',
+      PETTY_CASH_VOUCHER_VERIFY: 'Petty Cash Voucher Verification (Finance)',
     },
     amountBased: 'Amount based',
     amountHintShort: 'The amount determines which levels apply.',

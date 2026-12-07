@@ -1,5 +1,6 @@
-import { Alert, Button, Stack, Text } from '@mantine/core';
-import { IconRefresh } from '@tabler/icons-react';
+import { useState } from 'react';
+import { Alert, Button, Stack, Text, TextInput } from '@mantine/core';
+import { IconRefresh, IconSearch } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { describeApiError } from '@/lib/http/apiError';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';
@@ -10,10 +11,11 @@ import {
 } from '@/module/settings/presentation/hooks/useApprovalFlow';
 import ApprovalRuleEditor from './ApprovalRuleEditor';
 
-const FEATURES = ['PURCHASE', 'ASSET', 'STOCK', 'EXPENSE', 'PETTY_CASH'];
+const FEATURES = ['BUDGET', 'PURCHASE', 'ASSET', 'STOCK', 'EXPENSE', 'PETTY_CASH'];
 
 export default function ApprovalFlowPage() {
   const { t, currentLanguage } = useTranslation('settings');
+  const [search, setSearch] = useState('');
   const rightsQuery = useApprovalFlowRights();
   const canRead = rightsQuery.rights.read;
   const rules = useApprovalRules(canRead);
@@ -33,6 +35,19 @@ export default function ApprovalFlowPage() {
     });
   const errorMessage = failed ? describe(rightsQuery.error ?? rules.error ?? roles.error) : '';
   const availableRules = rules.data ?? [];
+  const query = search.trim().toLocaleLowerCase(currentLanguage === 'id' ? 'id-ID' : 'en-US');
+  const visibleRules = availableRules.filter((item) => {
+    if (!query) return true;
+    const terms = [
+      t(`approvalFlow.groups.${item.step.feature}`),
+      t(`approvalFlow.steps.${item.step.key}`),
+      item.step.label,
+      ...item.rule.levels.flatMap((level) => [level.name, ...level.roles.map((role) => role.name)]),
+    ];
+    return terms.some((term) =>
+      term.toLocaleLowerCase(currentLanguage === 'id' ? 'id-ID' : 'en-US').includes(query)
+    );
+  });
 
   return (
     <SettingsLayout
@@ -63,8 +78,20 @@ export default function ApprovalFlowPage() {
         <Alert color="orange" title={t('approvalFlow.missingRules')} />
       ) : (
         <Stack gap="xl">
+          <TextInput
+            aria-label={t('approvalFlow.search')}
+            placeholder={t('approvalFlow.searchPlaceholder')}
+            leftSection={<IconSearch size={16} />}
+            value={search}
+            onChange={(event) => setSearch(event.currentTarget.value)}
+          />
+          {visibleRules.length === 0 && (
+            <Text c="dimmed" ta="center">
+              {t('approvalFlow.noSearchResults')}
+            </Text>
+          )}
           {FEATURES.map((feature) => {
-            const featureRules = availableRules.filter((item) => item.step.feature === feature);
+            const featureRules = visibleRules.filter((item) => item.step.feature === feature);
             if (featureRules.length === 0) return null;
             return (
               <Stack key={feature} gap="sm">
