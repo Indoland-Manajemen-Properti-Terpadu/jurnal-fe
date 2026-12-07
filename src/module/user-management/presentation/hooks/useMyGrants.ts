@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useAuthQueryScope } from '@/lib/http/useAuthQueryScope';
 import {
   mayDo,
   type MyGrants,
@@ -12,13 +13,19 @@ import { userManagementKeys } from './userManagementKeys';
 
 const NO_GRANTS: MyGrants = { isSuperAdmin: false, permissions: [] };
 
-export const useMyId = () =>
-  useQuery<string, Error>({ queryKey: userManagementKeys.myId, queryFn: fetchMyId });
+export const useMyId = () => {
+  const subject = useAuthQueryScope();
+  return useQuery<string, Error>({
+    queryKey: userManagementKeys.myId(subject),
+    queryFn: fetchMyId,
+  });
+};
 
 /** What the signed-in user may do here. Until it loads (or if it fails) nothing is allowed. */
 export const useMyGrants = () => {
+  const subject = useAuthQueryScope();
   const query = useQuery<MyGrants, Error>({
-    queryKey: userManagementKeys.myGrants,
+    queryKey: userManagementKeys.myGrants(subject),
     queryFn: fetchMyGrants,
     retry: retryTransient,
     staleTime: 60 * 1000,

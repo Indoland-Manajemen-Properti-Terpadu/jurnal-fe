@@ -1,0 +1,13 @@
+.itemBody {
+  padding-inline-start: var(--mantine-spacing-xs);
+}
+
+.timeline[data-align='left'] .itemBody {
+  padding-inline-start: var(--mantine-spacing-xs);
+}
+
+.pendingBullet {
+  color: var(--mantine-color-secondary-8);
+  background: var(--mantine-color-secondary-1);
+  border-color: var(--mantine-color-secondary-4);
+}
