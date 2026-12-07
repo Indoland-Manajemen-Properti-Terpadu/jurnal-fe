@@ -12,18 +12,20 @@ import {
   expenseDraftFrom,
   type Expense,
   type ExpenseDraftInput,
+  type ExpenseDraftPreviewInput,
 } from '@/module/costs/domain/expense';
 import {
   useCreateExpenseDraft,
   useExpense,
-  useExpenseDepartments,
-  useExpenseSuppliers,
+  useExpenseDraftPreview,
+  useExpenseContacts,
   useSubmitExpense,
   useUpdateExpenseDraft,
   useUploadExpenseAttachments,
 } from '@/module/costs/presentation/hooks/useCostQueries';
 import { useMyGrants } from '@/module/user-management';
 import { useSimpleAccounts } from '@/module/chart-of-accounts';
+import { expenseAccountOptions } from '@/module/costs/domain/expenseAccountEligibility';
 import { routes } from '@/router/routes';
 import ExpenseFormSections from './ExpenseFormSections';
 
@@ -55,11 +57,11 @@ export default function ExpenseFormPage() {
   });
   const [showValidationErrors, setShowValidationErrors] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
-  const [supplierSearch, setSupplierSearch] = useState('');
-  const [debouncedSupplierSearch] = useDebouncedValue(supplierSearch, 300);
-  const suppliers = useExpenseSuppliers(debouncedSupplierSearch);
-  const departments = useExpenseDepartments();
+  const [contactSearch, setContactSearch] = useState('');
+  const [debouncedContactSearch] = useDebouncedValue(contactSearch, 300);
+  const contacts = useExpenseContacts(debouncedContactSearch);
   const cashAccounts = useSimpleAccounts({ isBankAndCash: true });
+  const expenseAccounts = useSimpleAccounts();
   const create = useCreateExpenseDraft();
   const update = useUpdateExpenseDraft();
   const upload = useUploadExpenseAttachments();
@@ -71,14 +73,13 @@ export default function ExpenseFormPage() {
   useEffect(() => {
     if (current) {
       setValues(expenseDraftFrom(current));
-      setSupplierSearch(current.vendor?.name ?? '');
+      setContactSearch(current.vendor?.name ?? '');
     }
   }, [current]);
 
   const errors = useMemo(
     () => ({
       vendor: !values.vendor,
-      department: !values.department,
       transactionDate: !values.transactionDate || values.transactionDate > todayIso(),
       dueDate: values.payLater && !values.dueDate,
       dueDateBeforeTransaction:
@@ -94,21 +95,50 @@ export default function ExpenseFormPage() {
           (values.paidDirect.date < values.transactionDate || values.paidDirect.date > todayIso())
         ),
       lines: values.lines.some(
-        (line) => !line.category || !line.description.trim() || !(Number(line.gross) > 0)
+        (line) => !line.category.trim() || !line.description.trim() || !(Number(line.gross) > 0)
       ),
+      accounts: values.lines.some((line) => !line.account),
     }),
     [values]
   );
-  const supplierOptions = useMemo(() => {
-    const options = (suppliers.data ?? []).map(({ id: supplierId, name }) => ({
-      value: supplierId,
-      label: name,
-    }));
+  const previewInput = useMemo<ExpenseDraftPreviewInput>(
+    () => ({
+      lines: values.lines.map((line) => ({ gross: Number(line.gross || 0), ppn: line.ppn })),
+      pphType: values.pphType,
+    }),
+    [values.lines, values.pphType]
+  );
+  const [debouncedPreviewInput] = useDebouncedValue(previewInput, 250);
+  const needsPreview = values.lines.some((line) => Number(line.gross) > 0);
+  const expensePreview = useExpenseDraftPreview(debouncedPreviewInput, needsPreview);
+  const previewPending =
+    needsPreview &&
+    (previewInput !== debouncedPreviewInput ||
+      expensePreview.isFetching ||
+      expensePreview.isError ||
+      !expensePreview.data);
+  const contactOptions = useMemo(() => {
+    const options = (contacts.data ?? []).map(({ id: contactId, name, contactTypes = [] }) => {
+      const typeLabel = contactTypes.length
+        ? contactTypes.map((type) => t(`form.contactTypes.${type}`)).join(', ')
+        : t('form.contactTypeUnknown');
+      return {
+        value: contactId,
+        label: `${name} · ${typeLabel}`,
+        displayName: name,
+        typeLabel,
+      };
+    });
     if (current?.vendor && !options.some((option) => option.value === current.vendor?.id)) {
-      options.unshift({ value: current.vendor.id, label: current.vendor.name });
+      options.unshift({
+        value: current.vendor.id,
+        label: current.vendor.name,
+        displayName: current.vendor.name,
+        typeLabel: '',
+      });
     }
     return options;
-  }, [current?.vendor, suppliers.data]);
+  }, [current?.vendor, contacts.data, t]);
   const cashOptions = cashAccounts.accounts.map((account) => ({
     value: account.id,
     label: `${account.accountNumber} · ${account.name}`,
@@ -144,15 +174,22 @@ export default function ExpenseFormPage() {
     setShowValidationErrors(true);
     if (
       errors.vendor ||
-      errors.department ||
       errors.transactionDate ||
       errors.dueDate ||
       errors.dueDateBeforeTransaction ||
       errors.paidDate ||
       errors.paidAccount ||
-      errors.lines
+      errors.lines ||
+      errors.accounts
     ) {
       notifications.show({ color: 'orange', message: t('form.required') });
+      return;
+    }
+    if (submit && previewPending) {
+      notifications.show({
+        color: 'orange',
+        message: t(expensePreview.isError ? 'form.previewUnavailable' : 'form.previewWait'),
+      });
       return;
     }
     if (submit && files.length + (current?.attachments.length ?? 0) === 0) {
@@ -222,13 +259,13 @@ export default function ExpenseFormPage() {
     ? errors
     : {
         vendor: false,
-        department: false,
         transactionDate: false,
         dueDate: false,
         dueDateBeforeTransaction: false,
         paidAccount: false,
         paidDate: false,
         lines: false,
+        accounts: false,
       };
   return (
     <Box p={{ base: 'md', sm: 'xl' }}>
@@ -250,12 +287,18 @@ export default function ExpenseFormPage() {
           errors={displayedErrors}
           current={current}
           currentLanguage={currentLanguage}
-          suppliers={supplierOptions}
-          departments={departments.data ?? []}
+          contacts={contactOptions}
           cashOptions={cashOptions}
-          supplierLoading={suppliers.isFetching}
-          supplierSearch={supplierSearch}
-          setSupplierSearch={setSupplierSearch}
+          accountOptions={expenseAccountOptions(expenseAccounts.accounts)}
+          accountLoading={expenseAccounts.isLoading}
+          accountError={expenseAccounts.isError}
+          preview={expensePreview.data}
+          previewLoading={previewPending}
+          previewError={expensePreview.isError}
+          onPreviewRetry={() => expensePreview.refetch()}
+          contactLoading={contacts.isFetching}
+          contactSearch={contactSearch}
+          setContactSearch={setContactSearch}
           files={files}
           setFiles={setFiles}
           patch={patch}

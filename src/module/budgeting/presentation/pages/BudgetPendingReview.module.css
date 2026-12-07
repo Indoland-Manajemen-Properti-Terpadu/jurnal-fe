@@ -1,0 +1,68 @@
+.header,
+.submission,
+.previewHeader,
+.actions {
+  padding: var(--jurnal-space-5);
+}
+
+.submission,
+.previewHeader,
+.actions {
+  border-top: 1px solid var(--jurnal-color-border-subtle);
+}
+
+.submission {
+  background: var(--jurnal-color-bg-subtle);
+}
+
+.note {
+  border-left: 2px solid var(--mantine-color-primary-5);
+  background: var(--mantine-color-white);
+  padding: var(--jurnal-space-3);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.approver {
+  border-left: 2px solid var(--mantine-color-orange-5);
+  padding-left: var(--jurnal-space-3);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--jurnal-color-border-subtle);
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+}
+
+.metric {
+  padding: var(--jurnal-space-4);
+}
+
+.metric + .metric {
+  border-left: 1px solid var(--jurnal-color-border-subtle);
+}
+
+.metric:last-child {
+  background: var(--mantine-color-primary-0);
+}
+
+.money {
+  font-variant-numeric: tabular-nums;
+}
+
+.accountButton {
+  white-space: normal;
+  text-align: left;
+}
+
+@media (max-width: 48em) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .metric + .metric {
+    border-left: 0;
+    border-top: 1px solid var(--jurnal-color-border-subtle);
+  }
+}

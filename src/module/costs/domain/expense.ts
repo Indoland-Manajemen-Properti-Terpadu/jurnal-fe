@@ -137,17 +137,20 @@ export interface ExpenseLineInput {
   category: string;
   description: string;
   gross: number | '';
+  account: string;
+  ppn: boolean;
 }
 
 export interface ExpenseDraftInput {
   vendor: string;
-  department: string;
   transactionDate: string;
   vendorInvoiceNumber: string;
   payLater: boolean;
   dueDate: string;
   paidDirect: { date: string; source: string; account: string } | null;
   lines: ExpenseLineInput[];
+  pphType: ExpensePphType;
+  taxInvoiceNumber: string;
   memo: string;
 }
 
@@ -219,7 +222,6 @@ export interface Expense {
   transactionDate: string;
   vendorInvoiceNumber: string;
   vendor: { id: string; name: string } | null;
-  department: { id: string; name: string } | null;
   dueDate: string | null;
   status: string;
   statusLabel: string;
@@ -308,12 +310,13 @@ export interface ExpenseListResponse {
 
 export type ExpensePphType = 'none' | 'pph23' | 'pph21';
 
-export interface ExpenseVerificationPreviewInput {
-  lines: Array<{ index: number; ppn: boolean }>;
+export interface ExpenseDraftPreviewInput {
+  lines: Array<{ gross: number; ppn: boolean }>;
   pphType: ExpensePphType;
 }
 
-export interface ExpenseVerificationPreview {
+export interface ExpenseDraftPreview {
+  lines: Array<{ gross: number; amount: number; taxAmount: number }>;
   subtotal: number;
   taxAmount: number;
   total: number;
@@ -324,19 +327,19 @@ export interface ExpenseVerificationPreview {
 
 export const emptyExpenseDraft = (today: string): ExpenseDraftInput => ({
   vendor: '',
-  department: '',
   transactionDate: today,
   vendorInvoiceNumber: '',
   payLater: true,
   dueDate: '',
   paidDirect: null,
-  lines: [{ category: '', description: '', gross: '' }],
+  lines: [{ category: '', description: '', gross: '', account: '', ppn: false }],
+  pphType: 'none',
+  taxInvoiceNumber: '',
   memo: '',
 });
 
 export const expenseDraftFrom = (expense: Expense): ExpenseDraftInput => ({
   vendor: expense.vendor?.id ?? '',
-  department: expense.department?.id ?? '',
   transactionDate: expense.transactionDate.slice(0, 10),
   vendorInvoiceNumber: expense.vendorInvoiceNumber,
   payLater: !expense.paidDirect,
@@ -352,7 +355,15 @@ export const expenseDraftFrom = (expense: Expense): ExpenseDraftInput => ({
     category: item.expenseCategory,
     description: item.description,
     gross: item.expenseGross,
+    account: item.account?.id ?? '',
+    ppn: item.expensePpn,
   })),
+  pphType: expense.withholdingTaxCode.toLowerCase().includes('23')
+    ? 'pph23'
+    : expense.withholdingTaxCode.toLowerCase().includes('21')
+      ? 'pph21'
+      : 'none',
+  taxInvoiceNumber: expense.taxInvoiceNumber,
   memo: expense.memo,
 });
 

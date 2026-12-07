@@ -20,6 +20,7 @@ import { BudgetStatusCard } from './BudgetStatusCard';
 import { BudgetLanding } from './BudgetLanding';
 import { BudgetApprovalHistorySection } from './BudgetApprovalHistorySection';
 import { BudgetDraftPreview } from './BudgetDraftPreview';
+import { BudgetPendingReview } from './BudgetPendingReview';
 import {
   useBudget,
   useBudgetAccounts,
@@ -276,7 +277,19 @@ export default function BudgetPlanningPage() {
               onCancel={() => setEditing(false)}
             />
           )}
-          {detail.data && !editing && (
+          {detail.data && detail.data.status === 'PENDING_APPROVAL' && !editing && (
+            <BudgetPendingReview
+              budget={detail.data}
+              accounts={accounts.data?.accounts ?? []}
+              monthLabel={monthLabel}
+              money={money}
+              currentLanguage={currentLanguage}
+              actionPending={action.isPending}
+              onApprove={() => runAction('approve')}
+              onReject={() => setRejectOpen(true)}
+            />
+          )}
+          {detail.data && detail.data.status !== 'PENDING_APPROVAL' && !editing && (
             <BudgetStatusCard
               budget={detail.data}
               year={year}
@@ -289,7 +302,7 @@ export default function BudgetPlanningPage() {
               onReject={() => setRejectOpen(true)}
             />
           )}
-          {detail.data && detail.data.status !== 'APPROVED' && !editing && (
+          {detail.data && ['DRAFT', 'REJECTED'].includes(detail.data.status) && !editing && (
             <BudgetDraftPreview
               lines={detail.data.lines}
               accounts={accountOptions}
@@ -327,11 +340,11 @@ export default function BudgetPlanningPage() {
           <Modal
             opened={rejectOpen}
             onClose={() => setRejectOpen(false)}
-            title={t('rejectionPrompt')}
+            title={t('returnBudgetReason')}
           >
             <Stack>
               <Textarea
-                label={t('rejectionPrompt')}
+                label={t('returnBudgetReason')}
                 value={rejectReason}
                 onChange={(event) => setRejectReason(event.currentTarget.value)}
                 required
@@ -342,7 +355,7 @@ export default function BudgetPlanningPage() {
                 disabled={!rejectReason.trim()}
                 onClick={() => runAction('reject', rejectReason)}
               >
-                {t('reject')}
+                {t('returnBudget')}
               </Button>
             </Stack>
           </Modal>
