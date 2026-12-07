@@ -1,19 +1,28 @@
 import { act } from '@testing-library/react';
+import { notifications } from '@mantine/notifications';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
-import { render, screen } from '@test-utils';
+import { render, screen, waitFor } from '@test-utils';
 import { useI18nStore } from '@/i18n/store';
 import type { Budget } from '../../domain/budget';
 import BudgetPlanningPage from './BudgetPlanningPage';
 
-const testState = vi.hoisted(() => ({ budget: null as Budget | null }));
+const testState = vi.hoisted(() => ({
+  budget: null as Budget | null,
+  canApprove: true,
+  saveBudget: vi.fn(),
+  budgetAction: vi.fn(),
+}));
 
 vi.mock('@/components/AppShellLayout', () => ({
   AppShellLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('@/module/user-management', () => ({
-  useMyGrants: () => ({ can: () => true, isReady: true }),
+  useMyGrants: () => ({
+    can: (menuId: string) => menuId !== 'JP-BUDGET-APR' || testState.canApprove,
+    isReady: true,
+  }),
 }));
 vi.mock('../hooks/useBudgets', () => ({
   useBudgets: () => ({
@@ -32,8 +41,10 @@ vi.mock('../hooks/useBudgets', () => ({
     },
     isError: false,
   }),
-  useSaveBudget: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useSaveBudget: () => ({ mutateAsync: testState.saveBudget, isPending: false }),
+  useBudgetAction: () => ({ mutateAsync: testState.budgetAction, isPending: false }),
   useBudgetEvidence: () => ({ data: undefined, isLoading: false, isError: false }),
+  useBudgetEvidenceForMonths: () => [],
 }));
 
 const renderPage = () =>
@@ -46,28 +57,191 @@ const renderPage = () =>
 describe('<BudgetPlanningPage />', () => {
   afterEach(() => {
     testState.budget = null;
+    testState.canApprove = true;
+    testState.saveBudget.mockReset().mockResolvedValue(undefined);
+    testState.budgetAction.mockReset().mockResolvedValue(undefined);
+    vi.restoreAllMocks();
     act(() => useI18nStore.getState().setLanguage('id'));
   });
 
   it('opens a new annual budget form', async () => {
     renderPage();
-    expect(screen.getByText('Belum ada anggaran untuk tahun ini.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Buat anggaran' }));
+    expect(
+      screen.getByText('Belum ada anggaran yang disetujui untuk tahun ini.')
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Susun anggaran/ }));
     expect(screen.getByLabelText(/Nama anggaran/)).toBeInTheDocument();
-    expect(screen.getByText('Rencana per akun dan bulan')).toBeInTheDocument();
+    expect(screen.getByText('Belum ada akun')).toBeInTheDocument();
   });
 
   it('uses English copy when the language changes', () => {
     act(() => useI18nStore.getState().setLanguage('en'));
     renderPage();
-    expect(screen.getByRole('heading', { name: 'Budgeting' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Budget Planning' })).toBeInTheDocument();
   });
 
-  it('keeps the report visible when a row has an invalid month', async () => {
+  it('shows approval actions to a Super Admin for a pending budget', () => {
+    // The budget API is the source of truth for whether this Super Admin can decide.
+    testState.canApprove = false;
     testState.budget = {
       id: 'b1',
       year: new Date().getFullYear(),
       name: 'Operasional',
+      status: 'PENDING_APPROVAL',
+      note: '',
+      rejectionReason: '',
+      approvalStage: 0,
+      approvalPlan: [{ name: 'Finance', mode: 'ANY', roles: [] }],
+      pendingApprovers: [{ level: 0, name: 'Finance', roles: [] }],
+      canDecide: true,
+      canEdit: false,
+      approvedVersion: null,
+      revision: 1,
+      updatedAt: '2026-11-11T00:00:00.000Z',
+      precision: 2,
+      lines: [{ account: 'a1', month: 1, amount: 100 }],
+      history: [],
+      rows: [],
+    };
+
+    renderPage();
+
+    expect(screen.getByText('Menunggu persetujuan Finance')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Setujui' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tolak' })).toBeInTheDocument();
+  });
+
+  it('shows the submit action for a draft and waits for the approval flow', () => {
+    testState.budget = {
+      id: 'b1',
+      year: new Date().getFullYear(),
+      name: 'Operasional',
+      status: 'DRAFT',
+      note: '',
+      rejectionReason: '',
+      approvalStage: null,
+      approvalPlan: [],
+      pendingApprovers: [],
+      canDecide: false,
+      canEdit: true,
+      approvedVersion: null,
+      revision: 1,
+      updatedAt: '',
+      precision: 2,
+      lines: [{ account: 'a1', month: 1, amount: 100 }],
+      history: [],
+      rows: [],
+    };
+
+    renderPage();
+
+    expect(screen.getByRole('button', { name: 'Ajukan persetujuan' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Setujui' })).not.toBeInTheDocument();
+  });
+
+  it('reports that a saved draft still needs submission when the approval request fails', async () => {
+    const year = new Date().getFullYear();
+    const notification = vi.spyOn(notifications, 'show');
+    testState.budget = {
+      id: 'b1',
+      year,
+      name: 'Operasional',
+      status: 'DRAFT',
+      note: '',
+      rejectionReason: '',
+      approvalStage: null,
+      approvalPlan: [],
+      pendingApprovers: [],
+      canDecide: false,
+      canEdit: true,
+      approvedVersion: null,
+      revision: 2,
+      updatedAt: '',
+      precision: 2,
+      lines: [{ account: 'a1', month: 1, amount: 100 }],
+      history: [],
+      rows: [],
+    };
+    testState.budgetAction.mockRejectedValue(new Error('Approval service unavailable'));
+
+    renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Revisi anggaran' }));
+    expect(screen.getByRole('button', { name: 'Simpan draf' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Ajukan persetujuan' }));
+
+    expect(testState.saveBudget).toHaveBeenCalledOnce();
+    expect(testState.budgetAction).toHaveBeenCalledWith({ year, action: 'submit' });
+    await waitFor(() =>
+      expect(notification).toHaveBeenCalledWith(
+        expect.objectContaining({
+          color: 'orange',
+          message:
+            'Draf tersimpan, tetapi belum diajukan untuk persetujuan. Coba ajukan kembali dari halaman anggaran.',
+        })
+      )
+    );
+  });
+
+  it('shows approval history even when the approved budget has no revisions', () => {
+    testState.budget = {
+      id: 'b1',
+      year: new Date().getFullYear(),
+      name: 'Operasional',
+      status: 'APPROVED',
+      note: '',
+      rejectionReason: '',
+      approvalStage: null,
+      approvalPlan: [{ name: 'Chief Finance', mode: 'ANY', roles: [] }],
+      pendingApprovers: [],
+      canDecide: false,
+      canEdit: false,
+      approvedVersion: null,
+      revision: 1,
+      updatedAt: '2026-11-11T00:00:00.000Z',
+      precision: 2,
+      lines: [],
+      history: [],
+      approvalEvents: [
+        {
+          id: 'submitted',
+          type: 'SUBMITTED',
+          at: '2026-11-11T00:00:00.000Z',
+          actorName: 'Admin Sistem',
+          note: 'Catatan penyusunan tes',
+        },
+        {
+          id: 'finance',
+          type: 'APPROVED',
+          at: '2026-11-11T00:00:00.000Z',
+          actorName: 'Admin Sistem',
+          levelName: 'Chief Finance',
+        },
+      ],
+      rows: [],
+    };
+
+    renderPage();
+
+    expect(screen.getByText('Riwayat anggaran')).toBeInTheDocument();
+    expect(screen.getByText('Diajukan')).toBeInTheDocument();
+    expect(screen.getByText('Disetujui Chief Finance')).toBeInTheDocument();
+    expect(screen.getByText('Catatan penyusunan tes')).toBeInTheDocument();
+  });
+
+  it('keeps the report visible and opens account details when data has an invalid month', async () => {
+    testState.budget = {
+      id: 'b1',
+      year: new Date().getFullYear(),
+      name: 'Operasional',
+      status: 'APPROVED',
+      note: '',
+      rejectionReason: '',
+      approvalStage: null,
+      approvalPlan: [],
+      pendingApprovers: [],
+      canDecide: false,
+      canEdit: false,
+      approvedVersion: null,
       revision: 1,
       updatedAt: '',
       precision: 2,
@@ -89,16 +263,26 @@ describe('<BudgetPlanningPage />', () => {
       ],
     };
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Lihat rincian bulanan Iklan' }));
-    expect(screen.getByText('Bulan tidak valid')).toBeInTheDocument();
-    expect(screen.getByText('Operasional')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Revisi anggaran' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Buka rincian 6-1 Iklan' }));
+    expect(await screen.findByText('Rincian per bulan')).toBeInTheDocument();
+    expect(screen.getByText(/Anggaran dan realisasi .* untuk akun ini/)).toBeInTheDocument();
   });
 
-  it('shows each account once and opens its monthly details', async () => {
+  it('shows each account once and opens the side drawer with monthly details', async () => {
     testState.budget = {
       id: 'b1',
       year: new Date().getFullYear(),
       name: 'Operasional',
+      status: 'APPROVED',
+      note: '',
+      rejectionReason: '',
+      approvalStage: null,
+      approvalPlan: [],
+      pendingApprovers: [],
+      canDecide: false,
+      canEdit: true,
+      approvedVersion: null,
       revision: 1,
       updatedAt: '',
       precision: 2,
@@ -120,9 +304,10 @@ describe('<BudgetPlanningPage />', () => {
       ),
     };
     renderPage();
-    expect(screen.getByText(/2 akun dianggarkan/)).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Lihat rincian bulanan/ })).toHaveLength(2);
-    await userEvent.click(screen.getByRole('button', { name: 'Lihat rincian bulanan Iklan' }));
+    expect(screen.getByText('Rincian per akun')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Buka rincian 6-/ })).toHaveLength(2);
+    await userEvent.click(screen.getByRole('button', { name: 'Buka rincian 6-1 Iklan' }));
+    expect(await screen.findByText('Rincian per bulan')).toBeInTheDocument();
     expect(screen.getAllByText('Januari').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Desember').length).toBeGreaterThan(0);
   });

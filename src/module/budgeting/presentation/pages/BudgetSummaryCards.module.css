@@ -1,0 +1,10 @@
+.explanation {
+  background: var(--mantine-color-yellow-0);
+  border-top: 1px solid var(--mantine-color-yellow-3);
+  border-radius: 0 0 var(--mantine-radius-lg) var(--mantine-radius-lg);
+}
+
+.explanationIcon {
+  flex: 0 0 auto;
+  color: var(--mantine-color-orange-7);
+}

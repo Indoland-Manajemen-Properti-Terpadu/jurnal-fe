@@ -78,12 +78,16 @@ export const settings = {
   companyTitle: 'Profil Perusahaan',
   approvalFlow: {
     title: 'Alur Persetujuan',
+    search: 'Cari alur persetujuan',
+    searchPlaceholder: 'Cari alur, kelompok, atau peran penyetuju…',
+    noSearchResults: 'Tidak ada alur persetujuan yang cocok.',
     description:
       'Atur siapa yang menyetujui tiap langkah. Perubahan berlaku untuk dokumen yang diajukan setelah disimpan.',
     amountHint:
       'Dokumen melewati tingkat secara berurutan. Tingkat berikutnya dipakai jika nominal mencapai batas minimalnya.',
     sequenceHint: 'Dokumen melewati tingkat persetujuan secara berurutan.',
     groups: {
+      BUDGET: 'Anggaran',
       PURCHASE: 'Pembelian',
       ASSET: 'Aset',
       STOCK: 'Persediaan',
@@ -91,6 +95,7 @@ export const settings = {
       PETTY_CASH: 'Kas Kecil',
     },
     steps: {
+      BUDGET: 'Persetujuan anggaran tahunan dan revisi',
       PURCHASE_REQUEST_VERIFY: 'Verifikasi Permintaan Pembelian (FPPBJ)',
       PURCHASE_PROCUREMENT: 'Pengadaan (pemenang bidding / vendor tunggal)',
       PURCHASE_REORDER: 'Pesan Ulang PO/SPK',
@@ -105,6 +110,7 @@ export const settings = {
       PETTY_CASH_VOUCHER: 'Voucher Kas Kecil',
       PETTY_CASH_ADVANCE: 'Pengajuan Kasbon',
       PETTY_CASH_ADVANCE_VERIFY: 'Verifikasi Pertanggungjawaban Kasbon (Finance)',
+      PETTY_CASH_VOUCHER_VERIFY: 'Verifikasi Voucher Kas Kecil (Finance)',
     },
     amountBased: 'Berdasarkan nominal',
     amountHintShort: 'Nominal menentukan tingkat yang berlaku.',

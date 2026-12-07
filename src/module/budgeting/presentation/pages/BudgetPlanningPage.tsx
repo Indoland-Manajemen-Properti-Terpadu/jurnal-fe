@@ -1,49 +1,34 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Alert,
-  Button,
-  Box,
-  Group,
-  NumberInput,
-  Paper,
-  Select,
-  SimpleGrid,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core';
+import { Alert, Button, Box, Modal, Stack, Text, Textarea } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconChartBar, IconPlus } from '@tabler/icons-react';
 import { AppShellLayout } from '@/components/AppShellLayout';
-import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { useMyGrants } from '@/module/user-management';
+import { budgetLinesFromPreviousActual } from '../../infrastructure/budgetActuals';
 import type { BudgetLine } from '../../domain/budget';
-import { useBudget, useBudgetAccounts, useBudgets, useSaveBudget } from '../hooks/useBudgets';
+import type { AccountBudgetAction } from '../../domain/budgetDraft';
+import {
+  emptyAccount,
+  draftFromLines,
+  draftFromPrevious,
+  planTotals,
+  splitAnnual,
+  applyAccountBudgetAction,
+} from '../../domain/budgetDraft';
+import { BudgetEditor } from './BudgetEditor';
+import { BudgetStatusCard } from './BudgetStatusCard';
+import { BudgetLanding } from './BudgetLanding';
+import { BudgetApprovalHistorySection } from './BudgetApprovalHistorySection';
+import { BudgetDraftPreview } from './BudgetDraftPreview';
+import {
+  useBudget,
+  useBudgetAccounts,
+  useBudgets,
+  useSaveBudget,
+  useBudgetAction,
+} from '../hooks/useBudgets';
 import { BudgetAccountReport } from './BudgetAccountReport';
-
-const emptyAccount = (): BudgetLine[] =>
-  Array.from({ length: 12 }, (_, index) => ({ account: '', month: index + 1, amount: 0 }));
-
-const groupByAccount = <T extends { account: string }>(rows: T[]): T[][] => {
-  const groups = new Map<string, T[]>();
-  rows.forEach((row) => {
-    if (!groups.has(row.account)) groups.set(row.account, []);
-    groups.get(row.account)!.push(row);
-  });
-  return [...groups.values()];
-};
-const draftFromLines = (saved: BudgetLine[]): BudgetLine[] => {
-  if (!saved.length) return emptyAccount();
-  return groupByAccount(saved).flatMap((group) =>
-    emptyAccount().map((line) => ({
-      ...line,
-      account: group[0].account,
-      amount: group.find((savedLine) => savedLine.month === line.month)?.amount ?? 0,
-    }))
-  );
-};
+import { useBudgetExport } from '../hooks/useBudgetExport';
 
 export default function BudgetPlanningPage() {
   const { t, currentLanguage } = useTranslation('budgeting');
@@ -55,19 +40,29 @@ export default function BudgetPlanningPage() {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
-  const [lines, setLines] = useState<BudgetLine[]>(emptyAccount());
+  const [lines, setLines] = useState<BudgetLine[]>([]);
+  const [fillingActual, setFillingActual] = useState(false);
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState('');
   const list = useBudgets(isReady && read);
   const exists = list.data?.some((item) => item.year === year) ?? false;
+  const previousExists = list.data?.some((item) => item.year === year - 1) ?? false;
   const detail = useBudget(year, isReady && read && exists);
+  const previous = useBudget(year - 1, isReady && read && previousExists);
   const accounts = useBudgetAccounts(isReady && read);
+  const precision = detail.data?.precision ?? accounts.data?.precision ?? 2;
   const save = useSaveBudget();
+  const action = useBudgetAction();
+  const exportReport = useBudgetExport();
 
   useEffect(() => {
-    setName(detail.data?.name ?? '');
+    if (editing) return;
+    setName(detail.data?.name ?? `Anggaran ${year}`);
     setLines(draftFromLines(detail.data?.lines ?? []));
     setNote('');
-    setEditing(false);
-  }, [detail.data, year]);
+  }, [detail.data, year, editing]);
+
+  useEffect(() => setEditing(false), [year]);
 
   const months = useMemo(
     () =>
@@ -84,8 +79,8 @@ export default function BudgetPlanningPage() {
     new Intl.NumberFormat(currentLanguage === 'id' ? 'id-ID' : 'en-US', {
       style: 'currency',
       currency: 'IDR',
-      minimumFractionDigits: detail.data?.precision ?? 2,
-      maximumFractionDigits: detail.data?.precision ?? 2,
+      minimumFractionDigits: precision,
+      maximumFractionDigits: precision,
     }).format(value);
   const accountOptions = (accounts.data?.accounts ?? []).map((account) => ({
     value: account.id,
@@ -94,78 +89,143 @@ export default function BudgetPlanningPage() {
   const lineGroups = Array.from({ length: Math.ceil(lines.length / 12) }, (_, index) =>
     lines.slice(index * 12, index * 12 + 12)
   );
+  const { incomeTotal, expenseTotal } = planTotals(lines, accounts.data?.accounts ?? [], precision);
+  const approvedAt = detail.data?.approvedVersion?.approvedAt ?? detail.data?.updatedAt;
+  const approvedAtDate = approvedAt ? new Date(approvedAt) : null;
+  const approvedDateLabel =
+    approvedAtDate && Number.isFinite(approvedAtDate.getTime())
+      ? new Intl.DateTimeFormat(currentLanguage === 'id' ? 'id-ID' : 'en-US', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        }).format(approvedAtDate)
+      : null;
   const changeLine = (index: number, patch: Partial<BudgetLine>) =>
     setLines((current) =>
       current.map((line, position) => (position === index ? { ...line, ...patch } : line))
     );
-  const changeAccount = (groupIndex: number, next: string) =>
+  const addAccount = (account: string) =>
+    setLines((current) => [...current, ...emptyAccount().map((line) => ({ ...line, account }))]);
+  const changeAnnual = (groupIndex: number, value: number) => {
+    const monthly = splitAnnual(value, precision);
     setLines((current) =>
       current.map((line, index) =>
-        Math.floor(index / 12) === groupIndex ? { ...line, account: next } : line
+        Math.floor(index / 12) === groupIndex ? { ...line, amount: monthly[index % 12] } : line
       )
     );
-  const addAccount = () => setLines((current) => [...current, ...emptyAccount()]);
-  const openEditor = (add = false) => {
+  };
+  const applyAccountAction = (groupIndex: number, accountAction: AccountBudgetAction) =>
+    setLines((current) =>
+      applyAccountBudgetAction(
+        current,
+        groupIndex,
+        accountAction,
+        detail.data?.approvedVersion?.lines ?? [],
+        precision
+      )
+    );
+  const fillFromPrevious = (source: 'budget' | 'actual') => {
+    if (!previous.data) return;
+    setLines(
+      draftFromPrevious(
+        previous.data,
+        source,
+        accountOptions.map((account) => account.value)
+      )
+    );
+  };
+  const fillFromActual = async () => {
+    setFillingActual(true);
+    try {
+      const fromActual = await budgetLinesFromPreviousActual(
+        year,
+        accountOptions.map((account) => account.value),
+        currentLanguage,
+        t('loadFailed')
+      );
+      if (fromActual.length) setLines(fromActual);
+      else notifications.show({ color: 'orange', message: t('noPreviousActual') });
+    } catch {
+      notifications.show({ color: 'red', message: t('loadFailed') });
+    } finally {
+      setFillingActual(false);
+    }
+  };
+  const openEditor = () => {
     const draft = draftFromLines(detail.data?.lines ?? []);
-    setLines(add && detail.data ? [...draft, ...emptyAccount()] : draft);
-    setName(detail.data?.name ?? '');
-    setNote('');
+    setLines(draft);
+    setName(detail.data?.name ?? `Anggaran ${year}`);
+    setNote(detail.data?.note ?? '');
     setEditing(true);
   };
 
-  const submit = async () => {
+  const submit = async (requestApproval = false) => {
     const keys = lines.map((line) => `${line.account}:${line.month}`);
     if (
       !name.trim() ||
-      !lines.length ||
       lines.some((line) => !line.account || !Number.isFinite(line.amount) || line.amount < 0) ||
-      new Set(keys).size !== keys.length
+      new Set(keys).size !== keys.length ||
+      (requestApproval &&
+        (!lines.some((line) => line.amount > 0) ||
+          (!!detail.data?.approvedVersion && !note.trim())))
     ) {
       notifications.show({ color: 'orange', message: t('invalid') });
       return;
     }
+    let saved = false;
     try {
       await save.mutateAsync({
         year,
         revision: detail.data?.revision,
         note,
-        input: { name: name.trim(), lines },
+        input: { name: name.trim(), note: note.trim(), lines },
       });
+      saved = true;
+      if (requestApproval) await action.mutateAsync({ year, action: 'submit' });
       setEditing(false);
-      notifications.show({ color: 'teal', message: t('saved') });
+      notifications.show({
+        color: 'teal',
+        message: requestApproval ? t('actionDone') : t('saved'),
+      });
     } catch {
-      notifications.show({ color: 'red', message: t('saveFailed') });
+      if (saved && requestApproval) {
+        setEditing(false);
+        notifications.show({ color: 'orange', message: t('savedButSubmitFailed') });
+      } else {
+        notifications.show({ color: 'red', message: t('saveFailed') });
+      }
     }
   };
-
+  const runAction = async (kind: 'submit' | 'approve' | 'reject', reason = '') => {
+    if (kind === 'reject' && !reason.trim()) return;
+    try {
+      await action.mutateAsync({ year, action: kind, note: reason?.trim() ?? '' });
+      if (kind === 'reject') {
+        setRejectOpen(false);
+        setRejectReason('');
+      }
+      notifications.show({ color: 'teal', message: t('actionDone') });
+    } catch {
+      notifications.show({ color: 'red', message: t('actionFailed') });
+    }
+  };
   return (
     <AppShellLayout>
-      <Box p={{ base: 'md', sm: 'xl' }}>
+      <Box p={{ base: 'md', sm: 'xl' }} pt={0}>
         <Stack gap="lg">
-          <ModuleHeader
-            icon={IconChartBar}
-            title={t('title')}
-            description={
-              <Text size="sm" c="dimmed">
-                {t('description')}
-              </Text>
-            }
-            actions={
-              <Group gap="sm">
-                <NumberInput
-                  label={t('year')}
-                  value={year}
-                  min={2000}
-                  max={2100}
-                  allowDecimal={false}
-                  onChange={(value) => {
-                    if (typeof value === 'number' && value >= 2000 && value <= 2100) setYear(value);
-                  }}
-                  w={130}
-                />
-              </Group>
-            }
-          />
+          {!editing && (
+            <BudgetLanding
+              year={year}
+              setYear={setYear}
+              canCreate={read && !exists && create && !list.isError}
+              onCreate={() => openEditor()}
+              showEmpty={read && !exists && !list.isLoading && !list.isError}
+              showApprovedActions={detail.data?.status === 'APPROVED'}
+              canRevise={update && Boolean(detail.data?.canEdit)}
+              onRevise={() => openEditor()}
+              onExport={(format) => exportReport(year, format)}
+            />
+          )}
           {(!isReady || list.isLoading || (exists && detail.isLoading)) && (
             <Text>{t('loading')}</Text>
           )}
@@ -173,158 +233,119 @@ export default function BudgetPlanningPage() {
           {(list.isError || detail.isError || accounts.isError) && (
             <Alert color="red">{t('loadFailed')}</Alert>
           )}
-          {read && !exists && !list.isLoading && !editing && (
-            <Paper withBorder radius="lg" p="lg">
-              <Stack align="flex-start">
-                <Text>{t('empty')}</Text>
-                {create && <Button onClick={() => openEditor()}>{t('new')}</Button>}
-              </Stack>
-            </Paper>
-          )}
           {editing && (exists ? update : create) && (
-            <Paper withBorder radius="lg" p="lg">
-              <Stack gap="lg">
-                <div>
-                  <Title order={3} fz="xl">
-                    {exists ? t('edit') : t('new')}
-                  </Title>
-                  <Text size="sm" c="dimmed">
-                    {t('editorHelp')}
-                  </Text>
-                </div>
-                <TextInput
-                  label={t('name')}
-                  placeholder={t('namePlaceholder')}
-                  value={name}
-                  onChange={(event) => setName(event.currentTarget.value)}
-                  required
-                />
-                <Group justify="space-between">
-                  <Title order={4} fz="lg">
-                    {t('lines')}
-                  </Title>
-                  <Button variant="light" leftSection={<IconPlus size={16} />} onClick={addAccount}>
-                    {t('addAccount')}
-                  </Button>
-                </Group>
-                {lineGroups.map((group, groupIndex) => (
-                  <Paper key={groupIndex} withBorder radius="md" p="md" bg="gray.0">
-                    <Stack gap="md">
-                      <Group align="flex-end" wrap="wrap">
-                        <Select
-                          label={t('accountNumber', { number: groupIndex + 1 })}
-                          placeholder={t('chooseAccount')}
-                          data={accountOptions.filter(
-                            (option) =>
-                              option.value === group[0].account ||
-                              !lineGroups.some((other) => other[0].account === option.value)
-                          )}
-                          searchable
-                          value={group[0].account || null}
-                          onChange={(value) => changeAccount(groupIndex, value ?? '')}
-                          style={{ flex: 1 }}
-                          required
-                        />
-                        <Button
-                          variant="subtle"
-                          color="red"
-                          onClick={() =>
-                            setLines((current) =>
-                              current.filter(
-                                (_, position) => Math.floor(position / 12) !== groupIndex
-                              )
-                            )
-                          }
-                        >
-                          {t('removeAccount')}
-                        </Button>
-                      </Group>
-                      <SimpleGrid cols={{ base: 2, sm: 3, lg: 4 }} spacing="sm">
-                        {group.map((line, monthIndex) => (
-                          <NumberInput
-                            key={line.month}
-                            label={monthLabel(line.month)}
-                            value={line.amount}
-                            min={0}
-                            thousandSeparator="."
-                            decimalSeparator=","
-                            decimalScale={detail.data?.precision ?? accounts.data?.precision ?? 2}
-                            onChange={(value) =>
-                              changeLine(groupIndex * 12 + monthIndex, {
-                                amount: typeof value === 'number' ? value : Number.NaN,
-                              })
-                            }
-                            required
-                          />
-                        ))}
-                      </SimpleGrid>
-                    </Stack>
-                  </Paper>
-                ))}
-                {exists && (
-                  <TextInput
-                    label={t('note')}
-                    placeholder={t('notePlaceholder')}
-                    value={note}
-                    onChange={(event) => setNote(event.currentTarget.value)}
-                  />
-                )}
-                <Group>
-                  <Button loading={save.isPending} onClick={submit}>
-                    {t('save')}
-                  </Button>
-                  <Button variant="default" onClick={() => setEditing(false)}>
-                    {t('cancel')}
-                  </Button>
-                </Group>
-              </Stack>
-            </Paper>
-          )}
-          {detail.data && !editing && (
-            <BudgetAccountReport
-              key={detail.data.id}
-              budget={detail.data}
-              months={months}
-              monthLabel={monthLabel}
+            <BudgetEditor
+              year={year}
+              exists={exists}
+              name={name}
+              setName={setName}
+              note={note}
+              setNote={setNote}
+              incomeTotal={incomeTotal}
+              expenseTotal={expenseTotal}
               money={money}
-              canEdit={update}
-              onEdit={() => openEditor()}
-              onAdd={() => openEditor(true)}
+              precision={precision}
+              lineGroups={lineGroups}
+              approvedLines={detail.data?.approvedVersion?.lines ?? []}
+              approvedRevision={detail.data?.approvedVersion?.revision ?? null}
+              addAccount={addAccount}
+              hasPrevious={!!previous.data}
+              fillFromPrevious={fillFromPrevious}
+              fillFromActual={fillFromActual}
+              fillingActual={fillingActual}
+              restoreApproved={() =>
+                setLines(draftFromLines(detail.data?.approvedVersion?.lines ?? []))
+              }
+              accounts={accounts.data?.accounts ?? []}
+              changeAnnual={changeAnnual}
+              applyAccountAction={applyAccountAction}
+              months={months}
+              changeLine={changeLine}
+              monthLabel={monthLabel}
+              removeAccount={(groupIndex) =>
+                setLines((current) =>
+                  current.filter((_, position) => Math.floor(position / 12) !== groupIndex)
+                )
+              }
+              savePending={save.isPending}
+              onSubmit={() => submit(false)}
+              onSubmitApproval={() => submit(true)}
+              requiresRevisionReason={
+                !!detail.data?.approvedVersion || detail.data?.status === 'APPROVED'
+              }
+              onCancel={() => setEditing(false)}
             />
           )}
-          {detail.data && detail.data.history.length > 0 && !editing && (
-            <Paper withBorder radius="lg" p="md">
-              <Stack>
-                <Title order={4}>{t('history')}</Title>
-                {detail.data.history
-                  .slice()
-                  .reverse()
-                  .map((entry) => (
-                    <details key={entry.revision}>
-                      <summary>
-                        {t('revision', { revision: entry.revision })} · {entry.name} ·{' '}
-                        {new Date(entry.changedAt).toLocaleString(
-                          currentLanguage === 'id' ? 'id-ID' : 'en-US'
-                        )}
-                      </summary>
-                      <Stack gap="xs" mt="sm">
-                        {entry.note && <Text>{entry.note}</Text>}
-                        {entry.lines.map((line) => (
-                          <Group key={`${line.account}:${line.month}`} justify="space-between">
-                            <Text>
-                              {accountOptions.find((account) => account.value === line.account)
-                                ?.label ?? line.account}{' '}
-                              · {monthLabel(line.month)}
-                            </Text>
-                            <Text>{money(line.amount)}</Text>
-                          </Group>
-                        ))}
-                      </Stack>
-                    </details>
-                  ))}
-              </Stack>
-            </Paper>
+          {detail.data && !editing && (
+            <BudgetStatusCard
+              budget={detail.data}
+              year={year}
+              approvedDateLabel={approvedDateLabel}
+              update={update}
+              actionPending={action.isPending}
+              onEdit={openEditor}
+              onSubmit={() => runAction('submit')}
+              onApprove={() => runAction('approve')}
+              onReject={() => setRejectOpen(true)}
+            />
           )}
+          {detail.data && detail.data.status !== 'APPROVED' && !editing && (
+            <BudgetDraftPreview
+              lines={detail.data.lines}
+              accounts={accountOptions}
+              monthLabel={monthLabel}
+              money={money}
+              precision={precision}
+            />
+          )}
+          {detail.data &&
+            (detail.data.status === 'APPROVED' || detail.data.approvedVersion) &&
+            !editing && (
+              <BudgetAccountReport
+                key={detail.data.id}
+                budget={
+                  detail.data.approvedVersion
+                    ? {
+                        ...detail.data,
+                        name: detail.data.approvedVersion.name,
+                        revision: detail.data.approvedVersion.revision,
+                      }
+                    : detail.data
+                }
+                months={months}
+                monthLabel={monthLabel}
+                money={money}
+              />
+            )}
+          <BudgetApprovalHistorySection
+            budget={detail.data}
+            hidden={editing}
+            accountOptions={accountOptions}
+            money={money}
+            currentLanguage={currentLanguage}
+          />
+          <Modal
+            opened={rejectOpen}
+            onClose={() => setRejectOpen(false)}
+            title={t('rejectionPrompt')}
+          >
+            <Stack>
+              <Textarea
+                label={t('rejectionPrompt')}
+                value={rejectReason}
+                onChange={(event) => setRejectReason(event.currentTarget.value)}
+                required
+              />
+              <Button
+                color="red"
+                loading={action.isPending}
+                disabled={!rejectReason.trim()}
+                onClick={() => runAction('reject', rejectReason)}
+              >
+                {t('reject')}
+              </Button>
+            </Stack>
+          </Modal>
         </Stack>
       </Box>
     </AppShellLayout>
