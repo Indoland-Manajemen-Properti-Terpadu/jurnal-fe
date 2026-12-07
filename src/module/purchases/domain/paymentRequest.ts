@@ -387,7 +387,7 @@ export const toPaymentRequestUpdate = (
     transactionDate: input.transactionDate,
     paymentSchedule: input.paymentSchedule,
     depositAccount: input.depositAccount,
-    fundingTransferJournals: input.fundingTransferJournals,
+    fundingTransferJournals: input.fundingTransferJournals ?? [],
     memo: values.memo.trim(),
     vendors: input.vendors,
     items: input.items,

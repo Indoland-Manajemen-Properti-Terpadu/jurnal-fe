@@ -259,6 +259,18 @@ describe('payload', () => {
     });
   });
 
+  it('sends an empty transfer journal list when clearing links on update', () => {
+    const values = advance({
+      depositAccountId: 'bank-account',
+      fundingTransferJournalIds: [],
+    });
+
+    expect(toPaymentRequestInput(values, '2026-11-30')).not.toHaveProperty(
+      'fundingTransferJournals'
+    );
+    expect(toPaymentRequestUpdate(values, '2026-11-30').fundingTransferJournals).toEqual([]);
+  });
+
   it('never sends the kind or the order on update, which the server rejects', () => {
     const update = toPaymentRequestUpdate(advance({ memo: ' ubah ' }), '2026-11-30');
     expect(update).not.toHaveProperty('kind');
