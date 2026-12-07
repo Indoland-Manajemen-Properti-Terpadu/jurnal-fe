@@ -18,7 +18,6 @@ export const useMyId = () => {
   return useQuery<string, Error>({
     queryKey: userManagementKeys.myId(subject),
     queryFn: fetchMyId,
-    enabled: subject !== 'anonymous',
   });
 };
 
@@ -28,7 +27,6 @@ export const useMyGrants = () => {
   const query = useQuery<MyGrants, Error>({
     queryKey: userManagementKeys.myGrants(subject),
     queryFn: fetchMyGrants,
-    enabled: subject !== 'anonymous',
     retry: retryTransient,
     staleTime: 60 * 1000,
   });

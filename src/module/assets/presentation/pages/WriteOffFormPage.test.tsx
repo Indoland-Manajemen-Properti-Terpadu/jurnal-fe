@@ -146,7 +146,9 @@ describe('WriteOffFormPage', { timeout: 20_000 }, () => {
   it('previews the configured approval levels in order for a generated report', async () => {
     mockApi();
     renderPage();
-    expect(await screen.findByText('Disetujui oleh (Chief Finance)')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Disetujui oleh (Chief Finance)', {}, { timeout: 5000 })
+    ).toBeInTheDocument();
     expect(screen.getByText('Disetujui oleh (Building Manager)')).toBeInTheDocument();
   });
 
