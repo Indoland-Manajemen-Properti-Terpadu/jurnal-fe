@@ -32,7 +32,8 @@ export const AddTransferMoneyPage = () => {
 
   const { cashAccounts, ready, isError } = useCashBankChoices();
   const from = usePrefilledAccount('fromAccountId', cashAccounts, ready);
-  const [toId, setToId] = useState<string | null>(null);
+  const to = usePrefilledAccount('toAccountId', cashAccounts, ready);
+  const toId = to.value;
   const [date, setDate] = useState(todayWib);
   const [amount, setAmount] = useState(0);
   const [notes, setNotes] = useState('');
@@ -85,7 +86,7 @@ export const AddTransferMoneyPage = () => {
       notices={
         <>
           {isError && <ChoicesLoadError />}
-          {from.blocked && <PrefillBlockedNotice />}
+          {(from.blocked || to.blocked) && <PrefillBlockedNotice />}
         </>
       }
       onSubmit={handleSubmit}
@@ -114,8 +115,8 @@ export const AddTransferMoneyPage = () => {
                   label={t('transfer.toLabel')}
                   placeholder={t('transfer.toPlaceholder')}
                   data={options}
-                  value={toId}
-                  onChange={setToId}
+                  value={to.value}
+                  onChange={to.setValue}
                   searchable
                   nothingFoundMessage={t('common.noCashBankAccount')}
                   comboboxProps={{ shadow: 'md' }}

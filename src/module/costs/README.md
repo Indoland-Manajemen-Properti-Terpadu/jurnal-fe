@@ -11,6 +11,8 @@ Operational expenses without a purchase order. The feature records expense invoi
 | `/finance/cost/:id`      | Expense detail, role-based verification, decision log, and history |
 | `/finance/cost/:id/edit` | Edit a draft or returned expense                                   |
 
+The detail header provides a visible “Salin tautan” action that copies the current detail URL.
+
 ## API
 
 - `GET /v1/purchase-bills/expenses` lists Biaya with server summaries.

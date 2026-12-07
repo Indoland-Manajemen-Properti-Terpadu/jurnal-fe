@@ -1,3 +1,4 @@
+import * as accountPrefill from './accountPrefill';
 import { resolvePrefill, safeReturnTo, withAccountPrefill } from './accountPrefill';
 
 describe('withAccountPrefill', () => {
@@ -61,5 +62,31 @@ describe('safeReturnTo', () => {
     expect(safeReturnTo('https://example.com')).toBeNull();
     expect(safeReturnTo('//example.com')).toBeNull();
     expect(safeReturnTo('/\\example.com')).toBeNull();
+  });
+});
+
+describe('withCreatedTransferJournal', () => {
+  it('returns the new journal id to a payment request form', () => {
+    expect(
+      accountPrefill.withCreatedTransferJournal(
+        '/purchases/payment-requests/new?fundingTransferReturn=true',
+        'journal-1'
+      )
+    ).toBe('/purchases/payment-requests/new?fundingTransferJournalId=journal-1');
+  });
+
+  it('returns to the form with a manual-link hint if the response has no journal id', () => {
+    expect(
+      accountPrefill.withCreatedTransferJournal(
+        '/purchases/payment-requests/new?fundingTransferReturn=true',
+        ''
+      )
+    ).toBe('/purchases/payment-requests/new?fundingTransferLinkFailed=true');
+  });
+
+  it('reads the journal id from the posting response envelope', () => {
+    expect(accountPrefill.createdJournalId({ data: { id: 'journal-1' } })).toBe('journal-1');
+    expect(accountPrefill.createdJournalId({ id: 'journal-2' })).toBe('journal-2');
+    expect(accountPrefill.createdJournalId({ data: {} })).toBeNull();
   });
 });

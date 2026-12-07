@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as purchaseLookups from './purchaseLookupApi';
 import { listDepartments, listPaymentTerms, listUnits, listWarehouses } from './purchaseLookupApi';
 
 const http = vi.hoisted(() => ({ get: vi.fn() }));
@@ -88,6 +89,46 @@ describe('listPaymentTerms', () => {
     expect(terms[1]).toMatchObject({
       defaultMaintenanceDuration: 6,
       defaultMaintenanceUnit: 'month',
+    });
+  });
+});
+
+describe('listPaymentRequestFundingOptions', () => {
+  it('requests accounts for the current amount and maps their balance state', async () => {
+    http.get.mockResolvedValue({
+      data: {
+        data: {
+          precision: 2,
+          accounts: [
+            {
+              account: { id: 'bank-1', name: 'BCA Kuningan', accountNumber: '1234567890' },
+              balance: 2_000_000,
+              needed: 3_000_000,
+              shortage: 1_000_000,
+              sufficient: false,
+            },
+          ],
+        },
+      },
+    });
+
+    const options = await purchaseLookups.listPaymentRequestFundingOptions(3_000_000);
+
+    expect(http.get).toHaveBeenCalledWith('/v1/purchase-payment-requests/funding-options', {
+      params: { amount: 3_000_000 },
+      timeout: expect.any(Number),
+    });
+    expect(options).toMatchObject({
+      precision: 2,
+      accounts: [
+        {
+          account: { id: 'bank-1', name: 'BCA Kuningan', accountNumber: '1234567890' },
+          balance: 2_000_000,
+          needed: 3_000_000,
+          shortage: 1_000_000,
+          sufficient: false,
+        },
+      ],
     });
   });
 });

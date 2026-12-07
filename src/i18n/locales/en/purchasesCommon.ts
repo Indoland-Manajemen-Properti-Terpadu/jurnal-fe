@@ -1,6 +1,7 @@
 export const purchasesCommon = {
   common: {
     copy: 'Copy',
+    copyLink: 'Copy link',
     copied: 'Copied',
     retry: 'Try Again',
     cancel: 'Cancel',
@@ -266,6 +267,7 @@ export const purchasesCommon = {
     created: 'Document created',
     updated: 'Changes saved',
     submitted: 'Document submitted',
+    advanceCancellationRequested: 'Advance cancellation request sent for approval',
     approved: 'Document approved',
     rejected: 'Document rejected',
     cancelled: 'Document cancelled',

@@ -8,6 +8,12 @@ import {
 } from './journalHistory';
 
 describe('journal history filters', () => {
+  it('preserves transfer money as a supported history filter', () => {
+    expect(filtersFromParams(new URLSearchParams('type=TRANSFER_MONEY')).type).toBe(
+      'TRANSFER_MONEY'
+    );
+  });
+
   it('reads defaults from an empty address', () => {
     expect(filtersFromParams(new URLSearchParams())).toEqual(emptyHistoryFilters());
   });

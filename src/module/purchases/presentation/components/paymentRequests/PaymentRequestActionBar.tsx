@@ -26,7 +26,16 @@ export const PaymentRequestActionBar = ({
   readiness,
 }: Readonly<{
   doc: PaymentRequest;
-  readiness: Pick<PaymentRequestReadiness, 'bankCheckIncomplete' | 'missingProforma'>;
+  readiness: Pick<
+    PaymentRequestReadiness,
+    | 'bankCheckIncomplete'
+    | 'missingProforma'
+    | 'fundingAccountMissing'
+    | 'paymentScheduleMissing'
+    | 'fundingInsufficient'
+    | 'fundingCheckPending'
+    | 'fundingCheckFailed'
+  >;
 }>) => {
   const { t } = useTranslation('purchases');
   const navigate = useNavigate();
@@ -62,7 +71,15 @@ export const PaymentRequestActionBar = ({
           radius="md"
           leftSection={<IconSend size={16} />}
           loading={submit.isPending}
-          disabled={readiness.bankCheckIncomplete || readiness.missingProforma}
+          disabled={
+            readiness.bankCheckIncomplete ||
+            readiness.missingProforma ||
+            readiness.fundingAccountMissing ||
+            readiness.paymentScheduleMissing ||
+            readiness.fundingInsufficient ||
+            readiness.fundingCheckPending ||
+            readiness.fundingCheckFailed
+          }
           onClick={() => submit.mutate({ id: doc.id })}
         >
           {t('paymentRequests.detail.submit')}

@@ -3,6 +3,7 @@ import { IconAlertCircle, IconInfoCircle } from '@tabler/icons-react';
 import { generatePath, Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import type { PaymentRequestReadiness } from '@/module/purchases/presentation/hooks/usePaymentRequestReadiness';
+import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
 import { routes } from '@/router/routes';
 
 export const PaymentRequestReadinessNotice = ({
@@ -10,9 +11,17 @@ export const PaymentRequestReadinessNotice = ({
 }: Readonly<{ readiness: PaymentRequestReadiness }>) => {
   const { t } = useTranslation('purchases');
   const hasBlockingIssue =
-    readiness.missingProforma || readiness.missingVendors.length > 0 || readiness.bankCheckFailed;
+    readiness.missingProforma ||
+    readiness.missingVendors.length > 0 ||
+    readiness.bankCheckFailed ||
+    readiness.fundingAccountMissing ||
+    readiness.paymentScheduleMissing ||
+    readiness.fundingInsufficient ||
+    readiness.fundingCheckFailed;
 
-  if (!hasBlockingIssue && !readiness.bankCheckPending) return null;
+  if (!hasBlockingIssue && !readiness.bankCheckPending && !readiness.fundingCheckPending) {
+    return null;
+  }
 
   if (!hasBlockingIssue) {
     return (
@@ -21,9 +30,15 @@ export const PaymentRequestReadinessNotice = ({
         variant="light"
         radius="md"
         icon={<IconInfoCircle size={18} />}
-        title={t('paymentRequests.detail.bankCheckPendingTitle')}
+        title={
+          readiness.fundingCheckPending
+            ? t('paymentRequests.detail.fundingCheckPendingTitle')
+            : t('paymentRequests.detail.bankCheckPendingTitle')
+        }
       >
-        {t('paymentRequests.detail.bankCheckPending')}
+        {readiness.fundingCheckPending
+          ? t('paymentRequests.detail.fundingCheckPending')
+          : t('paymentRequests.detail.bankCheckPending')}
       </Alert>
     );
   }
@@ -72,6 +87,25 @@ export const PaymentRequestReadinessNotice = ({
         )}
         {readiness.bankCheckPending && !readiness.bankCheckFailed && (
           <Text size="sm">{t('paymentRequests.detail.bankCheckPending')}</Text>
+        )}
+        {readiness.paymentScheduleMissing && (
+          <Text size="sm">{t('paymentRequests.detail.paymentScheduleRequired')}</Text>
+        )}
+        {readiness.fundingAccountMissing && (
+          <Text size="sm">{t('paymentRequests.detail.fundingAccountRequired')}</Text>
+        )}
+        {readiness.fundingInsufficient && (
+          <Text size="sm">
+            {t('paymentRequests.detail.fundingInsufficient', {
+              amount: formatAmount(readiness.fundingShortage),
+            })}
+          </Text>
+        )}
+        {readiness.fundingCheckFailed && (
+          <Text size="sm">{t('paymentRequests.detail.fundingCheckFailed')}</Text>
+        )}
+        {readiness.fundingCheckPending && (
+          <Text size="sm">{t('paymentRequests.detail.fundingCheckPending')}</Text>
         )}
       </Stack>
     </Alert>

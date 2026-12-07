@@ -45,6 +45,9 @@ export const purchasesBills = {
     noReceipts: 'Belum ada penerimaan yang siap difakturkan.',
     noOrders: 'Belum ada PO atau SPK tanpa penerimaan yang siap difakturkan.',
     sourcesError: 'Daftar dokumen belum dapat dimuat. Coba lagi sebentar lagi.',
+    sourceUnavailableTitle: 'Penerimaan ini tidak bisa difakturkan',
+    sourceUnavailableDescription:
+      'Penerimaan yang dipilih sudah tertagih atau tidak lagi tersedia. Periksa detail penerimaan sebelum membuat faktur.',
     pickAria: 'Pilih {number}',
     vendor: 'Vendor',
     manualNote:

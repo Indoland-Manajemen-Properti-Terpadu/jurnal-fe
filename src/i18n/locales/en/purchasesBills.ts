@@ -45,6 +45,9 @@ export const purchasesBills = {
     noReceipts: 'No receipt is ready to be billed yet.',
     noOrders: 'No PO or SPK without a receipt is ready to be billed yet.',
     sourcesError: 'The documents could not be loaded. Please try again in a moment.',
+    sourceUnavailableTitle: 'This receipt cannot be billed',
+    sourceUnavailableDescription:
+      'The selected receipt has already been billed or is no longer available. Check its details before creating a bill.',
     pickAria: 'Pick {number}',
     vendor: 'Vendor',
     manualNote:

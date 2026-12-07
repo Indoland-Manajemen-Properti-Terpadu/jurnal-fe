@@ -62,6 +62,8 @@ const request = (overrides: Partial<PaymentRequest> = {}): PaymentRequest =>
     kind: 'SETTLEMENT',
     amount: 300,
     dueDate: null,
+    depositAccountId: 'account-1',
+    paymentSchedule: '2026-12-10',
     vendor: { id: 'v1', name: 'Vendor v1' },
     isMultiVendor: false,
     vendorTotals: [],
@@ -107,6 +109,8 @@ describe('IssueVoucherDialog with several vendors', () => {
     expect(mutations.byVendor.mock.calls[0][0]).toMatchObject({
       paymentRequests: ['pp1'],
       paymentMethod: 'method-1',
+      depositAccount: 'account-1',
+      paymentSchedule: '2026-12-10',
     });
     expect(mutations.byVendor.mock.calls[0][0]).not.toHaveProperty('vendor');
     expect(mutations.create).not.toHaveBeenCalled();
@@ -124,6 +128,8 @@ describe('IssueVoucherDialog with several vendors', () => {
       paymentRequests: ['pp1'],
       vendor: 'v2',
       paymentMethod: 'method-1',
+      depositAccount: 'account-1',
+      paymentSchedule: '2026-12-10',
     });
     expect(mutations.byVendor).not.toHaveBeenCalled();
   });
@@ -149,6 +155,10 @@ describe('IssueVoucherDialog with several vendors', () => {
 
     expect(mutations.create).toHaveBeenCalledTimes(1);
     expect(mutations.create.mock.calls[0][0]).not.toHaveProperty('vendor');
+    expect(mutations.create.mock.calls[0][0]).toMatchObject({
+      depositAccount: 'account-1',
+      paymentSchedule: '2026-12-10',
+    });
     expect(screen.queryByLabelText(/Semua vendor sekaligus/)).not.toBeInTheDocument();
   });
 

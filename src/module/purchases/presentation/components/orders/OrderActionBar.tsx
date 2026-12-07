@@ -16,7 +16,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
-import { canCancelOrderAdvance, receiptBlockReason } from '@/module/purchases/domain/orderAdvance';
+import { hasActiveAdvanceBill, receiptBlockReason } from '@/module/purchases/domain/orderAdvance';
 import { orderActions } from '@/module/purchases/domain/purchaseActions';
 import type { PurchaseOrder } from '@/module/purchases/domain/purchaseDocuments';
 import { downloadOrderPdf } from '@/module/purchases/infrastructure/purchaseApi';
@@ -66,8 +66,11 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
   const showVoid = actions.void && can(PURCHASE_MENU.documents, 'delete');
   const showCancelAdvance =
     order.advanceState !== null &&
-    canCancelOrderAdvance(order.advanceState) &&
+    order.advanceState.mode === 'BILL' &&
     can(PURCHASE_MENU.advanceCancel, 'delete');
+  const advanceBillActive = order.advanceState !== null && hasActiveAdvanceBill(order.advanceState);
+  const cancellationApprovalPending =
+    order.advanceCancellationApproval?.status === 'PENDING_APPROVAL';
   const closeDialog = () => setDialog(null);
 
   const print = async () => {
@@ -170,13 +173,23 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
               </Menu.Item>
             )}
             {showCancelAdvance && (
-              <Menu.Item
-                color="red"
-                leftSection={<IconX size={14} />}
-                onClick={() => setDialog('cancelAdvance')}
-              >
-                {t('orders.detail.dp.cancel')}
-              </Menu.Item>
+              <>
+                <Menu.Item
+                  color="red"
+                  leftSection={<IconX size={14} />}
+                  disabled={advanceBillActive || cancellationApprovalPending}
+                  onClick={() => setDialog('cancelAdvance')}
+                >
+                  {t('orders.detail.dp.cancel')}
+                </Menu.Item>
+                {(advanceBillActive || cancellationApprovalPending) && (
+                  <Menu.Label>
+                    {advanceBillActive
+                      ? t('orders.detail.dp.cancelAfterVoid')
+                      : t('orders.detail.dp.cancelApprovalPending')}
+                  </Menu.Label>
+                )}
+              </>
             )}
             {showClose && (
               <Menu.Item
@@ -233,7 +246,7 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
         opened={dialog === 'cancelAdvance'}
         title={t('orders.detail.dp.cancelTitle')}
         description={t('orders.detail.dp.cancelOrderDescription')}
-        confirmLabel={t('orders.detail.dp.cancel')}
+        confirmLabel={t('orders.detail.dp.cancelRequest')}
         label={t('orders.detail.dp.cancelReasonLabel')}
         placeholder={t('orders.detail.dp.cancelReasonPlaceholder')}
         minLength={1}

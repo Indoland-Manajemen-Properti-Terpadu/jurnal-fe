@@ -29,12 +29,12 @@ const payload = {
   transactionDetail: [{ account: 'cash', description: 'x', debit: 1 }],
 };
 
-const setup = () => {
+const setup = (initialEntry = '/') => {
   const client = new QueryClient();
   const invalidate = vi.spyOn(client, 'invalidateQueries');
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>
-      <MemoryRouter>{children}</MemoryRouter>
+      <MemoryRouter initialEntries={[initialEntry]}>{children}</MemoryRouter>
     </QueryClientProvider>
   );
   const hook = renderHook(() => useBankCashTransactionMutation('Berhasil'), { wrapper });
@@ -96,6 +96,26 @@ describe('useBankCashTransactionMutation', () => {
     expect(navigate).not.toHaveBeenCalled();
     expect(notifications.show).toHaveBeenCalledWith(
       expect.objectContaining({ color: 'red', message: 'Periode terkunci' })
+    );
+  });
+
+  it('returns a posted funding transfer journal id to the requesting payment request', async () => {
+    post.mockResolvedValue({ status: 201, data: { data: { id: 'journal-1' } } } as never);
+    const returnTo = encodeURIComponent(
+      '/purchases/payment-requests/new?fundingTransferReturn=true'
+    );
+    const { hook } = setup(`/bank-cash/add-transfer-money?returnTo=${returnTo}`);
+
+    act(() =>
+      hook.result.current.mutate({
+        ...payload,
+        transactionType: 'TRANSFER_MONEY',
+      })
+    );
+    await waitFor(() => expect(hook.result.current.isSuccess).toBe(true));
+
+    expect(navigate).toHaveBeenCalledWith(
+      '/purchases/payment-requests/new?fundingTransferJournalId=journal-1'
     );
   });
 });

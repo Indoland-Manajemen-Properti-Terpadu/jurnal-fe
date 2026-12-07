@@ -61,7 +61,8 @@ export const useDashboardConfig = () => {
 /** The chain a document belongs to, as the steps of the journey card. */
 export const useDocumentChain = (
   type: ChainType,
-  id: string | undefined
+  id: string | undefined,
+  options: { withReceipt?: boolean } = {}
 ): {
   steps: JourneyStepData[];
   chain: DocumentChain | undefined;
@@ -75,7 +76,7 @@ export const useDocumentChain = (
     enabled: Boolean(id),
   });
   return {
-    steps: query.data && id ? chainSteps(query.data, { type, id }) : [],
+    steps: query.data && id ? chainSteps(query.data, { type, id }, options) : [],
     chain: query.data,
     flowDriven: query.data?.flow !== undefined,
     isLoading: query.isLoading,

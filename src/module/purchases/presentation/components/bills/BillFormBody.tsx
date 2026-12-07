@@ -38,6 +38,7 @@ import { BillSourceStep } from '@/module/purchases/presentation/components/bills
 import { useBillPricing } from '@/module/purchases/presentation/components/bills/useBillPricing';
 import { useBillPriceChange } from '@/module/purchases/presentation/components/bills/useBillPriceChange';
 import { BillPriceChangeDialogContainer } from '@/module/purchases/presentation/components/bills/BillPriceChangeDialogContainer';
+import { StateFrame } from '@/module/purchases/presentation/components/requests/StateFrame';
 import { BillWizardSteps } from '@/module/purchases/presentation/components/bills/BillWizardSteps';
 import { useUpdateBill } from '@/module/purchases/presentation/components/bills/useUpdateBill';
 import { FormFrame } from '@/module/purchases/presentation/components/shared/FormFrame';
@@ -155,7 +156,7 @@ export const BillFormBody = ({
     subtotal: existing?.subtotal,
     headerOnly: Boolean(existing),
   });
-  const pricing = useBillPricing(source, values, picked, quantities);
+  const pricing = useBillPricing(source, values, picked, quantities, !create.isPending);
   const { estimate, preview, hasQuantity } = pricing;
   const priceChange = useBillPriceChange(source, values, picked, pricing);
   const saveBlocked = !existing && !priceChange.gate.canSave;
@@ -268,6 +269,23 @@ export const BillFormBody = ({
       }}
     />
   );
+
+  if (!existing && preselect.receipt) {
+    if (sources.isLoading) return <StateFrame kind="loading" />;
+    if (sources.isError) {
+      return <StateFrame kind="error" onRetry={() => sources.refetch()} />;
+    }
+    if (!sources.data?.some((doc) => doc.id === preselect.receipt)) {
+      return (
+        <StateFrame
+          kind="blocked"
+          title={t('bills.form.sourceUnavailableTitle')}
+          description={t('bills.form.sourceUnavailableDescription')}
+          backTo={routes.purchases.receipts}
+        />
+      );
+    }
+  }
 
   if (existing) {
     return (

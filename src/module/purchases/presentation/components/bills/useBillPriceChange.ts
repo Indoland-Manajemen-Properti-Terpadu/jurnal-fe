@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { billPriceChangeGate } from '@/module/purchases/domain/billPriceChangeGate';
 import {
   openPriceChangeItems,
@@ -11,6 +12,7 @@ import type { BillPreview } from '@/module/purchases/infrastructure/purchaseBill
 import type { BillSourceDoc } from '@/module/purchases/domain/billSources';
 import { useCreatePriceChange } from '@/module/purchases/presentation/hooks/usePurchaseMutations';
 import { useOrder } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
+import { routes } from '@/router/routes';
 
 interface BillPreviewState {
   preview?: BillPreview;
@@ -35,6 +37,7 @@ export const useBillPriceChange = (
   const orderId = orderIds.length === 1 ? orderIds[0] : undefined;
   const order = useOrder(orderId);
   const mutation = useCreatePriceChange();
+  const navigate = useNavigate();
   const [dialogOpened, setDialogOpened] = useState(false);
   const [submittedRequest, setSubmittedRequest] = useState<PriceChangeRequest | null>(null);
   const priceChangePending =
@@ -68,6 +71,7 @@ export const useBillPriceChange = (
     const request = await mutation.mutateAsync({ orderId, input });
     setSubmittedRequest(request);
     setDialogOpened(false);
+    navigate(routes.purchases.orderDetail.replace(':id', orderId));
   };
 
   const refreshStatus = async () => {

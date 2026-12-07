@@ -1,6 +1,7 @@
 export const purchasesCommon = {
   common: {
     copy: 'Salin',
+    copyLink: 'Salin tautan',
     copied: 'Tersalin',
     retry: 'Coba Lagi',
     cancel: 'Batal',
@@ -265,6 +266,7 @@ export const purchasesCommon = {
     created: 'Dokumen berhasil dibuat',
     updated: 'Perubahan berhasil disimpan',
     submitted: 'Dokumen berhasil diajukan',
+    advanceCancellationRequested: 'Permintaan pembatalan DP dikirim untuk persetujuan',
     approved: 'Dokumen berhasil disetujui',
     rejected: 'Dokumen berhasil ditolak',
     cancelled: 'Dokumen berhasil dibatalkan',

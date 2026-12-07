@@ -93,6 +93,7 @@ export const PaymentRequestList = () => {
           { key: 'number', label: t('paymentRequests.list.col.request') },
           { key: 'vendor', label: t('common.vendor'), minWidth: 180 },
           { key: 'kind', label: t('paymentRequests.list.col.kind') },
+          { key: 'schedule', label: t('paymentRequests.list.col.schedule'), minWidth: 160 },
           { key: 'status', label: t('common.status') },
           { key: 'voucher', label: t('paymentRequests.list.col.voucher') },
           { key: 'amount', label: t('common.amount'), align: 'right' },
@@ -110,6 +111,20 @@ export const PaymentRequestList = () => {
             />
             <TextCell value={vendorLabel(row) || '-'} maxWidth={260} />
             <TextCell value={t(`paymentRequests.kinds.${row.kind}`)} />
+            <Table.Td style={{ whiteSpace: 'nowrap' }}>
+              <Text size="sm">
+                {row.paymentSchedule
+                  ? formatDay(row.paymentSchedule, currentLanguage)
+                  : t('paymentRequests.list.scheduleNotRecorded')}
+              </Text>
+              {row.depositAccount && (
+                <Text size="xs" c="dimmed">
+                  {t('paymentRequests.list.fundingAccountInline', {
+                    account: `${row.depositAccount.accountNumber || '—'} · ${row.depositAccount.name}`,
+                  })}
+                </Text>
+              )}
+            </Table.Td>
             <Table.Td>
               <StatusBadge
                 status={row.status}
