@@ -1,6 +1,7 @@
 import {
   advanceStepProgress,
   canCancelAdvanceRequest,
+  canCancelOrderAdvance,
   canRequestAdvancePayment,
   receiptBlockReason,
 } from './orderAdvance';
@@ -101,6 +102,37 @@ describe('canCancelAdvanceRequest', () => {
         request('APPROVED')
       )
     ).toBe(false);
+  });
+});
+
+describe('canCancelOrderAdvance', () => {
+  it('allows a bill-route advance with no invoice or only voided invoices', () => {
+    expect(canCancelOrderAdvance(state({ mode: 'BILL' }))).toBe(true);
+    expect(
+      canCancelOrderAdvance(
+        state({ mode: 'BILL', bills: [{ id: 'bill-1', number: 'B/1', status: 'VOID' }] })
+      )
+    ).toBe(true);
+  });
+
+  it('requires every advance invoice to be void before cancellation', () => {
+    expect(
+      canCancelOrderAdvance(
+        state({ mode: 'BILL', bills: [{ id: 'bill-1', number: 'B/1', status: 'VERIFIED' }] })
+      )
+    ).toBe(false);
+    expect(
+      canCancelOrderAdvance(
+        state({
+          mode: 'BILL',
+          bills: [
+            { id: 'bill-1', number: 'B/1', status: 'VOID' },
+            { id: 'bill-2', number: 'B/2', status: 'DRAFT' },
+          ],
+        })
+      )
+    ).toBe(false);
+    expect(canCancelOrderAdvance(state({ mode: 'REQUEST' }))).toBe(false);
   });
 });
 

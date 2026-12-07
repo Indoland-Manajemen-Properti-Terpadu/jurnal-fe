@@ -18,7 +18,10 @@ import {
   submitProcurement,
 } from '@/module/purchases/infrastructure/procurementApi';
 import type { PriceChangeInput } from '@/module/purchases/domain/purchasePriceChanges';
-import { cancelOrderAdvance } from '@/module/purchases/infrastructure/purchaseAdvanceApi';
+import {
+  cancelOrderAdvance,
+  cancelOrderAdvanceRequest,
+} from '@/module/purchases/infrastructure/purchaseAdvanceApi';
 import { createPaymentRequestWithAttachments } from '@/module/purchases/infrastructure/paymentRequestCreateApi';
 import type {
   CreditApplicationInput,
@@ -143,8 +146,15 @@ export const useVoidOrder = () =>
 export const useCancelOrderAdvance = (onDone?: () => void) =>
   useAction(
     'cancelled',
+    ({ orderId, reason }: { orderId: string; reason: string }) =>
+      cancelOrderAdvance(orderId, reason),
+    onDone
+  );
+export const useCancelAdvanceRequest = (onDone?: () => void) =>
+  useAction(
+    'cancelled',
     ({ orderId, requestId, reason }: { orderId: string; requestId: string; reason: string }) =>
-      cancelOrderAdvance(orderId, requestId, reason),
+      cancelOrderAdvanceRequest(orderId, requestId, reason),
     onDone
   );
 
