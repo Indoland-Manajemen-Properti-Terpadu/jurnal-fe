@@ -192,4 +192,54 @@ describe('BiddingWinner', () => {
     expect(screen.queryByText('DP + Pelunasan')).not.toBeInTheDocument();
     expect(screen.getAllByText('Uang muka 20%')).toHaveLength(1);
   });
+
+  it('holds winner selection until every active vendor has four scores', () => {
+    const first = { ...quote, scores: { price: 5, spec: 4, delivery: 3, term: 2 } };
+    const second = {
+      ...quote,
+      id: 'quote-2',
+      vendor: { ...quote.vendor, id: 'vendor-2', name: 'Vendor B' },
+      scores: { price: 5, spec: 4, delivery: 3, term: null },
+    };
+    const draft = {
+      ...procurement,
+      status: 'DRAFT',
+      winnerId: null,
+      quotes: [first, second],
+      totals: {
+        [first.id]: { ...procurement.totals[quote.id], score: 4 },
+        [second.id]: { ...procurement.totals[quote.id], score: null },
+      },
+    } as Procurement;
+
+    const { rerender } = render(
+      <BiddingWinner
+        procurement={draft}
+        items={items}
+        editable
+        busy={false}
+        onChoose={() => undefined}
+      />
+    );
+    expect(screen.getAllByRole('button', { name: 'Pilih vendor ini' })).toHaveLength(2);
+    screen.getAllByRole('button', { name: 'Pilih vendor ini' }).forEach((button) => {
+      expect(button).toBeDisabled();
+    });
+
+    rerender(
+      <BiddingWinner
+        procurement={{
+          ...draft,
+          quotes: [first, { ...second, scores: { ...second.scores, term: 2 } }],
+        }}
+        items={items}
+        editable
+        busy={false}
+        onChoose={() => undefined}
+      />
+    );
+    screen.getAllByRole('button', { name: 'Pilih vendor ini' }).forEach((button) => {
+      expect(button).toBeEnabled();
+    });
+  });
 });

@@ -176,6 +176,85 @@ describe('PaymentRequestFormBody', () => {
     expect(screen.getAllByText('Nominal').length).toBeGreaterThan(1);
   });
 
+  it('shows a DP invoice source but creates a settlement for that bill', async () => {
+    const vendor = { id: 'vendor-advance', name: 'Vendor DP', npwp: null, paymentTermDays: null };
+    useOpenBillsOfVendors.mockReturnValue({
+      isLoading: false,
+      items: [
+        {
+          id: 'bill-dp',
+          number: 'FKT/2026/12/0029',
+          vendorInvoiceNumber: 'INV-DP',
+          dueDate: '2026-12-15',
+          displayStatus: 'UNPAID',
+          displayStatusLabel: 'Belum dibayar',
+          statusLabel: 'Terverifikasi',
+          status: 'VERIFIED',
+          remainingAmount: 754800,
+          requestableAmount: 754800,
+          paymentStages: [{ kind: 'ADVANCE', label: 'Uang muka' }],
+          vendor: { id: vendor.id, name: vendor.name },
+        },
+        {
+          id: 'bill-term',
+          number: 'FKT/2026/12/0030',
+          vendorInvoiceNumber: 'INV-TERM',
+          dueDate: '2026-12-16',
+          displayStatus: 'UNPAID',
+          displayStatusLabel: 'Belum dibayar',
+          statusLabel: 'Terverifikasi',
+          status: 'VERIFIED',
+          remainingAmount: 900000,
+          requestableAmount: 900000,
+          paymentStages: [{ kind: 'TERM', label: 'Pelunasan' }],
+          vendor: { id: vendor.id, name: vendor.name },
+        },
+      ],
+    });
+    usePaymentRequestVendorOptions.mockImplementation((source: string) => ({
+      data: source === 'ADVANCE' ? [vendor] : [],
+      isLoading: false,
+      isError: false,
+    }));
+
+    render(
+      <MemoryRouter>
+        <PaymentRequestFormBody
+          initial={{
+            ...emptyPaymentRequestForm('SETTLEMENT'),
+            amounts: { 'bill-dp': 754800 },
+          }}
+          initialVendor={vendor}
+          advanceBillId="bill-dp"
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('button', { name: /Uang muka \(DP\)/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    expect(screen.getByText('Pembayaran faktur DP')).toBeInTheDocument();
+    expect(screen.getAllByText('FKT/2026/12/0029').length).toBeGreaterThan(0);
+    expect(screen.queryByText('FKT/2026/12/0030')).not.toBeInTheDocument();
+    expect(usePaymentRequestVendorOptions).toHaveBeenCalledWith('REGULAR', false);
+    expect(usePaymentRequestVendorOptions).toHaveBeenCalledWith('ADVANCE');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan Payment Request' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Simpan Payment Request' })
+    ).toBeInTheDocument();
+    expect(create).toHaveBeenCalledWith({
+      kind: 'SETTLEMENT',
+      transactionDate: '2026-11-30',
+      items: [{ bill: 'bill-dp', amount: 754800 }],
+      vendors: ['vendor-advance'],
+    });
+  });
+
   it('keeps the original transaction date when editing a draft', async () => {
     const editing = {
       id: 'request-1',

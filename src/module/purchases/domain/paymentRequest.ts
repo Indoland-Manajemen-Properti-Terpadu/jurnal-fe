@@ -187,6 +187,10 @@ export const requestableBills = (bills: PurchaseBill[]): RequestableBill[] =>
     }))
     .sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'));
 
+/** True only when every scheduled stage represented by a bill is an advance. */
+export const isAdvancePaymentBill = (bill: Pick<PurchaseBill, 'paymentStages'>): boolean =>
+  bill.paymentStages.length > 0 && bill.paymentStages.every((stage) => stage.kind === 'ADVANCE');
+
 export interface PaymentRequestFormValues {
   kind: PaymentRequestKind;
   memo: string;

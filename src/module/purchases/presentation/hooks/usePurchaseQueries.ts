@@ -313,7 +313,7 @@ export const useBillPreview = (input: PurchaseBillInput | null) => {
   const scope = usePurchaseScope();
   return useQuery<BillPreview, PurchaseError>({
     queryKey: [...purchaseKeys.all(scope), 'bill-preview', input],
-    queryFn: () => previewBill(input as PurchaseBillInput),
+    queryFn: ({ signal }) => previewBill(input as PurchaseBillInput, signal),
     enabled: input !== null,
     placeholderData: keepPreviousData,
     staleTime: 10_000,

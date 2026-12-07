@@ -109,8 +109,10 @@ export const ReceiptLinesEditor = ({
                     decimalScale={4}
                     disabled={line.remaining <= 0}
                     error={
-                      showErrors && overIds.includes(line.itemId)
-                        ? t('receipts.form.overQuantity', { max: formatQuantity(line.remaining) })
+                      showErrors && overIds.includes(line.itemId) && !rejected[line.itemId]
+                        ? t('receipts.form.overCombinedQuantity', {
+                            max: formatQuantity(line.remaining),
+                          })
                         : undefined
                     }
                     onChange={(value) =>
@@ -129,6 +131,13 @@ export const ReceiptLinesEditor = ({
                       allowNegative={false}
                       decimalScale={4}
                       disabled={(quantities[line.itemId] ?? 0) <= 0}
+                      error={
+                        showErrors && overIds.includes(line.itemId) && rejected[line.itemId]
+                          ? t('receipts.form.overCombinedQuantity', {
+                              max: formatQuantity(line.remaining),
+                            })
+                          : undefined
+                      }
                       onChange={(value) => onReject(line.itemId, value === '' ? 0 : Number(value))}
                     />
                   </Table.Td>

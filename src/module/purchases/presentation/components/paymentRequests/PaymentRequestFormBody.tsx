@@ -50,6 +50,8 @@ const BACK = routes.purchases.payments;
 interface PaymentRequestFormBodyProps {
   initial: PaymentRequestFormValues;
   initialVendor: PartyRef | null;
+  /** A specific DP invoice being paid through a settlement request. */
+  advanceBillId?: string;
   /** The draft being changed; absent when creating. */
   editing?: PaymentRequest;
   backTo?: string;
@@ -58,6 +60,7 @@ interface PaymentRequestFormBodyProps {
 export const PaymentRequestFormBody = ({
   initial,
   initialVendor,
+  advanceBillId,
   editing,
   backTo,
 }: Readonly<PaymentRequestFormBodyProps>) => {
@@ -80,12 +83,14 @@ export const PaymentRequestFormBody = ({
   const [showErrors, setShowErrors] = useState(false);
   const [step, setStep] = useState(0);
   const [proformaFiles, setProformaFiles] = useState<File[]>([]);
-  const isAdvance = values.kind === 'DP';
-  const regularVendorOptionsQuery = usePaymentRequestVendorOptions('REGULAR', !isAdvance);
+  const isAdvanceOrder = values.kind === 'DP';
+  const isAdvanceBill = Boolean(advanceBillId);
+  const isAdvanceSource = isAdvanceOrder || isAdvanceBill;
+  const regularVendorOptionsQuery = usePaymentRequestVendorOptions('REGULAR', !isAdvanceSource);
   const advanceVendorOptionsQuery = usePaymentRequestVendorOptions('ADVANCE');
   const vendorOptions = useMemo(() => {
     const vendorsById = new Map<string, Pick<PartyRef, 'id' | 'name'>>();
-    const sources = isAdvance
+    const sources = isAdvanceSource
       ? [advanceVendorOptionsQuery.data ?? []]
       : [regularVendorOptionsQuery.data ?? [], advanceVendorOptionsQuery.data ?? []];
 
@@ -96,11 +101,11 @@ export const PaymentRequestFormBody = ({
     }
 
     return Array.from(vendorsById.values());
-  }, [advanceVendorOptionsQuery.data, isAdvance, regularVendorOptionsQuery.data]);
-  const vendorOptionsLoading = isAdvance
+  }, [advanceVendorOptionsQuery.data, isAdvanceSource, regularVendorOptionsQuery.data]);
+  const vendorOptionsLoading = isAdvanceSource
     ? advanceVendorOptionsQuery.isLoading
     : regularVendorOptionsQuery.isLoading || advanceVendorOptionsQuery.isLoading;
-  const vendorOptionsFailed = isAdvance
+  const vendorOptionsFailed = isAdvanceSource
     ? advanceVendorOptionsQuery.isError
     : regularVendorOptionsQuery.isError || advanceVendorOptionsQuery.isError;
 
@@ -111,15 +116,18 @@ export const PaymentRequestFormBody = ({
   const saving =
     create.isPending || createWithAttachments.isPending || update.isPending || upload.isPending;
 
-  const hasVendor = isAdvance ? Boolean(vendorId) : values.vendorIds.length > 0;
-  const billsQuery = useOpenBillsOfVendors(values.vendorIds, !isAdvance && hasVendor);
+  const hasVendor = isAdvanceOrder ? Boolean(vendorId) : values.vendorIds.length > 0;
+  const billsQuery = useOpenBillsOfVendors(values.vendorIds, !isAdvanceOrder && hasVendor);
   const chosenVendors = values.vendorIds.map((id) => ({ id, name: vendorNames[id] ?? '' }));
-  const payeeVendors = isAdvance
+  const payeeVendors = isAdvanceOrder
     ? vendorId
       ? [{ id: vendorId, name: vendorNames[vendorId] ?? initialVendor?.name ?? '' }]
       : []
     : chosenVendors;
-  const ordersQuery = useOrders({ vendor: vendorId, limit: 100 }, isAdvance && Boolean(vendorId));
+  const ordersQuery = useOrders(
+    { vendor: vendorId, limit: 100 },
+    isAdvanceOrder && Boolean(vendorId)
+  );
 
   // A draft already holds part of each bill, so while editing it may ask for that part again.
   const own = useMemo(
@@ -128,11 +136,13 @@ export const PaymentRequestFormBody = ({
   );
   const bills = useMemo(
     () =>
-      requestableBills(billsQuery.items).map((bill) => ({
-        ...bill,
-        requestable: sumMinor([toMinor(bill.requestable), toMinor(own[bill.id] ?? 0)]) / 100,
-      })),
-    [billsQuery.items, own]
+      requestableBills(billsQuery.items)
+        .filter((bill) => !advanceBillId || bill.id === advanceBillId)
+        .map((bill) => ({
+          ...bill,
+          requestable: sumMinor([toMinor(bill.requestable), toMinor(own[bill.id] ?? 0)]) / 100,
+        })),
+    [advanceBillId, billsQuery.items, own]
   );
   const orders = (ordersQuery.data?.items ?? []).filter(
     (order) =>
@@ -149,7 +159,7 @@ export const PaymentRequestFormBody = ({
     billVendor: Object.fromEntries(bills.map((bill) => [bill.id, bill.vendorId])),
     available,
   });
-  const total = isAdvance
+  const total = isAdvanceOrder
     ? typeof values.advanceAmount === 'number'
       ? values.advanceAmount
       : 0
@@ -171,13 +181,13 @@ export const PaymentRequestFormBody = ({
             id: editing.id,
             input: toPaymentRequestUpdate(values, transactionDate),
           })
-        : isAdvance && proformaFiles.length > 0
+        : isAdvanceOrder && proformaFiles.length > 0
           ? await createWithAttachments.mutateAsync({
               input: toPaymentRequestInput(values, transactionDate),
               files: proformaFiles,
             })
           : await create.mutateAsync(toPaymentRequestInput(values, transactionDate));
-      if (proformaFiles.length > 0 && (editing || !isAdvance)) {
+      if (proformaFiles.length > 0 && (editing || !isAdvanceOrder)) {
         try {
           await upload.mutateAsync({ target: 'paymentRequest', id: doc.id, files: proformaFiles });
         } catch {
@@ -207,8 +217,8 @@ export const PaymentRequestFormBody = ({
 
   const steps = paymentRequestSteps(t);
   const stepOk = [
-    hasVendor && (isAdvance || (!errors.noBills && Object.keys(errors.vendors).length === 0)),
-    (isAdvance || !errors.noBills) &&
+    hasVendor && (isAdvanceOrder || (!errors.noBills && Object.keys(errors.vendors).length === 0)),
+    (isAdvanceOrder || !errors.noBills) &&
       !errors.order &&
       !errors.advance &&
       Object.keys(errors.bills).length === 0 &&
@@ -230,14 +240,14 @@ export const PaymentRequestFormBody = ({
       : payeeVendors.length > 1
         ? t('paymentRequests.form.vendorCount', { count: payeeVendors.length })
         : undefined;
-  const documentHint = isAdvance
+  const documentHint = isAdvanceOrder
     ? order?.number || t('paymentRequests.form.noDocumentSelected')
     : selectedBills.length > 0
       ? selectedBills.map((bill) => bill.number).join(', ')
       : t('paymentRequests.form.noDocumentSelected');
   const summary = (
     <PaymentRequestSummary
-      isAdvance={isAdvance}
+      isAdvance={isAdvanceOrder}
       total={total}
       bills={selectedBills}
       amounts={values.amounts}
@@ -287,7 +297,9 @@ export const PaymentRequestFormBody = ({
           footer={bar}
         >
           <PaymentRequestSourceFields
-            isAdvance={isAdvance}
+            isAdvanceSource={isAdvanceSource}
+            isAdvanceOrder={isAdvanceOrder}
+            isAdvanceBill={isAdvanceBill}
             editing={Boolean(editing)}
             vendorId={vendorId}
             initialVendor={initialVendor}
@@ -333,10 +345,12 @@ export const PaymentRequestFormBody = ({
         <WizardCard
           icon={<IconListDetails size={20} />}
           title={
-            isAdvance ? t('paymentRequests.form.orderTitle') : t('paymentRequests.wizard.amount')
+            isAdvanceOrder
+              ? t('paymentRequests.form.orderTitle')
+              : t('paymentRequests.wizard.amount')
           }
           description={
-            isAdvance
+            isAdvanceOrder
               ? t('paymentRequests.form.orderSubtitle')
               : t('paymentRequests.wizard.amountHint')
           }
@@ -346,7 +360,7 @@ export const PaymentRequestFormBody = ({
           footer={bar}
         >
           <PaymentRequestAmountFields
-            isAdvance={isAdvance}
+            isAdvance={isAdvanceOrder}
             editing={Boolean(editing)}
             values={values}
             errors={errors}
@@ -375,7 +389,7 @@ export const PaymentRequestFormBody = ({
         >
           <PaymentRequestSupportingDetails
             vendors={payeeVendors}
-            isAdvance={isAdvance}
+            isAdvance={isAdvanceOrder}
             attachments={editing?.attachments ?? []}
             files={proformaFiles}
             memo={values.memo}

@@ -228,6 +228,7 @@ export const purchasesProcurement = {
     },
     breakdown: 'Base {base} · VAT {tax}',
     notScored: 'Not scored yet',
+    allScoresRequired: 'Score all four criteria for every active vendor before choosing a winner.',
     scoreValue: 'Score {score}',
     choose: 'Choose this vendor',
     chosen: 'Chosen vendor',

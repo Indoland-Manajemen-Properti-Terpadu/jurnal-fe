@@ -3,6 +3,7 @@ import {
   emptyPaymentRequestForm,
   hasVendorBankAccount,
   hasPaymentRequestErrors,
+  isAdvancePaymentBill,
   paymentRequestActions,
   paymentRequestAmountsVisible,
   sameVendor,
@@ -107,6 +108,24 @@ describe('settlement validation', () => {
     expect(validatePaymentRequestForm(settlement({ b1: 1.234 }), limits).bills.b1).toBe(
       'amountInvalid'
     );
+  });
+});
+
+describe('advance payment bill classification', () => {
+  it('recognizes bills whose payment stages are all advances', () => {
+    expect(isAdvancePaymentBill({ paymentStages: [{ kind: 'ADVANCE', label: 'Uang muka' }] })).toBe(
+      true
+    );
+    expect(
+      isAdvancePaymentBill({
+        paymentStages: [
+          { kind: 'ADVANCE', label: 'Uang muka' },
+          { kind: 'TERM', label: 'Pelunasan' },
+        ],
+      })
+    ).toBe(false);
+    expect(isAdvancePaymentBill({ paymentStages: [{ label: 'Uang muka' }] })).toBe(false);
+    expect(isAdvancePaymentBill({ paymentStages: [] })).toBe(false);
   });
 });
 

@@ -42,6 +42,7 @@ export const purchasesPaymentRequests = {
     dataHint: 'Berkas, catatan, rekening tujuan',
     settlementDesc: 'Pilih vendor dulu — boleh beberapa — lalu faktur mana saja yang dibayar.',
     advanceDesc: 'Dari faktur uang muka yang sudah dicatat di detail PO/SPK.',
+    advanceInvoiceLabel: 'Pembayaran faktur DP',
     vendorHint: 'Pembayaran tetap per vendor.',
     vendorsHint:
       'Pilih satu atau beberapa vendor. Setiap vendor nanti mendapat satu payment voucher sendiri.',

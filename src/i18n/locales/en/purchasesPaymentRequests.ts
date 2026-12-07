@@ -42,6 +42,7 @@ export const purchasesPaymentRequests = {
     dataHint: 'Files, note and destination account',
     settlementDesc: 'Choose one or more vendors, then choose which bills to pay.',
     advanceDesc: 'From an advance bill already recorded on the PO/SPK details page.',
+    advanceInvoiceLabel: 'DP invoice payment',
     vendorHint: 'A payment is always for one vendor.',
     vendorsHint: 'Pick one or more vendors. Each vendor later gets a payment voucher of its own.',
   },

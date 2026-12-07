@@ -56,6 +56,7 @@ export const purchasesReceipts = {
     rejectedAria: 'Jumlah ditolak untuk {item}',
     quantityAria: 'Jumlah diterima untuk {item}',
     overQuantity: 'Maksimal {max}',
+    overCombinedQuantity: 'Jumlah diterima + ditolak maksimal {max}',
     noQuantity: 'Isi jumlah diterima untuk minimal satu barang.',
     noOrderTitle: 'Pesanan belum dipilih',
     noOrderDescription:

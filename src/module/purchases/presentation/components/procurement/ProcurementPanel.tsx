@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 import { IconAlertTriangle, IconPlus, IconUsers } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
+import { activeBiddingScoresComplete } from '@/module/purchases/domain/biddingScore';
 import {
   procurementEditable,
   procurementToInput,
@@ -189,6 +190,7 @@ export const ProcurementPanel = ({ request, rights }: Readonly<ProcurementPanelP
   const ready =
     editable &&
     !busy &&
+    (!bidding || activeBiddingScoresComplete(procurement)) &&
     procurement.submitErrors.length === 0 &&
     localErrors.length === 0 &&
     procurement.quotes.length > 0;
@@ -304,7 +306,7 @@ export const ProcurementPanel = ({ request, rights }: Readonly<ProcurementPanelP
               onRemove={setRemoving}
             />
           )}
-          {shortBy > 0 && (
+          {shortBy > 0 && (showForm || procurement.submitErrors.length === 0) && (
             <Alert
               color="yellow"
               variant="light"
@@ -312,6 +314,15 @@ export const ProcurementPanel = ({ request, rights }: Readonly<ProcurementPanelP
               icon={<IconAlertTriangle size={18} />}
             >
               {t('procurement.biddingMinimum', { needed })}
+            </Alert>
+          )}
+          {!showForm && procurement.submitErrors.length > 0 && (
+            <Alert color="orange" variant="light" radius="md">
+              {procurement.submitErrors.map((message) => (
+                <Text key={message} size="sm">
+                  {message}
+                </Text>
+              ))}
             </Alert>
           )}
         </SectionCard>

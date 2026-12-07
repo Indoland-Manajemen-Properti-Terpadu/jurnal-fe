@@ -3,6 +3,7 @@ import type { AdvanceStateDto } from '@/module/purchases/infrastructure/advanceS
 import type { ReorderOrderFieldsDto } from '@/module/purchases/infrastructure/purchaseReorderDto';
 import type { DocumentJournalDto } from '@/module/purchases/infrastructure/documentJournalMappers';
 import type { GoodsReceiptDisplayStatus } from '@/module/purchases/domain/purchaseDocuments';
+import type { PaymentStageKind } from '@/module/purchases/domain/purchaseCommon';
 import type { OrderItemDto as PurchaseOrderItemDto } from '@/module/purchases/infrastructure/purchaseOrderItemDto';
 
 export type { OrderItemDto } from '@/module/purchases/infrastructure/purchaseOrderItemDto';
@@ -227,7 +228,7 @@ export interface DocumentRefDto {
 export interface PurchaseBillDto extends DocumentDto, AmountsDto {
   retentionAmount?: number | null;
   journals?: DocumentJournalDto[] | null;
-  paymentStages?: { label: string }[] | null;
+  paymentStages?: { label: string; kind?: PaymentStageKind | null }[] | null;
   source?: 'RECEIPT' | 'ORDER' | 'MANUAL' | null;
   noMatch?: boolean | null;
   kind?: 'BILL' | 'RETENTION_RELEASE' | null;

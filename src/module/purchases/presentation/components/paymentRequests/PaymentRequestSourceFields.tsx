@@ -15,7 +15,9 @@ import {
 import { ChoiceCard } from '@/module/purchases/presentation/components/shared/wizard/ChoiceCard';
 
 interface PaymentRequestSourceFieldsProps {
-  isAdvance: boolean;
+  isAdvanceSource: boolean;
+  isAdvanceOrder: boolean;
+  isAdvanceBill: boolean;
   editing: boolean;
   vendorId: string;
   initialVendor: PartyRef | null;
@@ -35,7 +37,9 @@ interface PaymentRequestSourceFieldsProps {
 }
 
 export const PaymentRequestSourceFields = ({
-  isAdvance,
+  isAdvanceSource,
+  isAdvanceOrder,
+  isAdvanceBill,
   editing,
   vendorId,
   initialVendor,
@@ -62,26 +66,30 @@ export const PaymentRequestSourceFields = ({
           icon={<IconReceipt2 size={18} />}
           title={t('paymentRequests.kinds.SETTLEMENT')}
           description={t('paymentRequests.wizard.settlementDesc')}
-          selected={!isAdvance}
-          disabled={editing}
+          selected={!isAdvanceSource}
+          disabled={editing || isAdvanceBill}
           onSelect={() => onChangeKind('SETTLEMENT')}
         />
         <ChoiceCard
           icon={<IconCoins size={18} />}
           title={t('paymentRequests.kinds.DP')}
-          description={t('paymentRequests.wizard.advanceDesc')}
-          selected={isAdvance}
-          disabled={editing}
+          description={
+            isAdvanceBill
+              ? t('paymentRequests.wizard.advanceInvoiceLabel')
+              : t('paymentRequests.wizard.advanceDesc')
+          }
+          selected={isAdvanceSource}
+          disabled={editing || isAdvanceBill}
           onSelect={() => onChangeKind('DP')}
         />
       </SimpleGrid>
-      {isAdvance ? (
+      {isAdvanceSource ? (
         <SupplierSelect
           withAsterisk
           label={t('paymentRequests.form.vendor')}
           value={vendorId || null}
           selected={initialVendor}
-          disabled={editing}
+          disabled={editing || isAdvanceBill}
           options={vendorOptions}
           optionsLoading={vendorOptionsLoading}
           emptyOptionsMessage={t('paymentRequests.form.noEligibleVendors')}
@@ -107,7 +115,7 @@ export const PaymentRequestSourceFields = ({
           onChange={onSettlementVendorsChange}
         />
       )}
-      {!isAdvance && (
+      {!isAdvanceOrder && (
         <RequestableBillsSelector
           bills={bills}
           values={values}

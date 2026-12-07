@@ -33,7 +33,8 @@ export const useBillPricing = (
   source: BillSource,
   values: BillFormValues,
   picked: BillSourceDoc[],
-  quantities: BillQuantities
+  quantities: BillQuantities,
+  savingOrSaved = false
 ): BillPricing => {
   const estimate = useMemo(() => estimateBill(picked, quantities), [picked, quantities]);
   const hasQuantity = estimate.rows.some((row) => row.qty > 0);
@@ -45,11 +46,11 @@ export const useBillPricing = (
     [source, values, picked, quantities, hasQuantity]
   );
   const [settled] = useDebouncedValue(input, TYPING_DELAY_MS);
-  const query = useBillPreview(settled);
+  const query = useBillPreview(savingOrSaved ? null : settled);
   const describeError = usePurchaseErrorMessage();
   const inputKey = input ? JSON.stringify(input) : null;
   const settledKey = settled ? JSON.stringify(settled) : null;
-  const isCurrentInput = inputKey !== null && inputKey === settledKey;
+  const isCurrentInput = !savingOrSaved && inputKey !== null && inputKey === settledKey;
   const previewReady =
     isCurrentInput &&
     Boolean(query.data) &&
@@ -60,7 +61,9 @@ export const useBillPricing = (
     estimate,
     preview: isCurrentInput && !query.isPlaceholderData ? query.data : undefined,
     previewReady,
-    previewLoading: Boolean(input && (!isCurrentInput || query.isPending || query.isFetching)),
+    previewLoading: Boolean(
+      !savingOrSaved && input && (!isCurrentInput || query.isPending || query.isFetching)
+    ),
     previewError: Boolean(isCurrentInput && query.isError),
     previewErrorMessage: isCurrentInput && query.isError ? describeError(query.error) : undefined,
     refetch: query.refetch,
