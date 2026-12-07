@@ -116,6 +116,10 @@ export const purchasesOrders = {
       cancelTitle: 'Cancel the advance',
       cancelDescription:
         'Cancellation is blocked if the PO/SPK has ever been billed or the advance has ever been paid. If a draft voucher also includes another payment, void the draft voucher and issue the other payment again.',
+      cancelOrderDescription:
+        'The PO/SPK total stays the same. The advance amount moves to settlement or the payment terms.',
+      activeBillWarning: 'The advance bill is active. Void it first to cancel the advance.',
+      activeBillLink: 'Open advance bill {number}',
       cancelPermissionMissing:
         'This account cannot cancel the advance. Ask an administrator for the advance cancellation permission.',
       cancelReasonLabel: 'Cancellation reason',

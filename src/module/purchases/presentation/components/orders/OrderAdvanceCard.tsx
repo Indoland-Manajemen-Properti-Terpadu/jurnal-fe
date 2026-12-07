@@ -3,7 +3,10 @@ import { Alert, Anchor, Button, Divider, Group, Paper, Progress, Stack, Text } f
 import { IconClockHour4, IconCoins, IconX } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
-import { canCancelAdvanceRequest } from '@/module/purchases/domain/orderAdvance';
+import {
+  canCancelAdvanceRequest,
+  hasActiveAdvanceBill,
+} from '@/module/purchases/domain/orderAdvance';
 import {
   advancePaidPercent,
   orderAdvanceBreakdown,
@@ -81,6 +84,7 @@ export const OrderAdvanceCard = ({
     advance.mode === 'REQUEST'
       ? advance.paymentRequests
       : [last(advance.paymentRequests)].filter((doc): doc is AdvanceDocRef => Boolean(doc));
+  const activeAdvanceBills = advance.bills.filter((bill) => bill.status !== 'VOID');
 
   return (
     <SectionCard
@@ -232,6 +236,31 @@ export const OrderAdvanceCard = ({
           route={routes.purchases.paymentDetail}
         />
       </div>
+      {advance.mode === 'BILL' && hasActiveAdvanceBill(advance) && (
+        <Alert
+          m="lg"
+          mt={0}
+          color="yellow"
+          variant="light"
+          radius="md"
+          icon={<IconClockHour4 size={18} />}
+        >
+          <Stack gap="xs">
+            <Text size="sm">{t('orders.detail.dp.activeBillWarning')}</Text>
+            {activeAdvanceBills.map((bill) => (
+              <Anchor
+                key={bill.id}
+                component={Link}
+                to={routes.purchases.billDetail.replace(':id', bill.id)}
+                size="sm"
+                fw={600}
+              >
+                {t('orders.detail.dp.activeBillLink', { number: bill.number })}
+              </Anchor>
+            ))}
+          </Stack>
+        </Alert>
+      )}
       {waiting && advance.receiptBlockReason && (
         <Alert
           m="lg"

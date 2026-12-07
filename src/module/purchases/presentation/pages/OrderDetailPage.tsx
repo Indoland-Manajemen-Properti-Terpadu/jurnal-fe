@@ -29,7 +29,7 @@ import {
 } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
 import {
   useApprovePriceChange,
-  useCancelOrderAdvance,
+  useCancelAdvanceRequest,
   useRejectPriceChange,
 } from '@/module/purchases/presentation/hooks/usePurchaseMutations';
 import { routes } from '@/router/routes';
@@ -43,7 +43,7 @@ export default function OrderDetailPage() {
   const order = useOrder(id);
   const approvePriceChange = useApprovePriceChange();
   const rejectPriceChange = useRejectPriceChange();
-  const cancelAdvance = useCancelOrderAdvance();
+  const cancelAdvanceRequest = useCancelAdvanceRequest();
   const journey = useDocumentChain('purchaseOrder', id);
   const orderReceipts = useReceipts({ purchaseOrder: id, limit: 50 }, Boolean(id));
   const orderBills = useBills({ purchaseOrder: id, limit: 50 }, Boolean(id));
@@ -117,9 +117,9 @@ export default function OrderDetailPage() {
               order={doc}
               orderBills={orderBills.data?.items ?? []}
               canCancelAdvancePermission={can(PURCHASE_MENU.advanceCancel, 'delete')}
-              isCancelAdvancePending={cancelAdvance.isPending}
+              isCancelAdvancePending={cancelAdvanceRequest.isPending}
               onCancelAdvance={(requestId, reason) =>
-                cancelAdvance.mutateAsync({ orderId: doc.id, requestId, reason })
+                cancelAdvanceRequest.mutateAsync({ orderId: doc.id, requestId, reason })
               }
             />
             {doc.isService && <PaymentStagesCard stages={doc.paymentStages} />}
