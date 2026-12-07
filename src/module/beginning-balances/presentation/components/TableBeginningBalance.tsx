@@ -96,15 +96,16 @@ const TableBeginningBalance: React.FC<TableBeginningBalanceProps> = ({
               textAlign: 'right',
               fontVariantNumeric: 'tabular-nums',
               fontWeight: filled ? 600 : 400,
-              // The side the account normally grows on is tinted, so it reads at a glance.
-              backgroundColor: isNormal ? 'var(--mantine-color-primary-0)' : undefined,
+              backgroundColor: isNormal
+                ? 'var(--mantine-color-white)'
+                : 'var(--mantine-color-gray-2)',
               borderColor: offSide
                 ? 'var(--mantine-color-orange-5)'
                 : filled
                   ? 'var(--mantine-color-primary-3)'
                   : isNormal
-                    ? 'var(--mantine-color-primary-1)'
-                    : undefined,
+                    ? 'var(--mantine-color-gray-5)'
+                    : 'var(--mantine-color-gray-3)',
             },
           }}
         />
