@@ -211,14 +211,7 @@ export const BillFormBody = ({
 
   const stepOk = [
     source === 'MANUAL' ? Boolean(values.vendorId) : !pickError,
-    billNewDataStepReady(
-      values.vendorInvoiceNumber,
-      values.date,
-      files.invoice.length,
-      files.tax.length,
-      preview?.taxAmount ?? estimate.tax,
-      hasHeaderErrors
-    ),
+    billNewDataStepReady(values.vendorInvoiceNumber, values.date, hasHeaderErrors),
     true,
   ];
   const next = () => {
@@ -239,6 +232,16 @@ export const BillFormBody = ({
       onBack={() => setStep(step - 1)}
       onNext={next}
       nextDisabled={!stepOk[step]}
+      secondary={
+        isLast
+          ? {
+              label: t('common.saveDraft'),
+              loading: pending,
+              disabled: saveBlocked,
+              onClick: () => save(false),
+            }
+          : undefined
+      }
       finish={{
         label: t('bills.form.saveVerify'),
         icon: <IconCheckbox size={16} />,

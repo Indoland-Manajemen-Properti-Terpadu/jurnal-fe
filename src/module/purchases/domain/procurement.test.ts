@@ -3,6 +3,9 @@ import {
   procurementEditable,
   procurementSteps,
   procurementToInput,
+  eligibleCompleteQuoteCount,
+  eligibleQuotes,
+  needsReplacementWinner,
   quoteToInput,
   quotesNeeded,
   termOverridesOf,
@@ -63,6 +66,9 @@ const quote = (overrides: Partial<Quote> = {}): Quote => ({
 
 const procurement = (overrides: Partial<Procurement> = {}): Procurement => ({
   route: 'BIDDING',
+  rejectKind: null,
+  revisionNote: '',
+  rejections: [],
   rejectedWinners: [],
   status: 'DRAFT',
   singleReason: '',
@@ -128,6 +134,82 @@ describe('termOverridesOf', () => {
       termOverridesOf(term({ billingSplit: 'recurring', periods: 12, hasDueTerm: false }))
     ).toEqual({ periods: 12 });
     expect(termOverridesOf(null)).toEqual({});
+  });
+});
+
+describe('eligibleQuotes', () => {
+  it('excludes vendor-rejected quotes from the bidding minimum and comparison pool', () => {
+    const accepted = quote({
+      id: 'q1',
+      vendor: { id: 'v1', name: 'PT Alfa', paymentTermDays: null, npwp: null },
+    });
+    const rejected = quote({
+      id: 'q2',
+      vendor: { id: 'v2', name: 'PT Beta', paymentTermDays: null, npwp: null },
+    });
+    const doc = procurement({
+      quotes: [accepted, rejected],
+      totals: {
+        q1: { complete: true, rejected: false } as Procurement['totals'][string],
+        q2: { complete: true, rejected: true } as Procurement['totals'][string],
+      },
+    });
+
+    expect(eligibleQuotes(doc).map((entry) => entry.id)).toEqual(['q1']);
+    expect(eligibleCompleteQuoteCount(doc)).toBe(1);
+  });
+
+  it('does not count incomplete eligible quotes toward the minimum', () => {
+    const doc = procurement({
+      quotes: [
+        quote({ id: 'q1' }),
+        quote({
+          id: 'q2',
+          vendor: { id: 'v2', name: 'PT Beta', paymentTermDays: null, npwp: null },
+        }),
+      ],
+      totals: {
+        q1: { complete: true, rejected: false } as Procurement['totals'][string],
+        q2: { complete: false, rejected: false } as Procurement['totals'][string],
+      },
+    });
+
+    expect(eligibleCompleteQuoteCount(doc)).toBe(1);
+  });
+});
+
+describe('needsReplacementWinner', () => {
+  it('blocks a vendor-rejected resubmission until a different eligible winner is selected', () => {
+    const oldVendor = quote({
+      id: 'q1',
+      vendor: { id: 'v1', name: 'PT Alfa', paymentTermDays: null, npwp: null },
+    });
+    const replacement = quote({
+      id: 'q2',
+      vendor: { id: 'v2', name: 'PT Beta', paymentTermDays: null, npwp: null },
+    });
+    const rejected = procurement({
+      status: 'REJECTED',
+      rejectKind: 'VENDOR',
+      winnerId: 'v1',
+      quotes: [oldVendor, replacement],
+      rejectedWinners: [
+        { vendorId: 'v1', amount: 100, reason: 'Ditolak', rejectedAt: null, rejectedByName: '' },
+      ],
+    });
+
+    expect(needsReplacementWinner(rejected)).toBe(true);
+    expect(needsReplacementWinner({ ...rejected, winnerId: 'v2' })).toBe(false);
+    expect(needsReplacementWinner({ ...rejected, winnerId: null })).toBe(true);
+  });
+
+  it('does not require a replacement for a revision rejection or a non-rejected request', () => {
+    expect(
+      needsReplacementWinner(
+        procurement({ status: 'REJECTED', rejectKind: 'REVISION', winnerId: null })
+      )
+    ).toBe(false);
+    expect(needsReplacementWinner(procurement({ winnerId: null }))).toBe(false);
   });
 });
 

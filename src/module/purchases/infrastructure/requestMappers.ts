@@ -1,6 +1,8 @@
 import type {
   OrderRef,
   Procurement,
+  ProcurementRejection,
+  ProcurementRejectKind,
   ProcurementStatus,
   Quote,
   QuoteScores,
@@ -27,6 +29,7 @@ import {
 import type {
   OrderRefDto,
   PurchaseRequestDto,
+  ProcurementRejectionDto,
   QuoteDto,
   RejectedWinnerDto,
   RequestItemDto,
@@ -159,9 +162,41 @@ const toRejectedWinners = (list: RejectedWinnerDto[] | null | undefined): Reject
     }))
     .sort((a, b) => (b.rejectedAt ?? '').localeCompare(a.rejectedAt ?? ''));
 
+const toRejectKind = (
+  kind: ProcurementRejectionDto['rejectKind'] | ProcurementRejectKind | null | undefined
+): ProcurementRejectKind | null => (kind === 'VENDOR' || kind === 'REVISION' ? kind : null);
+
+/** History is oldest first so the resubmission number and latest decision are stable. */
+const toProcurementRejections = (
+  list: ProcurementRejectionDto[] | null | undefined
+): ProcurementRejection[] =>
+  (list ?? [])
+    .flatMap((entry) => {
+      const kind = toRejectKind(entry.rejectKind);
+      if (!kind) return [];
+      const winningVendor = entry.winner;
+      const winningVendorId =
+        typeof winningVendor === 'string' ? winningVendor : (winningVendor?.id ?? null);
+      return [
+        {
+          kind,
+          reason: entry.reason ?? '',
+          rejectedAt: toDateOrNull(entry.rejectedAt),
+          rejectedByName:
+            typeof entry.rejectedBy === 'object' && entry.rejectedBy !== null
+              ? (entry.rejectedBy.name ?? '')
+              : '',
+          winningVendorId,
+          total: entry.amount ?? null,
+        },
+      ];
+    })
+    .sort((a, b) => (a.rejectedAt ?? '').localeCompare(b.rejectedAt ?? ''));
+
 const toProcurement = (dto: PurchaseRequestDto): Procurement => {
   const base = dto.procurement;
   const view = dto.procurementView;
+  const rejections = toProcurementRejections(base?.rejectionHistory);
   const totals: Record<string, QuoteTotals> = {};
   (view?.quotes ?? []).forEach((entry) => {
     totals[entry.id] = {
@@ -180,6 +215,9 @@ const toProcurement = (dto: PurchaseRequestDto): Procurement => {
   });
   return {
     route: base?.route ?? null,
+    rejectKind: toRejectKind(base?.rejectKind) ?? rejections.at(-1)?.kind ?? null,
+    revisionNote: base?.revisionNote ?? '',
+    rejections,
     rejectedWinners: toRejectedWinners(view?.rejectedWinners),
     status: (base?.status ?? 'DRAFT') as ProcurementStatus,
     singleReason: base?.singleReason ?? '',

@@ -1,20 +1,28 @@
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { Paper, Skeleton, Table, Text } from '@mantine/core';
+import { Button, Group, Pagination, Paper, Skeleton, Stack, Table, Text } from '@mantine/core';
 import { IconAlertCircle, IconCircleCheck } from '@tabler/icons-react';
 import { EmptyState } from '@/components/EmptyState';
 import { useTranslation } from '@/i18n';
+import type { PayablesAging, PayablesAgingRow } from '@/module/purchases/domain/purchaseDocuments';
 import { AGING_BUCKETS } from '@/module/purchases/domain/payablesView';
-import type { PayablesAging } from '@/module/purchases/domain/purchaseDocuments';
 import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
+import { useVendorCredits } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
 
 interface PayablesTableProps {
   data: PayablesAging | undefined;
+  rows?: PayablesAgingRow[];
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
+  page?: number;
+  pageCount?: number;
+  total?: number;
+  onPageChange?: (page: number) => void;
+  onSelectVendor?: (vendorId: string) => void;
+  isFiltered?: boolean;
 }
 
-const COLUMNS = 2 + AGING_BUCKETS.length;
+const COLUMNS = 4 + AGING_BUCKETS.length;
 
 const Head = ({ label, right }: { label: string; right?: boolean }) => (
   <Table.Th ta={right ? 'right' : undefined} style={{ whiteSpace: 'nowrap' }}>
@@ -46,14 +54,41 @@ const Amount = ({
   </Table.Td>
 );
 
-/** One row per vendor with the open balance split by how long it has been due, and a totals row. */
+const CreditAmount = ({ vendorId, precision }: { vendorId: string; precision?: number }) => {
+  const { t } = useTranslation('purchases');
+  const credit = useVendorCredits(vendorId);
+  if (credit.isLoading) {
+    return (
+      <Table.Td ta="right">
+        <Skeleton height={16} width={72} ml="auto" />
+      </Table.Td>
+    );
+  }
+  return (
+    <Table.Td ta="right" style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+      <Text size="sm" c={credit.data ? undefined : 'dimmed'}>
+        {credit.data ? formatAmount(credit.data.total, precision) : t('reports.kpi.unavailable')}
+      </Text>
+    </Table.Td>
+  );
+};
+
+/** Server aging totals stay intact; vendor selection and pagination only change the visible rows. */
 export const PayablesTable = ({
   data,
+  rows,
   isLoading,
   isError,
   onRetry,
+  page,
+  pageCount,
+  total,
+  onPageChange,
+  onSelectVendor,
+  isFiltered = false,
 }: Readonly<PayablesTableProps>) => {
   const { t } = useTranslation('purchases');
+  const displayRows = rows ?? data?.rows ?? [];
 
   const body = () => {
     if (isLoading) {
@@ -82,29 +117,41 @@ export const PayablesTable = ({
         </Table.Tr>
       );
     }
-    if (!data || data.rows.length === 0) {
+    if (!data || displayRows.length === 0) {
       return (
         <Table.Tr>
           <Table.Td colSpan={COLUMNS} p={0}>
             <EmptyState
               icon={<IconCircleCheck size={32} stroke={1.6} />}
-              title={t('reports.emptyTitle')}
-              description={t('reports.emptyDescription')}
+              title={t(isFiltered ? 'reports.searchEmptyTitle' : 'reports.emptyTitle')}
+              description={t(
+                isFiltered ? 'reports.searchEmptyDescription' : 'reports.emptyDescription'
+              )}
             />
           </Table.Td>
         </Table.Tr>
       );
     }
-    return data.rows.map((row) => (
+    return displayRows.map((row) => (
       <Table.Tr key={row.vendorId || row.vendorName}>
         <Table.Td style={{ whiteSpace: 'nowrap' }}>
-          <Text size="sm" fw={500}>
+          <Button
+            variant="subtle"
+            size="compact-sm"
+            px={0}
+            onClick={() => row.vendorId && onSelectVendor?.(row.vendorId)}
+            disabled={!row.vendorId || !onSelectVendor}
+          >
             {row.vendorName}
-          </Text>
+          </Button>
+        </Table.Td>
+        <Table.Td ta="right">
+          <Text size="sm">{row.billCount}</Text>
         </Table.Td>
         {AGING_BUCKETS.map((key) => (
           <Amount key={key} value={row[key]} late={key !== 'current'} precision={data.precision} />
         ))}
+        <CreditAmount vendorId={row.vendorId} precision={data.precision} />
         <Table.Td ta="right" style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
           <Text size="sm" fw={700}>
             {formatAmount(row.totalRemaining, data.precision)}
@@ -115,26 +162,48 @@ export const PayablesTable = ({
   };
 
   return (
-    <Paper withBorder radius="md" bg="white" p={0} style={{ overflow: 'hidden' }}>
-      <Table.ScrollContainer type="native" minWidth={900}>
-        <Table
-          className={tableClasses.table}
-          verticalSpacing="sm"
-          horizontalSpacing="md"
-          highlightOnHover
-        >
-          <Table.Thead bg="var(--jurnal-color-surface-hover)">
-            <Table.Tr>
-              <Head label={t('reports.col.vendor')} />
-              {AGING_BUCKETS.map((key) => (
-                <Head key={key} right label={t(`reports.col.${key}`)} />
-              ))}
-              <Head right label={t('reports.col.total')} />
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>{body()}</Table.Tbody>
-        </Table>
-      </Table.ScrollContainer>
-    </Paper>
+    <Stack gap="sm">
+      <Paper withBorder radius="md" bg="white" p={0} style={{ overflow: 'hidden' }}>
+        <Table.ScrollContainer type="native" minWidth={1120}>
+          <Table
+            className={tableClasses.table}
+            verticalSpacing="sm"
+            horizontalSpacing="md"
+            highlightOnHover
+          >
+            <Table.Thead bg="var(--jurnal-color-surface-hover)">
+              <Table.Tr>
+                <Head label={t('reports.col.vendor')} />
+                <Head right label={t('reports.table.billCount')} />
+                {AGING_BUCKETS.map((key) => (
+                  <Head key={key} right label={t(`reports.col.${key}`)} />
+                ))}
+                <Head right label={t('reports.table.credit')} />
+                <Head right label={t('reports.col.total')} />
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>{body()}</Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
+      </Paper>
+      {page !== undefined && pageCount && pageCount > 1 && onPageChange && (
+        <Group justify="space-between" align="center">
+          <Text size="xs" c="dimmed">
+            {t('reports.filteredCount', {
+              shown: displayRows.length,
+              total: total ?? displayRows.length,
+            })}
+          </Text>
+          <Pagination
+            total={pageCount}
+            value={page}
+            onChange={onPageChange}
+            size="sm"
+            withEdges
+            aria-label={t('reports.perVendor')}
+          />
+        </Group>
+      )}
+    </Stack>
   );
 };

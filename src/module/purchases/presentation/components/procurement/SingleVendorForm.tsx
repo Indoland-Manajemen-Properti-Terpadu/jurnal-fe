@@ -22,7 +22,11 @@ import {
 } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { TermScheduleTable } from '@/module/purchases/presentation/components/procurement/TermScheduleTable';
-import type { Procurement, Quote } from '@/module/purchases/domain/procurement';
+import {
+  isRejectedVendor,
+  type Procurement,
+  type Quote,
+} from '@/module/purchases/domain/procurement';
 import type { RequestItem } from '@/module/purchases/domain/purchaseRequest';
 import { RejectedVendorNote } from '@/module/purchases/presentation/components/procurement/RejectedVendorNote';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
@@ -95,6 +99,7 @@ export const SingleVendorForm = ({
     procurement.quotes[0] ??
     null;
   const totals = quote ? procurement.totals[quote.id] : undefined;
+  const rejected = quote ? isRejectedVendor(procurement, quote.vendor.id) : false;
   const [drafts, setDrafts] = useState<Record<string, number | ''>>({});
 
   // A refreshed quote replaces what was typed: the saved final price is the truth.
@@ -136,13 +141,15 @@ export const SingleVendorForm = ({
               <Menu.Item leftSection={<IconEdit size={14} />} onClick={() => onEdit(quote)}>
                 {t('procurement.menu.edit')}
               </Menu.Item>
-              <Menu.Item
-                color="red"
-                leftSection={<IconTrash size={14} />}
-                onClick={() => onRemove(quote)}
-              >
-                {t('procurement.menu.remove')}
-              </Menu.Item>
+              {!rejected && (
+                <Menu.Item
+                  color="red"
+                  leftSection={<IconTrash size={14} />}
+                  onClick={() => onRemove(quote)}
+                >
+                  {t('procurement.menu.remove')}
+                </Menu.Item>
+              )}
             </>
           )}
         </Menu.Dropdown>
@@ -224,7 +231,7 @@ export const SingleVendorForm = ({
                           min={0}
                           allowNegative={false}
                           {...MONEY}
-                          disabled={!editable || busy}
+                          disabled={!editable || busy || rejected}
                           aria-label={t('procurement.single.finalPriceAria')}
                           value={drafts[line.requestItemId] ?? ''}
                           onChange={(value) =>

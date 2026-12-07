@@ -100,7 +100,7 @@ export default function ReceiptDetailPage() {
   }
   const actions = receiptActions(doc);
   const canVoid = actions.void && can(PURCHASE_MENU.receipts, 'delete');
-  const canBill = doc.status === 'POSTED' && can(PURCHASE_MENU.documents, 'create');
+  const canBill = actions.bill && can(PURCHASE_MENU.documents, 'create');
   const canResubmit = actions.resubmit && can(PURCHASE_MENU.receipts, 'update');
 
   const totalReceived = doc.items.reduce((sum, item) => sum + item.receivedQty, 0);

@@ -79,7 +79,8 @@ export const orderActions = (doc: PurchaseOrder) => {
 
 /** A confirmed receipt can be voided (until it is billed); a BAPP waits for approval or a resubmit. */
 export const receiptActions = (doc: GoodsReceipt) => ({
-  void: doc.status === 'POSTED',
+  bill: doc.status === 'POSTED' && doc.displayStatus !== 'BILLED',
+  void: doc.status === 'POSTED' && doc.displayStatus !== 'BILLED',
   resubmit: doc.status === 'REJECTED',
   decide: doc.status === 'PENDING_APPROVAL' && doc.approval.canDecide,
 });
