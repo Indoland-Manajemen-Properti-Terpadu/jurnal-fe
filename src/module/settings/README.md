@@ -4,21 +4,21 @@ Company and accounting settings, reached from one "Settings" entry in the app si
 
 ## Routes (`src/router/routes.ts`)
 
-| Constant                   | Path                               | Page                                                                            |
-| -------------------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
-| `settings.main`            | `/settings`                        | redirects to the first settings page                                            |
-| `settings.general`         | `/settings/general`                | `GeneralSettingPage` (decimal precision (read only) and negative-number format) |
-| `settings.accountMapping`  | `/settings/account-mapping`        | `AccountMappingPage`                                                            |
-| `settings.taxes`           | `/settings/taxes`                  | `TaxSettingPage`                                                                |
-| `settings.paymentTerms`    | `/settings/payment-terms`          | `PaymentTermPage` (list, filters, status, delete)                               |
-| `settings.paymentTermNew`  | `/settings/payment-terms/new`      | `PaymentTermFormPage` (add)                                                     |
-| `settings.paymentTermEdit` | `/settings/payment-terms/:id/edit` | `PaymentTermFormPage` (edit)                                                    |
-| `settings.paymentMethods`  | `/settings/payment-methods`        | `PaymentMethodPage`                                                             |
-| `settings.numberFormats`   | `/settings/number-formats`         | `NumberFormatPage`                                                              |
-| `settings.tags`            | `/settings/tags`                   | `TagSettingPage`                                                                |
-| `settings.departments`     | `/settings/departments`            | `DepartmentPage` (menu `JP-SETT-DEPT`)                                          |
-| `settings.company`         | `/settings/company-setting`        | `CompanySettingPage`                                                            |
-| `settings.approvalFlow`    | `/settings/approval-flow`          | `ApprovalFlowPage` (purchase, asset, inventory, expense, and petty-cash workflows) |
+| Constant                   | Path                               | Page                                                                                                                                    |
+| -------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `settings.main`            | `/settings`                        | redirects to the first settings page                                                                                                    |
+| `settings.general`         | `/settings/general`                | `GeneralSettingPage` (decimal precision (read only) and negative-number format)                                                         |
+| `settings.accountMapping`  | `/settings/account-mapping`        | `AccountMappingPage`                                                                                                                    |
+| `settings.taxes`           | `/settings/taxes`                  | `TaxSettingPage`                                                                                                                        |
+| `settings.paymentTerms`    | `/settings/payment-terms`          | `PaymentTermPage` (list, filters, status, delete)                                                                                       |
+| `settings.paymentTermNew`  | `/settings/payment-terms/new`      | `PaymentTermFormPage` (add)                                                                                                             |
+| `settings.paymentTermEdit` | `/settings/payment-terms/:id/edit` | `PaymentTermFormPage` (edit)                                                                                                            |
+| `settings.paymentMethods`  | `/settings/payment-methods`        | `PaymentMethodPage`                                                                                                                     |
+| `settings.numberFormats`   | `/settings/number-formats`         | `NumberFormatPage`                                                                                                                      |
+| `settings.tags`            | `/settings/tags`                   | `TagSettingPage`                                                                                                                        |
+| `settings.departments`     | `/settings/departments`            | `DepartmentPage` (menu `JP-SETT-DEPT`)                                                                                                  |
+| `settings.company`         | `/settings/company-setting`        | `CompanySettingPage`                                                                                                                    |
+| `settings.approvalFlow`    | `/settings/approval-flow`          | `ApprovalFlowPage` (budget, purchase, asset, inventory, expense, and petty-cash workflows; searchable by workflow, group, and approver) |
 
 `/settings/approval-setting` redirects to pending changes. `index.ts` exports the settings pages and `SettingsLayout`, which `UserManagement` renders inside. The payment term form sits in the app shell without the settings side menu (full width, Standard B).
 
