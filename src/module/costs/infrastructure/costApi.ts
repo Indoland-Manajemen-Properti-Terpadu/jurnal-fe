@@ -12,6 +12,10 @@ import type {
 } from '@/module/costs/domain/expense';
 
 const COSTS = '/v1/purchase-bills/expenses';
+const NO_STORE_REQUEST = {
+  adapter: 'fetch',
+  fetchOptions: { cache: 'no-store' },
+} as const;
 type Envelope<T> = { data: T };
 type IdRefDto = string | { id?: string; _id?: string; name?: string; displayName?: string } | null;
 
@@ -238,7 +242,10 @@ export const listExpenses = async (
   params: ExpenseListParams = {}
 ): Promise<ExpenseListResponse> => {
   const { data } = await call(() =>
-    apiClient.get<Envelope<Record<string, unknown>>>(COSTS, { params })
+    apiClient.get<Envelope<Record<string, unknown>>>(COSTS, {
+      params,
+      ...NO_STORE_REQUEST,
+    })
   );
   return {
     items: ((data.items as ExpenseDto[] | undefined) ?? []).map(toExpense),
@@ -257,7 +264,9 @@ export const listExpenses = async (
 };
 
 export const getExpense = async (id: string): Promise<Expense> => {
-  const body = await call(() => apiClient.get<Envelope<ExpenseDto>>(`${COSTS}/${id}`));
+  const body = await call(() =>
+    apiClient.get<Envelope<ExpenseDto>>(`${COSTS}/${id}`, NO_STORE_REQUEST)
+  );
   return toExpense(body.data);
 };
 
@@ -314,7 +323,10 @@ export const searchExpenseSuppliers = async (search: string): Promise<LookupOpti
   const body = await call(() =>
     apiClient.get<
       Envelope<{ data: Array<{ id: string; displayName?: string; companyName?: string }> }>
-    >('/v1/contacts', { params: { contactType: 'Supplier', search, limit: 50, page: 1 } })
+    >('/v1/contacts', {
+      params: { contactType: 'Supplier', search, limit: 50, page: 1 },
+      ...NO_STORE_REQUEST,
+    })
   );
   return (body.data.data ?? []).map((item) => ({
     id: item.id,
@@ -326,6 +338,7 @@ export const listExpenseDepartments = async (): Promise<LookupOption[]> => {
   const body = await call(() =>
     apiClient.get<Envelope<{ results?: Array<{ id: string; name: string }> }>>('/v1/departments', {
       params: { isActive: true, limit: 200 },
+      ...NO_STORE_REQUEST,
     })
   );
   return (body.data.results ?? []).map(({ id, name }) => ({ id, name }));
