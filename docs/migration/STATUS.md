@@ -159,3 +159,10 @@ PR #392 verification passed in CI, including purchase tests, typecheck, lint, an
 ### PRO-146 new-fund opening rules (2026-12-04)
 
 The new-fund form explains both opening modes from comment #10405: a selected `fundingBankAccountId` transfers the ceiling by debiting petty cash and crediting bank, with a zero starting balance required on the petty-cash account; omitting it uses an existing account balance equal to the ceiling and creates no journal. This is an Indonesian and English copy change only; the API, accounting behavior, and `petty-cash` migration row above remain unchanged. The implementation was merged to `develop-frontend` in PR #398.
+
+
+### PRO-120 follow-up comments #10410 and #10412 (2026-12-07)
+
+The follow-up covering BAPP invoice handling, payables reporting, and FPPBJ rejection/resubmission was merged to `develop-frontend` in PR #402 (`099bd1a9`) and promoted to `staging` in PR #403 (`9265a751`). PR #403 passed CI (8/8 checks). Staging workflow [#47741734999](https://github.com/Indoland-Manajemen-Properti-Terpadu/jurnal-fe/actions/runs/47741734999) completed the deploy guard and image build/push, but raw SSH logs show `no such service: frontend-staging` for both `docker compose pull` and `docker compose up`; the success echo did not confirm a server update, so the staging container was not proven deployed.
+
+Manual staging soak and smoke testing, including live BAPP actions, payables report, and FPPBJ resubmission, were not completed before promotion. The repository does not specify a frontend staging URL, and the previously tried `dev-jurnal.proapps.id` host did not resolve. The owner requested promotion through `main-frontend` on 2026-12-07. Production UI behavior for this follow-up remains to be verified after deployment; the migration status rows above remain unchanged.
