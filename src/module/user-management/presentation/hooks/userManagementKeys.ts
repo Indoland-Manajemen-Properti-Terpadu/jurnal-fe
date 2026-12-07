@@ -11,8 +11,8 @@ export const userManagementKeys = {
   role: (id: string) => [...root, 'role', id] as const,
   rolesRoot: [...root, 'roles'] as const,
   menus: [...root, 'menus'] as const,
-  myGrants: [...root, 'my-grants'] as const,
-  myId: [...root, 'my-id'] as const,
+  myGrants: (subject: string) => [...root, 'my-grants', subject] as const,
+  myId: (subject: string) => [...root, 'my-id', subject] as const,
   audit: (page: number, filters: AuditFilters) => [...root, 'audit', page, filters] as const,
   auditRoot: [...root, 'audit'] as const,
 };

@@ -1,206 +1,120 @@
-import { Fragment, useState } from 'react';
-import { Badge, Button, Group, Paper, Select, Stack, Table, Text, Title } from '@mantine/core';
-import { IconChevronDown, IconChevronRight, IconPlus } from '@tabler/icons-react';
+import { useState } from 'react';
+import { Box, Divider, Paper, Stack, Tabs, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
 import type { Budget, BudgetRow } from '../../domain/budget';
 import { BudgetEvidenceDrawer } from './BudgetEvidenceDrawer';
+import { BudgetAccountDetailDrawer } from './BudgetAccountDetailDrawer';
+import { BudgetAccountBreakdown } from './BudgetAccountBreakdown';
+import { BudgetMonthlyComparison } from './BudgetMonthlyComparison';
+import { BudgetPeriodToolbar, type BudgetPeriodMode } from './BudgetPeriodToolbar';
+import { BudgetSummaryCards } from './BudgetSummaryCards';
+import {
+  combineBudgetMetrics,
+  groupAccountsForPeriod,
+  isRevenueCategory,
+  sumBudgetRows,
+  type BudgetAccountPeriod,
+} from './budgetReportMath';
 
 type Props = {
   budget: Budget;
   months: { value: string; label: string }[];
   monthLabel: (value: number) => string;
   money: (value: number) => string;
-  canEdit: boolean;
-  onEdit: () => void;
-  onAdd: () => void;
 };
 
-export function BudgetAccountReport({
-  budget,
-  months,
-  monthLabel,
-  money,
-  canEdit,
-  onEdit,
-  onAdd,
-}: Props) {
+export function BudgetAccountReport({ budget, months, monthLabel, money }: Props) {
   const { t } = useTranslation('budgeting');
-  const [month, setMonth] = useState(String(new Date().getMonth() + 1));
-  const [expandedAccount, setExpandedAccount] = useState<string | null>(null);
+  const currentMonth = new Date().getMonth() + 1;
+  const [month, setMonth] = useState(String(currentMonth));
+  const [periodMode, setPeriodMode] = useState<BudgetPeriodMode>('range');
+  const [fromMonth, setFromMonth] = useState('1');
+  const [toMonth, setToMonth] = useState(String(currentMonth));
+  const [tab, setTab] = useState<string | null>('account');
   const [evidenceRow, setEvidenceRow] = useState<BudgetRow | null>(null);
-  const groups = new Map<string, BudgetRow[]>();
-  budget.rows.forEach((row) => {
-    if (!groups.has(row.account)) groups.set(row.account, []);
-    groups.get(row.account)!.push(row);
-  });
-  const accountRows = [...groups.values()];
+  const [selectedAccount, setSelectedAccount] = useState<BudgetAccountPeriod | null>(null);
+  const inPeriod = (value: number) =>
+    periodMode === 'year' ||
+    (periodMode === 'month'
+      ? value === Number(month)
+      : value >= Number(fromMonth) && value <= Number(toMonth));
+  const selectedRows = budget.rows.filter((row) => inPeriod(row.month));
+  const revenue = sumBudgetRows(selectedRows.filter((row) => isRevenueCategory(row.categoryID)));
+  const expense = sumBudgetRows(selectedRows.filter((row) => !isRevenueCategory(row.categoryID)));
+  const net = combineBudgetMetrics(revenue, expense);
+  const accounts = groupAccountsForPeriod(budget.rows, inPeriod, periodMode === 'month');
+  const selectedPeriod =
+    periodMode === 'month'
+      ? `${monthLabel(Number(month))} ${budget.year}`
+      : `${monthLabel(periodMode === 'year' ? 1 : Number(fromMonth))} – ${monthLabel(
+          periodMode === 'year' ? 12 : Number(toMonth)
+        )} ${budget.year}`;
+  const selectedMonths = Array.from({ length: 12 }, (_, index) => index + 1).filter((value) =>
+    inPeriod(value)
+  );
+
+  const showMonth = (value: string) => {
+    setMonth(value);
+    setPeriodMode('month');
+    setTab('account');
+  };
+
   return (
     <>
-      <Paper withBorder radius="lg" p="md">
-        <Stack gap="md">
-          <Group justify="space-between" align="flex-end" wrap="wrap">
-            <div>
-              <Title order={3} fz="xl">
-                {budget.name}
-              </Title>
-              <Text size="sm" c="dimmed">
-                {t('accountCount', { count: accountRows.length })} ·{' '}
-                {t('revision', { revision: budget.revision })}
-              </Text>
-            </div>
-            <Group gap="sm" align="flex-end" wrap="wrap">
-              <Select
-                label={t('month')}
-                data={months}
-                value={month}
-                onChange={(value) => value && setMonth(value)}
-                w={170}
+      <BudgetPeriodToolbar
+        months={months}
+        periodMode={periodMode}
+        setPeriodMode={setPeriodMode}
+        month={month}
+        setMonth={setMonth}
+        fromMonth={fromMonth}
+        setFromMonth={setFromMonth}
+        toMonth={toMonth}
+        setToMonth={setToMonth}
+        selectedPeriod={selectedPeriod}
+      />
+      <BudgetSummaryCards
+        revenue={revenue}
+        expense={expense}
+        net={net}
+        selectedPeriod={selectedPeriod}
+        money={money}
+      />
+      <Paper withBorder radius="lg" p={0}>
+        <Stack gap={0}>
+          <Box p="md">
+            <Text fw={700}>{t('report')}</Text>
+            <Text size="sm" c="dimmed">
+              {t('budgetComparisonHelp')}
+            </Text>
+          </Box>
+          <Divider />
+          <Tabs value={tab} onChange={setTab} color="primary" variant="default">
+            <Tabs.List px="md">
+              <Tabs.Tab value="month">{t('perMonth')}</Tabs.Tab>
+              <Tabs.Tab value="account">{t('perAccount')}</Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panel value="month" p="md">
+              <BudgetMonthlyComparison
+                year={budget.year}
+                rows={budget.rows}
+                months={months}
+                money={money}
+                onSelectMonth={showMonth}
               />
-              {canEdit && (
-                <>
-                  <Button size="sm" variant="default" onClick={onEdit}>
-                    {t('edit')}
-                  </Button>
-                  <Button size="sm" leftSection={<IconPlus size={16} />} onClick={onAdd}>
-                    {t('addAccount')}
-                  </Button>
-                </>
-              )}
-            </Group>
-          </Group>
-          <Text size="sm" c="dimmed">
-            {t('reportHelp')}
-          </Text>
-          <Table.ScrollContainer minWidth={850}>
-            <Table striped highlightOnHover>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{t('account')}</Table.Th>
-                  <Table.Th ta="right">{t('amount')}</Table.Th>
-                  <Table.Th ta="right">{t('actual')}</Table.Th>
-                  <Table.Th ta="right">{t('variance')}</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {accountRows.length === 0 && (
-                  <Table.Tr>
-                    <Table.Td colSpan={4}>{t('noRows')}</Table.Td>
-                  </Table.Tr>
-                )}
-                {accountRows.map((rows) => {
-                  const first = rows[0];
-                  const selected = rows.find((row) => row.month === Number(month));
-                  const expanded = expandedAccount === first.account;
-                  const figures = (row: typeof first | undefined) => (
-                    <>
-                      <Table.Td
-                        ta="right"
-                        style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
-                      >
-                        {row ? money(row.planned) : '—'}
-                      </Table.Td>
-                      <Table.Td
-                        ta="right"
-                        style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
-                      >
-                        {row ? (
-                          <Stack gap={0} align="flex-end">
-                            <Button
-                              variant="subtle"
-                              size="compact-sm"
-                              onClick={() => setEvidenceRow(row)}
-                              aria-label={t('showEvidence', {
-                                account: row.accountName,
-                                month: monthLabel(row.month),
-                              })}
-                            >
-                              {money(row.actual)}
-                            </Button>
-                            {row.utilizationPercent !== null && (
-                              <Text size="xs" c="dimmed">
-                                {t('usageOfBudget', { percent: row.utilizationPercent })}
-                              </Text>
-                            )}
-                            {row.warning && (
-                              <Badge color="orange" size="sm">
-                                {t('warning')}
-                              </Badge>
-                            )}
-                          </Stack>
-                        ) : (
-                          '—'
-                        )}
-                      </Table.Td>
-                      <Table.Td
-                        ta="right"
-                        style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
-                      >
-                        {row ? money(row.variance) : '—'}
-                      </Table.Td>
-                    </>
-                  );
-                  return (
-                    <Fragment key={first.account}>
-                      <Table.Tr>
-                        <Table.Td>
-                          <Button
-                            variant="subtle"
-                            size="compact-sm"
-                            leftSection={
-                              expanded ? (
-                                <IconChevronDown size={16} />
-                              ) : (
-                                <IconChevronRight size={16} />
-                              )
-                            }
-                            onClick={() => setExpandedAccount(expanded ? null : first.account)}
-                            aria-expanded={expanded}
-                            aria-label={t('showMonths', { account: first.accountName })}
-                            style={{
-                              textAlign: 'left',
-                              height: 'auto',
-                              whiteSpace: 'normal',
-                            }}
-                          >
-                            {first.accountNumber} · {first.accountName}
-                          </Button>
-                        </Table.Td>
-                        {figures(selected)}
-                      </Table.Tr>
-                      {expanded && (
-                        <Table.Tr>
-                          <Table.Td colSpan={4} bg="primary.0">
-                            <Table striped>
-                              <Table.Thead>
-                                <Table.Tr>
-                                  <Table.Th>{t('month')}</Table.Th>
-                                  <Table.Th ta="right">{t('amount')}</Table.Th>
-                                  <Table.Th ta="right">{t('actual')}</Table.Th>
-                                  <Table.Th ta="right">{t('variance')}</Table.Th>
-                                </Table.Tr>
-                              </Table.Thead>
-                              <Table.Tbody>
-                                {rows
-                                  .slice()
-                                  .sort((a, b) => a.month - b.month)
-                                  .map((row) => (
-                                    <Table.Tr key={row.month}>
-                                      <Table.Td>{monthLabel(row.month)}</Table.Td>
-                                      {figures(row)}
-                                    </Table.Tr>
-                                  ))}
-                              </Table.Tbody>
-                            </Table>
-                          </Table.Td>
-                        </Table.Tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
-          <Text size="xs" c="dimmed">
+            </Tabs.Panel>
+            <Tabs.Panel value="account" p="md">
+              <BudgetAccountBreakdown
+                year={budget.year}
+                accounts={accounts}
+                money={money}
+                selectedPeriod={selectedPeriod}
+                onAccount={setSelectedAccount}
+                onEvidence={setEvidenceRow}
+              />
+            </Tabs.Panel>
+          </Tabs>
+          <Text size="xs" c="dimmed" px="md" pb="md">
             {t('source')}
           </Text>
         </Stack>
@@ -209,6 +123,15 @@ export function BudgetAccountReport({
         year={budget.year}
         row={evidenceRow}
         onClose={() => setEvidenceRow(null)}
+      />
+      <BudgetAccountDetailDrawer
+        budget={budget}
+        account={selectedAccount}
+        selectedMonths={selectedMonths}
+        selectedPeriod={selectedPeriod}
+        monthLabel={monthLabel}
+        money={money}
+        onClose={() => setSelectedAccount(null)}
       />
     </>
   );

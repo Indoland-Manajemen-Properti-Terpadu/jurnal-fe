@@ -1,0 +1,61 @@
+.summary {
+  overflow: hidden;
+}
+
+.summaryRow {
+  padding: var(--jurnal-space-5, 20px) var(--jurnal-space-6, 24px);
+  border-bottom: 1px solid var(--jurnal-color-border-subtle);
+}
+
+.summaryRow:last-child {
+  border-bottom: 0;
+}
+
+.profitRow {
+  background: var(--jurnal-color-primary-subtle);
+}
+
+.gridCard {
+  min-width: 0;
+}
+
+.tableScroller {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--jurnal-color-border-subtle);
+  border-radius: var(--mantine-radius-md);
+}
+
+.table {
+  min-width: 2410px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  border-color: var(--jurnal-color-border-subtle);
+  padding: 8px 12px;
+}
+
+.table th {
+  background: var(--jurnal-color-bg-subtle);
+  font-size: var(--jurnal-text-xs);
+  text-transform: uppercase;
+}
+
+.table td:first-child,
+.table th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--jurnal-color-surface);
+}
+
+.table tr:last-child td {
+  color: var(--jurnal-color-text-on-brand);
+  background: var(--jurnal-color-primary);
+}
+
+.changedCell {
+  background: var(--jurnal-color-warning-subtle);
+}
