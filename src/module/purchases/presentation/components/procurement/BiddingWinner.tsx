@@ -1,10 +1,15 @@
 import { useState } from 'react';
-import { Anchor, Badge, Button, Group, Paper, Table, Text } from '@mantine/core';
+import { Anchor, Badge, Button, Group, Paper, Table, Text, Tooltip } from '@mantine/core';
 import { IconCircleCheck } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { TermScheduleTable } from '@/module/purchases/presentation/components/procurement/TermScheduleTable';
 import { lineDifference } from '@/module/purchases/domain/biddingScore';
-import type { Procurement, Quote } from '@/module/purchases/domain/procurement';
+import {
+  eligibleQuotes,
+  isRejectedVendor,
+  type Procurement,
+  type Quote,
+} from '@/module/purchases/domain/procurement';
 import type { RequestItem } from '@/module/purchases/domain/purchaseRequest';
 import { RejectedVendorNote } from '@/module/purchases/presentation/components/procurement/RejectedVendorNote';
 import {
@@ -37,11 +42,19 @@ export const BiddingWinner = ({
 }: Readonly<BiddingWinnerProps>) => {
   const { t } = useTranslation('purchases');
   const [showOthers, setShowOthers] = useState(false);
-  const { totals, cheapestVendorId, winnerId } = procurement;
-  const winner = procurement.quotes.find((quote) => quote.vendor.id === winnerId);
-  const cheapestTotal = Math.min(
-    ...procurement.quotes.map((quote) => totals[quote.id]?.total ?? Infinity)
+  const { totals, winnerId } = procurement;
+  const eligibleComplete = eligibleQuotes(procurement).filter(
+    (quote) => totals[quote.id]?.complete
   );
+  const cheapestTotal = Math.min(
+    ...eligibleComplete.map((quote) => totals[quote.id]?.total ?? Infinity)
+  );
+  const cheapestVendorIds = new Set(
+    eligibleComplete
+      .filter((quote) => totals[quote.id]?.total === cheapestTotal)
+      .map((quote) => quote.vendor.id)
+  );
+  const winner = procurement.quotes.find((quote) => quote.vendor.id === winnerId);
   // Once decided, only the chosen vendor is open; the others sit behind a link.
   const visible = !editable && winner && !showOthers ? [winner] : procurement.quotes;
 
@@ -65,7 +78,7 @@ export const BiddingWinner = ({
         const amounts = totals[quote.id];
         const chosen = winnerId === quote.vendor.id;
         const complete = amounts?.complete ?? false;
-        const rejected = amounts?.rejected ?? false;
+        const rejected = isRejectedVendor(procurement, quote.vendor.id);
         return (
           <Paper
             key={quote.id}
@@ -89,7 +102,7 @@ export const BiddingWinner = ({
                   <Text size="sm" fw={700}>
                     {quote.vendor.name}
                   </Text>
-                  {cheapestVendorId === quote.vendor.id && procurement.quotes.length > 1 && (
+                  {cheapestVendorIds.has(quote.vendor.id) && eligibleComplete.length > 1 && (
                     <Badge size="xs" radius="sm" color="green" variant="light">
                       {t('procurement.cheapest')}
                     </Badge>
@@ -143,7 +156,7 @@ export const BiddingWinner = ({
                     const total = lineTotal(quote, item.id, items);
                     const gap = lineDifference(
                       total,
-                      procurement.quotes.map((other) => lineTotal(other, item.id, items))
+                      eligibleQuotes(procurement).map((other) => lineTotal(other, item.id, items))
                     );
                     return (
                       <Table.Tr key={item.id}>
@@ -207,20 +220,29 @@ export const BiddingWinner = ({
                   : t('procurement.bidding.scoreValue', { score: amounts.score.toFixed(2) })}
               </Text>
               {editable ? (
-                <Button
-                  size="xs"
-                  radius="md"
-                  variant={chosen ? 'filled' : 'light'}
-                  leftSection={chosen ? <IconCircleCheck size={14} /> : undefined}
-                  disabled={busy || !complete || rejected}
-                  onClick={() => onChoose(quote)}
+                <Tooltip
+                  disabled={!rejected}
+                  label={t('procurement.rejected.cannotChoose')}
+                  multiline
+                  w={240}
                 >
-                  {rejected
-                    ? t('procurement.rejected.notSelectable')
-                    : chosen
-                      ? t('procurement.bidding.chosen')
-                      : t('procurement.bidding.choose')}
-                </Button>
+                  <span>
+                    <Button
+                      size="xs"
+                      radius="md"
+                      variant={chosen ? 'filled' : 'light'}
+                      leftSection={chosen ? <IconCircleCheck size={14} /> : undefined}
+                      disabled={busy || !complete || rejected}
+                      onClick={() => onChoose(quote)}
+                    >
+                      {rejected
+                        ? t('procurement.rejected.notSelectable')
+                        : chosen
+                          ? t('procurement.bidding.chosen')
+                          : t('procurement.bidding.choose')}
+                    </Button>
+                  </span>
+                </Tooltip>
               ) : (
                 chosen && (
                   <Badge radius="sm" leftSection={<IconCircleCheck size={12} />}>

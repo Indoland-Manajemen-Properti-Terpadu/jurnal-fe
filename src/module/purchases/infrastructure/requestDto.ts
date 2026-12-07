@@ -5,6 +5,7 @@ import type {
   PartyDto,
   ProductDto,
 } from '@/module/purchases/infrastructure/purchaseDto';
+import type { ProcurementRejectKind } from '@/module/purchases/domain/procurement';
 
 export interface UserInfoDto {
   id: string;
@@ -75,6 +76,9 @@ export interface QuoteDto {
 export interface ProcurementDto {
   route?: 'BIDDING' | 'SINGLE' | null;
   status?: string | null;
+  rejectKind?: ProcurementRejectKind | null;
+  revisionNote?: string | null;
+  rejectionHistory?: ProcurementRejectionDto[] | null;
   singleReason?: string | null;
   belowMinQuotesReason?: string | null;
   winner?: string | null;
@@ -82,6 +86,17 @@ export interface ProcurementDto {
   negotiationNote?: string | null;
   negotiationAttachments?: AttachmentDto[] | null;
   quotes?: QuoteDto[] | null;
+}
+
+/** A saved approval rejection from `procurement.rejectionHistory`. */
+export interface ProcurementRejectionDto {
+  rejectKind?: ProcurementRejectKind | null;
+  reason?: string | null;
+  rejectedAt?: string | null;
+  rejectedBy?: string | UserInfoDto | null;
+  winner?: string | { id?: string | null } | null;
+  amount?: number | null;
+  snapshot?: unknown;
 }
 
 /** A winner an approver turned down; the vendor can no longer be chosen. */

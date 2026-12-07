@@ -19,3 +19,4 @@ export type { PeriodPreset } from './domain/reportFormat';
 // The whole trial balance for a range, read by the period close checklist and preview.
 export { trialBalanceApi } from './infrastructure/trialBalanceApi';
 export type { TrialBalanceAccount, TrialBalanceReport } from './domain/trialBalance.types';
+export { TRIAL_BALANCE_MENU_ID } from './presentation/hooks/useTrialBalance';

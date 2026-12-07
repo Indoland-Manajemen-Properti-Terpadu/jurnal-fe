@@ -2,7 +2,12 @@ import { Accordion, Badge, Group, Select, Stack, Table, Text, Tooltip } from '@m
 import { IconInfoCircle } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { highestScoreQuoteIds, weightedScore } from '@/module/purchases/domain/biddingScore';
-import type { Procurement, Quote, ScoreKey } from '@/module/purchases/domain/procurement';
+import {
+  isRejectedVendor,
+  type Procurement,
+  type Quote,
+  type ScoreKey,
+} from '@/module/purchases/domain/procurement';
 import { SCORE_KEYS } from '@/module/purchases/domain/quoteForm';
 import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
 
@@ -94,6 +99,7 @@ export const BiddingScoring = ({
           <Table.Tbody>
             {procurement.quotes.map((quote) => {
               const total = procurement.totals[quote.id];
+              const rejected = isRejectedVendor(procurement, quote.vendor.id);
               const score = total?.score ?? weightedScore(quote.scores, procurement.scoreCriteria);
               return (
                 <Table.Tr key={quote.id}>
@@ -117,7 +123,7 @@ export const BiddingScoring = ({
                             placeholder={t('procurement.bidding.rate')}
                             data={levelData}
                             value={value === null ? null : String(value)}
-                            disabled={busy}
+                            disabled={busy || rejected}
                             aria-label={`${quote.vendor.name} · ${t(`procurement.quote.score.${key}`)}`}
                             onChange={(next) => next && onScore(quote, key, Number(next))}
                           />

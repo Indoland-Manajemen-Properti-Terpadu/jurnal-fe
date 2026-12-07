@@ -25,6 +25,28 @@ interface RawAging {
   }[];
 }
 
+export const mapPayablesReport = (data: RawAging): PayablesAging => ({
+  asOf: data.asOf.slice(0, 10),
+  precision: data.precision,
+  rows: data.rows.map(normalizeAgingRow),
+  totals: data.totals,
+  ...(data.invoices
+    ? {
+        invoices: data.invoices.map((invoice) => ({
+          id: invoice.id,
+          vendorId: invoice.vendor?.id,
+          transactionNumber: invoice.transactionNumber,
+          vendorInvoiceNumber: invoice.vendorInvoiceNumber ?? '',
+          vendorName: invoice.vendor?.name ?? invoice.vendor?.displayName ?? '-',
+          dueDate: invoice.dueDate?.slice(0, 10) ?? '',
+          daysOverdue: invoice.daysOverdue,
+          agingBucket: invoice.agingBucket,
+          remainingAmount: invoice.remainingAmount,
+        })),
+      }
+    : {}),
+});
+
 export interface PayablesParams {
   asOf?: string;
   vendor?: string;
@@ -42,22 +64,7 @@ export const usePayablesReport = (params: PayablesParams, enabled: boolean) => {
       const { data } = await http.get<ApiEnvelope<RawAging>>(PURCHASE_API.payablesBySupplier, {
         ...params,
       });
-      return {
-        asOf: data.asOf.slice(0, 10),
-        precision: data.precision,
-        rows: data.rows.map(normalizeAgingRow),
-        totals: data.totals,
-        invoices: (data.invoices ?? []).map((invoice) => ({
-          id: invoice.id,
-          transactionNumber: invoice.transactionNumber,
-          vendorInvoiceNumber: invoice.vendorInvoiceNumber ?? '',
-          vendorName: invoice.vendor?.name ?? invoice.vendor?.displayName ?? '-',
-          dueDate: invoice.dueDate?.slice(0, 10) ?? '',
-          daysOverdue: invoice.daysOverdue,
-          agingBucket: invoice.agingBucket,
-          remainingAmount: invoice.remainingAmount,
-        })),
-      };
+      return mapPayablesReport(data);
     },
     enabled,
   });

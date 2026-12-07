@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 import { IconAlertTriangle, IconPlus, IconUsers } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import {
   procurementEditable,
   procurementToInput,
+  eligibleCompleteQuoteCount,
+  eligibleQuotes,
+  isRejectedVendor,
+  needsReplacementWinner,
   quotesNeeded,
   type OrderRef,
   type ProcurementInput,
@@ -13,22 +17,18 @@ import {
   type ScoreKey,
 } from '@/module/purchases/domain/procurement';
 import { removalImpact, withoutQuote } from '@/module/purchases/domain/quoteRemoval';
-import { type NotesValues } from '@/module/purchases/domain/procurementNotes';
 import type { ProcurementRoute, PurchaseRequest } from '@/module/purchases/domain/purchaseRequest';
 import { ApprovedDialog } from '@/module/purchases/presentation/components/procurement/ApprovedDialog';
 import { BiddingForm } from '@/module/purchases/presentation/components/procurement/BiddingForm';
 import { SwitchToSingleDialog } from '@/module/purchases/presentation/components/procurement/SwitchToSingleDialog';
-import { ProcurementSubmit } from '@/module/purchases/presentation/components/procurement/ProcurementSubmit';
+import { ProcurementFormBody } from '@/module/purchases/presentation/components/procurement/ProcurementFormBody';
 import { SingleVendorForm } from '@/module/purchases/presentation/components/procurement/SingleVendorForm';
 import { OrdersCard } from '@/module/purchases/presentation/components/procurement/OrdersCard';
-import { ProcurementNotes } from '@/module/purchases/presentation/components/procurement/ProcurementNotes';
 import { ProcurementRouteCard } from '@/module/purchases/presentation/components/procurement/ProcurementRouteCard';
 import { ProcurementSteps } from '@/module/purchases/presentation/components/procurement/ProcurementSteps';
 import { QuoteDetailModal } from '@/module/purchases/presentation/components/procurement/QuoteDetailModal';
 import { QuoteModal } from '@/module/purchases/presentation/components/procurement/QuoteModal';
 import { QuotesTable } from '@/module/purchases/presentation/components/procurement/QuotesTable';
-import { ApprovalPanel } from '@/module/purchases/presentation/components/shared/ApprovalPanel';
-import { AttachmentsCard } from '@/module/purchases/presentation/components/shared/AttachmentsCard';
 import { ReasonModal } from '@/module/purchases/presentation/components/shared/ReasonModal';
 import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
@@ -70,9 +70,14 @@ export const ProcurementPanel = ({ request, rights }: Readonly<ProcurementPanelP
   const [removing, setRemoving] = useState<Quote | null>(null);
   const [approved, setApproved] = useState<OrderRef[] | null>(null);
   const [discarding, setDiscarding] = useState(false);
+  const [revisionNote, setRevisionNote] = useState(procurement.revisionNote);
+
+  useEffect(() => {
+    setRevisionNote(procurement.revisionNote);
+  }, [request.id, procurement.revisionNote]);
 
   const editable = procurementEditable(procurement) && rights.fill;
-  const busy = save.isPending || submit.isPending;
+  const busy = save.isPending || submit.isPending || upload.isPending;
   const bidding = procurement.route !== 'SINGLE';
   const single = procurement.route === 'SINGLE';
   const canAddQuote = editable && (bidding || procurement.quotes.length === 0);
@@ -101,14 +106,23 @@ export const ProcurementPanel = ({ request, rights }: Readonly<ProcurementPanelP
 
   const saveQuote = async (input: QuoteInput, files: File[]) => {
     const existing = editing?.quote ?? null;
+    const replacingRejectedVendor = Boolean(
+      existing &&
+      isRejectedVendor(procurement, existing.vendor.id) &&
+      input.vendor !== existing.vendor.id
+    );
+    const savedInput = { ...input };
+    if (replacingRejectedVendor) delete savedInput.id;
     try {
       const saved = await persist((body) => ({
         ...body,
-        quotes: existing
-          ? body.quotes.map((quote) => (quote.id === existing.id ? input : quote))
-          : [...body.quotes, input],
+        quotes: !existing
+          ? [...body.quotes, savedInput]
+          : replacingRejectedVendor
+            ? [...body.quotes.filter((quote) => quote.id !== existing.id), savedInput]
+            : body.quotes.map((quote) => (quote.id === existing.id ? savedInput : quote)),
         // A single vendor has one quote; it is the winner without a separate choice.
-        ...(single && !existing ? { winner: input.vendor } : {}),
+        ...(single && (!existing || replacingRejectedVendor) ? { winner: input.vendor } : {}),
       }));
       // The save's answer does not carry the vendor ids, so the quote is found by the number the
       // vendor gave it (one per quote of a procurement is enough to tell them apart).
@@ -152,22 +166,33 @@ export const ProcurementPanel = ({ request, rights }: Readonly<ProcurementPanelP
           .join(' ')
       : '';
 
-  const complete = Object.values(procurement.totals).filter((totals) => totals.complete).length;
+  const complete = eligibleCompleteQuoteCount(procurement);
   const needed = quotesNeeded(procurement);
   const shortBy = Math.max(0, needed - complete);
   // Reasons and submission come once the quotes are in, as the steps do.
   const quotesIn = procurement.quotes.length > 0 && (single || shortBy === 0);
   // The service refuses a quote without its file on submit but does not list it in its own
   // checks, so the missing files are named here and block the button.
-  const filesMissing = procurement.quotes
+  const filesMissing = eligibleQuotes(procurement)
     .filter((quote) => quote.attachments.length === 0)
     .map((quote) => t('procurement.bidding.quoteFileMissing', { vendor: quote.vendor.name }));
+  const localErrors = [
+    ...(bidding && shortBy > 0 ? [t('procurement.quotesShort', { count: shortBy, needed })] : []),
+    ...filesMissing,
+    ...(procurement.status === 'REJECTED' && !revisionNote.trim()
+      ? [t('procurement.reject.revisionNoteRequired')]
+      : []),
+    ...(needsReplacementWinner(procurement)
+      ? [t('procurement.reject.chooseReplacementWinner')]
+      : []),
+  ];
   const ready =
     editable &&
+    !busy &&
     procurement.submitErrors.length === 0 &&
-    filesMissing.length === 0 &&
+    localErrors.length === 0 &&
     procurement.quotes.length > 0;
-  const showForm = quotesIn || !editable;
+  const showForm = quotesIn || !editable || procurement.status === 'REJECTED';
 
   const setScore = (quote: Quote, key: ScoreKey, value: number) =>
     persist((body) => ({
@@ -191,59 +216,34 @@ export const ProcurementPanel = ({ request, rights }: Readonly<ProcurementPanelP
       ),
     }));
 
-  /** The reasons, the evidence, submit and approval: the lower part of both forms. */
   const formBody = (
-    <Stack gap="md">
-      <ProcurementNotes
-        bare
-        procurement={procurement}
-        editable={editable}
-        saving={save.isPending}
-        onSave={(values: NotesValues) => persist((body) => ({ ...body, ...values }))}
-      />
-      <AttachmentsCard
-        bare
-        target="request"
-        documentId={request.id}
-        attachments={procurement.negotiationAttachments}
-        canUpload={editable}
-        requestFile="negotiation"
-        titleKey="procurement.notes.evidenceTitle"
-      />
-      {procurement.approvalPreview.length > 0 && editable && (
-        <Text size="xs" c="dimmed">
-          {t('procurement.approversPreview', {
-            levels: procurement.approvalPreview
-              .map((level) => `${level.name} (${level.roles.join(', ')})`)
-              .join(' → '),
-          })}
-        </Text>
-      )}
-      {editable && (
-        <ProcurementSubmit
-          procurement={procurement}
-          ready={ready}
-          extraErrors={filesMissing}
-          loading={submit.isPending}
-          onSubmit={() => submit.mutate({ id: request.id })}
-        />
-      )}
-      <ApprovalPanel
-        bare
-        approval={procurement.approval}
-        status={procurement.status}
-        waitingStatus="SUBMITTED"
-        canApprove={rights.approve}
-        busy={approve.isPending || reject.isPending}
-        onApprove={(note) =>
-          approve.mutate(
-            { id: request.id, note },
-            { onSuccess: (doc) => doc.orders.length > 0 && setApproved(doc.orders) }
-          )
-        }
-        onReject={(reason) => reject.mutate({ id: request.id, reason })}
-      />
-    </Stack>
+    <ProcurementFormBody
+      procurement={procurement}
+      requestId={request.id}
+      editable={editable}
+      canApprove={rights.approve}
+      busy={busy}
+      savePending={save.isPending}
+      approvalBusy={approve.isPending || reject.isPending}
+      ready={ready}
+      localErrors={localErrors}
+      revisionNote={revisionNote}
+      onRevisionNoteChange={setRevisionNote}
+      onSaveNotes={(values) => persist((body) => ({ ...body, ...values }))}
+      onSubmit={() =>
+        submit.mutate({
+          id: request.id,
+          ...(procurement.status === 'REJECTED' ? { revisionNote: revisionNote.trim() } : {}),
+        })
+      }
+      onApprove={(note) =>
+        approve.mutate(
+          { id: request.id, note },
+          { onSuccess: (doc) => doc.orders.length > 0 && setApproved(doc.orders) }
+        )
+      }
+      onReject={(reason, rejectKind) => reject.mutate({ id: request.id, reason, rejectKind })}
+    />
   );
 
   return (

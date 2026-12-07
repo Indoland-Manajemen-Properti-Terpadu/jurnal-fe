@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Button, Group, Stack, Text, Textarea } from '@mantine/core';
+import { Alert, Button, Group, Radio, Stack, Text, Textarea } from '@mantine/core';
 import { IconCheck, IconShieldCheck, IconX } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import {
@@ -25,7 +25,11 @@ interface ApprovalPanelProps {
   rejectMinLength?: number;
   rejectMaxLength?: number;
   onApprove: (note?: string) => void;
-  onReject: (reason: string) => void;
+  onReject: (reason: string, kind?: string) => void;
+  /** Optional document-specific reject types shown before the required reason. */
+  rejectOptions?: { value: string; label: string; description: string; confirmLabel: string }[];
+  /** Suppress the generic rejection alert when the caller renders a richer status callout. */
+  hideRejectionAlert?: boolean;
   /** Without its own card, to sit inside another card. */
   bare?: boolean;
   /** Only the note and the buttons: the caller already lists who approved and who is next. */
@@ -43,12 +47,15 @@ export const ApprovalPanel = ({
   rejectMaxLength,
   onApprove,
   onReject,
+  rejectOptions,
+  hideRejectionAlert = false,
   bare,
   actionsOnly = false,
 }: Readonly<ApprovalPanelProps>) => {
   const { t } = useTranslation('purchases');
   const [note, setNote] = useState('');
   const [rejecting, setRejecting] = useState(false);
+  const [rejectKind, setRejectKind] = useState(rejectOptions?.[0]?.value ?? '');
   const [confirming, setConfirming] = useState(false);
 
   const waiting = status === waitingStatus;
@@ -63,7 +70,7 @@ export const ApprovalPanel = ({
   const body = (
     <>
       <Stack gap="sm">
-        {rejected && !actionsOnly && (
+        {rejected && !actionsOnly && !hideRejectionAlert && (
           <Alert color="red" radius="md" title={t('approval.rejectedTitle')}>
             {approval.rejectionReason}
           </Alert>
@@ -154,16 +161,42 @@ export const ApprovalPanel = ({
         opened={rejecting}
         title={t('approval.rejectTitle')}
         description={t('approval.rejectDescription')}
-        confirmLabel={t('approval.reject')}
+        confirmLabel={
+          rejectOptions?.find((option) => option.value === rejectKind)?.confirmLabel ??
+          t('approval.reject')
+        }
         minLength={rejectMinLength}
         maxLength={rejectMaxLength}
         loading={busy}
-        onClose={() => setRejecting(false)}
-        onConfirm={(reason) => {
-          onReject(reason);
+        onClose={() => {
           setRejecting(false);
+          setRejectKind(rejectOptions?.[0]?.value ?? '');
         }}
-      />
+        onConfirm={(reason) => {
+          onReject(reason, rejectOptions ? rejectKind : undefined);
+          setRejecting(false);
+          setRejectKind(rejectOptions?.[0]?.value ?? '');
+        }}
+      >
+        {rejectOptions && (
+          <Radio.Group
+            label={t('procurement.reject.kindLabel')}
+            value={rejectKind}
+            onChange={setRejectKind}
+          >
+            <Stack gap="sm" mt="xs">
+              {rejectOptions.map((option) => (
+                <Radio
+                  key={option.value}
+                  value={option.value}
+                  label={option.label}
+                  description={option.description}
+                />
+              ))}
+            </Stack>
+          </Radio.Group>
+        )}
+      </ReasonModal>
     </>
   );
   if (bare) return body;

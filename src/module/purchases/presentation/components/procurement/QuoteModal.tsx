@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Alert,
   Button,
   Divider,
   Grid,
@@ -15,7 +16,12 @@ import { notifications } from '@mantine/notifications';
 import CustomDropzone from '@/components/Dropzone/CustomDropzone';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
 import { useTranslation } from '@/i18n';
-import type { Procurement, Quote, QuoteInput } from '@/module/purchases/domain/procurement';
+import {
+  isRejectedVendor,
+  type Procurement,
+  type Quote,
+  type QuoteInput,
+} from '@/module/purchases/domain/procurement';
 import type { RequestItem } from '@/module/purchases/domain/purchaseRequest';
 import {
   appliesToOf,
@@ -88,6 +94,7 @@ export const QuoteModal = ({
   const [values, setValues] = useState<QuoteFormValues>(() => emptyQuoteForm(items, todayIso()));
   const [files, setFiles] = useState<File[]>([]);
   const [showErrors, setShowErrors] = useState(false);
+  const [replacingRejectedVendor, setReplacingRejectedVendor] = useState(false);
 
   const defaultsDone = useRef(false);
 
@@ -97,6 +104,7 @@ export const QuoteModal = ({
     setValues(quote ? quoteToForm(quote, items) : emptyQuoteForm(items, todayIso()));
     setFiles([]);
     setShowErrors(false);
+    setReplacingRejectedVendor(false);
   }, [opened, quote, items]);
 
   const termOptions = terms.data ?? [];
@@ -118,13 +126,18 @@ export const QuoteModal = ({
 
   const term = termOptions.find((candidate) => candidate.id === values.paymentTermId);
   const bidding = procurement.route !== 'SINGLE';
+  const rejectedQuote = Boolean(quote && isRejectedVendor(procurement, quote.vendor.id));
+  const lockedRejectedQuote = Boolean(
+    rejectedQuote && !replacingRejectedVendor && values.vendorId === quote?.vendor.id
+  );
   const takenVendors = useMemo(
     () =>
       new Set(procurement.quotes.filter((other) => other.id !== quote?.id).map((q) => q.vendor.id)),
     [procurement.quotes, quote]
   );
   const duplicate = Boolean(values.vendorId) && takenVendors.has(values.vendorId);
-  const filesMissing = files.length === 0 && (quote?.attachments.length ?? 0) === 0;
+  const filesMissing =
+    files.length === 0 && (replacingRejectedVendor || (quote?.attachments.length ?? 0) === 0);
   const errors = validateQuoteForm(values, term, { filesMissing });
   const invalid = hasQuoteErrors(errors) || duplicate;
 
@@ -155,7 +168,12 @@ export const QuoteModal = ({
       setShowErrors(true);
       return;
     }
-    onSave(toQuoteInput(values, term, { allowFinalPrice: !bidding }), files);
+    onSave(
+      toQuoteInput(values, term, {
+        allowFinalPrice: !bidding && !replacingRejectedVendor,
+      }),
+      files
+    );
   };
 
   const fieldError = (key: keyof QuoteFormValues) =>
@@ -181,12 +199,22 @@ export const QuoteModal = ({
           <Button variant="default" onClick={onClose} disabled={saving}>
             {t('common.cancel')}
           </Button>
-          <Button loading={saving} onClick={submit}>
+          <Button disabled={lockedRejectedQuote} loading={saving} onClick={submit}>
             {t('procurement.quote.save')}
           </Button>
         </>
       }
     >
+      {lockedRejectedQuote && (
+        <Alert color="orange" radius="md" mb="md">
+          {t('procurement.reject.quoteFrozen')}
+        </Alert>
+      )}
+      {replacingRejectedVendor && (
+        <Alert color="blue" radius="md" mb="md">
+          {t('procurement.reject.quoteReplacement')}
+        </Alert>
+      )}
       {heading(t('procurement.quote.infoTitle'))}
       <Grid gutter="md">
         <Grid.Col span={{ base: 12, sm: 6 }}>
@@ -197,103 +225,130 @@ export const QuoteModal = ({
             selected={quote ? quote.vendor : null}
             excludeIds={[...takenVendors]}
             onChange={(id, vendor) => {
-              set('vendorId', id ?? '');
-              set('vendorName', vendor?.name ?? '');
+              if (rejectedQuote && quote && id === quote.vendor.id) {
+                setValues(quoteToForm(quote, items));
+                setReplacingRejectedVendor(false);
+              } else if (rejectedQuote && quote && id) {
+                setValues({
+                  ...emptyQuoteForm(items, todayIso()),
+                  id: quote.id,
+                  vendorId: id,
+                  vendorName: vendor?.name ?? '',
+                });
+                setReplacingRejectedVendor(true);
+              } else {
+                set('vendorId', id ?? '');
+                set('vendorName', vendor?.name ?? '');
+              }
             }}
             error={
               duplicate ? t('procurement.quote.error.vendorDuplicate') : fieldError('vendorId')
             }
           />
         </Grid.Col>
-        <Grid.Col span={{ base: 12, sm: 6 }}>
-          <TextInput
-            withAsterisk
-            radius="md"
-            label={t('procurement.quote.number')}
-            placeholder={t('procurement.quote.numberPlaceholder')}
-            value={values.number}
-            onChange={(event) => set('number', event.currentTarget.value)}
-            error={fieldError('number')}
-          />
-        </Grid.Col>
-        <Grid.Col span={{ base: 12, sm: 6 }}>
-          <DateField
-            withAsterisk
-            label={t('procurement.quote.validUntil')}
-            value={values.validUntil}
-            minDate={todayIso()}
-            onChange={(value) => set('validUntil', value)}
-            error={fieldError('validUntil')}
-          />
-        </Grid.Col>
-        <Grid.Col span={{ base: 12, sm: 6 }}>
-          <NumberInput
-            withAsterisk
-            radius="md"
-            label={t('procurement.quote.leadDays')}
-            placeholder={t('procurement.quote.leadDaysPlaceholder')}
-            min={0}
-            allowDecimal={false}
-            allowNegative={false}
-            hideControls
-            value={values.leadDays}
-            onChange={(value) => set('leadDays', value === '' ? '' : Number(value))}
-            error={fieldError('leadDays')}
-          />
-        </Grid.Col>
-        <Grid.Col span={{ base: 12, sm: 6 }}>
-          <Text size="sm" fw={500} mb={4}>
-            {t('procurement.quote.warrantyValue')}
-          </Text>
-          <Group gap="xs" wrap="nowrap" align="flex-start">
-            <NumberInput
-              radius="md"
-              aria-label={t('procurement.quote.warrantyValue')}
-              placeholder={t('procurement.quote.warrantyValuePlaceholder')}
-              min={1}
-              allowDecimal={false}
-              allowNegative={false}
-              hideControls
-              style={{ flex: 1 }}
-              value={values.warrantyValue}
-              onChange={(value) => set('warrantyValue', value === '' ? '' : Number(value))}
-              error={fieldError('warrantyValue') ?? fieldError('warrantyLegacy')}
-            />
-            <Select
-              radius="md"
-              aria-label={t('procurement.quote.warrantyUnit')}
-              allowDeselect={false}
-              data={warrantyUnits}
-              value={values.warrantyUnit}
-              onChange={(unit) => set('warrantyUnit', (unit as WarrantyUnit | null) ?? 'month')}
-              w={120}
-            />
-          </Group>
-          {values.warrantyLegacy && values.warrantyValue === '' && (
-            <Text size="xs" c="dimmed" mt={4}>
-              {t('procurement.quote.warrantyLegacy', { text: values.warrantyLegacy })}
-            </Text>
-          )}
-        </Grid.Col>
-        <Grid.Col span={{ base: 12, sm: 6 }}>
-          <Textarea
-            radius="md"
-            autosize
-            minRows={1}
-            label={t('procurement.quote.descriptionLabel')}
-            value={values.description}
-            onChange={(event) => set('description', event.currentTarget.value)}
-          />
+        <Grid.Col span={12}>
+          <fieldset
+            disabled={lockedRejectedQuote}
+            style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+          >
+            <Grid gutter="md">
+              <Grid.Col span={{ base: 12, sm: 6 }}>
+                <TextInput
+                  withAsterisk
+                  radius="md"
+                  label={t('procurement.quote.number')}
+                  placeholder={t('procurement.quote.numberPlaceholder')}
+                  value={values.number}
+                  onChange={(event) => set('number', event.currentTarget.value)}
+                  error={fieldError('number')}
+                />
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, sm: 6 }}>
+                <DateField
+                  withAsterisk
+                  label={t('procurement.quote.validUntil')}
+                  value={values.validUntil}
+                  minDate={todayIso()}
+                  onChange={(value) => set('validUntil', value)}
+                  error={fieldError('validUntil')}
+                />
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, sm: 6 }}>
+                <NumberInput
+                  withAsterisk
+                  radius="md"
+                  label={t('procurement.quote.leadDays')}
+                  placeholder={t('procurement.quote.leadDaysPlaceholder')}
+                  min={0}
+                  allowDecimal={false}
+                  allowNegative={false}
+                  hideControls
+                  value={values.leadDays}
+                  onChange={(value) => set('leadDays', value === '' ? '' : Number(value))}
+                  error={fieldError('leadDays')}
+                />
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, sm: 6 }}>
+                <Text size="sm" fw={500} mb={4}>
+                  {t('procurement.quote.warrantyValue')}
+                </Text>
+                <Group gap="xs" wrap="nowrap" align="flex-start">
+                  <NumberInput
+                    radius="md"
+                    aria-label={t('procurement.quote.warrantyValue')}
+                    placeholder={t('procurement.quote.warrantyValuePlaceholder')}
+                    min={1}
+                    allowDecimal={false}
+                    allowNegative={false}
+                    hideControls
+                    style={{ flex: 1 }}
+                    value={values.warrantyValue}
+                    onChange={(value) => set('warrantyValue', value === '' ? '' : Number(value))}
+                    error={fieldError('warrantyValue') ?? fieldError('warrantyLegacy')}
+                  />
+                  <Select
+                    radius="md"
+                    aria-label={t('procurement.quote.warrantyUnit')}
+                    allowDeselect={false}
+                    data={warrantyUnits}
+                    value={values.warrantyUnit}
+                    onChange={(unit) =>
+                      set('warrantyUnit', (unit as WarrantyUnit | null) ?? 'month')
+                    }
+                    w={120}
+                  />
+                </Group>
+                {values.warrantyLegacy && values.warrantyValue === '' && (
+                  <Text size="xs" c="dimmed" mt={4}>
+                    {t('procurement.quote.warrantyLegacy', { text: values.warrantyLegacy })}
+                  </Text>
+                )}
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, sm: 6 }}>
+                <Textarea
+                  radius="md"
+                  autosize
+                  minRows={1}
+                  label={t('procurement.quote.descriptionLabel')}
+                  value={values.description}
+                  onChange={(event) => set('description', event.currentTarget.value)}
+                />
+              </Grid.Col>
+            </Grid>
+          </fieldset>
         </Grid.Col>
       </Grid>
       <CustomDropzone
         title={t('procurement.quote.files')}
         required
         description={t('procurement.quote.filesDrop')}
+        disabled={lockedRejectedQuote}
         subDescription={
-          quote && quote.attachments.length > 0
-            ? t('procurement.quote.filesKept', { count: quote.attachments.length })
-            : t('procurement.quote.filesHint')
+          replacingRejectedVendor
+            ? t('procurement.reject.quoteReplacementFiles')
+            : quote && quote.attachments.length > 0
+              ? t('procurement.quote.filesKept', { count: quote.attachments.length })
+              : t('procurement.quote.filesHint')
         }
         accept={ACCEPT}
         maxSize={MAX_BYTES}
@@ -311,29 +366,39 @@ export const QuoteModal = ({
 
       <Divider />
       {heading(t('procurement.quote.pricesTitle'))}
-      <QuoteLinesSection
-        values={values}
-        errors={errors}
-        showErrors={showErrors}
-        showFinalPrice={false}
-        showShipping={
-          items.some((item) => item.kind === 'GOODS') || Number(values.shippingAmount) > 0
-        }
-        onLine={setLine}
-        onChange={set}
-      />
+      <fieldset
+        disabled={lockedRejectedQuote}
+        style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+      >
+        <QuoteLinesSection
+          values={values}
+          errors={errors}
+          showErrors={showErrors}
+          showFinalPrice={false}
+          showShipping={
+            items.some((item) => item.kind === 'GOODS') || Number(values.shippingAmount) > 0
+          }
+          onLine={setLine}
+          onChange={set}
+        />
+      </fieldset>
 
       <Divider />
       {heading(t('procurement.quote.termsTitle'))}
-      <QuoteTermSection
-        values={values}
-        errors={errors}
-        showErrors={showErrors}
-        terms={termOptions}
-        currentTermName={quote?.term?.name}
-        onReplace={setValues}
-        onChange={set}
-      />
+      <fieldset
+        disabled={lockedRejectedQuote}
+        style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+      >
+        <QuoteTermSection
+          values={values}
+          errors={errors}
+          showErrors={showErrors}
+          terms={termOptions}
+          currentTermName={quote?.term?.name}
+          onReplace={setValues}
+          onChange={set}
+        />
+      </fieldset>
     </ModalFrame>
   );
 };

@@ -1,3 +1,5 @@
+import { purchasesProcurementReject } from './purchasesProcurementReject';
+
 export const purchasesProcurement = {
   confirmSingleTitle: 'Submit procurement for approval?',
   confirmSingleBody: 'Check the quote and single-vendor reason before submitting.',
@@ -82,7 +84,7 @@ export const purchasesProcurement = {
   incomplete: 'Incomplete',
   expired: 'Expired',
   rejected: {
-    badge: 'Rejected',
+    badge: 'Rejected by approver',
     notSelectable: 'Cannot be chosen',
     nextSingle: 'Next step: change this quote to another vendor, or switch to the Bidding route.',
     nextBidding: 'Next step: choose the winner from another vendor whose quote is complete.',
@@ -92,6 +94,7 @@ export const purchasesProcurement = {
     noReason: 'No rejection reason was recorded.',
     cannotChoose: 'This vendor was rejected on an earlier submission and cannot be chosen again.',
   },
+  reject: purchasesProcurementReject,
   vendorOld: 'known vendor, {count} POs',
   vendorNew: 'new vendor',
   validUntilShort: 'valid until {date}',
@@ -171,6 +174,7 @@ export const purchasesProcurement = {
     submitSingle: 'Submit single vendor for approval',
     quoteFileMissing: 'Quote of {vendor}: upload the quote file',
     completeFirst: 'Fill in the required fields to submit.',
+    savingChanges: 'Wait for the latest changes to save before resubmitting.',
     title: 'Bidding form',
     subtitle: 'Score each vendor, compare the prices, then pick one winner for the whole request.',
     number: 'Bidding no.',
