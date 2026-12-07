@@ -116,7 +116,12 @@ export default function ExpenseLinesSection({
           <Button
             variant="subtle"
             leftSection={<IconPlus size={16} />}
-            onClick={() => onLinesChange([...lines, { category: '', description: '', gross: '' }])}
+            onClick={() =>
+              onLinesChange([
+                ...lines,
+                { category: '', description: '', gross: '', account: '', ppn: false },
+              ])
+            }
           >
             {t('form.addLine')}
           </Button>

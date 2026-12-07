@@ -1,30 +1,35 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Alert, Box, Button, Grid, Group, Stack, Text } from '@mantine/core';
+import { useState } from 'react';
+import { Alert, Box, Button, Grid, Group, Modal, SimpleGrid, Stack, Text } from '@mantine/core';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
-import { IconAlertTriangle } from '@tabler/icons-react';
+import {
+  IconAlertTriangle,
+  IconBrandInstagram,
+  IconBrandTelegram,
+  IconBrandWhatsapp,
+  IconCopy,
+  IconMailForward,
+  IconShare,
+} from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { describeApiError, toApiError } from '@/lib/http/apiError';
-import { latestRejectedPaymentRequest, type ExpensePphType } from '@/module/costs/domain/expense';
+import { latestRejectedPaymentRequest } from '@/module/costs/domain/expense';
 import {
   useApproveExpense,
   useCancelExpense,
   useExpense,
-  useExpenseVerificationPreview,
   useRejectExpense,
   useReturnExpense,
   useSubmitExpense,
   useVerifyExpense,
 } from '@/module/costs/presentation/hooks/useCostQueries';
 import { useMyGrants } from '@/module/user-management';
-import { useSimpleAccounts } from '@/module/chart-of-accounts';
-import { expenseAccountOptions } from '@/module/costs/domain/expenseAccountEligibility';
 import { formatExpenseDateTime } from '@/module/costs/presentation/format';
 import { routes } from '@/router/routes';
 import { useApprovalRules } from '@/module/settings';
 import ExpenseDetailHeader from './ExpenseDetailHeader';
 import ExpenseInformationPanel from './ExpenseInformationPanel';
-import ExpenseVerificationPanel, { type VerifyLine } from './ExpenseVerificationPanel';
+import ExpenseVerificationPanel from './ExpenseVerificationPanel';
 import ExpenseApprovalPanel from './ExpenseApprovalPanel';
 import ExpensePayoutPanel from './ExpensePayoutPanel';
 import ExpensePaymentRequestsPanel from './ExpensePaymentRequestsPanel';
@@ -44,13 +49,10 @@ export default function ExpenseDetailPage() {
   const { can, isReady } = useMyGrants();
   const expenseQuery = useExpense(id);
   const approvalRulesQuery = useApprovalRules(can(APPROVAL_FLOW_MENU, 'read'));
-  const accountsQuery = useSimpleAccounts();
   const expense = expenseQuery.data;
-  const [verifyLines, setVerifyLines] = useState<VerifyLine[]>([]);
-  const [pphType, setPphType] = useState<ExpensePphType>('none');
-  const [taxInvoiceNumber, setTaxInvoiceNumber] = useState('');
   const [note, setNote] = useState('');
   const [verificationOpen, setVerificationOpen] = useState(false);
+  const [shareOptionsOpen, setShareOptionsOpen] = useState(false);
   const [dialogAction, setDialogAction] = useState<ExpenseDecisionAction>(null);
   const [reason, setReason] = useState('');
 
@@ -68,37 +70,6 @@ export default function ExpenseDetailPage() {
     rejectMutation.isPending ||
     cancelMutation.isPending;
 
-  useEffect(() => {
-    if (!expense) {
-      return;
-    }
-    setVerifyLines(
-      expense.items.map((item) => ({ account: item.account?.id ?? '', ppn: item.expensePpn }))
-    );
-    setPphType(
-      expense.withholdingTaxCode.toLowerCase().includes('23')
-        ? 'pph23'
-        : expense.withholdingTaxCode.toLowerCase().includes('21')
-          ? 'pph21'
-          : 'none'
-    );
-    setTaxInvoiceNumber(expense.taxInvoiceNumber);
-  }, [expense]);
-
-  const accountOptions = expenseAccountOptions(accountsQuery.accounts);
-  const previewInput = useMemo(
-    () => ({
-      lines: verifyLines.map((line, index) => ({ index, ppn: line.ppn })),
-      pphType,
-    }),
-    [pphType, verifyLines]
-  );
-  const previewQuery = useExpenseVerificationPreview(
-    expense?.id,
-    previewInput,
-    expense?.expenseStage === 'PENDING_VERIFICATION' && verifyLines.length === expense.items.length
-  );
-  const preview = previewQuery.data;
   const canRead = can(EXPENSE_MENU, 'read') || can(APPROVAL_MENU, 'read');
 
   const showError = (error: unknown) =>
@@ -119,24 +90,8 @@ export default function ExpenseDetailPage() {
     if (!expense) {
       return;
     }
-    if (verifyLines.some((line) => !line.account)) {
-      notifications.show({ color: 'orange', message: t('form.required') });
-      return;
-    }
     try {
-      await verifyMutation.mutateAsync({
-        id: expense.id,
-        input: {
-          lines: verifyLines.map((line, index) => ({
-            index,
-            account: line.account,
-            ppn: line.ppn,
-          })),
-          pphType,
-          taxInvoiceNumber,
-          note,
-        },
-      });
+      await verifyMutation.mutateAsync({ id: expense.id, input: '' });
       notifications.show({ color: 'teal', message: t('detail.verified') });
       setVerificationOpen(false);
       setNote('');
@@ -214,14 +169,82 @@ export default function ExpenseDetailPage() {
   const hasPaymentRequestRight = can(PAYMENT_REQUEST_MENU, 'create');
   const approvalLevels =
     approvalRulesQuery.data?.find((rule) => rule.step.key === 'EXPENSE')?.rule.levels ?? [];
-  const approvalEnabled =
-    approvalRulesQuery.data?.find((rule) => rule.step.key === 'EXPENSE')?.step.enabled !== false;
   const rejectedPaymentRequest = latestRejectedPaymentRequest(expense.paymentRequestRefs);
   const paidPaymentRequests = expense.paymentRequestRefs.filter(
     (request) => request.status.trim().toUpperCase() === 'PAID'
   );
   const canCreatePaymentRequest =
     expense.expenseStage === 'POSTED' && expense.remainingAmount > 0 && hasPaymentRequestRight;
+  const canShareApproval =
+    ['PENDING_VERIFICATION', 'PENDING_APPROVAL'].includes(expense.expenseStage) &&
+    expense.pendingApprovers.length > 0;
+  const approvalShareContent = () => {
+    const title = t('detail.shareApprovalTitle', { number: expense.transactionNumber });
+    const message = t('detail.shareApprovalMessage', { number: expense.transactionNumber });
+    return { title, message, url: window.location.href };
+  };
+
+  const handleShareApproval = () => setShareOptionsOpen(true);
+
+  const copyApprovalLink = async () => {
+    try {
+      if (!navigator.clipboard) throw new Error('Clipboard API is unavailable');
+      const { message, url } = approvalShareContent();
+      await navigator.clipboard.writeText(`${message}\n${url}`);
+      setShareOptionsOpen(false);
+      notifications.show({ color: 'teal', message: t('detail.approvalLinkCopied') });
+    } catch {
+      notifications.show({ color: 'red', message: t('detail.approvalLinkShareFailed') });
+    }
+  };
+
+  const shareApprovalViaWhatsApp = () => {
+    const { message, url } = approvalShareContent();
+    const shareUrl = new URL('https://wa.me/');
+    shareUrl.searchParams.set('text', `${message}\n${url}`);
+    window.open(shareUrl.toString(), '_blank', 'noopener,noreferrer');
+    setShareOptionsOpen(false);
+  };
+
+  const shareApprovalViaTelegram = () => {
+    const { message, url } = approvalShareContent();
+    const shareUrl = new URL('https://t.me/share/url');
+    shareUrl.searchParams.set('url', url);
+    shareUrl.searchParams.set('text', message);
+    window.open(shareUrl.toString(), '_blank', 'noopener,noreferrer');
+    setShareOptionsOpen(false);
+  };
+
+  const shareApprovalViaEmail = () => {
+    const { title, message, url } = approvalShareContent();
+    window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${message}\n\n${url}`)}`;
+    setShareOptionsOpen(false);
+  };
+
+  const shareApprovalViaInstagram = async () => {
+    try {
+      const { message, url } = approvalShareContent();
+      await navigator.clipboard.writeText(`${message}\n${url}`);
+      window.open('https://www.instagram.com/direct/inbox/', '_blank', 'noopener,noreferrer');
+      setShareOptionsOpen(false);
+      notifications.show({ color: 'teal', message: t('detail.approvalLinkCopiedForInstagram') });
+    } catch {
+      notifications.show({ color: 'red', message: t('detail.approvalLinkShareFailed') });
+    }
+  };
+
+  const shareApprovalViaOtherApps = async () => {
+    if (!navigator.share) return;
+    try {
+      const { title, message, url } = approvalShareContent();
+      await navigator.share({ title, text: message, url });
+      setShareOptionsOpen(false);
+      notifications.show({ color: 'teal', message: t('detail.approvalLinkShared') });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      notifications.show({ color: 'red', message: t('detail.approvalLinkShareFailed') });
+    }
+  };
   const openJournal = () =>
     navigate(
       routes.journalEntries.detail.replace(':idTransaction', expense.journalTransaction || '')
@@ -238,14 +261,77 @@ export default function ExpenseDetailPage() {
   return (
     <Box p={{ base: 'md', sm: 'xl' }}>
       <Stack gap="lg">
+        <Modal
+          opened={shareOptionsOpen}
+          onClose={() => setShareOptionsOpen(false)}
+          title={t('detail.shareApproval')}
+          centered
+          size="sm"
+        >
+          <Stack gap="md">
+            <Text size="sm" c="dimmed">
+              {t('detail.shareOptionsDescription')}
+            </Text>
+            <SimpleGrid cols={1} spacing="xs">
+              <Button
+                variant="light"
+                leftSection={<IconBrandWhatsapp size={18} />}
+                onClick={shareApprovalViaWhatsApp}
+              >
+                WhatsApp
+              </Button>
+              <Button
+                variant="light"
+                leftSection={<IconBrandTelegram size={18} />}
+                onClick={shareApprovalViaTelegram}
+              >
+                Telegram
+              </Button>
+              <Button
+                variant="light"
+                leftSection={<IconMailForward size={18} />}
+                onClick={shareApprovalViaEmail}
+              >
+                {t('detail.shareViaEmail')}
+              </Button>
+              <Button
+                variant="light"
+                leftSection={<IconBrandInstagram size={18} />}
+                onClick={shareApprovalViaInstagram}
+              >
+                {t('detail.shareViaInstagram')}
+              </Button>
+              <Button
+                variant="light"
+                leftSection={<IconCopy size={18} />}
+                onClick={copyApprovalLink}
+              >
+                {t('detail.copyApprovalLink')}
+              </Button>
+              {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+                <Button
+                  variant="default"
+                  leftSection={<IconShare size={18} />}
+                  onClick={shareApprovalViaOtherApps}
+                >
+                  {t('detail.shareViaOtherApps')}
+                </Button>
+              )}
+            </SimpleGrid>
+          </Stack>
+        </Modal>
         <ExpenseDetailHeader
           expense={expense}
           saving={saving}
           canEdit={expense.canEdit && can(EXPENSE_MENU, 'update')}
           canSubmit={expense.canSubmit && can(EXPENSE_MENU, 'update')}
           canCreatePaymentRequest={canCreatePaymentRequest}
-          canVerify={expense.canVerify && can(EXPENSE_MENU, 'update')}
+          canShareApproval={canShareApproval}
+          canVerify={expense.canVerify && can(APPROVAL_MENU, 'update')}
+          canReturn={expense.canReturn && can(APPROVAL_MENU, 'update')}
           onVerify={() => setVerificationOpen(true)}
+          onShareApproval={handleShareApproval}
+          onReturn={() => setDialogAction('return')}
           onSubmit={handleSubmit}
           onCancel={() => setDialogAction('cancel')}
         />
@@ -325,18 +411,19 @@ export default function ExpenseDetailPage() {
         <Grid gutter="lg" align="flex-start">
           <Grid.Col span={{ base: 12, lg: 8 }}>
             <Stack gap="md">
-              {expense.pendingApprovers.length > 0 && (
-                <ExpenseApprovalPanel
-                  expense={expense}
-                  canDecide={expense.canDecide}
-                  canUpdateApproval={can(APPROVAL_MENU, 'update')}
-                  note={note}
-                  saving={saving}
-                  onNoteChange={setNote}
-                  onApprove={() => setDialogAction('approve')}
-                  onReject={() => setDialogAction('reject')}
-                />
-              )}
+              {expense.expenseStage === 'PENDING_APPROVAL' &&
+                expense.pendingApprovers.length > 0 && (
+                  <ExpenseApprovalPanel
+                    expense={expense}
+                    canDecide={expense.canDecide}
+                    canUpdateApproval={can(APPROVAL_MENU, 'update')}
+                    note={note}
+                    saving={saving}
+                    onNoteChange={setNote}
+                    onApprove={() => setDialogAction('approve')}
+                    onReject={() => setDialogAction('reject')}
+                  />
+                )}
               <ExpenseInformationPanel expense={expense} />
               {!expense.paidDirect && (
                 <ExpensePaymentRequestsPanel
@@ -354,44 +441,18 @@ export default function ExpenseDetailPage() {
           <Grid.Col span={{ base: 12, lg: 4 }}>
             <Stack gap="md">
               <ExpensePayoutPanel expense={expense} />
-              <ExpenseDecisionLogPanel
-                expense={expense}
-                approvalLevels={approvalLevels}
-                approvalEnabled={approvalEnabled}
-              />
+              <ExpenseDecisionLogPanel expense={expense} approvalLevels={approvalLevels} />
               <ExpenseJournalPanel expense={expense} onOpenJournal={openJournal} />
             </Stack>
           </Grid.Col>
         </Grid>
 
         <ExpenseVerificationPanel
-          opened={verificationOpen && expense.canVerify && can(EXPENSE_MENU, 'update')}
+          opened={verificationOpen && expense.canDecide && can(APPROVAL_MENU, 'update')}
           expense={expense}
-          lines={verifyLines}
-          accountOptions={accountOptions}
-          pphType={pphType}
-          taxInvoiceNumber={taxInvoiceNumber}
-          preview={preview}
-          note={note}
           saving={saving}
           onClose={() => setVerificationOpen(false)}
-          onLineChange={(index, patch) => {
-            setVerifyLines((current) => {
-              const next = current.map((line, lineIndex) =>
-                lineIndex === index ? { ...line, ...patch } : line
-              );
-              if (!next.some((line) => line.ppn)) setTaxInvoiceNumber('');
-              return next;
-            });
-          }}
-          onPphChange={setPphType}
-          onTaxInvoiceChange={setTaxInvoiceNumber}
-          onNoteChange={setNote}
           onVerify={handleVerify}
-          onReturn={() => {
-            setVerificationOpen(false);
-            setDialogAction('return');
-          }}
         />
 
         <ExpenseDecisionModal

@@ -2,13 +2,13 @@ import apiClient from '@/lib/http/apiClient';
 import { toApiError } from '@/lib/http/apiError';
 import type {
   Expense,
+  ExpenseDraftPreview,
+  ExpenseDraftPreviewInput,
   ExpenseDraftInput,
   ExpenseDocumentRef,
   ExpenseListParams,
   ExpenseListResponse,
   ExpensePersonRef,
-  ExpenseVerificationPreview,
-  ExpenseVerificationPreviewInput,
 } from '@/module/costs/domain/expense';
 
 const COSTS = '/v1/purchase-bills/expenses';
@@ -22,7 +22,6 @@ interface ExpenseDto extends Record<string, unknown> {
   transactionDate?: string;
   vendorInvoiceNumber?: string;
   vendor?: IdRefDto;
-  department?: IdRefDto;
   dueDate?: string | null;
   status?: string;
   statusLabel?: string;
@@ -112,7 +111,6 @@ const fileUrl = (path: unknown): string => {
 const toExpense = (dto: ExpenseDto): Expense => {
   const id = String(dto.id ?? dto._id ?? '');
   const vendor = idRef(dto.vendor);
-  const department = idRef(dto.department);
   const createdBy = personRef(dto.createdByInfo ?? dto.createdBy);
   const direct = dto.paidDirect as Record<string, unknown> | null | undefined;
   return {
@@ -121,7 +119,6 @@ const toExpense = (dto: ExpenseDto): Expense => {
     transactionDate: String(dto.transactionDate ?? ''),
     vendorInvoiceNumber: String(dto.vendorInvoiceNumber ?? ''),
     vendor,
-    department,
     dueDate: dto.dueDate ? String(dto.dueDate) : null,
     status: String(dto.status ?? ''),
     statusLabel: String(dto.statusLabel ?? ''),
@@ -284,13 +281,12 @@ const act = async (id: string, action: string, payload: unknown = {}): Promise<E
 };
 
 export const submitExpense = (id: string) => act(id, 'submit');
-export const verifyExpense = (id: string, input: unknown) => act(id, 'verify', input);
-export const previewExpenseVerification = async (
-  id: string,
-  input: ExpenseVerificationPreviewInput
-): Promise<ExpenseVerificationPreview> => {
+export const verifyExpense = (id: string) => act(id, 'verify', {});
+export const previewExpenseDraft = async (
+  input: ExpenseDraftPreviewInput
+): Promise<ExpenseDraftPreview> => {
   const body = await call(() =>
-    apiClient.post<Envelope<ExpenseVerificationPreview>>(`${COSTS}/${id}/preview`, input)
+    apiClient.post<Envelope<ExpenseDraftPreview>>(`${COSTS}/preview`, input)
   );
   return body.data;
 };
@@ -308,25 +304,27 @@ export const uploadExpenseAttachments = async (id: string, files: File[]): Promi
 export interface LookupOption {
   id: string;
   name: string;
+  contactTypes?: string[];
 }
 
-export const searchExpenseSuppliers = async (search: string): Promise<LookupOption[]> => {
+export const searchExpenseContacts = async (search: string): Promise<LookupOption[]> => {
   const body = await call(() =>
     apiClient.get<
-      Envelope<{ data: Array<{ id: string; displayName?: string; companyName?: string }> }>
-    >('/v1/contacts', { params: { contactType: 'Supplier', search, limit: 50, page: 1 } })
+      Envelope<{
+        data: Array<{
+          id: string;
+          displayName?: string;
+          companyName?: string;
+          contactType?: unknown;
+        }>;
+      }>
+    >('/v1/contacts', { params: { search, limit: 50, page: 1 } })
   );
   return (body.data.data ?? []).map((item) => ({
     id: item.id,
     name: item.displayName || item.companyName || '-',
+    contactTypes: Array.isArray(item.contactType)
+      ? item.contactType.filter((type): type is string => typeof type === 'string')
+      : [],
   }));
-};
-
-export const listExpenseDepartments = async (): Promise<LookupOption[]> => {
-  const body = await call(() =>
-    apiClient.get<Envelope<{ results?: Array<{ id: string; name: string }> }>>('/v1/departments', {
-      params: { isActive: true, limit: 200 },
-    })
-  );
-  return (body.data.results ?? []).map(({ id, name }) => ({ id, name }));
 };
