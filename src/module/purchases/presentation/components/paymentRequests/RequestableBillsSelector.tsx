@@ -1,5 +1,5 @@
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { Badge, Button, Checkbox, Group, Table, Text } from '@mantine/core';
+import { Badge, Box, Checkbox, Group, Table, Text } from '@mantine/core';
 import { Fragment } from 'react';
 import { useTranslation } from '@/i18n';
 import type {
@@ -37,7 +37,6 @@ export const RequestableBillsSelector = ({
   const today = todayIso();
   const selectedIds = new Set(Object.keys(values.amounts));
   const allSelected = bills.length > 0 && bills.every((bill) => selectedIds.has(bill.id));
-  const someSelected = bills.some((bill) => selectedIds.has(bill.id));
   const vendorGroups = vendors
     .map((vendor) => ({
       vendor,
@@ -95,28 +94,28 @@ export const RequestableBillsSelector = ({
           {t('paymentRequests.form.noBillChosen')}
         </Text>
       )}
-      <Group justify="space-between" gap="sm" wrap="wrap">
-        <Checkbox
-          label={t('paymentRequests.form.selectAllBills')}
-          checked={allSelected}
-          indeterminate={!allSelected && someSelected}
-          onChange={(event) =>
-            toggleBills(
-              bills.map((bill) => bill.id),
-              event.currentTarget.checked
-            )
-          }
-        />
-        <Button variant="subtle" size="xs" disabled={!someSelected} onClick={() => onChange({})}>
-          {t('paymentRequests.form.clearAll')}
-        </Button>
-      </Group>
       <Table.ScrollContainer type="native" minWidth={820}>
         <Table className={tableClasses.table} verticalSpacing="xs" horizontalSpacing="sm">
           <Table.Thead bg="var(--jurnal-color-surface-hover)">
             <Table.Tr>
-              <Table.Th w={42} />
-              {(['bill', 'vendor', 'dueDate', 'status', 'outstanding'] as const).map((key) => (
+              <Table.Th>
+                <Group gap="xs" wrap="nowrap">
+                  <Checkbox
+                    aria-label={t('paymentRequests.form.selectAllBills')}
+                    checked={allSelected}
+                    onChange={(event) =>
+                      toggleBills(
+                        bills.map((bill) => bill.id),
+                        event.currentTarget.checked
+                      )
+                    }
+                  />
+                  <Text size="xs" fw={700} c="dimmed">
+                    {t('paymentRequests.form.col.bill')}
+                  </Text>
+                </Group>
+              </Table.Th>
+              {(['dueDate', 'status', 'outstanding'] as const).map((key) => (
                 <Table.Th key={key} ta={key === 'outstanding' ? 'right' : undefined}>
                   <Text size="xs" fw={700} c="dimmed">
                     {t(`paymentRequests.form.col.${key}`)}
@@ -129,24 +128,22 @@ export const RequestableBillsSelector = ({
             {vendorGroups.map(({ vendor, bills: vendorBills }) => {
               const groupIds = vendorBills.map((bill) => bill.id);
               const groupSelected = groupIds.every((id) => selectedIds.has(id));
-              const groupSomeSelected = groupIds.some((id) => selectedIds.has(id));
               return (
                 <Fragment key={`vendor-${vendor.id}`}>
                   <Table.Tr bg="var(--jurnal-color-surface-hover)">
-                    <Table.Td>
-                      <Checkbox
-                        checked={groupSelected}
-                        indeterminate={!groupSelected && groupSomeSelected}
-                        aria-label={t('paymentRequests.form.selectVendorBills', {
-                          vendor: vendor.name,
-                        })}
-                        onChange={(event) => toggleBills(groupIds, event.currentTarget.checked)}
-                      />
-                    </Table.Td>
-                    <Table.Td colSpan={5}>
-                      <Text size="sm" fw={700}>
-                        {vendor.name}
-                      </Text>
+                    <Table.Td colSpan={4}>
+                      <Group gap="xs" wrap="nowrap">
+                        <Checkbox
+                          checked={groupSelected}
+                          aria-label={t('paymentRequests.form.selectVendorBills', {
+                            vendor: vendor.name,
+                          })}
+                          onChange={(event) => toggleBills(groupIds, event.currentTarget.checked)}
+                        />
+                        <Text size="sm" fw={700}>
+                          {vendor.name}
+                        </Text>
+                      </Group>
                     </Table.Td>
                   </Table.Tr>
                   {vendorBills.map((bill) => {
@@ -158,28 +155,27 @@ export const RequestableBillsSelector = ({
                         bg={picked ? 'var(--mantine-color-blue-0)' : undefined}
                       >
                         <Table.Td>
-                          <Checkbox
-                            checked={picked}
-                            aria-label={t('paymentRequests.form.selectBill', {
-                              number: bill.number,
-                            })}
-                            onChange={(event) =>
-                              toggleBills([bill.id], event.currentTarget.checked)
-                            }
-                          />
-                        </Table.Td>
-                        <Table.Td>
-                          <Text size="sm" fw={600} style={{ whiteSpace: 'nowrap' }}>
-                            {bill.number}
-                          </Text>
-                          {bill.vendorInvoiceNumber && (
-                            <Text size="xs" c="dimmed">
-                              {bill.vendorInvoiceNumber}
-                            </Text>
-                          )}
-                        </Table.Td>
-                        <Table.Td>
-                          <Text size="sm">{bill.vendorName}</Text>
+                          <Group gap="sm" ml="xl" wrap="nowrap">
+                            <Checkbox
+                              checked={picked}
+                              aria-label={t('paymentRequests.form.selectBill', {
+                                number: bill.number,
+                              })}
+                              onChange={(event) =>
+                                toggleBills([bill.id], event.currentTarget.checked)
+                              }
+                            />
+                            <Box>
+                              <Text size="sm" fw={600} style={{ whiteSpace: 'nowrap' }}>
+                                {bill.number}
+                              </Text>
+                              {bill.vendorInvoiceNumber && (
+                                <Text size="xs" c="dimmed">
+                                  {bill.vendorInvoiceNumber}
+                                </Text>
+                              )}
+                            </Box>
+                          </Group>
                         </Table.Td>
                         <Table.Td>
                           <Text
