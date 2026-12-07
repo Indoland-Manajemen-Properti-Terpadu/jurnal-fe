@@ -254,6 +254,61 @@ describe('flowSteps, payment-stage completion', () => {
     current: { type: 'purchaseRequest' | 'purchasePayment'; id: string }
   ) => flowSteps(chain, current).map(({ kind, state }) => ({ kind, state }));
 
+  it('shows consecutive purchase bills as one stage with every invoice linked', () => {
+    const orderFlow: DocumentChain = {
+      ...empty,
+      purchaseOrders: [doc('order', 'SENT')],
+      purchaseBills: [doc('bill-1', 'VOID'), doc('bill-2', 'POSTED')],
+      flow: [
+        {
+          type: 'order',
+          label: 'Pesanan (PO / SPK)',
+          purchaseOrderId: 'order',
+          purchaseOrders: [doc('order', 'SENT')],
+        },
+        {
+          type: 'bill',
+          label: 'Faktur pembelian',
+          purchaseBills: [doc('bill-1', 'VOID')],
+        },
+        {
+          type: 'bill',
+          label: 'Faktur pembelian',
+          purchaseBills: [doc('bill-2', 'POSTED')],
+        },
+      ],
+    };
+
+    const steps = flowSteps(orderFlow, { type: 'purchaseOrder', id: 'order' });
+    const bill = steps.find((step) => step.kind === 'bill');
+
+    expect(steps.map((step) => step.kind)).toEqual(['order', 'bill']);
+    expect(bill?.documents.map((document) => document.id)).toEqual(['bill-1', 'bill-2']);
+  });
+
+  it('inserts the receipt stage for orders that require a receipt when the service omits it', () => {
+    const orderFlow: DocumentChain = {
+      ...empty,
+      purchaseOrders: [doc('order', 'SENT')],
+      flow: [
+        {
+          type: 'order',
+          label: 'Pesanan (PO / SPK)',
+          purchaseOrderId: 'order',
+          purchaseOrders: [doc('order', 'SENT')],
+        },
+        { type: 'bill', label: 'Faktur pembelian', purchaseBills: [doc('bill-1', 'DRAFT')] },
+      ],
+    };
+
+    expect(
+      flowSteps(orderFlow, { type: 'purchaseOrder', id: 'order' }, { withReceipt: true }).map(
+        (step) => step.kind
+      )
+    ).toEqual(['order', 'receipt', 'bill']);
+    expect(flowSteps(orderFlow).map((step) => step.kind)).toEqual(['order', 'bill']);
+  });
+
   it('keeps paid advance and retention complete regardless of which linked page is open', () => {
     const requestSteps = flowSteps(paidFlow, { type: 'purchaseRequest', id: 'request' });
     const voucherSteps = flowSteps(paidFlow, { type: 'purchasePayment', id: 'retention-payment' });

@@ -9,6 +9,7 @@ interface DepositAccountFieldProps {
   /** Overrides the label of a voucher's paying account. */
   label?: string;
   error?: string;
+  disabled?: boolean;
 }
 
 /** The cash or bank account the money leaves from. */
@@ -18,6 +19,7 @@ export const DepositAccountField = ({
   withAsterisk,
   label,
   error,
+  disabled,
 }: Readonly<DepositAccountFieldProps>) => {
   const { t } = useTranslation('purchases');
   const { accounts } = useSimpleAccounts({ isBankAndCash: true });
@@ -37,6 +39,7 @@ export const DepositAccountField = ({
       value={value || null}
       onChange={(id) => onChange(id ?? '')}
       error={error}
+      disabled={disabled}
     />
   );
 };

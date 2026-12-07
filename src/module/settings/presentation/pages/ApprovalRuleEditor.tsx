@@ -88,7 +88,7 @@ export default function ApprovalRuleEditor({
     };
   }, [item.step.supportsAmount, levels]);
   const hasChanges = draft !== null && JSON.stringify(draft) !== JSON.stringify(savedLevels);
-  const stepLabel = t(`approvalFlow.steps.${item.step.key}`) || item.step.label;
+  const stepLabel = t(`approvalFlow.steps.${item.step.key}`, { defaultValue: item.step.label });
   const errorMessage = (error: unknown) =>
     describeApiError(error, currentLanguage, {
       rejected: t('approvalFlow.errors.rejected'),

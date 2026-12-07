@@ -89,7 +89,7 @@ export const receiptActions = (doc: GoodsReceipt) => ({
  * What the status of a bill allows. Payment is asked for through a Payment Request (slice 8), and a bill
  * that sits inside one, or already has a payment, return or credit, cannot be voided.
  */
-export const billActions = (doc: PurchaseBill) => {
+export const billActions = (doc: PurchaseBill, isAdvanceBill = false) => {
   const settled =
     doc.paidAmount > 0 ||
     doc.returnedAmount > 0 ||
@@ -102,7 +102,7 @@ export const billActions = (doc: PurchaseBill) => {
     void: (doc.status === 'DRAFT' || doc.status === 'VERIFIED') && !settled,
     requestPayment: open && doc.requestableAmount > 0,
     applyCredit: open && doc.remainingAmount > 0,
-    createReturn: open || doc.status === 'PAID',
+    createReturn: (open || doc.status === 'PAID') && !isAdvanceBill,
   };
 };
 

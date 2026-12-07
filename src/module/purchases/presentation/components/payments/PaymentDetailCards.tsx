@@ -27,6 +27,17 @@ export const PaymentInfoCard = ({ doc }: Readonly<{ doc: PaymentVoucher }>) => {
         items={[
           { label: t('payments.detail.vendor'), value: doc.vendor.name },
           { label: t('payments.detail.date'), value: formatDay(doc.date, currentLanguage) },
+          ...(doc.depositAccountName
+            ? [{ label: t('payments.detail.deposit'), value: doc.depositAccountName }]
+            : []),
+          ...(doc.paymentSchedule
+            ? [
+                {
+                  label: t('payments.detail.paymentSchedule'),
+                  value: formatDay(doc.paymentSchedule, currentLanguage),
+                },
+              ]
+            : []),
           { label: t('payments.detail.method'), value: doc.paymentMethod?.name ?? '' },
           { label: t('payments.detail.reference'), value: doc.referenceNumber },
           {

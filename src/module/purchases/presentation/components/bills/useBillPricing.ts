@@ -33,19 +33,20 @@ export const useBillPricing = (
   source: BillSource,
   values: BillFormValues,
   picked: BillSourceDoc[],
-  quantities: BillQuantities
+  quantities: BillQuantities,
+  active = true
 ): BillPricing => {
   const estimate = useMemo(() => estimateBill(picked, quantities), [picked, quantities]);
   const hasQuantity = estimate.rows.some((row) => row.qty > 0);
   const input = useMemo(
     () =>
-      source === 'MANUAL' || picked.length === 0 || !hasQuantity || !values.date
+      !active || source === 'MANUAL' || picked.length === 0 || !hasQuantity || !values.date
         ? null
         : toBillPreviewInput(source, values, picked, false, quantities),
-    [source, values, picked, quantities, hasQuantity]
+    [source, values, picked, quantities, hasQuantity, active]
   );
   const [settled] = useDebouncedValue(input, TYPING_DELAY_MS);
-  const query = useBillPreview(settled);
+  const query = useBillPreview(active ? settled : null);
   const describeError = usePurchaseErrorMessage();
   const inputKey = input ? JSON.stringify(input) : null;
   const settledKey = settled ? JSON.stringify(settled) : null;

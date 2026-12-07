@@ -12,6 +12,8 @@ describe('payment stage response mapping', () => {
       vendor: { id: 'v1', displayName: 'Vendor' },
       status: 'PAID',
       totalAmount: 950000,
+      depositAccount: { id: 'bank-1', name: 'BCA Operasional' },
+      paymentSchedule: '2026-12-08T00:00:00.000Z',
       itemRefs: [
         {
           kind: 'SETTLEMENT',
@@ -24,5 +26,10 @@ describe('payment stage response mapping', () => {
     } as unknown as PaymentVoucherDto);
 
     expect(voucher.items[0].paymentStages).toEqual([{ label: 'Termin 2 — BAPP November' }]);
+    expect(voucher).toMatchObject({
+      depositAccountId: 'bank-1',
+      depositAccountName: 'BCA Operasional',
+      paymentSchedule: '2026-12-08',
+    });
   });
 });

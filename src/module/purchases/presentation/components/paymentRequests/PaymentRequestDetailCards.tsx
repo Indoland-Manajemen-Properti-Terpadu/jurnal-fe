@@ -1,6 +1,6 @@
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
 import { Anchor, Box, Group, Table, Text } from '@mantine/core';
-import { IconCalculator, IconCoins, IconInfoCircle, IconReceipt2 } from '@tabler/icons-react';
+import { IconCoins, IconInfoCircle, IconReceipt2 } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import {
@@ -9,22 +9,28 @@ import {
   type PaymentRequest,
 } from '@/module/purchases/domain/paymentRequest';
 import type { PurchaseStatus } from '@/module/purchases/domain/purchaseStatus';
-import { SummaryRows } from '@/module/purchases/presentation/components/shared/SummaryRows';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { InfoGrid } from '@/module/purchases/presentation/components/shared/InfoGrid';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { routes } from '@/router/routes';
 
+export {
+  PaymentRequestFundingTransfersCard,
+  PaymentRequestSummaryCard,
+} from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestFundingCards';
+
 /** Who is paid, for what, and where the request stands. */
 export const PaymentRequestInfoCard = ({
   doc,
   vendorBankLabel,
+  depositAccountLabel,
   relatedOrders = [],
   paymentTermName,
 }: Readonly<{
   doc: PaymentRequest;
   vendorBankLabel?: string;
+  depositAccountLabel?: string;
   relatedOrders?: { id: string; number: string }[];
   paymentTermName?: string;
 }>) => {
@@ -81,6 +87,14 @@ export const PaymentRequestInfoCard = ({
             ? [{ label: t('paymentRequests.detail.targetBank'), value: vendorBankLabel ?? '—' }]
             : []),
           {
+            label: t('paymentRequests.detail.fundingAccount'),
+            value: depositAccountLabel ?? '—',
+          },
+          {
+            label: t('paymentRequests.detail.paymentSchedule'),
+            value: doc.paymentSchedule ? formatDay(doc.paymentSchedule, currentLanguage) : '—',
+          },
+          {
             label: t('paymentRequests.detail.paidOn'),
             value: doc.voucher?.paidAt
               ? formatDay(doc.voucher.paidAt.slice(0, 10), currentLanguage)
@@ -99,65 +113,6 @@ export const PaymentRequestInfoCard = ({
               ]
             : []),
         ]}
-      />
-    </SectionCard>
-  );
-};
-
-/** The money asked for, and the status it stands in. */
-export const PaymentRequestSummaryCard = ({
-  doc,
-  vendorBankLabel,
-}: Readonly<{ doc: PaymentRequest; vendorBankLabel?: string }>) => {
-  const { t, currentLanguage } = useTranslation('purchases');
-  const showAmounts = paymentRequestDetailAmountsVisible(doc.status, doc.approval);
-  return (
-    <SectionCard
-      icon={IconCalculator}
-      label
-      flush
-      title={t('paymentRequests.detail.summaryTitle')}
-      subtitle={t('paymentRequests.detail.summarySubtitle')}
-    >
-      <SummaryRows
-        rows={[
-          {
-            label: t('paymentRequests.detail.kind'),
-            value:
-              currentLanguage === 'id' && doc.kindLabel
-                ? doc.kindLabel
-                : t(`paymentRequests.kinds.${doc.kind}`),
-          },
-          {
-            label: t('common.status'),
-            value:
-              currentLanguage === 'id' && doc.statusLabel
-                ? doc.statusLabel
-                : doc.status === 'APPROVED' || doc.status === 'PROCESSED'
-                  ? t(`paymentRequests.statusLabels.${doc.status}`)
-                  : t(`status.${doc.status}`),
-          },
-          ...(!doc.isMultiVendor
-            ? [{ label: t('paymentRequests.detail.targetBank'), value: vendorBankLabel ?? '—' }]
-            : []),
-          ...(showAmounts && doc.advanceAppliedAmount > 0
-            ? [
-                {
-                  label: t('paymentRequests.detail.advanceAppliedLabel'),
-                  value: formatAmount(doc.advanceAppliedAmount),
-                  tone: 'success' as const,
-                },
-              ]
-            : []),
-        ]}
-        total={{
-          label:
-            doc.status === 'PAID'
-              ? t('paymentRequests.detail.paidTotal')
-              : t('paymentRequests.detail.requested'),
-          value: showAmounts ? formatAmount(doc.amount) : '—',
-          ...(doc.status === 'PAID' ? { tone: 'success' as const } : {}),
-        }}
       />
     </SectionCard>
   );

@@ -1,5 +1,11 @@
 export const JOURNAL_STATUSES = ['ACTIVE', 'VOID', 'REVERSAL'] as const;
-export const JOURNAL_TYPES = ['DEFAULT', 'OPENING_BALANCE', 'EXPENSE', 'CLOSING'] as const;
+export const JOURNAL_TYPES = [
+  'DEFAULT',
+  'OPENING_BALANCE',
+  'EXPENSE',
+  'CLOSING',
+  'TRANSFER_MONEY',
+] as const;
 export const JOURNAL_SOURCES = ['manual', 'system'] as const;
 export const HISTORY_PAGE_SIZES = [10, 25, 50, 100] as const;
 

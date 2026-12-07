@@ -113,13 +113,20 @@ export const purchasesOrders = {
       requestDraft: 'Payment request DP masih draf',
       voucher: 'Payment voucher DP',
       cancel: 'Batalkan DP',
+      cancelRequest: 'Ajukan pembatalan DP',
       cancelTitle: 'Batalkan uang muka',
       cancelDescription:
         'Pembatalan ditolak jika PO/SPK pernah difakturkan atau DP pernah dibayar. Jika voucher draf juga memuat pembayaran lain, batalkan voucher draf lalu buat ulang pembayaran tersebut.',
       cancelOrderDescription:
-        'Nilai total PO/SPK tetap. Porsi uang muka akan dialihkan ke pelunasan atau termin.',
+        'Permintaan pembatalan akan dikirim untuk persetujuan. DP tetap berlaku sampai seluruh tahap approval selesai; setelah disetujui, porsinya dialihkan ke pelunasan atau termin.',
+      cancelApprovalTitle: 'Persetujuan pembatalan DP',
+      cancelApprovalSubtitle: 'DP baru batal setelah persetujuan terakhir.',
+      cancelApprovalPending: 'Menunggu persetujuan',
+      cancelApprovalApproved: 'DP dibatalkan',
+      cancelApprovalRejected: 'Pembatalan ditolak',
       activeBillWarning:
         'Faktur DP masih aktif. Batalkan faktur DP terlebih dahulu untuk membatalkan uang muka.',
+      cancelAfterVoid: 'Batalkan faktur DP terlebih dahulu.',
       activeBillLink: 'Buka faktur DP {number}',
       cancelPermissionMissing:
         'Akun ini tidak memiliki akses untuk membatalkan DP. Minta administrator memberi akses pembatalan DP.',

@@ -23,6 +23,7 @@ const {
   useOpenBillsOfVendors,
   useOrders,
   usePaymentRequestVendorOptions,
+  usePaymentRequestFundingOptions,
 } = vi.hoisted(() => ({
   create: vi.fn(),
   createWithAttachments: vi.fn(),
@@ -31,6 +32,7 @@ const {
   useOpenBillsOfVendors: vi.fn(),
   useOrders: vi.fn(),
   usePaymentRequestVendorOptions: vi.fn(),
+  usePaymentRequestFundingOptions: vi.fn(),
 }));
 
 vi.mock('@/module/purchases/presentation/hooks/usePurchaseMutations', () => ({
@@ -47,6 +49,7 @@ vi.mock('@/module/purchases/presentation/hooks/usePurchaseQueries', () => ({
   useOpenBillsOfVendors,
   useOrders,
   usePaymentRequestVendorOptions,
+  usePaymentRequestFundingOptions,
 }));
 
 vi.mock('@/module/contacts', () => ({
@@ -54,6 +57,8 @@ vi.mock('@/module/contacts', () => ({
 }));
 
 vi.mock('@tanstack/react-query', () => ({
+  keepPreviousData: vi.fn(),
+  useQuery: () => ({ data: undefined, isLoading: false, isError: false }),
   useQueries: () => [],
 }));
 
@@ -97,6 +102,11 @@ describe('PaymentRequestFormBody', () => {
     upload.mockReset().mockResolvedValue(undefined);
     useOpenBillsOfVendors.mockReturnValue({ items: [] });
     usePaymentRequestVendorOptions.mockReturnValue({ data: [], isLoading: false, isError: false });
+    usePaymentRequestFundingOptions.mockReturnValue({
+      data: { precision: 2, accounts: [] },
+      isLoading: false,
+      isError: false,
+    });
     useOrders.mockReturnValue({
       data: {
         items: [

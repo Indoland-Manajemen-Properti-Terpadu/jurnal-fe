@@ -48,6 +48,9 @@ describe('createPaymentRequestWithAttachments', () => {
       {
         kind: 'DP',
         transactionDate: '2026-11-27',
+        paymentSchedule: '2026-12-10',
+        depositAccount: 'bank-1',
+        fundingTransferJournals: ['journal-1'],
         purchaseOrder: 'order-1',
         amount: 120000,
         advanceAccount: 'account-1',
@@ -61,6 +64,9 @@ describe('createPaymentRequestWithAttachments', () => {
     expect(url).toBe('/v1/purchase-payment-requests');
     expect(body.get('kind')).toBe('DP');
     expect(body.get('transactionDate')).toBe('2026-11-27');
+    expect(body.get('paymentSchedule')).toBe('2026-12-10');
+    expect(body.get('depositAccount')).toBe('bank-1');
+    expect(body.get('fundingTransferJournals')).toBe(JSON.stringify(['journal-1']));
     expect(body.get('purchaseOrder')).toBe('order-1');
     expect(body.get('amount')).toBe('120000');
     expect(body.get('advanceAccount')).toBe('account-1');

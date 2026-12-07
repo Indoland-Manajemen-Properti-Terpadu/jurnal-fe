@@ -1,5 +1,5 @@
-import { toPaymentRequest } from './purchaseDocumentMappers';
-import type { PaymentRequestDto } from './purchaseDto';
+import { toPaymentRequest } from './paymentRequestMapper';
+import type { PaymentRequestDto } from './paymentRequestDto';
 
 const bill = (id: string) => ({
   id,
@@ -101,5 +101,53 @@ describe('toPaymentRequest, vendors', () => {
       ['b3', null],
       ['b4', 'TERM'],
     ]);
+  });
+});
+
+describe('toPaymentRequest, funding', () => {
+  it('maps the source account, schedule, balance, and transfer journals', () => {
+    const doc = toPaymentRequest(
+      dto({
+        kind: 'DP',
+        paymentSchedule: '2026-12-10T00:00:00.000Z',
+        depositAccount: { id: 'bank-1', name: 'BCA Kuningan', accountNumber: '1234567890' },
+        funding: {
+          balance: 2_000_000,
+          needed: 3_000_000,
+          shortage: 1_000_000,
+          sufficient: false,
+        },
+        fundingTransferRefs: [
+          {
+            journal: { id: 'journal-1' },
+            transactionNumber: 'JRN/2026/12/0012',
+            transactionDate: '2026-12-08T00:00:00.000Z',
+            status: 'ACTIVE',
+            amount: 1_000_000,
+          },
+        ],
+      } as unknown as Partial<PaymentRequestDto>)
+    );
+
+    expect(doc).toMatchObject({
+      paymentSchedule: '2026-12-10',
+      depositAccountId: 'bank-1',
+      depositAccount: { id: 'bank-1', name: 'BCA Kuningan', accountNumber: '1234567890' },
+      funding: {
+        balance: 2_000_000,
+        needed: 3_000_000,
+        shortage: 1_000_000,
+        sufficient: false,
+      },
+      fundingTransferRefs: [
+        {
+          journalId: 'journal-1',
+          transactionNumber: 'JRN/2026/12/0012',
+          transactionDate: '2026-12-08',
+          status: 'ACTIVE',
+          amount: 1_000_000,
+        },
+      ],
+    });
   });
 });

@@ -90,25 +90,27 @@ export default function ApprovalFlowPage() {
               {t('approvalFlow.noSearchResults')}
             </Text>
           )}
-          {FEATURES.map((feature) => {
-            const featureRules = visibleRules.filter((item) => item.step.feature === feature);
-            if (featureRules.length === 0) return null;
-            return (
-              <Stack key={feature} gap="sm">
-                <Text fw={700} size="sm" c="dimmed" tt="uppercase">
-                  {t(`approvalFlow.groups.${feature}`)}
-                </Text>
-                {featureRules.map((item) => (
-                  <ApprovalRuleEditor
-                    key={item.step.key}
-                    item={item}
-                    roles={roles.data ?? []}
-                    canUpdate={rightsQuery.rights.update}
-                  />
-                ))}
-              </Stack>
-            );
-          })}
+          {[...new Set([...FEATURES, ...availableRules.map((item) => item.step.feature)])].map(
+            (feature) => {
+              const featureRules = visibleRules.filter((item) => item.step.feature === feature);
+              if (featureRules.length === 0) return null;
+              return (
+                <Stack key={feature} gap="sm">
+                  <Text fw={700} size="sm" c="dimmed" tt="uppercase">
+                    {t(`approvalFlow.groups.${feature}`, { defaultValue: feature })}
+                  </Text>
+                  {featureRules.map((item) => (
+                    <ApprovalRuleEditor
+                      key={item.step.key}
+                      item={item}
+                      roles={roles.data ?? []}
+                      canUpdate={rightsQuery.rights.update}
+                    />
+                  ))}
+                </Stack>
+              );
+            }
+          )}
         </Stack>
       )}
     </SettingsLayout>

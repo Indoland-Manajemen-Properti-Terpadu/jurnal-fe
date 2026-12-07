@@ -25,7 +25,10 @@ import type {
   PurchaseReturn,
   VendorCredits,
 } from '@/module/purchases/domain/purchaseDocuments';
-import type { PaymentRequest } from '@/module/purchases/domain/paymentRequest';
+import type {
+  PaymentRequest,
+  PaymentRequestFundingOptions,
+} from '@/module/purchases/domain/paymentRequest';
 import type { BillSourceDoc } from '@/module/purchases/domain/billSources';
 import type { ActivityEntry, ActivityKind } from '@/module/purchases/domain/activityLog';
 import type { PurchaseBillInput } from '@/module/purchases/domain/purchaseInputs';
@@ -74,6 +77,7 @@ import {
   listUnits,
   listWarehouses,
   listPaymentRequestVendorOptions,
+  listPaymentRequestFundingOptions,
   searchSuppliers,
   type PaymentRequestVendorSource,
 } from '@/module/purchases/infrastructure/purchaseLookupApi';
@@ -212,6 +216,16 @@ export const usePaymentRequestVendorOptions = (
     queryKey: purchaseKeys.paymentRequestVendors(scope, source),
     queryFn: () => listPaymentRequestVendorOptions(source),
     enabled,
+  });
+};
+
+export const usePaymentRequestFundingOptions = (amount: number, enabled = true) => {
+  const scope = usePurchaseScope();
+  return useQuery<PaymentRequestFundingOptions, PurchaseError>({
+    queryKey: purchaseKeys.paymentRequestFunding(scope, amount),
+    queryFn: () => listPaymentRequestFundingOptions(amount),
+    staleTime: 0,
+    enabled: enabled && amount > 0,
   });
 };
 

@@ -11,6 +11,7 @@ import type {
   TaxRef,
 } from '@/module/purchases/domain/purchaseCommon';
 import type { PriceChangeRequest } from '@/module/purchases/domain/purchasePriceChanges';
+import type { ActivityEntry } from '@/module/purchases/domain/activityLog';
 
 export type DiscountType = 'percentage' | 'nominal';
 export type WithholdingType = 'percentage' | 'nominal';
@@ -193,6 +194,9 @@ export interface PurchaseOrder extends DocumentBase, DocumentAmounts {
   advance: OrderAdvance;
   /** Null when the order has no advance. */
   advanceState: OrderAdvanceState | null;
+  advanceCancellationApproval: AdvanceCancellationApproval | null;
+  effectivePaymentTermLabel: string | null;
+  activityLog: ActivityEntry[];
   retention: OrderRetention | null;
   /** What the vendor is owed on this order, and how much of it is billed. */
   payableAmount: number;
@@ -221,6 +225,14 @@ export interface PurchaseOrder extends DocumentBase, DocumentAmounts {
   canDecide: boolean;
   approvalStage: number | null;
   rejectionReason: string | null;
+}
+
+export interface AdvanceCancellationApproval {
+  status: string;
+  reason: string;
+  requestedAt: string | null;
+  requestedBy: string | null;
+  approval: ApprovalState;
 }
 
 export interface ReceiptItem {
@@ -369,6 +381,8 @@ export interface PaymentVoucher extends DocumentBase {
   totalAmount: number;
   paymentMethod: PaymentMethodRef | null;
   depositAccountId: string | null;
+  depositAccountName: string | null;
+  paymentSchedule: string | null;
   adminFee: number;
   referenceNumber: string;
   journalId: string | null;
