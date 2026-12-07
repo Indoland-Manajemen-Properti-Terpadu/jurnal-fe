@@ -45,7 +45,7 @@
 .swatch {
   width: 14px;
   height: 14px;
-  border: 1px solid var(--mantine-color-primary-1);
+  border: 1px solid var(--mantine-color-gray-5);
   border-radius: 4px;
-  background: var(--mantine-color-primary-0);
+  background: var(--mantine-color-white);
 }
