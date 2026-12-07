@@ -1,10 +1,13 @@
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
+import { useTranslation } from '@/i18n';
+import {
+  createdJournalId,
+  withCreatedTransferJournal,
+} from '@/module/bank-cash/domain/accountPrefill';
 import type { BankCashTransactionPayload } from '@/module/bank-cash/domain/transactionTypes';
 import { submitBankCashTransaction } from '@/module/bank-cash/infrastructure/bankCashTransactionApi';
-
-import { useTranslation } from '@/i18n';
 import { useReturnPath } from './useReturnPath';
 
 export const useBankCashTransactionMutation = (successMessage?: string) => {
@@ -15,7 +18,7 @@ export const useBankCashTransactionMutation = (successMessage?: string) => {
 
   return useMutation<unknown, Error, BankCashTransactionPayload>({
     mutationFn: submitBankCashTransaction,
-    onSuccess: async () => {
+    onSuccess: async (result, variables) => {
       // Wait for the fresh balances, so the list never flashes the old ones after saving.
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['accounts'] }),
@@ -30,7 +33,11 @@ export const useBankCashTransactionMutation = (successMessage?: string) => {
         message: successMessage || tb('mutation.successMessage'),
       });
 
-      navigate(returnPath);
+      navigate(
+        variables.transactionType === 'TRANSFER_MONEY'
+          ? withCreatedTransferJournal(returnPath, createdJournalId(result))
+          : returnPath
+      );
     },
     onError: (error) => {
       notifications.show({

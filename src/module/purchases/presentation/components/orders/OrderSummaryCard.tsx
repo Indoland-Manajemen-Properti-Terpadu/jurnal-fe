@@ -85,7 +85,10 @@ export const OrderSummaryCard = ({
               label: t('orders.form.expectedDate'),
               value: formatDay(order.expectedDate, currentLanguage),
             },
-            { label: t('orders.form.paymentTerm'), value: order.paymentTermName ?? '' },
+            {
+              label: t('orders.form.paymentTerm'),
+              value: order.effectivePaymentTermLabel || order.paymentTermName || '',
+            },
             { label: t('orders.detail.warranty'), value: order.warranty },
             { label: t('orders.draft.warehouse'), value: order.warehouse?.name ?? '' },
             { label: t('orders.form.deliveryAddress'), value: order.deliveryAddress },

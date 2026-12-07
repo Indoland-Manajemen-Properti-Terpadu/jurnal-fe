@@ -102,6 +102,7 @@ export const settings = {
       PURCHASE_PRICE_CHANGE: 'Perubahan Harga PO/SPK',
       PURCHASE_RECEIPT_SERVICE: 'Berita Acara Pekerjaan Jasa (BAPP)',
       PURCHASE_PAYMENT: 'Payment Request (uang muka / pelunasan faktur)',
+      PURCHASE_DP_WAIVER: 'Pembatalan uang muka PO/SPK',
       ASSET_WRITE_OFF: 'Berita Acara Aset (Pelepasan / Penghapusan)',
       STOCK_TRANSFER: 'Pindah Barang antar gudang',
       EXPENSE: 'Biaya (sebelum dibukukan)',

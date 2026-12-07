@@ -48,17 +48,19 @@ import type {
   GoodsReceiptDto,
   ListDto,
   PayablesAgingDto,
-  PaymentRequestDto,
   PaymentVoucherDto,
   PurchaseBillDto,
   PurchaseOrderDto,
+  ActivityLogDto,
   PurchaseReturnDto,
   VendorCreditsDto,
 } from '@/module/purchases/infrastructure/purchaseDto';
+import type { PaymentRequestDto } from '@/module/purchases/infrastructure/paymentRequestDto';
+import { toActivityEntry } from '@/module/purchases/infrastructure/activityLogMappers';
+import { toPaymentRequest } from '@/module/purchases/infrastructure/paymentRequestMapper';
 import {
   toGoodsReceipt,
   toPayablesAging,
-  toPaymentRequest,
   toPaymentVoucher,
   toPurchaseBill,
   toPurchaseOrder,
@@ -69,6 +71,8 @@ import type { PurchaseRequestDto } from '@/module/purchases/infrastructure/reque
 import { toPurchaseRequest } from '@/module/purchases/infrastructure/requestMappers';
 import { http, type QueryValue } from '@/module/purchases/infrastructure/purchaseHttp';
 import { toPage } from '@/module/purchases/infrastructure/purchaseMappers';
+
+export { toActivityEntry };
 
 export interface ListParams {
   page?: number;
@@ -386,42 +390,13 @@ export const previewBill = async (input: PurchaseBillInput): Promise<BillPreview
 };
 
 /* ---------- History ---------- */
-interface ActivityDto {
-  id?: string;
-  action?: string;
-  actionLabel?: string;
-  step?: number | null;
-  totalSteps?: number | null;
-  stageLabel?: string | null;
-  stage?: string | null;
-  role?: { id?: string; name?: string } | null;
-  by?: { id?: string; name?: string } | null;
-  at?: string;
-  note?: string | null;
-  text?: string | null;
-}
-
-export const toActivityEntry = (dto: ActivityDto): ActivityEntry => ({
-  id: dto.id ?? `${dto.action ?? ''}-${dto.at ?? ''}`,
-  action: dto.action ?? '',
-  label: dto.actionLabel ?? dto.action ?? '',
-  step: dto.step ?? null,
-  totalSteps: dto.totalSteps ?? null,
-  stageLabel: dto.stageLabel ?? '',
-  roleName: dto.role?.name ?? '',
-  byName: dto.by?.name ?? '',
-  at: dto.at ?? '',
-  note: dto.note ?? '',
-  text: dto.text ?? '',
-});
-
 /**
  * The approval history of a document, oldest first. A service that has no such address yet answers
  * 404, which reads as "no history" so the screen still opens.
  */
 export const getActivity = async (kind: ActivityKind, id: string): Promise<ActivityEntry[]> => {
   try {
-    const { data } = await http.get<ApiEnvelope<ActivityDto[]>>(PURCHASE_API.activity(kind, id));
+    const { data } = await http.get<ApiEnvelope<ActivityLogDto[]>>(PURCHASE_API.activity(kind, id));
     return (data ?? []).map((entry) =>
       toActivityEntry(
         kind === 'receipt' && entry.stage === 'REQUEST' ? { ...entry, stageLabel: 'BAPP' } : entry

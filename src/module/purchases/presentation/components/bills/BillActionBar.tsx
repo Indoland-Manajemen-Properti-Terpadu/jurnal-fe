@@ -21,6 +21,7 @@ import { downloadBillPdf } from '@/module/purchases/infrastructure/purchaseApi';
 import { PdfDownloadButton } from '@/module/purchases/presentation/components/shared/PdfDownloadButton';
 import { ReasonModal } from '@/module/purchases/presentation/components/shared/ReasonModal';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
+import { useOrder } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
 import {
   useVerifyBill,
   useVoidBill,
@@ -34,19 +35,25 @@ export const BillActionBar = ({ bill }: Readonly<{ bill: PurchaseBill }>) => {
   const { can } = usePurchaseAccess();
   const verify = useVerifyBill();
   const voidBill = useVoidBill();
+  const order = useOrder(bill.source === 'ORDER' ? bill.purchaseOrderId : undefined);
   const [verifying, setVerifying] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
   const [voiding, setVoiding] = useState(false);
   const [applying, setApplying] = useState(false);
 
-  const actions = billActions(bill);
+  const isAdvanceBill =
+    order.data?.advanceState?.bills.some((item) => item.id === bill.id) ?? false;
+  const actions = billActions(bill, isAdvanceBill);
   const hasVariance = bill.variances.length > 0;
   const missing = billVerifyMissing(bill);
   const showEdit = actions.edit && can(PURCHASE_MENU.documents, 'update');
   const showVerify = actions.verify && can(PURCHASE_MENU.documents, 'update');
   const showPay = actions.requestPayment && can(PURCHASE_MENU.paymentRequests, 'create');
   const showCredit = actions.applyCredit && can(PURCHASE_MENU.payments, 'create');
-  const showReturn = actions.createReturn && can(PURCHASE_MENU.returns, 'create');
+  const showReturn =
+    actions.createReturn &&
+    (bill.source !== 'ORDER' || (order.isSuccess && !isAdvanceBill)) &&
+    can(PURCHASE_MENU.returns, 'create');
   const showVoid = actions.void && can(PURCHASE_MENU.documents, 'delete');
   const hasMenu = showCredit || showReturn || showVoid;
 

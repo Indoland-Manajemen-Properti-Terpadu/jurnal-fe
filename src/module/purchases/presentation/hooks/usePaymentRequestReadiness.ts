@@ -4,6 +4,7 @@ import {
   hasVendorBankAccount,
   type PaymentRequest,
 } from '@/module/purchases/domain/paymentRequest';
+import { usePaymentRequestFundingOptions } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
 
 export interface PaymentRequestReadiness {
   missingProforma: boolean;
@@ -12,6 +13,12 @@ export interface PaymentRequestReadiness {
   bankCheckPending: boolean;
   bankCheckFailed: boolean;
   vendorBankLabel?: string;
+  fundingAccountMissing: boolean;
+  paymentScheduleMissing: boolean;
+  fundingInsufficient: boolean;
+  fundingCheckPending: boolean;
+  fundingCheckFailed: boolean;
+  fundingShortage: number;
 }
 
 /** Checks the draft's submission prerequisites and exposes the single-vendor bank reference. */
@@ -49,6 +56,22 @@ export const usePaymentRequestReadiness = (
   const missingProforma = Boolean(
     canSubmit && doc?.kind === 'DP' && doc.status === 'DRAFT' && doc.attachments.length === 0
   );
+  const shouldCheckFunding = Boolean(canSubmit && doc?.status === 'DRAFT');
+  const fundingOptions = usePaymentRequestFundingOptions(doc?.amount ?? 0, shouldCheckFunding);
+  const chosenFunding = fundingOptions.data?.accounts.find(
+    (option) => option.account.id === doc?.depositAccountId
+  );
+  const fundingAccountMissing = Boolean(shouldCheckFunding && !doc?.depositAccountId);
+  const paymentScheduleMissing = Boolean(shouldCheckFunding && !doc?.paymentSchedule);
+  const fundingCheckPending = shouldCheckFunding && fundingOptions.isPending;
+  const fundingCheckFailed = shouldCheckFunding && fundingOptions.isError;
+  const fundingInsufficient = Boolean(
+    shouldCheckFunding &&
+    doc?.depositAccountId &&
+    !fundingCheckPending &&
+    !fundingCheckFailed &&
+    !chosenFunding?.sufficient
+  );
 
   const vendorIndex = vendorIds.findIndex((id) => id === doc?.vendor?.id);
   const bankAccounts =
@@ -66,5 +89,11 @@ export const usePaymentRequestReadiness = (
     bankCheckPending,
     bankCheckFailed,
     vendorBankLabel,
+    fundingAccountMissing,
+    paymentScheduleMissing,
+    fundingInsufficient,
+    fundingCheckPending,
+    fundingCheckFailed,
+    fundingShortage: chosenFunding?.shortage ?? doc?.funding?.shortage ?? 0,
   };
 };

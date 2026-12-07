@@ -101,6 +101,28 @@ export interface ApprovalFieldsDto {
   rejectedAt?: string | null;
 }
 
+export interface ActivityLogDto {
+  id?: string;
+  action?: string;
+  actionLabel?: string;
+  step?: number | null;
+  totalSteps?: number | null;
+  stageLabel?: string | null;
+  stage?: string | null;
+  role?: { id?: string; name?: string } | null;
+  by?: { id?: string; name?: string } | null;
+  at?: string;
+  note?: string | null;
+  text?: string | null;
+}
+
+export interface AdvanceCancellationApprovalDto extends ApprovalFieldsDto {
+  status?: string | null;
+  reason?: string | null;
+  requestedAt?: string | null;
+  requestedBy?: { id?: string; name?: string } | null;
+}
+
 export interface AmountsDto {
   subtotal: number;
   discountType?: 'percentage' | 'nominal' | null;
@@ -157,6 +179,9 @@ export interface PurchaseOrderDto
     available?: number | null;
   } | null;
   advanceState?: AdvanceStateDto | null;
+  advanceCancellationApproval?: AdvanceCancellationApprovalDto | null;
+  effectivePaymentTermLabel?: string | null;
+  activityLog?: ActivityLogDto[] | null;
   retention?: OrderRetentionDto | null;
   payableAmount?: number | null;
   billedAmount?: number | null;
@@ -267,7 +292,8 @@ export interface PaymentVoucherDto extends DocumentDto {
   status: string;
   totalAmount: number;
   paymentMethod?: PaymentMethodDto | string | null;
-  depositAccount?: string | null;
+  depositAccount?: IdOr<{ id: string; name?: string | null; accountNumber?: string | null }> | null;
+  paymentSchedule?: string | null;
   adminFee?: number | null;
   referenceNumber?: string | null;
   journalTransaction?: string | null;
@@ -284,76 +310,6 @@ export interface PaymentVoucherDto extends DocumentDto {
           vendorInvoiceNumber?: string | null;
         } | null;
         purchaseOrder?: { id: string; transactionNumber?: string | null } | null;
-        paymentStages?: { label: string }[] | null;
-      }[]
-    | null;
-}
-
-export interface PaymentRequestDto extends DocumentDto, ApprovalFieldsDto {
-  statusLabel?: string | null;
-  kindLabel?: string | null;
-  kind: 'DP' | 'SETTLEMENT';
-  status: string;
-  vendor?: PartyDto | null;
-  isMultiVendor?: boolean | null;
-  vendorTotals?:
-    | {
-        vendor: string;
-        vendorName?: string | null;
-        amount: number;
-        billCount?: number | null;
-        voucher?: { id: string; transactionNumber?: string | null; status?: string | null } | null;
-      }[]
-    | null;
-  vendorBankAccounts?:
-    | {
-        vendor: string;
-        vendorName?: string | null;
-        bankAccounts?:
-          | {
-              bankName?: string | null;
-              branch?: string | null;
-              accountNumber?: string | null;
-              accountHolder?: string | null;
-            }[]
-          | null;
-      }[]
-    | null;
-  amount: number;
-  paymentStages?: { label: string }[] | null;
-  dueDate?: string | null;
-  advanceAccount?: string | null;
-  advanceAppliedAmount?: number | null;
-  cancelReason?: string | null;
-  purchaseOrderRef?: {
-    id: string;
-    transactionNumber?: string | null;
-    isService?: boolean | null;
-    total?: number | null;
-    status?: string | null;
-  } | null;
-  paymentVoucherRef?: {
-    id: string;
-    transactionNumber?: string | null;
-    totalAmount?: number | null;
-    status?: string | null;
-    paidAt?: string | null;
-  } | null;
-  itemRefs?:
-    | {
-        amount: number;
-        sourceStage?: string | null;
-        vendor?: string | null;
-        voucher?: { id: string } | null;
-        bill: {
-          id: string;
-          transactionNumber?: string | null;
-          vendorInvoiceNumber?: string | null;
-          dueDate?: string | null;
-          finalAmount?: number | null;
-          remainingAmount?: number | null;
-          status?: string | null;
-        };
         paymentStages?: { label: string }[] | null;
       }[]
     | null;

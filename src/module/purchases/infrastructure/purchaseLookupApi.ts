@@ -8,6 +8,7 @@ import type {
   TaxRef,
 } from '@/module/purchases/domain/purchaseCommon';
 import type { PurchaseAccessProfile } from '@/module/purchases/domain/purchaseAccess';
+import type { PaymentRequestFundingOptions } from '@/module/purchases/domain/paymentRequest';
 import { PURCHASE_API } from '@/module/purchases/infrastructure/purchaseEndpoints';
 import type {
   ApiEnvelope,
@@ -18,6 +19,7 @@ import type {
   ProductDto,
   TaxDto,
 } from '@/module/purchases/infrastructure/purchaseDto';
+import type { PaymentRequestFundingOptionsDto } from '@/module/purchases/infrastructure/paymentRequestFundingDto';
 import type { MyPermissionsDto } from '@/module/purchases/infrastructure/purchaseLookupDto';
 import { http } from '@/module/purchases/infrastructure/purchaseHttp';
 import {
@@ -47,6 +49,30 @@ export const listPaymentRequestVendorOptions = async (
     { source }
   );
   return data.vendors.map(({ vendor, vendorName }) => ({ id: vendor, name: vendorName }));
+};
+
+/** Cash and bank accounts the backend permits for this request amount. */
+export const listPaymentRequestFundingOptions = async (
+  amount: number
+): Promise<PaymentRequestFundingOptions> => {
+  const { data } = await http.get<ApiEnvelope<PaymentRequestFundingOptionsDto>>(
+    PURCHASE_API.paymentRequestFundingOptions,
+    { amount }
+  );
+  return {
+    precision: data.precision,
+    accounts: data.accounts.map((option) => ({
+      account: {
+        id: option.account.id,
+        name: option.account.name ?? '',
+        accountNumber: option.account.accountNumber ?? '',
+      },
+      balance: option.balance,
+      needed: option.needed,
+      shortage: option.shortage,
+      sufficient: option.sufficient,
+    })),
+  };
 };
 
 /** Suppliers matching a search; the picker queries as the user types. */
