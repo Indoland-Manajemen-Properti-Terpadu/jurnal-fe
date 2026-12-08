@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@test-utils';
+import { API_SETTINGS, API_USERS } from '@/lib/http/endpoints';
 import { useI18nStore } from '@/i18n/store';
 import PaymentTermPage from './PaymentTermPage';
 
@@ -54,7 +55,18 @@ const page = (total: number, current = 1, limit = 50) => ({
 });
 
 const mockList = (items: unknown[], pagination = page(items.length)) => {
-  http.get.mockResolvedValue({ data: { data: { data: items, pagination } } });
+  http.get.mockImplementation((url: string) => {
+    if (url === API_USERS.MY_PERMISSIONS) {
+      return Promise.resolve({ data: { role: 'user', permissions: [] } });
+    }
+    if (url === API_USERS.ME) {
+      return Promise.resolve({ data: { id: 'user-1', role: 'user' } });
+    }
+    if (url === API_SETTINGS.GET_PAYMENT_TERMS) {
+      return Promise.resolve({ data: { data: { data: items, pagination } } });
+    }
+    throw new Error(`Unexpected GET request: ${url}`);
+  });
 };
 
 const httpError = (status: number, message?: string) =>
@@ -201,12 +213,26 @@ describe('<PaymentTermPage />', () => {
     });
 
     it('explains when the terms cannot be loaded and tries again on request', async () => {
-      http.get.mockRejectedValueOnce(new Error('Network Error'));
+      http.get.mockImplementation((url: string) => {
+        if (url === API_USERS.MY_PERMISSIONS) {
+          return Promise.resolve({ data: { role: 'user', permissions: [] } });
+        }
+        if (url === API_USERS.ME) {
+          return Promise.resolve({ data: { id: 'user-1', role: 'user' } });
+        }
+        if (url === API_SETTINGS.GET_PAYMENT_TERMS) {
+          return Promise.reject(new Error('Network Error'));
+        }
+        throw new Error(`Unexpected GET request: ${url}`);
+      });
       const user = userEvent.setup();
       renderPage();
 
       expect(await screen.findByText('Termin pembayaran belum bisa dimuat.')).toBeInTheDocument();
       expect(screen.queryByText(/Network Error/)).not.toBeInTheDocument();
+      expect(http.get).toHaveBeenCalledWith(API_SETTINGS.GET_PAYMENT_TERMS, {
+        params: { page: 1 },
+      });
       mockList([free]);
       await user.click(screen.getByRole('button', { name: 'Coba Lagi' }));
 
