@@ -1,6 +1,6 @@
 import type { AccessRole } from '@/module/user-management/domain/accessRole';
 import type { AuditEntry, AuditList } from '@/module/user-management/domain/auditLog';
-import type { MyGrants } from '@/module/user-management/domain/grantRules';
+import { SUPER_ADMIN_ROLE_NAME, type MyGrants } from '@/module/user-management/domain/grantRules';
 import type {
   MenuPermission,
   PermissionMenu,
@@ -85,8 +85,19 @@ export const toAuditList = (dto: PaginatedDto<AuditEntryDto>): AuditList =>
   toPaginated(dto, toAuditEntry);
 
 /** A legacy `superadmin` holds every right even though the list may show fewer. */
-export const toMyGrants = (dto: MyPermissionsDto): MyGrants => ({
-  isSuperAdmin: dto.role === 'superadmin',
+export const toMyGrants = (
+  dto: MyPermissionsDto,
+  identity?: Pick<UserDto, 'role' | 'accessRole'>
+): MyGrants => ({
+  isSuperAdmin:
+    dto.role === 'superadmin' ||
+    identity?.role === 'superadmin' ||
+    Boolean(
+      identity?.accessRole?.some(
+        (role) =>
+          typeof role !== 'string' && role.isDefault === true && role.name === SUPER_ADMIN_ROLE_NAME
+      )
+    ),
   permissions: (dto.permissions ?? []).map((item) => ({
     menuId: item.menuId,
     create: Boolean(item.create),
