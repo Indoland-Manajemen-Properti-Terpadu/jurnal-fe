@@ -7,7 +7,7 @@ import { canCreateRequest } from '@/module/purchases/domain/requestAccess';
 import { detailPath } from '@/module/purchases/presentation/components/hub/documentPaths';
 import { viewAction } from '@/module/purchases/presentation/components/lists/rowActions';
 import { ListSummaryCards } from '@/module/purchases/presentation/components/lists/ListSummaryCards';
-import { NumberCell, TextCell } from '@/module/purchases/presentation/components/lists/cells';
+import { NumberCell } from '@/module/purchases/presentation/components/lists/cells';
 import { ListShell } from '@/module/purchases/presentation/components/shared/ListShell';
 import { formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
@@ -60,7 +60,6 @@ export const RequestList = () => {
       columns={[
         { key: 'number', label: t('hub.requests.colRequest') },
         { key: 'purpose', label: t('common.purpose'), minWidth: 220 },
-        { key: 'department', label: t('common.department') },
         { key: 'route', label: t('hub.requests.route') },
         { key: 'status', label: t('common.status') },
       ]}
@@ -89,7 +88,6 @@ export const RequestList = () => {
               </Text>
             )}
           </Table.Td>
-          <TextCell value={row.department?.name ?? ''} />
           <Table.Td>
             <Text size="sm" c={row.route ? undefined : 'dimmed'}>
               {row.route ? t(`hub.requests.routes.${row.route}`) : '-'}

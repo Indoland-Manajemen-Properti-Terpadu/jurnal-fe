@@ -30,7 +30,6 @@ export interface RequestFormItem {
 export interface RequestFormValues {
   transactionDate: string;
   requiredDate: string;
-  departmentId: string;
   /** Optional destination for goods; the backend uses its main warehouse when omitted. */
   deliveryWarehouseId: string;
   purpose: string;
@@ -43,7 +42,6 @@ export interface RequestFormValues {
 export type RequestFormErrors = {
   transactionDate?: 'required';
   requiredDate?: 'required' | 'beforeDate';
-  department?: 'required';
   purpose?: 'required' | 'tooLong';
   iomNumber?: 'tooLong';
   memo?: 'tooLong';
@@ -86,7 +84,6 @@ export const mainWarehouseId = (warehouses: WarehouseRef[]): string =>
 export const emptyRequestForm = (today: string): RequestFormValues => ({
   transactionDate: today,
   requiredDate: '',
-  departmentId: '',
   deliveryWarehouseId: '',
   purpose: '',
   iomNumber: '',
@@ -98,7 +95,6 @@ export const emptyRequestForm = (today: string): RequestFormValues => ({
 export const requestToForm = (doc: PurchaseRequest): RequestFormValues => ({
   transactionDate: doc.date,
   requiredDate: doc.requiredDate ?? '',
-  departmentId: doc.department?.id ?? '',
   deliveryWarehouseId: doc.deliveryWarehouse?.id ?? '',
   purpose: doc.purpose,
   iomNumber: doc.iom.number,
@@ -124,7 +120,6 @@ export const validateRequestForm = (values: RequestFormValues): RequestFormError
   else if (values.transactionDate && values.requiredDate < values.transactionDate) {
     errors.requiredDate = 'beforeDate';
   }
-  if (!values.departmentId) errors.department = 'required';
   const purpose = values.purpose.trim();
   if (!purpose) errors.purpose = 'required';
   else if (purpose.length > REQUEST_LIMITS.purpose) errors.purpose = 'tooLong';
@@ -149,7 +144,6 @@ export const hasRequestErrors = (errors: RequestFormErrors): boolean =>
   Boolean(
     errors.transactionDate ||
     errors.requiredDate ||
-    errors.department ||
     errors.purpose ||
     errors.iomNumber ||
     errors.memo ||
@@ -161,7 +155,6 @@ export const hasRequestErrors = (errors: RequestFormErrors): boolean =>
 export const toRequestInput = (values: RequestFormValues): PurchaseRequestInput => ({
   transactionDate: values.transactionDate,
   requiredDate: values.requiredDate,
-  department: values.departmentId,
   ...(hasGoodsLine(values.items) && values.deliveryWarehouseId
     ? { deliveryWarehouseId: values.deliveryWarehouseId }
     : {}),
