@@ -67,10 +67,12 @@ describe('PayableBillsTable', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole('columnheader', { name: 'Tanggal faktur' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'No. Faktur' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Penerima' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Tanggal' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Total' })).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Dibayar' })).toBeInTheDocument();
-    expect(screen.getByRole('columnheader', { name: 'Status pembayaran' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Pembayaran' })).toBeInTheDocument();
     expect(screen.getByText('Belum Lunas')).toBeInTheDocument();
     expect(screen.getByText(/2\.000/)).toBeInTheDocument();
     expect(screen.getAllByText(/500/)).toHaveLength(2);

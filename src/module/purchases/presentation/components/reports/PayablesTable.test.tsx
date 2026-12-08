@@ -61,8 +61,26 @@ describe('PayablesTable', () => {
       />
     );
 
-    await userEvent.click(screen.getByRole('button', { name: /PT Contoh/ }));
+    await userEvent.click(screen.getByRole('row', { name: 'PT Contoh' }));
     expect(onSelectVendor).toHaveBeenCalledWith('vendor-1');
     expect(screen.getByText(/250/)).toBeInTheDocument();
+  });
+
+  it('keeps the action menu independent of the row click', async () => {
+    const onSelectVendor = vi.fn();
+    render(
+      <PayablesTable
+        data={data}
+        isLoading={false}
+        isError={false}
+        onRetry={vi.fn()}
+        onSelectVendor={onSelectVendor}
+      />
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aksi PT Contoh' }));
+    expect(onSelectVendor).not.toHaveBeenCalled();
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Lihat faktur' }));
+    expect(onSelectVendor).toHaveBeenCalledOnce();
   });
 });

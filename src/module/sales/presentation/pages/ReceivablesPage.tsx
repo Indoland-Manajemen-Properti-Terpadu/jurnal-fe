@@ -7,6 +7,7 @@ import {
   Paper,
   Select,
   Stack,
+  Tabs,
   Text,
   TextInput,
   Tooltip,
@@ -231,51 +232,54 @@ export default function ReceivablesPage() {
           <ReceivablesSummary
             overview={overview.data}
             loading={overview.isLoading || overview.isError}
-            asOf={asOf}
             onAgingClick={changeAging}
           />
 
           <Paper withBorder radius="lg" p={0} bg="white">
-            <Box
-              px="md"
-              py="sm"
-              style={{ borderBottom: '1px solid var(--jurnal-color-border-subtle)' }}
-            >
-              <Group gap="xs">
+            <Group justify="space-between" align="center" wrap="wrap">
+              <Tabs
+                value={view}
+                onChange={(value) => setView(value === 'invoices' ? 'invoices' : 'customers')}
+                color="primary"
+                variant="pills"
+                radius="md"
+              >
+                <Tabs.List px="md" py="sm" aria-label={t('page.title')}>
+                  <Tabs.Tab value="customers" leftSection={<IconUser size={16} />}>
+                    {t('tabs.customers', {
+                      count: formatCount(overview.data?.summary.customerCount || 0),
+                    })}
+                  </Tabs.Tab>
+                  <Tabs.Tab value="invoices" leftSection={<IconReceipt2 size={16} />}>
+                    {t('tabs.invoices', {
+                      count: formatCount(overview.data?.summary.total.count || 0),
+                    })}
+                  </Tabs.Tab>
+                </Tabs.List>
+              </Tabs>
+              {(searchInput || customerId || aging) && (
                 <Button
                   size="xs"
-                  radius="md"
-                  variant={view === 'customers' ? 'light' : 'subtle'}
-                  color="primary"
-                  leftSection={<IconUser size={15} />}
-                  aria-pressed={view === 'customers'}
-                  onClick={() => setView('customers')}
+                  variant="subtle"
+                  leftSection={<IconFilterOff size={14} />}
+                  mr="md"
+                  onClick={() => {
+                    setSearchInput('');
+                    setCustomerId(null);
+                    setAging(null);
+                  }}
                 >
-                  {t('tabs.customers', {
-                    count: formatCount(overview.data?.summary.customerCount || 0),
-                  })}
+                  {t('filters.clear')}
                 </Button>
-                <Button
-                  size="xs"
-                  radius="md"
-                  variant={view === 'invoices' ? 'light' : 'subtle'}
-                  color="primary"
-                  leftSection={<IconReceipt2 size={15} />}
-                  aria-pressed={view === 'invoices'}
-                  onClick={() => setView('invoices')}
-                >
-                  {t('tabs.invoices', {
-                    count: formatCount(overview.data?.summary.total.count || 0),
-                  })}
-                </Button>
-              </Group>
-            </Box>
+              )}
+            </Group>
             <Group
               px="md"
               py="sm"
               gap="sm"
               align="flex-start"
               wrap="wrap"
+              bg="var(--jurnal-color-surface-hover)"
               style={{ borderBottom: '1px solid var(--jurnal-color-border-subtle)' }}
             >
               <TextInput
@@ -310,23 +314,6 @@ export default function ReceivablesPage() {
                 onChange={changeAging}
               />
             </Group>
-            {(searchInput || customerId || aging) && (
-              <Group justify="flex-end" px="md" pt="xs">
-                <Button
-                  size="xs"
-                  variant="subtle"
-                  leftSection={<IconFilterOff size={14} />}
-                  onClick={() => {
-                    setSearchInput('');
-                    setCustomerId(null);
-                    setAging(null);
-                  }}
-                >
-                  {t('filters.clear')}
-                </Button>
-              </Group>
-            )}
-
             <Box p="md">
               {view === 'customers' ? (
                 <ReceivableCustomersTable

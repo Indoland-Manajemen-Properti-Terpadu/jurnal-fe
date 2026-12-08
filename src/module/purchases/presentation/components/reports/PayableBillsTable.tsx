@@ -1,8 +1,10 @@
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
 import {
   Alert,
+  ActionIcon,
   Badge,
   Group,
+  Menu,
   Pagination,
   Paper,
   Skeleton,
@@ -10,7 +12,14 @@ import {
   Table,
   Text,
 } from '@mantine/core';
-import { IconAlertCircle, IconCircleCheck } from '@tabler/icons-react';
+import {
+  IconAlertCircle,
+  IconCircleCheck,
+  IconDotsVertical,
+  IconFileInvoice,
+  IconReceipt,
+  IconShoppingCart,
+} from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { useTranslation } from '@/i18n';
@@ -21,6 +30,7 @@ import type {
 } from '@/module/purchases/domain/purchaseDocuments';
 import { routes } from '@/router/routes';
 import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
+import classes from './PayableBillsTable.module.css';
 
 interface PayableBillsTableProps {
   data: PayablesAging | undefined;
@@ -31,6 +41,7 @@ interface PayableBillsTableProps {
   detailError?: boolean;
   detailLoading?: boolean;
   canReadBills: boolean;
+  canCreatePaymentRequest?: boolean;
   onRetry: () => void;
   page?: number;
   pageCount?: number;
@@ -39,7 +50,7 @@ interface PayableBillsTableProps {
   isFiltered?: boolean;
 }
 
-const COLUMNS = 9;
+const COLUMNS = 10;
 const amountStyle = { whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' } as const;
 
 /** Report aging is authoritative; bill details enrich each row when document access is available. */
@@ -52,6 +63,7 @@ export const PayableBillsTable = ({
   detailError = false,
   detailLoading = false,
   canReadBills,
+  canCreatePaymentRequest = false,
   onRetry,
   page,
   pageCount,
@@ -127,7 +139,10 @@ export const PayableBillsTable = ({
         <Table.Tr key={invoice.id}>
           <Table.Td>
             {canReadBills ? (
-              <Link to={routes.purchases.billDetail.replace(':id', invoice.id)}>
+              <Link
+                className={classes.invoiceLink}
+                to={routes.purchases.billDetail.replace(':id', invoice.id)}
+              >
                 {invoice.transactionNumber}
               </Link>
             ) : (
@@ -176,6 +191,51 @@ export const PayableBillsTable = ({
           <Table.Td style={{ whiteSpace: 'nowrap' }}>
             {statusLabel ? <Badge variant="light">{statusLabel}</Badge> : <Text size="sm">—</Text>}
           </Table.Td>
+          <Table.Td ta="right">
+            <Menu position="bottom-end" withinPortal>
+              <Menu.Target>
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  aria-label={t('reports.invoiceActions', { number: invoice.transactionNumber })}
+                >
+                  <IconDotsVertical size={18} />
+                </ActionIcon>
+              </Menu.Target>
+              <Menu.Dropdown>
+                {canReadBills && (
+                  <Menu.Item
+                    component={Link}
+                    to={routes.purchases.billDetail.replace(':id', invoice.id)}
+                    leftSection={<IconFileInvoice size={16} />}
+                  >
+                    {t('reports.viewInvoice')}
+                  </Menu.Item>
+                )}
+                {canCreatePaymentRequest &&
+                  bill &&
+                  bill.requestableAmount > 0 &&
+                  (bill.status === 'VERIFIED' || bill.status === 'PARTIAL_PAID') && (
+                    <Menu.Item
+                      component={Link}
+                      to={`${routes.purchases.paymentRequestAdd}?bill=${encodeURIComponent(invoice.id)}`}
+                      leftSection={<IconReceipt size={16} />}
+                    >
+                      {t('reports.requestPayment')}
+                    </Menu.Item>
+                  )}
+                {canReadBills && bill?.purchaseOrderId && (
+                  <Menu.Item
+                    component={Link}
+                    to={routes.purchases.orderDetail.replace(':id', bill.purchaseOrderId)}
+                    leftSection={<IconShoppingCart size={16} />}
+                  >
+                    {t('reports.viewOrder')}
+                  </Menu.Item>
+                )}
+              </Menu.Dropdown>
+            </Menu>
+          </Table.Td>
         </Table.Tr>
       );
     });
@@ -208,15 +268,28 @@ export const PayableBillsTable = ({
           >
             <Table.Thead bg="var(--jurnal-color-surface-hover)">
               <Table.Tr>
-                <Table.Th>{t('reports.bills.col.bill')}</Table.Th>
-                <Table.Th>{t('reports.bills.col.vendor')}</Table.Th>
-                <Table.Th>{t('reports.bills.col.date')}</Table.Th>
-                <Table.Th>{t('reports.bills.col.due')}</Table.Th>
-                <Table.Th>{t('reports.bills.col.age')}</Table.Th>
-                <Table.Th ta="right">{t('reports.bills.col.total')}</Table.Th>
-                <Table.Th ta="right">{t('reports.bills.col.paid')}</Table.Th>
-                <Table.Th ta="right">{t('reports.bills.col.remaining')}</Table.Th>
-                <Table.Th>{t('reports.bills.col.status')}</Table.Th>
+                <Table.Th className={classes.columnHeader}>{t('reports.bills.col.bill')}</Table.Th>
+                <Table.Th className={classes.columnHeader}>
+                  {t('reports.bills.col.vendor')}
+                </Table.Th>
+                <Table.Th className={classes.columnHeader}>{t('reports.bills.col.date')}</Table.Th>
+                <Table.Th className={classes.columnHeader}>{t('reports.bills.col.due')}</Table.Th>
+                <Table.Th className={classes.columnHeader}>{t('reports.bills.col.age')}</Table.Th>
+                <Table.Th className={classes.columnHeader} ta="right">
+                  {t('reports.bills.col.total')}
+                </Table.Th>
+                <Table.Th className={classes.columnHeader} ta="right">
+                  {t('reports.bills.col.paid')}
+                </Table.Th>
+                <Table.Th className={classes.columnHeader} ta="right">
+                  {t('reports.bills.col.remaining')}
+                </Table.Th>
+                <Table.Th className={classes.columnHeader}>
+                  {t('reports.bills.col.status')}
+                </Table.Th>
+                <Table.Th className={classes.columnHeader} ta="right">
+                  {t('reports.actions')}
+                </Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>{body()}</Table.Tbody>

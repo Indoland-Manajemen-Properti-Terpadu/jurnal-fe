@@ -1,12 +1,23 @@
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { Badge, Group, Pagination, Paper, Skeleton, Stack, Table, Text } from '@mantine/core';
-import { IconAlertCircle, IconCircleCheck } from '@tabler/icons-react';
+import {
+  ActionIcon,
+  Badge,
+  Group,
+  Pagination,
+  Paper,
+  Skeleton,
+  Stack,
+  Table,
+  Text,
+} from '@mantine/core';
+import { IconAlertCircle, IconCircleCheck, IconEye } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import { useTranslation } from '@/i18n';
 import type { RetentionRow } from '@/module/purchases/domain/retention';
 import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { routes } from '@/router/routes';
+import classes from './PayablesRetentionTable.module.css';
 
 interface PayablesRetentionTableProps {
   rows: RetentionRow[];
@@ -87,15 +98,16 @@ export const PayablesRetentionTable = ({
             : row.state === 'RELEASED'
               ? 'released'
               : 'none';
-      const stateLabel =
-        currentLanguage === 'id' && row.stateLabel
-          ? row.stateLabel
-          : t(`reports.retentionState.${stateKey}`);
+      const sourceLabel = currentLanguage === 'id' || stateKey === 'none' ? row.stateLabel : '';
+      const stateLabel = sourceLabel
+        ? sourceLabel.charAt(0).toLocaleUpperCase() + sourceLabel.slice(1).toLocaleLowerCase()
+        : t(`reports.retentionState.${stateKey}`);
+      const orderUrl = routes.purchases.orderDetail.replace(':id', row.purchaseOrderId);
       return (
         <Table.Tr key={row.purchaseOrderId}>
           <Table.Td style={{ whiteSpace: 'nowrap' }}>
             {canReadOrders ? (
-              <Link to={routes.purchases.orderDetail.replace(':id', row.purchaseOrderId)}>
+              <Link className={classes.orderLink} to={orderUrl}>
                 {row.number}
               </Link>
             ) : (
@@ -103,30 +115,61 @@ export const PayablesRetentionTable = ({
                 {row.number}
               </Text>
             )}
+            <Text size="xs" c="dimmed">
+              {t('reports.retentionPercent', { percent: row.percent })}
+            </Text>
           </Table.Td>
           <Table.Td>
             <Text size="sm">{row.vendorName || '—'}</Text>
-          </Table.Td>
-          <Table.Td style={{ whiteSpace: 'nowrap' }}>
-            <Text size="sm">
-              {row.releasableFrom ? formatDay(row.releasableFrom, currentLanguage) : '—'}
-            </Text>
           </Table.Td>
           <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
             <Text size="sm">{formatAmount(row.held)}</Text>
           </Table.Td>
           <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
-            <Text size="sm">{formatAmount(row.released)}</Text>
+            <Text size="sm">{row.released ? formatAmount(row.released) : '–'}</Text>
           </Table.Td>
           <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
             <Text size="sm" fw={700}>
-              {formatAmount(row.balance)}
+              {row.balance ? formatAmount(row.balance) : '–'}
             </Text>
           </Table.Td>
           <Table.Td style={{ whiteSpace: 'nowrap' }}>
-            <Badge variant="light" color={row.state === 'RELEASABLE' ? 'teal' : undefined}>
+            <Badge
+              variant="light"
+              tt="none"
+              color={
+                row.state === 'RELEASABLE' || /bisa dilepas|siap dilepas/i.test(row.stateLabel)
+                  ? 'green'
+                  : row.state === 'HELD' ||
+                      /masa pemeliharaan|retensi ditahan/i.test(row.stateLabel)
+                    ? 'orange'
+                    : 'gray'
+              }
+            >
               {stateLabel}
             </Badge>
+            {row.releasableFrom && row.state !== 'RELEASED' && (
+              <Text size="xs" c="dimmed" mt={4}>
+                {t('reports.retentionSchedule', {
+                  date: formatDay(row.releasableFrom, currentLanguage),
+                })}
+              </Text>
+            )}
+          </Table.Td>
+          <Table.Td ta="right">
+            {canReadOrders ? (
+              <ActionIcon
+                component={Link}
+                to={orderUrl}
+                variant="subtle"
+                color="dark"
+                aria-label={t('reports.viewRetentionOrder', { number: row.number })}
+              >
+                <IconEye size={18} />
+              </ActionIcon>
+            ) : (
+              '–'
+            )}
           </Table.Td>
         </Table.Tr>
       );
@@ -145,13 +188,27 @@ export const PayablesRetentionTable = ({
           >
             <Table.Thead bg="var(--jurnal-color-surface-hover)">
               <Table.Tr>
-                <Table.Th>{t('reports.table.order')}</Table.Th>
-                <Table.Th>{t('reports.col.vendor')}</Table.Th>
-                <Table.Th>{t('reports.table.maintenance')}</Table.Th>
-                <Table.Th ta="right">{t('reports.table.held')}</Table.Th>
-                <Table.Th ta="right">{t('reports.table.released')}</Table.Th>
-                <Table.Th ta="right">{t('reports.table.balance')}</Table.Th>
-                <Table.Th>{t('reports.table.state')}</Table.Th>
+                <Table.Th className={classes.columnHeader}>
+                  {t('reports.retentionColumns.order')}
+                </Table.Th>
+                <Table.Th className={classes.columnHeader}>
+                  {t('reports.retentionColumns.recipient')}
+                </Table.Th>
+                <Table.Th className={classes.columnHeader} ta="right">
+                  {t('reports.retentionColumns.held')}
+                </Table.Th>
+                <Table.Th className={classes.columnHeader} ta="right">
+                  {t('reports.retentionColumns.released')}
+                </Table.Th>
+                <Table.Th className={classes.columnHeader} ta="right">
+                  {t('reports.retentionColumns.balance')}
+                </Table.Th>
+                <Table.Th className={classes.columnHeader}>
+                  {t('reports.retentionColumns.release')}
+                </Table.Th>
+                <Table.Th className={classes.columnHeader} ta="right">
+                  {t('reports.retentionColumns.actions')}
+                </Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>{body()}</Table.Tbody>

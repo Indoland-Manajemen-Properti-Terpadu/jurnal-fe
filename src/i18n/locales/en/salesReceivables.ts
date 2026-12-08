@@ -2,7 +2,7 @@ export const salesReceivables = {
   page: {
     title: 'Accounts Receivable',
     description:
-      'Customer balances as of {date}, based on unpaid invoices. Follow up, record payments, and compare balances with the general ledger.',
+      'Customer balances as of {date}, based on unpaid invoices. Review aging, follow up, and record payments here.',
     export: 'Export CSV',
     exportTooltip: 'Export the list using the active filters',
   },
