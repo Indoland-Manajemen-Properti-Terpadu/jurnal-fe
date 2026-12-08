@@ -1,18 +1,28 @@
+import type { Dispatch, SetStateAction } from 'react';
 import {
+  ActionIcon,
   Alert,
   Button,
   Divider,
   Grid,
   Group,
+  Input,
   Loader,
   Paper,
   Select,
   Stack,
-  Switch,
   Text,
   TextInput,
 } from '@mantine/core';
-import { IconCalculator, IconRefresh } from '@tabler/icons-react';
+import { Dropzone } from '@mantine/dropzone';
+import { notifications } from '@mantine/notifications';
+import {
+  IconCalculator,
+  IconCloudUpload,
+  IconPaperclip,
+  IconRefresh,
+  IconX,
+} from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type {
   ExpenseDraftInput,
@@ -30,6 +40,9 @@ interface ExpenseTaxSectionProps {
   hasAccountErrors: boolean;
   pphType: ExpensePphType;
   taxInvoiceNumber: string;
+  taxInvoiceFiles: File[];
+  setTaxInvoiceFiles: Dispatch<SetStateAction<File[]>>;
+  remainingFileSlots: number;
   preview?: ExpenseDraftPreview;
   previewLoading: boolean;
   previewError: boolean;
@@ -40,6 +53,13 @@ interface ExpenseTaxSectionProps {
   onTaxInvoiceChange: (value: string) => void;
 }
 
+const TAX_INVOICE_FILE_TYPES = {
+  'application/pdf': ['.pdf'],
+  'image/png': ['.png'],
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/webp': ['.webp'],
+};
+
 export default function ExpenseTaxSection({
   lines,
   accountOptions,
@@ -48,6 +68,9 @@ export default function ExpenseTaxSection({
   hasAccountErrors,
   pphType,
   taxInvoiceNumber,
+  taxInvoiceFiles,
+  setTaxInvoiceFiles,
+  remainingFileSlots,
   preview,
   previewLoading,
   previewError,
@@ -68,51 +91,30 @@ export default function ExpenseTaxSection({
     >
       <Stack gap="md">
         {accountError && <Alert color="red">{t('form.accountLoadFailed')}</Alert>}
-        {lines.map((line, index) => (
-          <Stack key={index} gap="sm">
-            {index > 0 && <Divider />}
-            <Group justify="space-between">
-              <Text fw={600} size="sm">
-                {t('form.expenseLine', { count: index + 1 })}
-              </Text>
-              <Text size="sm" c="dimmed">
-                {formatExpenseAmount(
-                  preview?.lines[index]?.gross ?? Number(line.gross || 0),
-                  currentLanguage
-                )}
-              </Text>
-            </Group>
-            <Grid gutter="md" align="center">
-              <Grid.Col span={{ base: 12, md: 6 }}>
-                <Select
-                  label={t('form.expenseAccount')}
-                  placeholder={t('form.accountPlaceholder')}
-                  searchable
-                  data={accountOptions}
-                  value={line.account || null}
-                  rightSection={accountLoading ? <Loader size="xs" /> : undefined}
-                  rightSectionPointerEvents="none"
-                  disabled={accountLoading || accountError}
-                  onChange={(account) => onLineChange(index, { account: account ?? '' })}
-                  error={hasAccountErrors && !line.account ? t('form.required') : undefined}
-                  required
-                />
-              </Grid.Col>
-              <Grid.Col span={{ base: 12, md: 6 }}>
-                <Switch
-                  mt={{ base: 0, md: 25 }}
-                  label={t('form.ppnIncluded')}
-                  checked={line.ppn}
-                  onChange={(event) => onLineChange(index, { ppn: event.currentTarget.checked })}
-                />
-              </Grid.Col>
-            </Grid>
-          </Stack>
-        ))}
-
-        <Divider />
-        <Grid gutter="md">
-          <Grid.Col span={{ base: 12, md: 6 }}>
+        <Grid gutter="md" align="end">
+          {lines.map((line, index) => (
+            <Grid.Col key={index} span={{ base: 12, md: lines.length === 1 ? 4 : 12 }}>
+              {lines.length > 1 && (
+                <Text size="xs" fw={600} mb={4}>
+                  {t('form.expenseLine', { count: index + 1 })}
+                </Text>
+              )}
+              <Select
+                label={t('form.expenseAccount')}
+                placeholder={t('form.accountPlaceholder')}
+                searchable
+                data={accountOptions}
+                value={line.account || null}
+                rightSection={accountLoading ? <Loader size="xs" /> : undefined}
+                rightSectionPointerEvents="none"
+                disabled={accountLoading || accountError}
+                onChange={(account) => onLineChange(index, { account: account ?? '' })}
+                error={hasAccountErrors && !line.account ? t('form.required') : undefined}
+                required
+              />
+            </Grid.Col>
+          ))}
+          <Grid.Col span={{ base: 12, md: lines.length === 1 ? 4 : 6 }}>
             <Select
               label={t('form.pphType')}
               data={[
@@ -124,7 +126,7 @@ export default function ExpenseTaxSection({
               onChange={(value) => onPphChange((value as ExpensePphType) || 'none')}
             />
           </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 6 }}>
+          <Grid.Col span={{ base: 12, md: lines.length === 1 ? 4 : 6 }}>
             <TextInput
               label={t('detail.taxInvoiceNumber')}
               placeholder={hasPpn ? t('detail.taxInvoicePlaceholder') : t('detail.noPpn')}
@@ -134,6 +136,89 @@ export default function ExpenseTaxSection({
             />
           </Grid.Col>
         </Grid>
+
+        <div>
+          <Input.Label mb={6}>{t('form.taxInvoiceFileLabel')}</Input.Label>
+          <Dropzone
+            accept={TAX_INVOICE_FILE_TYPES}
+            maxSize={5 * 1024 * 1024}
+            maxFiles={Math.max(1, remainingFileSlots - taxInvoiceFiles.length)}
+            disabled={remainingFileSlots <= taxInvoiceFiles.length}
+            mih={116}
+            p="md"
+            style={{
+              border: '1px dashed var(--mantine-color-gray-4)',
+              borderRadius: 'var(--mantine-radius-sm)',
+              backgroundColor: 'var(--mantine-color-gray-0)',
+            }}
+            onDrop={(acceptedFiles) => {
+              const available = Math.max(0, remainingFileSlots - taxInvoiceFiles.length);
+              if (acceptedFiles.length > available) {
+                notifications.show({ color: 'orange', message: t('form.fileCountExceeded') });
+              }
+              setTaxInvoiceFiles((currentFiles) =>
+                [...currentFiles, ...acceptedFiles].slice(0, available)
+              );
+            }}
+            onReject={(rejectedFiles) => {
+              const codes = rejectedFiles.flatMap((rejection) =>
+                rejection.errors.map((error) => error.code)
+              );
+              const message = codes.includes('file-invalid-type')
+                ? t('form.taxInvoiceFileTypeUnsupported')
+                : codes.includes('file-too-large')
+                  ? t('form.fileTooLarge')
+                  : t('form.fileCountExceeded');
+              notifications.show({ color: 'red', message });
+            }}
+          >
+            <Stack
+              align="center"
+              justify="center"
+              gap={6}
+              mih={82}
+              style={{ pointerEvents: 'none' }}
+            >
+              <IconCloudUpload size={22} color="var(--mantine-color-dimmed)" />
+              <Text size="sm" fw={600} ta="center">
+                {t('form.chooseFiles')}
+              </Text>
+              <Text size="xs" c="dimmed" ta="center">
+                {t('form.taxInvoiceFileTypes')}
+              </Text>
+            </Stack>
+          </Dropzone>
+          {taxInvoiceFiles.length > 0 && (
+            <Stack gap="xs" mt="sm">
+              {taxInvoiceFiles.map((file, index) => (
+                <Group
+                  key={`${file.name}-${file.lastModified}`}
+                  justify="space-between"
+                  wrap="nowrap"
+                >
+                  <Group gap="xs" wrap="nowrap">
+                    <IconPaperclip size={16} />
+                    <Text size="sm" truncate>
+                      {file.name}
+                    </Text>
+                  </Group>
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    aria-label={t('form.removeFile')}
+                    onClick={() =>
+                      setTaxInvoiceFiles((currentFiles) =>
+                        currentFiles.filter((_, i) => i !== index)
+                      )
+                    }
+                  >
+                    <IconX size={16} />
+                  </ActionIcon>
+                </Group>
+              ))}
+            </Stack>
+          )}
+        </div>
 
         {previewError && (
           <Alert color="orange" title={t('form.previewUnavailable')}>
@@ -150,15 +235,7 @@ export default function ExpenseTaxSection({
         )}
         <Paper withBorder radius="md" p="md" bg="gray.0">
           <Stack gap="xs">
-            <SummaryRow
-              label={t('detail.dppExpense')}
-              value={formatExpenseAmount(preview?.subtotal ?? 0, currentLanguage)}
-            />
-            <SummaryRow
-              label={t('detail.inputVat')}
-              value={formatExpenseAmount(preview?.taxAmount ?? 0, currentLanguage)}
-            />
-            {(preview?.withholdingAmount ?? 0) > 0 && (
+            {!previewLoading && (preview?.withholdingAmount ?? 0) > 0 && (
               <SummaryRow
                 label={t('detail.pph')}
                 value={`-${formatExpenseAmount(preview?.withholdingAmount ?? 0, currentLanguage)}`}
@@ -172,7 +249,9 @@ export default function ExpenseTaxSection({
               <Group gap="xs" wrap="nowrap">
                 {previewLoading && <Loader size="xs" />}
                 <Text size="sm" fw={700}>
-                  {formatExpenseAmount(preview?.finalAmount ?? 0, currentLanguage)}
+                  {previewLoading
+                    ? '—'
+                    : formatExpenseAmount(preview?.finalAmount ?? 0, currentLanguage)}
                 </Text>
               </Group>
             </Group>

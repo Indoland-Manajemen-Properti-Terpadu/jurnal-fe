@@ -11,6 +11,7 @@ interface ExpenseProofSectionProps {
   current?: Expense;
   files: File[];
   setFiles: Dispatch<SetStateAction<File[]>>;
+  reservedFileCount: number;
   memo: string;
   onMemoChange: (memo: string) => void;
 }
@@ -28,12 +29,13 @@ export default function ExpenseProofSection({
   current,
   files,
   setFiles,
+  reservedFileCount,
   memo,
   onMemoChange,
 }: Readonly<ExpenseProofSectionProps>) {
   const { t } = useTranslation('costs');
   const existingFileCount = current?.attachments.length ?? 0;
-  const fileLimit = Math.max(0, 5 - existingFileCount);
+  const fileLimit = Math.max(0, 5 - existingFileCount - reservedFileCount);
 
   return (
     <ExpenseFormSectionCard

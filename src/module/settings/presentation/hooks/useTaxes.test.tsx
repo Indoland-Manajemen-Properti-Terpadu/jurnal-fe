@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
 import apiClient from '@/lib/http/apiClient';
+import { API_SETTINGS } from '@/lib/http/endpoints';
 import { useCreateTax, useDeleteTax, useTaxes } from './useTaxes';
 
 vi.mock('@/lib/http/apiClient', () => ({
@@ -65,5 +66,8 @@ describe('tax hooks', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(result.current.data).toEqual([{ id: 't1', name: 'PPN', rate: 11 }]);
+    expect(apiClient.get).toHaveBeenCalledWith(API_SETTINGS.GET_TAXES, {
+      params: { page: 1, limit: 100 },
+    });
   });
 });

@@ -3,7 +3,12 @@ import type {
   ExpenseDraftPreviewInput,
   ExpenseDraftInput,
   ExpenseListParams,
+  ExpenseStatusFilter,
 } from '@/module/costs/domain/expense';
+import {
+  buildExpenseActionItems,
+  EXPENSE_ACTION_STATUSES,
+} from '@/module/costs/domain/expenseActions';
 import {
   approveExpense,
   cancelExpense,
@@ -32,6 +37,47 @@ export const costKeys = {
 
 export const useExpenses = (params: ExpenseListParams) =>
   useQuery({ queryKey: costKeys.list(params), queryFn: () => listExpenses(params) });
+
+const listAllExpensesForStatus = async (status: ExpenseStatusFilter) => {
+  const pageSize = 50;
+  const firstPage = await listExpenses({ page: 1, limit: pageSize, status });
+  const remainingPages = await Promise.all(
+    Array.from({ length: Math.max(firstPage.totalPages - 1, 0) }, (_, index) =>
+      listExpenses({ page: index + 2, limit: pageSize, status })
+    )
+  );
+  return [firstPage, ...remainingPages].flatMap((page) => page.items);
+};
+
+export const useExpenseActionItems = (
+  permissions: {
+    canUpdateApproval: boolean;
+    canCreatePaymentRequest: boolean;
+    isSuperAdmin: boolean;
+  },
+  enabled = true
+) =>
+  useQuery({
+    queryKey: [
+      ...costKeys.all,
+      'actions',
+      permissions.canUpdateApproval,
+      permissions.canCreatePaymentRequest,
+      permissions.isSuperAdmin,
+    ],
+    queryFn: async () => {
+      const statuses = EXPENSE_ACTION_STATUSES.filter((status) =>
+        status === 'pending_verification' || status === 'pending_approval'
+          ? permissions.canUpdateApproval
+          : permissions.canCreatePaymentRequest
+      );
+      const groups = await Promise.all(statuses.map(listAllExpensesForStatus));
+      const expenses = new Map(groups.flat().map((expense) => [expense.id, expense]));
+      return buildExpenseActionItems([...expenses.values()], permissions);
+    },
+    enabled,
+    staleTime: 15_000,
+  });
 
 export const useExpense = (id: string | undefined) =>
   useQuery({

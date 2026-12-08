@@ -47,14 +47,22 @@ interface ExpenseFormSectionsProps {
   preview?: ExpenseDraftPreview;
   previewLoading: boolean;
   previewError: boolean;
+  priceIncludesTax: boolean;
+  ppnLabel: string | null;
+  taxSettingsLoading: boolean;
+  taxSettingsError: boolean;
   onPreviewRetry: () => void;
   contactLoading: boolean;
   contactSearch: string;
   setContactSearch: Dispatch<SetStateAction<string>>;
   files: File[];
   setFiles: Dispatch<SetStateAction<File[]>>;
+  taxInvoiceFiles: File[];
+  setTaxInvoiceFiles: Dispatch<SetStateAction<File[]>>;
   patch: (next: Partial<ExpenseDraftInput>) => void;
   patchLine: (index: number, next: Partial<ExpenseDraftInput['lines'][number]>) => void;
+  onPriceIncludesTaxChange: (value: boolean) => void;
+  onTaxSettingsRetry: () => void;
 }
 
 const addDays = (date: string, days: number) => {
@@ -76,14 +84,22 @@ export default function ExpenseFormSections({
   preview,
   previewLoading,
   previewError,
+  priceIncludesTax,
+  ppnLabel,
+  taxSettingsLoading,
+  taxSettingsError,
   onPreviewRetry,
   contactLoading,
   contactSearch,
   setContactSearch,
   files,
   setFiles,
+  taxInvoiceFiles,
+  setTaxInvoiceFiles,
   patch,
   patchLine,
+  onPriceIncludesTaxChange,
+  onTaxSettingsRetry,
 }: Readonly<ExpenseFormSectionsProps>) {
   const { t } = useTranslation('costs');
 
@@ -253,8 +269,16 @@ export default function ExpenseFormSections({
         lines={values.lines}
         hasErrors={errors.lines}
         currentLanguage={currentLanguage}
+        preview={preview}
+        previewLoading={previewLoading}
+        priceIncludesTax={priceIncludesTax}
+        ppnLabel={ppnLabel}
+        taxSettingsLoading={taxSettingsLoading}
+        taxSettingsError={taxSettingsError}
+        onTaxSettingsRetry={onTaxSettingsRetry}
         onLinesChange={(lines) => patch({ lines })}
         onLineChange={patchLine}
+        onPriceIncludesTaxChange={onPriceIncludesTaxChange}
       />
 
       <ExpenseTaxSection
@@ -265,6 +289,9 @@ export default function ExpenseFormSections({
         hasAccountErrors={errors.accounts}
         pphType={values.pphType}
         taxInvoiceNumber={values.taxInvoiceNumber}
+        taxInvoiceFiles={taxInvoiceFiles}
+        setTaxInvoiceFiles={setTaxInvoiceFiles}
+        remainingFileSlots={Math.max(0, 5 - (current?.attachments.length ?? 0) - files.length)}
         preview={preview}
         previewLoading={previewLoading}
         previewError={previewError}
@@ -287,6 +314,7 @@ export default function ExpenseFormSections({
         current={current}
         files={files}
         setFiles={setFiles}
+        reservedFileCount={taxInvoiceFiles.length}
         memo={values.memo}
         onMemoChange={(memo) => patch({ memo })}
       />
