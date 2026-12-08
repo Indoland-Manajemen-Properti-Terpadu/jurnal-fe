@@ -92,7 +92,6 @@ describe('voucher form', () => {
       transactionDate: '2026-11-21',
       paymentRequests: ['a', 'b'],
       depositAccount: 'account-1',
-      paymentSchedule: '2026-11-30',
       memo: 'uji',
     });
   });
