@@ -47,8 +47,27 @@ import { routes } from '@/router/routes';
  * Every entry opens a page. A module that is not built yet still has its page (the shared
  * `PlannedModulePage`), so the whole menu can be seen and each module starts from a real route.
  */
-/** Counts a sidebar entry can show: pending changes, and asset reports waiting on the user. */
-export type NavBadge = 'pendingChanges' | 'assetDecisions';
+/** Approval counts a sidebar entry can show for the signed-in user. */
+export type NavBadge =
+  | 'pendingChanges'
+  | 'assetDecisions'
+  | 'expenses'
+  | 'budget'
+  | 'inventoryApprovals'
+  | 'transfers'
+  | 'opname'
+  | 'sales'
+  | 'salesInvoices'
+  | 'salesQuotes'
+  | 'salesOrders'
+  | 'salesReturns'
+  | 'purchases'
+  | 'purchaseRequests'
+  | 'purchaseOrders'
+  | 'purchaseReceipts'
+  | 'purchaseBills'
+  | 'purchasePayments'
+  | 'pettyCash';
 
 export type NavChild = {
   id: string;
@@ -99,6 +118,21 @@ export const navigationSections: NavSection[] = [
     items: [
       { id: 'dashboard', labelKey: 'dashboard', icon: HouseLine, link: routes.dashboard },
       {
+        id: 'reports',
+        labelKey: 'financialReports',
+        icon: ChartPieSlice,
+        link: routes.reports.main,
+        menus: [...NAV_MENU.ledger],
+      },
+      {
+        id: 'budgetPlanning',
+        labelKey: 'budgetPlanning',
+        icon: Money,
+        link: routes.budgeting.planning,
+        menus: [...NAV_MENU.budgeting],
+        badge: 'budget',
+      },
+      {
         id: 'contacts',
         labelKey: 'contacts',
         icon: AddressBook,
@@ -116,10 +150,14 @@ export const navigationSections: NavSection[] = [
         labelKey: 'cashBank',
         icon: Bank,
         link: routes.bankCash.main,
+        badge: 'pettyCash',
         menus: [...NAV_MENU.ledger, ...NAV_MENU.pettyCash],
         children: [
           child('cashBankAccounts', Buildings, routes.bankCash.main, [...NAV_MENU.ledger]),
-          child('pettyCash', Coins, routes.pettyCash.main, [...NAV_MENU.pettyCash]),
+          {
+            ...child('pettyCash', Coins, routes.pettyCash.main, [...NAV_MENU.pettyCash]),
+            badge: 'pettyCash',
+          },
         ],
       },
       {
@@ -128,13 +166,14 @@ export const navigationSections: NavSection[] = [
         icon: Storefront,
         link: routes.sales.main,
         menus: [...NAV_MENU.sales],
+        badge: 'sales',
         children: [
           child('salesOverview', SquaresFour, routes.sales.overview),
-          child('salesInvoices', Receipt, routes.sales.main),
-          child('salesQuotes', FileText, routes.sales.quotations),
-          child('salesOrders', ClipboardText, routes.sales.orders),
+          { ...child('salesInvoices', Receipt, routes.sales.main), badge: 'salesInvoices' },
+          { ...child('salesQuotes', FileText, routes.sales.quotations), badge: 'salesQuotes' },
+          { ...child('salesOrders', ClipboardText, routes.sales.orders), badge: 'salesOrders' },
           child('salesPayments', Wallet, routes.sales.payments),
-          child('salesReturns', ArrowUUpLeft, routes.sales.returns),
+          { ...child('salesReturns', ArrowUUpLeft, routes.sales.returns), badge: 'salesReturns' },
           child('receivables', ChartBar, routes.sales.receivables),
         ],
       },
@@ -144,31 +183,57 @@ export const navigationSections: NavSection[] = [
         icon: ShoppingCart,
         link: routes.purchases.main,
         menus: [...NAV_MENU.purchases],
+        badge: 'purchases',
         children: [
           child('purchasesOverview', SquaresFour, routes.purchases.main),
-          child('purchasesRequests', FileText, routes.purchases.requests, [
-            ...NAV_MENU.purchaseRequests,
-          ]),
-          child('purchasesOrders', Package, routes.purchases.orders, [...NAV_MENU.purchaseOrders]),
-          child('purchasesReceipts', Truck, routes.purchases.receipts, [
-            ...NAV_MENU.purchaseReceipts,
-          ]),
-          child('purchasesBills', Receipt, routes.purchases.bills, [...NAV_MENU.purchaseBills]),
-          child(
-            'purchasesPayments',
-            Wallet,
-            routes.purchases.payments,
-            [...NAV_MENU.purchasePayments],
-            'purchasesPayments',
-            ['/purchases/payment-requests']
-          ),
+          {
+            ...child('purchasesRequests', FileText, routes.purchases.requests, [
+              ...NAV_MENU.purchaseRequests,
+            ]),
+            badge: 'purchaseRequests',
+          },
+          {
+            ...child('purchasesOrders', Package, routes.purchases.orders, [
+              ...NAV_MENU.purchaseOrders,
+            ]),
+            badge: 'purchaseOrders',
+          },
+          {
+            ...child('purchasesReceipts', Truck, routes.purchases.receipts, [
+              ...NAV_MENU.purchaseReceipts,
+            ]),
+            badge: 'purchaseReceipts',
+          },
+          {
+            ...child('purchasesBills', Receipt, routes.purchases.bills, [
+              ...NAV_MENU.purchaseBills,
+            ]),
+            badge: 'purchaseBills',
+          },
+          {
+            ...child(
+              'purchasesPayments',
+              Wallet,
+              routes.purchases.payments,
+              [...NAV_MENU.purchasePayments],
+              'purchasesPayments',
+              ['/purchases/payment-requests']
+            ),
+            badge: 'purchasePayments',
+          },
           child('purchasesReturns', ArrowUUpLeft, routes.purchases.returns, [
             ...NAV_MENU.purchaseReturns,
           ]),
           child('payables', ChartBar, routes.purchases.payables, [...NAV_MENU.payables]),
         ],
       },
-      { id: 'expenses', labelKey: 'expenses', icon: ReceiptX, link: routes.costs.main },
+      {
+        id: 'expenses',
+        labelKey: 'expenses',
+        icon: ReceiptX,
+        link: routes.costs.main,
+        badge: 'expenses',
+      },
       {
         id: 'pendingChanges',
         labelKey: 'pendingChanges',
@@ -188,6 +253,7 @@ export const navigationSections: NavSection[] = [
         labelKey: 'inventory',
         icon: Warehouse,
         link: routes.products.main,
+        badge: 'inventoryApprovals',
         children: [
           child(
             'products',
@@ -199,8 +265,11 @@ export const navigationSections: NavSection[] = [
           child('productCategories', Tag, routes.products.categories, [...NAV_MENU.products]),
           child('productUnits', Ruler, routes.products.units, [...NAV_MENU.products]),
           child('warehouses', Warehouse, routes.inventory.warehouses),
-          child('stockMovements', ArrowsLeftRight, routes.inventory.stockMovements),
-          child('stockTake', ClipboardText, routes.inventory.stockTake),
+          {
+            ...child('stockMovements', ArrowsLeftRight, routes.inventory.stockMovements),
+            badge: 'transfers',
+          },
+          { ...child('stockTake', ClipboardText, routes.inventory.stockTake), badge: 'opname' },
         ],
       },
       { id: 'production', labelKey: 'production', icon: Factory, link: routes.production.main },
@@ -239,25 +308,11 @@ export const navigationSections: NavSection[] = [
         badge: 'assetDecisions',
       },
       {
-        id: 'budgetPlanning',
-        labelKey: 'budgetMenu',
-        icon: Money,
-        link: routes.budgeting.planning,
-        menus: [...NAV_MENU.budgeting],
-      },
-      {
         id: 'closingBooks',
         labelKey: 'closingBooksMenu',
         icon: Lock,
         link: routes.periodClosing.main,
         menus: [...NAV_MENU.periodClosing],
-      },
-      {
-        id: 'reports',
-        labelKey: 'financialReports',
-        icon: ChartPieSlice,
-        link: routes.reports.main,
-        menus: [...NAV_MENU.ledger],
       },
     ],
   },

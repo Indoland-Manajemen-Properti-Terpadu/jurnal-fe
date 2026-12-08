@@ -21,6 +21,8 @@ import { navigationSections, type NavBadge } from '@/components/Navbar/navigatio
 import { useNavigationAccess } from '@/components/Navbar/useNavigationAccess';
 import { usePendingChangesCount } from '@/module/pending-changes';
 import { useAssetDecisionCount } from '@/module/asset-decisions';
+import { useApprovalBadgeCounts } from '@/module/approval-badges';
+import { useMyGrants } from '@/module/user-management/access';
 import { useTranslation } from '@/i18n';
 import { LinksGroup, type LinksGroupChild } from '@/components/Navbar/Links/NavLinksGroup';
 import classes from '@/components/Navbar/Navbar.module.css';
@@ -80,6 +82,7 @@ const NavbarComponent = ({
   const navigate = useNavigate();
   const { t } = useTranslation('navigation');
   const canRead = useNavigationAccess();
+  const { can, grants } = useMyGrants();
   const navGroups = getNavGroups(t, canRead);
   const navigationLinks = navGroups.flatMap((group) =>
     group.links.flatMap((item) =>
@@ -102,10 +105,41 @@ const NavbarComponent = ({
       ? rawCount
       : ((rawCount as { data?: { count?: number } } | undefined)?.data?.count ?? 0);
 
-  const assetDecisions = useAssetDecisionCount().data ?? 0;
+  const assetDecisions = useAssetDecisionCount(grants.isSuperAdmin).data ?? 0;
+  const approvals = useApprovalBadgeCounts(
+    canRead,
+    can('JP-STOCK-OPN-APR', 'update'),
+    grants.isSuperAdmin
+  );
   const badgeCounts: Record<NavBadge, number> = {
     pendingChanges: pendingCount,
     assetDecisions,
+    expenses: approvals.expenses,
+    budget: approvals.budget,
+    inventoryApprovals: approvals.transfers + approvals.opname,
+    transfers: approvals.transfers,
+    opname: approvals.opname,
+    sales:
+      approvals.sales.invoices +
+      approvals.sales.quotes +
+      approvals.sales.orders +
+      approvals.sales.returns,
+    salesInvoices: approvals.sales.invoices,
+    salesQuotes: approvals.sales.quotes,
+    salesOrders: approvals.sales.orders,
+    salesReturns: approvals.sales.returns,
+    purchases:
+      approvals.purchaseRequests +
+      approvals.purchaseOrders +
+      approvals.purchaseReceipts +
+      approvals.purchaseBills +
+      approvals.purchasePayments,
+    purchaseRequests: approvals.purchaseRequests,
+    purchaseOrders: approvals.purchaseOrders,
+    purchaseReceipts: approvals.purchaseReceipts,
+    purchaseBills: approvals.purchaseBills,
+    purchasePayments: approvals.purchasePayments,
+    pettyCash: approvals.pettyCash,
   };
   const renderBadge = (kind: NavBadge | undefined) => {
     const count = kind ? badgeCounts[kind] : 0;
@@ -113,7 +147,7 @@ const NavbarComponent = ({
     return (
       <Badge
         size="xs"
-        color="orange"
+        color="red"
         variant="filled"
         radius="xl"
         style={{

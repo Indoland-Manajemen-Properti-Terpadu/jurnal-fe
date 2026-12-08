@@ -11,10 +11,20 @@ vi.mock('@/components/AppShellLayout', () => ({
 }));
 
 vi.mock('@/module/user-management', () => ({
-  useMyGrants: () => ({ isReady: true, can: () => true }),
+  useMyGrants: () => ({
+    isReady: true,
+    grants: { isSuperAdmin: false },
+    can: () => true,
+  }),
 }));
 
 vi.mock('@/module/costs/presentation/hooks/useCostQueries', () => ({
+  useExpenseActionItems: () => ({
+    data: [],
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
   useExpenses: () => ({
     data: { items: [], totalPages: 1, totalResults: 0 },
     isLoading: false,

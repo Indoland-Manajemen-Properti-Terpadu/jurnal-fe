@@ -33,8 +33,16 @@
 }
 
 .control[data-collapsed] {
+  position: relative;
   justify-content: center;
   padding: var(--mantine-spacing-xs);
+}
+
+.collapsedBadge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  pointer-events: none;
 }
 
 .label,

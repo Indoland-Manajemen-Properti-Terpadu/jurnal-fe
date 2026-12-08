@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Box, Modal, Stack, Text, Textarea } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import { useSearchParams } from 'react-router-dom';
 import { AppShellLayout } from '@/components/AppShellLayout';
 import { useTranslation } from '@/i18n';
 import { useMyGrants } from '@/module/user-management';
@@ -34,10 +35,16 @@ import { useBudgetExport } from '../hooks/useBudgetExport';
 export default function BudgetPlanningPage() {
   const { t, currentLanguage } = useTranslation('budgeting');
   const { can, isReady } = useMyGrants();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedYear = Number(searchParams.get('year'));
+  const initialYear =
+    Number.isInteger(requestedYear) && requestedYear >= 2000 && requestedYear <= 2100
+      ? requestedYear
+      : new Date().getFullYear();
   const read = can('JP-BUDGET', 'read');
   const create = can('JP-BUDGET', 'create');
   const update = can('JP-BUDGET', 'update');
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [year, setYear] = useState(initialYear);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
@@ -55,6 +62,13 @@ export default function BudgetPlanningPage() {
   const save = useSaveBudget();
   const action = useBudgetAction();
   const exportReport = useBudgetExport();
+
+  useEffect(() => {
+    if (searchParams.get('year') === String(year)) return;
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('year', String(year));
+    setSearchParams(nextParams, { replace: true });
+  }, [searchParams, setSearchParams, year]);
 
   useEffect(() => {
     if (editing) return;

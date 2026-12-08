@@ -13,7 +13,6 @@ import {
 } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import {
-  IconCircleCheck,
   IconClock,
   IconCurrencyDollar,
   IconPlus,
@@ -25,6 +24,7 @@ import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { type ExpenseStatusFilter } from '@/module/costs/domain/expense';
+import ExpenseActionsCard from '@/module/costs/presentation/components/ExpenseActionsCard';
 import { useExpenses } from '@/module/costs/presentation/hooks/useCostQueries';
 import {
   formatExpenseAmount,
@@ -49,7 +49,7 @@ const STATUS_FILTERS: ExpenseStatusFilter[] = [
 export default function ExpenseListPage() {
   const { t, currentLanguage } = useTranslation('costs');
   const navigate = useNavigate();
-  const { can, isReady } = useMyGrants();
+  const { can, isReady, grants } = useMyGrants();
   const canRead = can(EXPENSE_MENU, 'read') || can('JP-EXP-APR', 'read');
   const canCreate = can(EXPENSE_MENU, 'create');
   const canPay = can('JP-PURCH-PAYREQ', 'create');
@@ -79,14 +79,6 @@ export default function ExpenseListPage() {
       detail: `${formatExpenseCompactAmount(summary?.pendingVerification.amount ?? 0, currentLanguage)} · ${t('summary.pendingVerificationDetail')}`,
       icon: IconClock,
       color: 'orange',
-    },
-    {
-      key: 'pendingApproval',
-      label: t('summary.pendingApproval'),
-      value: String(summary?.pendingApproval.count ?? 0),
-      detail: `${formatExpenseCompactAmount(summary?.pendingApproval.amount ?? 0, currentLanguage)} · ${t('summary.pendingApprovalDetail')}`,
-      icon: IconCircleCheck,
-      color: 'blue',
     },
     {
       key: 'unpaid',
@@ -141,7 +133,7 @@ export default function ExpenseListPage() {
           }
         />
 
-        <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="md">
+        <SimpleGrid cols={{ base: 1, xs: 2, md: 3 }} spacing="md">
           {metrics.map(({ key, label, value, detail, icon: MetricIcon, color }) => (
             <Paper
               key={key}
@@ -174,6 +166,15 @@ export default function ExpenseListPage() {
             </Paper>
           ))}
         </SimpleGrid>
+
+        <ExpenseActionsCard
+          enabled={isReady && canRead}
+          permissions={{
+            canUpdateApproval: can('JP-EXP-APR', 'update'),
+            canCreatePaymentRequest: canPay,
+            isSuperAdmin: grants.isSuperAdmin,
+          }}
+        />
 
         <Paper withBorder radius="lg" p="md" bg="white">
           <Stack gap="md">
