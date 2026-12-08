@@ -1,4 +1,4 @@
-import { Anchor, Group, Text } from '@mantine/core';
+import { Anchor, Badge, Group, Text } from '@mantine/core';
 import { IconClipboardText } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
@@ -6,6 +6,7 @@ import { isBillOverdue } from '@/module/purchases/domain/purchaseActions';
 import type { PurchaseBill } from '@/module/purchases/domain/purchaseDocuments';
 import { InfoGrid } from '@/module/purchases/presentation/components/shared/InfoGrid';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
+import { useTagOptions } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
 import {
   formatAmount,
   formatDay,
@@ -20,6 +21,8 @@ interface BillInfoCardProps {
 /** Vendor, invoice, dates and where the bill comes from. */
 export const BillInfoCard = ({ bill }: Readonly<BillInfoCardProps>) => {
   const { t, currentLanguage } = useTranslation('purchases');
+  const tags = useTagOptions();
+  const tagNames = new Map((tags.data ?? []).map((tag) => [tag.id, tag.name]));
   if (bill.kind === 'RETENTION_RELEASE') {
     return (
       <SectionCard
@@ -112,6 +115,22 @@ export const BillInfoCard = ({ bill }: Readonly<BillInfoCardProps>) => {
           { label: t('bills.detail.taxInvoiceNumber'), value: bill.taxInvoiceNumber },
           { label: t('orders.form.paymentTerm'), value: bill.paymentTermName ?? '' },
           { label: t('bills.detail.invoiceNumber'), value: bill.vendorInvoiceNumber },
+          ...(bill.tags.length > 0
+            ? [
+                {
+                  label: t('bills.detail.tags'),
+                  value: (
+                    <Group gap={6}>
+                      {bill.tags.map((tag) => (
+                        <Badge key={tag} variant="light" color="gray" radius="sm">
+                          {tagNames.get(tag) ?? tag}
+                        </Badge>
+                      ))}
+                    </Group>
+                  ),
+                },
+              ]
+            : []),
           {
             label: t('bills.detail.invoiceTotal'),
             value: bill.vendorInvoiceTotal !== null ? formatAmount(bill.vendorInvoiceTotal) : '',
