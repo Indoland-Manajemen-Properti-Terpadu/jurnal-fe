@@ -174,7 +174,7 @@ export const purchasesPaymentRequests = {
     summaryAdvance: 'PO/SPK advance',
     summaryNone: 'Nothing selected yet',
     total: 'Total requested',
-    totalForVendor: 'Total requested for the vendor',
+    totalForPayment: 'Total requested for payment',
     notSelected: 'Not selected',
     notAvailable: 'Not available',
     draftNote: 'Saved as a draft. Submit it from the detail page so it can be processed.',
