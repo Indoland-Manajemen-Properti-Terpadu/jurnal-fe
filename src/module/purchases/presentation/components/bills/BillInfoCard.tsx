@@ -21,8 +21,6 @@ interface BillInfoCardProps {
 /** Vendor, invoice, dates and where the bill comes from. */
 export const BillInfoCard = ({ bill }: Readonly<BillInfoCardProps>) => {
   const { t, currentLanguage } = useTranslation('purchases');
-  const tags = useTagOptions();
-  const tagNames = new Map((tags.data ?? []).map((tag) => [tag.id, tag.name]));
   if (bill.kind === 'RETENTION_RELEASE') {
     return (
       <SectionCard
@@ -69,6 +67,13 @@ export const BillInfoCard = ({ bill }: Readonly<BillInfoCardProps>) => {
       </SectionCard>
     );
   }
+  return <OrdinaryBillInfoCard bill={bill} />;
+};
+
+const OrdinaryBillInfoCard = ({ bill }: Readonly<BillInfoCardProps>) => {
+  const { t, currentLanguage } = useTranslation('purchases');
+  const tags = useTagOptions();
+  const tagNames = new Map((tags.data ?? []).map((tag) => [tag.id, tag.name]));
   const overdue = isBillOverdue(bill, todayIso());
 
   return (
