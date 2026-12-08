@@ -27,6 +27,7 @@ export const PaymentRequestSummaryCard = ({
       subtitle={t('paymentRequests.detail.summarySubtitle')}
     >
       <SummaryRows
+        equalColumns
         rows={[
           {
             label: t('paymentRequests.detail.kind'),
