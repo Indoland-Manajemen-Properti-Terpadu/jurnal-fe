@@ -1,16 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Alert, Text } from '@mantine/core';
-import {
-  IconCalendar,
-  IconClipboardText,
-  IconCoins,
-  IconDeviceFloppy,
-  IconListDetails,
-} from '@tabler/icons-react';
+import { Alert, Box, Stack, Text } from '@mantine/core';
+import { IconCalendar, IconClipboardText, IconCoins, IconListDetails } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import {
   hasPaymentRequestErrors,
+  paymentRequestFundingReady,
   requestableBills,
   toPaymentRequestInput,
   toPaymentRequestUpdate,
@@ -29,8 +24,9 @@ import { PaymentRequestSummary } from '@/module/purchases/presentation/component
 import { PaymentRequestSourceFields } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestSourceFields';
 import { PaymentRequestFundingFields } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestFundingFields';
 import { paymentRequestSteps } from '@/module/purchases/presentation/components/paymentRequests/paymentRequestSteps';
+import { paymentRequestDocumentHint } from '@/module/purchases/presentation/components/paymentRequests/paymentRequestDocumentHint';
+import { PaymentRequestWizardFooter } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestWizardFooter';
 import { FormFrame } from '@/module/purchases/presentation/components/shared/FormFrame';
-import { WizardActionBar } from '@/module/purchases/presentation/components/shared/wizard/WizardActionBar';
 import { WizardCard } from '@/module/purchases/presentation/components/shared/wizard/WizardCard';
 import { WizardStepper } from '@/module/purchases/presentation/components/shared/wizard/WizardStepper';
 import { todayIso } from '@/module/purchases/presentation/components/shared/format';
@@ -54,7 +50,6 @@ const BACK = routes.purchases.payments;
 interface PaymentRequestFormBodyProps {
   initial: PaymentRequestFormValues;
   initialVendor: PartyRef | null;
-  /** The draft being changed; absent when creating. */
   editing?: PaymentRequest;
   backTo?: string;
 }
@@ -68,7 +63,6 @@ export const PaymentRequestFormBody = ({
   const { t } = useTranslation('purchases');
   const navigate = useNavigate();
   const { returnedTransferId, transferLinkFailed } = usePaymentRequestTransferReturn();
-  // A settlement starts with the vendor it was opened for; the vendors are then chosen in step one.
   const [values, setValues] = useState<PaymentRequestFormValues>(() => {
     const starting =
       initial.kind === 'SETTLEMENT' && initial.vendorIds.length === 0 && initialVendor
@@ -82,7 +76,6 @@ export const PaymentRequestFormBody = ({
     };
   });
   const [vendorId, setVendorId] = useState(initialVendor?.id ?? '');
-  // Names of the vendors chosen, so the headers keep them while the search list changes.
   const [vendorNames, setVendorNames] = useState<Record<string, string>>(() => ({
     ...(initialVendor ? { [initialVendor.id]: initialVendor.name } : {}),
     ...Object.fromEntries(
@@ -148,6 +141,7 @@ export const PaymentRequestFormBody = ({
       : 0
     : sumMinor(Object.values(values.amounts).map((amount) => toMinor(amount || 0))) / 100;
   const fundingOptionsQuery = usePaymentRequestFundingOptions(total);
+  const fundingAccounts = fundingOptionsQuery.data?.accounts ?? [];
 
   const patch = (next: Partial<PaymentRequestFormValues>) =>
     setValues((current) => ({ ...current, ...next }));
@@ -221,42 +215,38 @@ export const PaymentRequestFormBody = ({
     setStep(step + 1);
   };
   const selectedBills = bills.filter((bill) => bill.id in values.amounts);
-  const documentHintTitle =
-    payeeVendors.length === 1
-      ? payeeVendors[0].name
-      : payeeVendors.length > 1
-        ? t('paymentRequests.form.vendorCount', { count: payeeVendors.length })
-        : undefined;
-  const documentHint = isAdvance
-    ? order?.number || t('paymentRequests.form.noDocumentSelected')
-    : selectedBills.length > 0
-      ? selectedBills.map((bill) => bill.number).join(', ')
-      : t('paymentRequests.form.noDocumentSelected');
+  const { title: documentHintTitle, hint: documentHint } = paymentRequestDocumentHint({
+    vendorNames: payeeVendors.map((vendor) => vendor.name),
+    isAdvance,
+    orderNumber: order?.number,
+    billNumbers: selectedBills.map((bill) => bill.number),
+    noDocumentSelected: t('paymentRequests.form.noDocumentSelected'),
+    vendorCount: (count) => t('paymentRequests.form.vendorCount', { count }),
+  });
   const summary = (
     <PaymentRequestSummary
-      isAdvance={isAdvance}
+      values={values}
       total={total}
       bills={selectedBills}
-      amounts={values.amounts}
+      fundingOptions={step === 2 ? fundingAccounts : undefined}
+      existingTransfers={editing?.fundingTransferRefs}
     />
   );
-  const finish = {
-    label: editing ? t('paymentRequests.form.saveEdit') : t('paymentRequests.form.save'),
-    icon: <IconDeviceFloppy size={16} />,
-    loading: saving,
-    disabled: !stepOk[step],
-    onClick: submit,
-  };
+  const requirementsReady =
+    paymentRequestFundingReady(values.paymentSchedule, values.depositAccountId, fundingAccounts) &&
+    (!isAdvance || proformaFiles.length > 0 || Boolean(editing?.attachments.length));
   const bar = (
-    <WizardActionBar
-      isFirst={step === 0}
-      isLast={step === steps.length - 1}
-      busy={saving}
+    <PaymentRequestWizardFooter
+      step={step}
+      stepCount={steps.length}
+      saving={saving}
+      editing={Boolean(editing)}
+      stepOk={stepOk[step]}
+      requirementsReady={requirementsReady}
       onCancel={() => navigate(backTo ?? BACK)}
       onBack={() => setStep(step - 1)}
       onNext={next}
-      nextDisabled={!stepOk[step]}
-      finish={finish}
+      onFinish={submit}
     />
   );
 
@@ -272,7 +262,7 @@ export const PaymentRequestFormBody = ({
       backTo={backTo ?? BACK}
       backLabel={t('paymentRequests.form.backToList')}
     >
-      <WizardStepper steps={steps} active={step} onStepClick={setStep} />
+      <WizardStepper steps={steps} active={step} compact onStepClick={setStep} />
 
       {step === 0 && (
         <WizardCard
@@ -310,7 +300,6 @@ export const PaymentRequestFormBody = ({
                 ...current,
                 ...Object.fromEntries(vendors.map((vendor) => [vendor.id, vendor.name])),
               }));
-              // A bill of a vendor that was taken off the list is no longer asked for.
               patch({
                 vendorIds: ids,
                 amounts: Object.fromEntries(
@@ -339,7 +328,11 @@ export const PaymentRequestFormBody = ({
           }
           hintTitle={documentHintTitle}
           hint={documentHint}
-          summary={summary}
+          summary={
+            <Box maw={500} ml="auto">
+              {summary}
+            </Box>
+          }
           footer={bar}
         >
           <PaymentRequestAmountFields
@@ -367,7 +360,11 @@ export const PaymentRequestFormBody = ({
           description={t('paymentRequests.wizard.dataHint')}
           hintTitle={documentHintTitle}
           hint={documentHint}
-          summary={summary}
+          summary={
+            <Box maw={500} ml="auto">
+              {summary}
+            </Box>
+          }
           footer={bar}
         >
           {transferLinkFailed && (
@@ -375,41 +372,44 @@ export const PaymentRequestFormBody = ({
               <Text size="sm">{t('paymentRequests.form.fundingTransferLinkFailed')}</Text>
             </Alert>
           )}
-          <PaymentRequestFundingFields
-            amount={total}
-            paymentSchedule={values.paymentSchedule}
-            depositAccountId={values.depositAccountId}
-            fundingTransferJournalIds={values.fundingTransferJournalIds}
-            fundingOptions={{
-              accounts: fundingOptionsQuery.data?.accounts ?? [],
-              isLoading: fundingOptionsQuery.isLoading,
-              isError: fundingOptionsQuery.isError,
-            }}
-            existingTransfers={editing?.fundingTransferRefs}
-            onPaymentScheduleChange={(paymentSchedule) => patch({ paymentSchedule })}
-            onDepositAccountChange={(depositAccountId) =>
-              patch({
-                depositAccountId,
-                ...(depositAccountId !== values.depositAccountId
-                  ? { fundingTransferJournalIds: [] }
-                  : {}),
-              })
-            }
-            onFundingTransferJournalIdsChange={(fundingTransferJournalIds) =>
-              patch({ fundingTransferJournalIds })
-            }
-          />
-          <PaymentRequestSupportingDetails
-            vendors={payeeVendors}
-            isAdvance={isAdvance}
-            attachments={editing?.attachments ?? []}
-            files={proformaFiles}
-            memo={values.memo}
-            showErrors={showErrors && hasPaymentRequestErrors(errors)}
-            hasErrors={hasPaymentRequestErrors(errors)}
-            onFilesChange={setProformaFiles}
-            onMemoChange={(memo) => patch({ memo })}
-          />
+          <Stack gap="xl">
+            <PaymentRequestFundingFields
+              amount={total}
+              paymentSchedule={values.paymentSchedule}
+              depositAccountId={values.depositAccountId}
+              fundingTransferJournalIds={values.fundingTransferJournalIds}
+              fundingOptions={{
+                accounts: fundingAccounts,
+                isLoading: fundingOptionsQuery.isLoading,
+                isError: fundingOptionsQuery.isError,
+              }}
+              existingTransfers={editing?.fundingTransferRefs}
+              onPaymentScheduleChange={(paymentSchedule) => patch({ paymentSchedule })}
+              onDepositAccountChange={(depositAccountId) =>
+                patch({
+                  depositAccountId,
+                  ...(depositAccountId !== values.depositAccountId
+                    ? { fundingTransferJournalIds: [] }
+                    : {}),
+                })
+              }
+              onFundingTransferJournalIdsChange={(fundingTransferJournalIds) =>
+                patch({ fundingTransferJournalIds })
+              }
+            />
+            <PaymentRequestSupportingDetails
+              vendors={payeeVendors}
+              total={total}
+              isAdvance={isAdvance}
+              attachments={editing?.attachments ?? []}
+              files={proformaFiles}
+              memo={values.memo}
+              showErrors={showErrors && hasPaymentRequestErrors(errors)}
+              hasErrors={hasPaymentRequestErrors(errors)}
+              onFilesChange={setProformaFiles}
+              onMemoChange={(memo) => patch({ memo })}
+            />
+          </Stack>
         </WizardCard>
       )}
     </FormFrame>

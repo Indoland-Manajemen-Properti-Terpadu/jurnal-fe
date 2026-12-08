@@ -2,7 +2,7 @@ export const salesReceivables = {
   page: {
     title: 'Piutang Usaha',
     description:
-      'Sisa tagihan pelanggan per {date}, dihitung dari faktur yang belum lunas. Tagih, catat pembayaran, dan cocokkan dengan buku besar dari sini.',
+      'Sisa tagihan pelanggan per {date}, dihitung dari faktur yang belum lunas. Tinjau umur piutang, tagih, dan catat pembayaran dari sini.',
     export: 'Ekspor CSV',
     exportTooltip: 'Ekspor daftar sesuai filter aktif',
   },

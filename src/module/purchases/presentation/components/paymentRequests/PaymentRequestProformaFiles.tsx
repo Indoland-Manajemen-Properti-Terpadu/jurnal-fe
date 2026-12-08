@@ -1,20 +1,21 @@
-import { ActionIcon, Anchor, Group, Stack, Text } from '@mantine/core';
-import { Dropzone } from '@mantine/dropzone';
+import { ActionIcon, Anchor, Group, Paper, Stack, Text } from '@mantine/core';
+import type { FileRejection } from '@mantine/dropzone';
 import { notifications } from '@mantine/notifications';
-import { IconCloudUpload, IconPaperclip, IconTrash } from '@tabler/icons-react';
+import { IconPaperclip, IconTrash } from '@tabler/icons-react';
+import CustomDropzone from '@/components/Dropzone/CustomDropzone';
 import { useTranslation } from '@/i18n';
 import type { Attachment } from '@/module/purchases/domain/purchaseCommon';
 
 const MAX_FILES = 5;
 const MAX_BYTES = 5 * 1024 * 1024;
-const ACCEPTED_FILE_TYPES = {
-  'application/pdf': ['.pdf'],
-  'application/msword': ['.doc'],
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
-  'application/vnd.ms-excel': ['.xls'],
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
-  'image/*': ['.png', '.jpg', '.jpeg', '.webp'],
-};
+const ACCEPTED_FILE_TYPES = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'image/*',
+];
 
 interface PaymentRequestProformaFilesProps {
   attachments: Attachment[];
@@ -59,77 +60,61 @@ export const PaymentRequestProformaFiles = ({
     }
     onChange([...files, ...unique]);
   };
+  const rejectFiles = (rejections: FileRejection[]) => {
+    const tooLarge = rejections.some((rejection) =>
+      rejection.errors.some((issue) => issue.code === 'file-too-large')
+    );
+    notifications.show({
+      color: 'orange',
+      message: tooLarge ? t('attachments.tooLarge') : t('attachments.invalidType'),
+    });
+  };
 
   return (
     <Stack gap="xs">
-      <div>
-        <Group gap={6} mb={4}>
-          <Text size="sm" fw={600}>
-            {t(titleKey)}
-            {required && (
-              <Text span c="red.7" fw={700} aria-hidden="true">
-                {' *'}
-              </Text>
-            )}
-          </Text>
-        </Group>
-        <Text size="xs" c="dimmed">
-          {t(hintKey)}
-        </Text>
-      </div>
-
-      {attachments.map((attachment) => (
-        <Group key={attachment.id} gap="xs" wrap="nowrap">
-          <IconPaperclip size={14} />
-          <Anchor href={attachment.url} target="_blank" rel="noreferrer" size="sm" truncate>
-            {attachment.name}
-          </Anchor>
-        </Group>
-      ))}
-
-      {files.map((file) => (
-        <Group key={`${file.name}-${file.lastModified}`} justify="space-between" wrap="nowrap">
-          <Text size="sm" truncate>
-            {file.name}
-          </Text>
-          <ActionIcon
-            aria-label={t(removeLabelKey, { name: file.name })}
-            variant="subtle"
-            color="red"
-            onClick={() => onChange(files.filter((item) => item !== file))}
-          >
-            <IconTrash size={16} />
-          </ActionIcon>
-        </Group>
-      ))}
-
-      <Dropzone
+      <CustomDropzone
+        title={t(titleKey)}
+        required={required}
+        description={t('paymentRequests.form.dropFilesTitle')}
+        subDescription={t('paymentRequests.form.dropFilesDescription')}
         accept={ACCEPTED_FILE_TYPES}
         maxSize={MAX_BYTES}
         disabled={attachments.length + files.length >= MAX_FILES}
-        onDrop={addFiles}
-        onReject={(rejections) => {
-          const tooLarge = rejections.some((rejection) =>
-            rejection.errors.some((issue) => issue.code === 'file-too-large')
-          );
-          notifications.show({
-            color: 'orange',
-            message: tooLarge ? t('attachments.tooLarge') : t('attachments.invalidType'),
-          });
-        }}
-      >
-        <Group justify="center" gap="sm" mih={84} style={{ pointerEvents: 'none' }}>
-          <IconCloudUpload size={24} />
-          <Stack gap={2} align="center">
-            <Text size="sm" c="dimmed">
-              {t('paymentRequests.form.dropFilesTitle')}
+        showUploadedFiles={false}
+        handleDrop={addFiles}
+        onReject={rejectFiles}
+        aria-label={t(titleKey)}
+      />
+      <Text size="xs" c="dimmed">
+        {t(hintKey)}
+      </Text>
+      {attachments.map((attachment) => (
+        <Paper key={attachment.id} withBorder radius="md" p="sm">
+          <Group gap="xs" wrap="nowrap">
+            <IconPaperclip size={16} />
+            <Anchor href={attachment.url} target="_blank" rel="noreferrer" size="sm" truncate>
+              {attachment.name}
+            </Anchor>
+          </Group>
+        </Paper>
+      ))}
+      {files.map((file) => (
+        <Paper key={`${file.name}-${file.lastModified}`} withBorder radius="md" p="sm">
+          <Group justify="space-between" wrap="nowrap">
+            <Text size="sm" truncate>
+              {file.name}
             </Text>
-            <Text size="xs" c="dimmed">
-              {t('paymentRequests.form.dropFilesDescription')}
-            </Text>
-          </Stack>
-        </Group>
-      </Dropzone>
+            <ActionIcon
+              aria-label={t(removeLabelKey, { name: file.name })}
+              variant="subtle"
+              color="red"
+              onClick={() => onChange(files.filter((item) => item !== file))}
+            >
+              <IconTrash size={16} />
+            </ActionIcon>
+          </Group>
+        </Paper>
+      ))}
       {error && (
         <Text size="xs" c="red" role="alert">
           {error}

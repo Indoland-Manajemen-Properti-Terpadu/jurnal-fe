@@ -1,3 +1,40 @@
+.bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--mantine-color-gray-2);
+  margin-bottom: var(--mantine-spacing-sm);
+}
+
+.segment,
+.dot {
+  background: var(--mantine-color-green-5);
+}
+
+.segment {
+  height: 100%;
+}
+
+.segment[data-bucket='days1to30'],
+.dot[data-bucket='days1to30'] {
+  background: var(--mantine-color-yellow-5);
+}
+
+.segment[data-bucket='days31to60'],
+.dot[data-bucket='days31to60'] {
+  background: var(--mantine-color-orange-5);
+}
+
+.segment[data-bucket='days61to90'],
+.dot[data-bucket='days61to90'] {
+  background: var(--mantine-color-red-4);
+}
+
+.segment[data-bucket='over90'],
+.dot[data-bucket='over90'] {
+  background: var(--mantine-color-red-6);
+}
+
 .row {
   display: block;
   width: 100%;
@@ -11,7 +48,46 @@
   background: var(--mantine-color-default-hover);
 }
 
+.row:disabled {
+  cursor: default;
+}
+
 .row:focus-visible {
   outline: 2px solid var(--mantine-primary-color-filled);
   outline-offset: 1px;
+}
+
+.rowContent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px minmax(110px, auto) 45px;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+}
+
+.amount,
+.share {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 40em) {
+  .rowContent {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .rowContent > :nth-child(2),
+  .share {
+    display: none;
+  }
 }

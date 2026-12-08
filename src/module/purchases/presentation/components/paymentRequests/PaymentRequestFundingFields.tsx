@@ -1,14 +1,12 @@
-import { Alert, Button, Grid, MultiSelect, Select, Stack, Text } from '@mantine/core';
+import { Alert, Button, Grid, Group, MultiSelect, Paper, Select, Stack, Text } from '@mantine/core';
 import { IconArrowsExchange, IconInfoCircle } from '@tabler/icons-react';
 import { Link, useLocation } from 'react-router-dom';
-import { useMemo } from 'react';
 import { useTranslation } from '@/i18n';
-import { useJournalHistory, emptyHistoryFilters } from '@/module/journal-entries';
 import {
-  eligiblePaymentRequestFundingTransfers,
   type PaymentRequestFundingOption,
   type PaymentRequestFundingTransfer,
 } from '@/module/purchases/domain/paymentRequest';
+import { usePaymentRequestFundingTransfers } from '@/module/purchases/presentation/components/paymentRequests/usePaymentRequestFundingTransfers';
 import { withAccountPrefill } from '@/module/bank-cash';
 import { DateField } from '@/module/purchases/presentation/components/requests/DateField';
 import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
@@ -44,34 +42,14 @@ export const PaymentRequestFundingFields = ({
 }: Readonly<PaymentRequestFundingFieldsProps>) => {
   const { t } = useTranslation('purchases');
   const location = useLocation();
-  const filters = useMemo(
-    () => ({
-      ...emptyHistoryFilters(),
-      limit: 100,
-      status: ['ACTIVE'] as ['ACTIVE'],
-      type: 'TRANSFER_MONEY' as const,
-    }),
-    []
+  const { transfers, isLoading, isError } = usePaymentRequestFundingTransfers(
+    depositAccountId,
+    existingTransfers
   );
-  const journals = useJournalHistory(filters, Boolean(depositAccountId));
-  const eligibleTransfers = useMemo(
-    () => eligiblePaymentRequestFundingTransfers(journals.data?.entries ?? [], depositAccountId),
-    [depositAccountId, journals.data?.entries]
-  );
-  const transferOptions = [
-    ...existingTransfers.map((transfer) => ({
-      value: transfer.journalId,
-      label: `${transfer.transactionNumber} · ${formatAmount(transfer.amount)}`,
-    })),
-    ...eligibleTransfers
-      .filter(
-        (transfer) => !existingTransfers.some((item) => item.journalId === transfer.journalId)
-      )
-      .map((transfer) => ({
-        value: transfer.journalId,
-        label: `${transfer.transactionNumber} · ${formatAmount(transfer.amount)}`,
-      })),
-  ];
+  const transferOptions = transfers.map((transfer) => ({
+    value: transfer.journalId,
+    label: `${transfer.transactionNumber} · ${formatAmount(transfer.amount)}`,
+  }));
   const selectedFunding = fundingOptions.accounts.find(
     (option) => option.account.id === depositAccountId
   );
@@ -92,6 +70,9 @@ export const PaymentRequestFundingFields = ({
             value={paymentSchedule}
             onChange={onPaymentScheduleChange}
           />
+          <Text size="xs" c="dimmed" mt={4}>
+            {t('paymentRequests.form.paymentScheduleHint')}
+          </Text>
         </Grid.Col>
         <Grid.Col span={{ base: 12, sm: 6 }}>
           <Select
@@ -109,6 +90,9 @@ export const PaymentRequestFundingFields = ({
             disabled={fundingOptions.isLoading || amount <= 0}
             nothingFoundMessage={t('paymentRequests.form.noFundingAccounts')}
           />
+          <Text size="xs" c="dimmed" mt={4}>
+            {t('paymentRequests.form.fundingAccountHint')}
+          </Text>
         </Grid.Col>
       </Grid>
 
@@ -123,44 +107,62 @@ export const PaymentRequestFundingFields = ({
         </Alert>
       )}
       {selectedFunding && (
-        <Alert
-          color={selectedFunding.sufficient ? 'teal' : 'orange'}
-          variant="light"
-          radius="md"
-          icon={<IconInfoCircle size={16} />}
-          title={
-            selectedFunding.sufficient
-              ? t('paymentRequests.form.fundingSufficient')
-              : t('paymentRequests.form.fundingShortageTitle')
-          }
-        >
-          <Text size="sm">
-            {t('paymentRequests.form.fundingBalance')}: {formatAmount(selectedFunding.balance)}
-          </Text>
-          <Text size="sm">
-            {t('paymentRequests.form.fundingNeeded')}: {formatAmount(selectedFunding.needed)}
-          </Text>
+        <Stack gap="sm">
+          <Paper withBorder radius="md" p="md" bg="gray.0">
+            <Grid gutter="md">
+              <Grid.Col span={{ base: 12, sm: 6 }}>
+                <Text size="xs" c="dimmed">
+                  {t('paymentRequests.form.fundingBalance')}
+                </Text>
+                <Text fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  {formatAmount(selectedFunding.balance, 2)}
+                </Text>
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, sm: 6 }}>
+                <Text size="xs" c="dimmed">
+                  {t('paymentRequests.form.fundingNeeded')}
+                </Text>
+                <Text fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  {formatAmount(selectedFunding.needed, 2)}
+                </Text>
+              </Grid.Col>
+            </Grid>
+            <Text size="xs" c="dimmed" mt="md">
+              {t('paymentRequests.form.fundingLedgerHint', {
+                balance: formatAmount(selectedFunding.balance, 2),
+              })}
+            </Text>
+          </Paper>
           {!selectedFunding.sufficient && (
-            <>
-              <Text size="sm" fw={600}>
-                {t('paymentRequests.form.fundingShortage')}:{' '}
-                {formatAmount(selectedFunding.shortage)}
+            <Alert
+              color="yellow"
+              variant="light"
+              radius="md"
+              icon={<IconInfoCircle size={16} />}
+              title={t('paymentRequests.form.fundingShortageTitle')}
+            >
+              <Text size="sm">
+                {t('paymentRequests.form.fundingShortageMessage', {
+                  amount: formatAmount(selectedFunding.shortage, 2),
+                  account: selectedFunding.account.name,
+                })}
               </Text>
               {transferPath && (
-                <Button
-                  component={Link}
-                  to={transferPath}
-                  mt="sm"
-                  size="xs"
-                  variant="light"
-                  leftSection={<IconArrowsExchange size={15} />}
-                >
-                  {t('paymentRequests.form.recordTransfer')}
-                </Button>
+                <Group mt="sm">
+                  <Button
+                    component={Link}
+                    to={transferPath}
+                    size="xs"
+                    variant="default"
+                    leftSection={<IconArrowsExchange size={15} />}
+                  >
+                    {t('paymentRequests.form.recordTransfer')}
+                  </Button>
+                </Group>
               )}
-            </>
+            </Alert>
           )}
-        </Alert>
+        </Stack>
       )}
 
       {depositAccountId && (
@@ -175,11 +177,11 @@ export const PaymentRequestFundingFields = ({
           value={fundingTransferJournalIds}
           onChange={onFundingTransferJournalIdsChange}
           nothingFoundMessage={
-            journals.isLoading
+            isLoading
               ? t('paymentRequests.form.fundingTransfersLoading')
               : t('paymentRequests.form.noFundingTransfers')
           }
-          disabled={journals.isError}
+          disabled={isError}
         />
       )}
     </Stack>

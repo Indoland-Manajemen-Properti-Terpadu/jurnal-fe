@@ -1,4 +1,4 @@
-import { Grid, Stack, Text, Textarea } from '@mantine/core';
+import { Stack, Text, Textarea } from '@mantine/core';
 import { useTranslation } from '@/i18n';
 import type { Attachment } from '@/module/purchases/domain/purchaseCommon';
 import { PaymentRequestBankInfo } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestBankInfo';
@@ -12,6 +12,7 @@ interface VendorOption {
 interface PaymentRequestSupportingDetailsProps {
   isAdvance: boolean;
   vendors: VendorOption[];
+  total: number;
   attachments: Attachment[];
   files: File[];
   memo: string;
@@ -25,6 +26,7 @@ interface PaymentRequestSupportingDetailsProps {
 export const PaymentRequestSupportingDetails = ({
   isAdvance,
   vendors,
+  total,
   attachments,
   files,
   memo,
@@ -37,44 +39,47 @@ export const PaymentRequestSupportingDetails = ({
 
   return (
     <Stack gap="lg">
-      <PaymentRequestBankInfo vendors={vendors} />
-      <Grid gutter="md">
-        <Grid.Col span={12}>
-          <PaymentRequestProformaFiles
-            attachments={attachments}
-            files={files}
-            onChange={onFilesChange}
-            titleKey={
-              isAdvance
-                ? 'paymentRequests.form.proformaTitle'
-                : 'paymentRequests.form.supportingFilesTitle'
-            }
-            hintKey={
-              isAdvance
-                ? 'paymentRequests.form.proformaHint'
-                : 'paymentRequests.form.supportingFilesHint'
-            }
-            removeLabelKey={
-              isAdvance
-                ? 'paymentRequests.form.removeProforma'
-                : 'paymentRequests.form.removeAttachment'
-            }
-            required={isAdvance}
-          />
-        </Grid.Col>
-        <Grid.Col span={12}>
-          <Textarea
-            radius="md"
-            label={t('paymentRequests.form.noteLabel')}
-            description={t('paymentRequests.form.noteHint')}
-            value={memo}
-            minRows={3}
-            autosize
-            maxLength={500}
-            onChange={(event) => onMemoChange(event.currentTarget.value)}
-          />
-        </Grid.Col>
-      </Grid>
+      <PaymentRequestBankInfo vendors={vendors} total={total} />
+      <PaymentRequestProformaFiles
+        attachments={attachments}
+        files={files}
+        onChange={onFilesChange}
+        titleKey={
+          isAdvance
+            ? 'paymentRequests.form.proformaTitle'
+            : 'paymentRequests.form.supportingFilesTitle'
+        }
+        hintKey={
+          isAdvance
+            ? 'paymentRequests.form.proformaHint'
+            : 'paymentRequests.form.supportingFilesHint'
+        }
+        removeLabelKey={
+          isAdvance
+            ? 'paymentRequests.form.removeProforma'
+            : 'paymentRequests.form.removeAttachment'
+        }
+        required={isAdvance}
+      />
+      <Textarea
+        radius="md"
+        label={t('paymentRequests.form.noteLabel')}
+        description={t('paymentRequests.form.noteHint')}
+        value={memo}
+        minRows={3}
+        autosize
+        maxLength={500}
+        onChange={(event) => onMemoChange(event.currentTarget.value)}
+      />
+      <Text
+        size="xs"
+        c="primary"
+        bg="primary.0"
+        p="sm"
+        style={{ borderRadius: 'var(--mantine-radius-md)' }}
+      >
+        {t('paymentRequests.form.approvalNote')}
+      </Text>
       {showErrors && hasErrors && (
         <Text size="xs" c="red" mt="sm" role="alert">
           {t('paymentRequests.form.fixErrors')}

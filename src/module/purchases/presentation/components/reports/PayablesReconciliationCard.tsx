@@ -1,12 +1,12 @@
 import { Alert, Anchor, Button, Group, Skeleton, Stack, Text } from '@mantine/core';
-import { IconAlertTriangle, IconCircleCheck, IconScale } from '@tabler/icons-react';
+import { IconAlertTriangle, IconScale } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import {
   comparePayablesToGl,
   getPayablesGlBalance,
 } from '@/module/purchases/domain/payablesReport';
-import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
+import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import { usePayablesReconciliation } from '@/module/purchases/presentation/hooks/usePayablesReconciliation';
 import { routes } from '@/router/routes';
@@ -25,7 +25,7 @@ export const PayablesReconciliationCard = ({
   payablesTotal,
   precision,
 }: Readonly<PayablesReconciliationCardProps>) => {
-  const { t } = useTranslation('purchases');
+  const { t, currentLanguage } = useTranslation('purchases');
   const report = usePayablesReconciliation(asOf, true);
   const ledgerAmount = report.data
     ? getPayablesGlBalance(report.data.accounts, LIABILITY_ACCOUNT)
@@ -41,9 +41,27 @@ export const PayablesReconciliationCard = ({
     <SectionCard
       icon={IconScale}
       title={t('reports.reconciliation.title')}
-      subtitle={t('reports.reconciliation.account')}
+      subtitle={t('reports.reconciliation.asOf', { date: formatDay(asOf, currentLanguage) })}
       action={action}
+      plain
     >
+      <Stack gap={2}>
+        <Group gap="sm" align="center">
+          <Text fw={700} fz="xl" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {formatAmount(payablesTotal, precision)}
+          </Text>
+          {comparison.status !== 'unavailable' && (
+            <Text size="xs" c={comparison.status === 'match' ? 'green' : 'orange'} fw={700}>
+              {comparison.status === 'match'
+                ? t('reports.reconciliation.match')
+                : t('reports.reconciliation.difference')}
+            </Text>
+          )}
+        </Group>
+        <Text size="xs" c="dimmed">
+          {t('reports.reconciliation.summaryHint')}
+        </Text>
+      </Stack>
       {report.accessLoading || report.isLoading ? (
         <Stack gap="sm" aria-label={t('common.loading')}>
           <Skeleton height={18} />
@@ -92,25 +110,17 @@ export const PayablesReconciliationCard = ({
               {formatAmount(ledgerAmount, precision)}
             </Text>
           </Group>
-          <Alert
-            color={comparison.status === 'match' ? 'teal' : 'orange'}
-            icon={
-              comparison.status === 'match' ? (
-                <IconCircleCheck size={16} />
-              ) : (
-                <IconAlertTriangle size={16} />
-              )
-            }
-            title={
-              comparison.status === 'match'
-                ? t('reports.reconciliation.match')
-                : t('reports.reconciliation.difference')
-            }
-          >
-            {comparison.status === 'difference' && comparison.difference !== null
-              ? formatAmount(comparison.difference, precision)
-              : undefined}
-          </Alert>
+          {comparison.status === 'difference' && (
+            <Alert
+              color="orange"
+              icon={<IconAlertTriangle size={16} />}
+              title={t('reports.reconciliation.difference')}
+            >
+              {comparison.difference !== null
+                ? formatAmount(comparison.difference, precision)
+                : undefined}
+            </Alert>
+          )}
         </Stack>
       )}
     </SectionCard>

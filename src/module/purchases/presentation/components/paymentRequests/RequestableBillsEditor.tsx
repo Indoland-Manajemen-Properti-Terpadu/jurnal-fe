@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { Button, Group, NumberInput, Table, Text } from '@mantine/core';
+import { Button, Group, NumberInput, Paper, Table, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
 import { fromMinor, toMinor } from '@/lib/money/money';
 import type {
@@ -83,7 +83,7 @@ export const RequestableBillsEditor = ({
             </Text>
           )}
         </Table.Td>
-        <Table.Td>
+        <Table.Td ta="right">
           <Text size="sm" pt={7} style={{ whiteSpace: 'nowrap' }}>
             {formatAmount(bill.remainingAmount)}
           </Text>
@@ -91,6 +91,7 @@ export const RequestableBillsEditor = ({
         <Table.Td ta="right">
           <NumberInput
             radius="md"
+            w="100%"
             aria-label={t('paymentRequests.form.amountAria', { number: bill.number })}
             value={values.amounts[bill.id]}
             min={0}
@@ -190,22 +191,36 @@ export const RequestableBillsEditor = ({
           </Button>
         </Group>
       </Group>
-      <Table.ScrollContainer type="native" minWidth={640}>
-        <Table className={tableClasses.table} verticalSpacing="xs" horizontalSpacing="xs">
-          <Table.Thead bg="var(--jurnal-color-surface-hover)">
-            <Table.Tr>
-              {(['bill', 'outstanding', 'amount', 'remainingAfter'] as const).map((key) => (
-                <Table.Th key={key} ta={key !== 'bill' ? 'right' : undefined}>
-                  <Text size="xs" fw={700} c="dimmed">
-                    {t(`paymentRequests.form.col.${key}`)}
-                  </Text>
-                </Table.Th>
-              ))}
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>{grouped ? vendors.map(vendorGroup) : bills.map(billRow)}</Table.Tbody>
-        </Table>
-      </Table.ScrollContainer>
+      <Paper withBorder radius="md" p={0} bg="white" style={{ overflow: 'hidden' }}>
+        <Table.ScrollContainer type="native" minWidth={760}>
+          <Table
+            className={tableClasses.table}
+            verticalSpacing="sm"
+            horizontalSpacing="md"
+            style={{ tableLayout: 'fixed' }}
+          >
+            <Table.Thead bg="var(--jurnal-color-surface-hover)">
+              <Table.Tr>
+                {(
+                  [
+                    ['bill', '43%'],
+                    ['outstanding', '17%'],
+                    ['amount', '26%'],
+                    ['remainingAfter', '14%'],
+                  ] as const
+                ).map(([key, width]) => (
+                  <Table.Th key={key} w={width} ta={key !== 'bill' ? 'right' : undefined}>
+                    <Text size="xs" fw={700} c="dimmed">
+                      {t(`paymentRequests.form.col.${key}`)}
+                    </Text>
+                  </Table.Th>
+                ))}
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>{grouped ? vendors.map(vendorGroup) : bills.map(billRow)}</Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
+      </Paper>
     </>
   );
 };

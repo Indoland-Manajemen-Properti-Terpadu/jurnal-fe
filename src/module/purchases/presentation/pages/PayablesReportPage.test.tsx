@@ -180,6 +180,7 @@ describe('PayablesReportPage', () => {
     fireEvent.change(screen.getByPlaceholderText('Cari vendor atau faktur'), {
       target: { value: 'Alfa' },
     });
+    fireEvent.click(screen.getByText('Per Faktur (1)'));
 
     expect(screen.getByRole('link', { name: 'BILL-A' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'BILL-B' })).not.toBeInTheDocument();
@@ -189,7 +190,7 @@ describe('PayablesReportPage', () => {
   it('opens the retention tab from its KPI and lists retention rows', () => {
     renderPage();
 
-    fireEvent.click(screen.getByRole('button', { name: /retensi/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /retensi/i }));
 
     expect(screen.getByRole('link', { name: 'SPK-A' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'BILL-A' })).not.toBeInTheDocument();
