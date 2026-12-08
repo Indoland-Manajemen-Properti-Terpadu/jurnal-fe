@@ -16,7 +16,6 @@ import {
 const validForm = (): RequestFormValues => {
   const form = emptyRequestForm('2026-11-05');
   form.requiredDate = '2026-12-01';
-  form.departmentId = 'dept1';
   form.purpose = 'ATK bulanan';
   form.deliveryWarehouseId = 'wh1';
   form.items[0].description = 'Kertas A4';
@@ -28,9 +27,8 @@ describe('validateRequestForm', () => {
     expect(hasRequestErrors(validateRequestForm(validForm()))).toBe(false);
   });
 
-  it('requires the department, the purpose, the required date and the request date', () => {
+  it('requires the purpose, the required date and the request date', () => {
     const form = validForm();
-    form.departmentId = '';
     form.purpose = '   ';
     form.requiredDate = '';
     form.transactionDate = '';
@@ -38,7 +36,6 @@ describe('validateRequestForm', () => {
     const errors = validateRequestForm(form);
 
     expect(errors).toMatchObject({
-      department: 'required',
       purpose: 'required',
       requiredDate: 'required',
       transactionDate: 'required',
@@ -129,7 +126,6 @@ describe('toRequestInput', () => {
     expect(toRequestInput(form)).toEqual({
       transactionDate: '2026-11-05',
       requiredDate: '2026-12-01',
-      department: 'dept1',
       purpose: 'ATK',
       iom: { number: 'IOM/1', date: null },
       memo: '',
@@ -181,7 +177,6 @@ describe('requestToForm', () => {
     expect(form).toMatchObject({
       transactionDate: '2026-11-05',
       requiredDate: '2026-12-01',
-      departmentId: 'dept1',
       purpose: 'ATK',
       iomNumber: 'IOM/1',
       iomDate: '2026-11-01',

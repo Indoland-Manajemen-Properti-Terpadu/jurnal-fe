@@ -85,7 +85,7 @@ describe('validateQuoteForm', () => {
     expect(hasQuoteErrors(check(valid()))).toBe(false);
   });
 
-  it('needs the vendor, the quote number and date, the delivery estimate, the term, a price and the specification', () => {
+  it('needs the vendor, the quote number and date, the delivery estimate, the term and a price', () => {
     const form = emptyQuoteForm(items);
     const errors = check(form, undefined);
 
@@ -96,19 +96,16 @@ describe('validateQuoteForm', () => {
       leadDays: 'leadDaysInvalid',
       paymentTermId: 'termRequired',
     });
-    expect(errors.lines.i1).toEqual({
-      unitPrice: 'priceRequired',
-      specification: 'specificationRequired',
-    });
+    expect(errors.lines.i1).toEqual({ unitPrice: 'priceRequired' });
   });
 
-  it('does not take a quote number or a specification of only spaces', () => {
+  it('requires a quote number but allows an empty specification', () => {
     const form = valid();
     form.number = '   ';
     form.lines[0].specification = '  ';
     const errors = check(form);
     expect(errors.fields.number).toBe('numberRequired');
-    expect(errors.lines.i1.specification).toBe('specificationRequired');
+    expect(errors.lines.i1?.specification).toBeUndefined();
   });
 
   it.each([-1, 1.5])('refuses the delivery estimate %s', (days) => {

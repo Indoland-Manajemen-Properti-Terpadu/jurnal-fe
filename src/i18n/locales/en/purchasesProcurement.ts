@@ -136,6 +136,7 @@ export const purchasesProcurement = {
     item: 'Item',
     qty: 'Qty',
     unitPrice: 'Unit price',
+    lineAmount: 'Line amount',
     tax: 'Tax',
     specification: 'Specification offered',
     finalPrice: 'Final {amount}',

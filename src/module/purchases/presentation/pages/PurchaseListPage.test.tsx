@@ -29,6 +29,9 @@ vi.mock('@/module/purchases/presentation/components/shared/PageFrame', () => ({
     </div>
   ),
 }));
+vi.mock('@/module/purchases/presentation/components/hub/ListActionsDialog', () => ({
+  ListActionsDialog: () => null,
+}));
 vi.mock('@/module/purchases/presentation/hooks/usePurchaseQueries', () => ({
   useRequests,
 }));

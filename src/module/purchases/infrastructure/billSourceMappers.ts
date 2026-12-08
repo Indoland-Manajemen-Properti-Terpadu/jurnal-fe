@@ -10,12 +10,24 @@ import type {
 import { toDate, toDateOrNull, toParty } from '@/module/purchases/infrastructure/purchaseMappers';
 
 const toSourceLine = (dto: BillSourceLineDto): BillSourceLine => ({
-  purchaseOrderItemId: dto.purchaseOrderItem,
+  purchaseOrderItemId: dto.displayItem?.billingItemId ?? dto.purchaseOrderItem,
   receiptItemId: dto._id ?? '',
   description: dto.description ?? '',
-  openQty: dto.open ?? 0,
+  openQty: dto.displayItem?.billingQuantity ?? dto.open ?? 0,
   unitPrice: dto.unitPrice,
   taxRate: dto.taxRate ?? 0,
+  displayItem: dto.displayItem
+    ? {
+        description: dto.displayItem.description,
+        quantity: dto.displayItem.quantity,
+        unitName:
+          typeof dto.displayItem.unit === 'string'
+            ? dto.displayItem.unit
+            : (dto.displayItem.unit?.name ?? null),
+        unitPrice: dto.displayItem.unitPrice,
+        amount: dto.displayItem.amount,
+      }
+    : null,
   schedule: dto.schedule
     ? {
         kind: dto.schedule.kind,

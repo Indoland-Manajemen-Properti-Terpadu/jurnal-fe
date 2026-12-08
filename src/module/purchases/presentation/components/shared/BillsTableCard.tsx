@@ -2,7 +2,7 @@ import { Anchor, Box, Table, Text } from '@mantine/core';
 import { IconReceipt2 } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
-import type { PurchaseBill } from '@/module/purchases/domain/purchaseDocuments';
+import type { DocumentRef, PurchaseBill } from '@/module/purchases/domain/purchaseDocuments';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
@@ -13,6 +13,7 @@ interface BillsTableCardProps {
   title: string;
   subtitle: string;
   bills: PurchaseBill[];
+  refs?: DocumentRef[];
   emptyText: string;
 }
 
@@ -21,18 +22,22 @@ export const BillsTableCard = ({
   title,
   subtitle,
   bills,
+  refs = [],
   emptyText,
 }: Readonly<BillsTableCardProps>) => {
   const { t, currentLanguage } = useTranslation('purchases');
+  const knownIds = new Set(bills.map((bill) => bill.id));
+  const pendingRefs = refs.filter((ref) => !knownIds.has(ref.id));
+  const count = bills.length + pendingRefs.length;
   return (
     <SectionCard
       icon={IconReceipt2}
       flush
       title={title}
       subtitle={subtitle}
-      count={t('orders.detail.billsCount', { count: bills.length })}
+      count={t('orders.detail.billsCount', { count })}
     >
-      {bills.length === 0 ? (
+      {count === 0 ? (
         <Box px="lg" py="md">
           <Text size="sm" c="dimmed">
             {emptyText}
@@ -84,6 +89,25 @@ export const BillsTableCard = ({
                       {formatAmount(bill.remainingAmount)}
                     </Text>
                   </Table.Td>
+                </Table.Tr>
+              ))}
+              {pendingRefs.map((ref) => (
+                <Table.Tr key={ref.id}>
+                  <Table.Td>
+                    <Anchor
+                      component={Link}
+                      to={routes.purchases.billDetail.replace(':id', ref.id)}
+                      size="sm"
+                      fw={700}
+                    >
+                      {ref.number}
+                    </Anchor>
+                  </Table.Td>
+                  <Table.Td>—</Table.Td>
+                  <Table.Td>
+                    <Text size="sm">{ref.status || '—'}</Text>
+                  </Table.Td>
+                  <Table.Td ta="right">—</Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>

@@ -9,6 +9,16 @@ export interface BillSourceLineDto {
   unitPrice: number;
   taxRate?: number | null;
   schedule?: OrderItemDto['schedule'];
+  displayItem?: {
+    description: string;
+    quantity: number;
+    unit?: string | { name?: string | null } | null;
+    unitPrice: number;
+    amount: number;
+    physicalItemId: string;
+    billingItemId: string;
+    billingQuantity: number;
+  } | null;
 }
 
 /** A receipt or an order that is ready to be billed (`GET /purchase-bills/sources`). */

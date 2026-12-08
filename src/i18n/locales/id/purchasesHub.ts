@@ -7,6 +7,13 @@ export const purchasesHub = {
   createNew: 'Buat baru',
   createReceipt: 'Buat Penerimaan',
   createBill: 'Buat Tagihan Vendor',
+  listActions: {
+    button: 'Perlu tindakan',
+    title: 'Perlu tindakan Anda',
+    empty: 'Tidak ada tindakan yang menunggu.',
+    summary: '{total} tindakan · {late} lewat batas · yang paling lama menunggu di atas',
+    showing: 'Menampilkan {from}–{to} dari {total} tindakan',
+  },
   createReturn: 'Buat Retur Pembelian',
   noAccessTitle: 'Anda belum memiliki akses ke Pembelian',
   noAccessDescription: 'Hubungi administrator untuk mendapatkan hak akses pada menu pembelian.',
@@ -253,6 +260,8 @@ export const purchasesHub = {
   },
   bills: {
     paidSub: 'Terbayar: {amount}',
+    tagFilter: 'Saring berdasarkan tag',
+    allTags: 'Semua tag',
     search: 'Cari nomor tagihan, faktur vendor, atau vendor',
     dueDate: 'Jatuh tempo',
     payable: 'Hutang',

@@ -143,6 +143,7 @@ export const routes = {
     paymentRequestAdd: '/purchases/payment-requests/new',
     paymentRequestDetail: '/purchases/payment-requests/:id',
     paymentRequestEdit: '/purchases/payment-requests/:id/edit',
+    signatureVerify: '/verify/purchase-signature/:token',
     paymentAdd: '/purchases/payments/new',
     paymentDetail: '/purchases/payments/:id',
     returnAdd: '/purchases/returns/new',

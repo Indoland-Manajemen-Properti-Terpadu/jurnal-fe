@@ -38,7 +38,6 @@ import {
   useUploadAttachments,
 } from '@/module/purchases/presentation/hooks/usePurchaseMutations';
 import {
-  useDepartmentOptions,
   useRequest,
   useWarehouseOptions,
 } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
@@ -64,14 +63,7 @@ const RequestFormBody = ({ existing }: Readonly<FormBodyProps>) => {
   const update = useUpdateRequest();
   const submit = useSubmitRequest();
   const upload = useUploadAttachments();
-  const departments = useDepartmentOptions();
   const warehouses = useWarehouseOptions();
-
-  // An inactive department a request already uses stays listed, so editing does not blank it.
-  const departmentOptions = [...(departments.data ?? [])];
-  if (existing?.department && !departmentOptions.some((d) => d.id === existing.department?.id)) {
-    departmentOptions.unshift(existing.department);
-  }
 
   // An inactive warehouse a request already uses stays listed too, so editing does not blank it.
   const warehouseOptions = [...(warehouses.data ?? [])];
@@ -156,8 +148,6 @@ const RequestFormBody = ({ existing }: Readonly<FormBodyProps>) => {
               values={values}
               errors={errors}
               showErrors={showErrors}
-              departments={departmentOptions}
-              departmentsLoading={departments.isLoading}
               warehouses={warehouseOptions}
               warehousesLoading={warehouses.isLoading}
               onChange={set}
@@ -247,7 +237,6 @@ const RequestFormBody = ({ existing }: Readonly<FormBodyProps>) => {
       <SubmitRequestDialog
         opened={confirming}
         values={values}
-        departmentName={departmentOptions.find((d) => d.id === values.departmentId)?.name ?? ''}
         warehouseName={
           hasGoods
             ? (warehouseOptions.find((w) => w.id === values.deliveryWarehouseId)?.name ?? '')

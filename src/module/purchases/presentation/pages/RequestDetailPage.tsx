@@ -1,6 +1,5 @@
 import { Grid, Stack } from '@mantine/core';
 import {
-  IconBuilding,
   IconBuildingWarehouse,
   IconCalendar,
   IconFileText,
@@ -103,11 +102,6 @@ export default function RequestDetailPage() {
           icon: IconCalendar,
           label: t('requests.detail.neededOn'),
           value: formatDay(doc.requiredDate, currentLanguage),
-        },
-        {
-          icon: IconBuilding,
-          label: t('common.department'),
-          value: doc.department?.name ?? '-',
         },
         ...(doc.deliveryWarehouse
           ? [
