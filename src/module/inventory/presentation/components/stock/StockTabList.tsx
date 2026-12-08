@@ -1,4 +1,4 @@
-import { Tabs } from '@mantine/core';
+import { Badge, Tabs } from '@mantine/core';
 import { IconArrowsLeftRight, IconPackage, IconTransfer } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { StockTab } from '@/module/inventory/presentation/components/stock/stockFilters';
@@ -6,10 +6,11 @@ import type { StockTab } from '@/module/inventory/presentation/components/stock/
 type Props = {
   value: StockTab;
   onChange: (tab: StockTab) => void;
+  transferApprovalCount: number;
 };
 
 /** The three views of Stock Movements as pill tabs, the same as the other master lists. */
-export function StockTabList({ value, onChange }: Readonly<Props>) {
+export function StockTabList({ value, onChange, transferApprovalCount }: Readonly<Props>) {
   const { t } = useTranslation('stockMovements');
   return (
     <Tabs
@@ -26,7 +27,17 @@ export function StockTabList({ value, onChange }: Readonly<Props>) {
         <Tabs.Tab value="history" leftSection={<IconArrowsLeftRight size={16} />}>
           {t('tabs.history')}
         </Tabs.Tab>
-        <Tabs.Tab value="transfers" leftSection={<IconTransfer size={16} />}>
+        <Tabs.Tab
+          value="transfers"
+          leftSection={<IconTransfer size={16} />}
+          rightSection={
+            transferApprovalCount > 0 ? (
+              <Badge size="xs" color="red" variant="filled" radius="xl">
+                {transferApprovalCount > 99 ? '99+' : transferApprovalCount}
+              </Badge>
+            ) : undefined
+          }
+        >
           {t('tabs.transfers')}
         </Tabs.Tab>
       </Tabs.List>
