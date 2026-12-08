@@ -174,6 +174,7 @@ export default function ReceiptDetailPage() {
                 bills={(orderBills.data?.items ?? []).filter((bill) =>
                   doc.billRefs.some((ref) => ref.id === bill.id)
                 )}
+                refs={doc.billRefs}
                 emptyText={t('receipts.detail.billsEmpty')}
               />
               {(doc.kind !== 'SERVICE' || doc.status === 'POSTED' || doc.status === 'VOID') && (
