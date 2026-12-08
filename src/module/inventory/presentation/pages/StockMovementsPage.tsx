@@ -13,7 +13,7 @@ import { TransfersTab } from '@/module/inventory/presentation/components/stock/T
 import { useStockFilters } from '@/module/inventory/presentation/components/stock/useStockFilters';
 import { useStockExport } from '@/module/inventory/presentation/hooks/useStockExport';
 import { useStockRights } from '@/module/inventory/presentation/hooks/useStockQueries';
-import { useMyGrants } from '@/module/user-management/access';
+import { useMyGrants } from '@/module/user-management';
 
 export default function StockMovementsPage() {
   const { t } = useTranslation('stockMovements');
