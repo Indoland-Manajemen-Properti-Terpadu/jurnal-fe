@@ -10,10 +10,10 @@ const REFRESH_MS = 30_000;
 export const decisionRefreshInterval = (status: string): number | false =>
   status === 'error' ? false : REFRESH_MS;
 
-export const useAssetDecisionCount = () =>
+export const useAssetDecisionCount = (isSuperAdmin = false) =>
   useQuery({
-    queryKey: assetDecisionCountKey,
-    queryFn: fetchAssetDecisionCount,
+    queryKey: [...assetDecisionCountKey, isSuperAdmin],
+    queryFn: () => fetchAssetDecisionCount(isSuperAdmin),
     retry: false,
     refetchInterval: (query) => decisionRefreshInterval(query.state.status),
   });

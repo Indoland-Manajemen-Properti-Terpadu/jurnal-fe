@@ -1,24 +1,13 @@
 import { useMemo } from 'react';
-import {
-  ActionIcon,
-  Badge,
-  Box,
-  Burger,
-  Group,
-  Indicator,
-  Menu,
-  Text,
-  Tooltip,
-} from '@mantine/core';
-import { Bell, GearSix, Plus, Notebook, Bank, AddressBook } from '@phosphor-icons/react';
+import { ActionIcon, Box, Burger, Group, Menu, Text, Tooltip } from '@mantine/core';
+import { Plus, Notebook, Bank, AddressBook } from '@phosphor-icons/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { routes } from '@/router/routes';
-import { usePendingChangesCount } from '@/module/pending-changes';
+import { NotificationBell } from '@/module/notifications';
 import { useTranslation } from '@/i18n';
 import { UserMenu } from '@/components/UserMenu/UserMenu';
 import { AppSwitcher } from '@/components/AppSwitcher/AppSwitcher';
 import { resolveSectionTitle } from '@/components/Navbar/navigationRegistry';
-import classes from '@/components/HeaderNav/HeaderNav.module.css';
 
 type HeaderNavProps = {
   mobileOpened?: boolean;
@@ -30,8 +19,6 @@ type HeaderNavProps = {
 const HeaderNav = ({ toggleMobile, mobileOpened }: HeaderNavProps) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const pendingQ = usePendingChangesCount();
-  const pending = pendingQ.data ?? 0;
   const { currentLanguage, t } = useTranslation('navigation');
 
   const section = useMemo(() => {
@@ -111,64 +98,7 @@ const HeaderNav = ({ toggleMobile, mobileOpened }: HeaderNavProps) => {
           </Menu.Dropdown>
         </Menu>
 
-        <Menu shadow="md" width={300} radius="lg" position="bottom-end">
-          <Menu.Target>
-            <Indicator
-              inline
-              disabled={pending === 0}
-              label={pending > 99 ? '99+' : pending}
-              size={16}
-              color="red"
-              offset={4}
-              withBorder
-            >
-              <ActionIcon
-                size={36}
-                radius="md"
-                variant="default"
-                className={classes.iconBtn}
-                aria-label={t('notifications')}
-              >
-                <Bell size={20} weight="duotone" />
-              </ActionIcon>
-            </Indicator>
-          </Menu.Target>
-          <Menu.Dropdown p="xs">
-            <Group justify="space-between" px="xs" py={6}>
-              <Text fw={700} size="sm">
-                {t('notifications')}
-              </Text>
-              <Badge size="sm" variant="light" color={pending > 0 ? 'red' : 'gray'}>
-                {pending} {currentLanguage === 'id' ? 'baru' : 'new'}
-              </Badge>
-            </Group>
-            <Menu.Divider />
-            {pending > 0 ? (
-              <Menu.Item
-                leftSection={<GearSix size={18} weight="duotone" />}
-                onClick={() => navigate(routes.pendingChanges.main)}
-              >
-                <Text size="sm" fw={600}>
-                  {pending}{' '}
-                  {currentLanguage === 'id'
-                    ? 'perubahan menunggu persetujuan'
-                    : 'changes pending approval'}
-                </Text>
-                <Text size="xs" c="dimmed">
-                  {currentLanguage === 'id'
-                    ? 'Tinjau dan setujui agar jurnal tercatat.'
-                    : 'Review and approve to record entries.'}
-                </Text>
-              </Menu.Item>
-            ) : (
-              <Text size="sm" c="dimmed" ta="center" py="md">
-                {currentLanguage === 'id'
-                  ? 'Semua beres — tidak ada notifikasi.'
-                  : 'All caught up — no notifications.'}
-              </Text>
-            )}
-          </Menu.Dropdown>
-        </Menu>
+        <NotificationBell />
 
         <AppSwitcher />
 

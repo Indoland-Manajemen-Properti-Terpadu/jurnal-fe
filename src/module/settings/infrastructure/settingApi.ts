@@ -171,7 +171,8 @@ export const deletePaymentMethod = async (id: string): Promise<void> => {
 
 export const fetchTaxes = async (): Promise<Tax[]> => {
   const { data } = await apiClient.get<ApiEnvelope<{ data: Tax[] } | Tax[]>>(
-    API_SETTINGS.GET_TAXES
+    API_SETTINGS.GET_TAXES,
+    { params: { page: 1, limit: 100 } }
   );
   if (Array.isArray(data.data)) {
     return data.data;

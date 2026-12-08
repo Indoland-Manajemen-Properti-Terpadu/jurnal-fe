@@ -12,6 +12,10 @@ import type {
 } from '@/module/costs/domain/expense';
 
 const COSTS = '/v1/purchase-bills/expenses';
+const NO_STORE_REQUEST = {
+  adapter: 'fetch',
+  fetchOptions: { cache: 'no-store' },
+} as const;
 type Envelope<T> = { data: T };
 type IdRefDto = string | { id?: string; _id?: string; name?: string; displayName?: string } | null;
 
@@ -318,7 +322,10 @@ export const searchExpenseContacts = async (search: string): Promise<LookupOptio
           contactType?: unknown;
         }>;
       }>
-    >('/v1/contacts', { params: { search, limit: 50, page: 1 } })
+    >('/v1/contacts', {
+      params: { search, limit: 50, page: 1 },
+      ...NO_STORE_REQUEST,
+    })
   );
   return (body.data.data ?? []).map((item) => ({
     id: item.id,

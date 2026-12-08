@@ -19,3 +19,5 @@ export type { AccountMappingItem, AccountMappingsByGroup } from './domain/settin
 export { useDecimalPrecision } from './presentation/hooks/useDecimalPrecision';
 export type { NegativeNumberFormat } from './domain/settingTypes';
 export { useGeneralSettings } from './presentation/hooks/useGeneralSettings';
+export { useTaxes } from './presentation/hooks/useTaxes';
+export type { Tax } from './domain/settingTypes';

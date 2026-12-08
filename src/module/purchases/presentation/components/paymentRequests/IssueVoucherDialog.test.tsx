@@ -110,9 +110,9 @@ describe('IssueVoucherDialog with several vendors', () => {
       paymentRequests: ['pp1'],
       paymentMethod: 'method-1',
       depositAccount: 'account-1',
-      paymentSchedule: '2026-12-10',
     });
     expect(mutations.byVendor.mock.calls[0][0]).not.toHaveProperty('vendor');
+    expect(mutations.byVendor.mock.calls[0][0]).not.toHaveProperty('paymentSchedule');
     expect(mutations.create).not.toHaveBeenCalled();
   });
 
@@ -129,8 +129,8 @@ describe('IssueVoucherDialog with several vendors', () => {
       vendor: 'v2',
       paymentMethod: 'method-1',
       depositAccount: 'account-1',
-      paymentSchedule: '2026-12-10',
     });
+    expect(mutations.create.mock.calls[0][0]).not.toHaveProperty('paymentSchedule');
     expect(mutations.byVendor).not.toHaveBeenCalled();
   });
 
@@ -157,8 +157,8 @@ describe('IssueVoucherDialog with several vendors', () => {
     expect(mutations.create.mock.calls[0][0]).not.toHaveProperty('vendor');
     expect(mutations.create.mock.calls[0][0]).toMatchObject({
       depositAccount: 'account-1',
-      paymentSchedule: '2026-12-10',
     });
+    expect(mutations.create.mock.calls[0][0]).not.toHaveProperty('paymentSchedule');
     expect(screen.queryByLabelText(/Semua vendor sekaligus/)).not.toBeInTheDocument();
   });
 

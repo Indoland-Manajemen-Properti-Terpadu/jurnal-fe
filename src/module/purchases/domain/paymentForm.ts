@@ -102,7 +102,6 @@ export interface PaymentVoucherInput {
   vendor?: string;
   paymentMethod?: string;
   depositAccount?: string;
-  paymentSchedule?: string;
   referenceNumber?: string;
   memo?: string;
 }
@@ -119,7 +118,6 @@ export const toPaymentInput = (
   ...(picked[0]?.depositAccountId || values.depositAccountId
     ? { depositAccount: picked[0]?.depositAccountId || values.depositAccountId }
     : {}),
-  ...(picked[0]?.paymentSchedule ? { paymentSchedule: picked[0].paymentSchedule } : {}),
   ...(values.referenceNumber.trim() ? { referenceNumber: values.referenceNumber.trim() } : {}),
   ...(values.memo.trim() ? { memo: values.memo.trim() } : {}),
 });
