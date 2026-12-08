@@ -19,6 +19,7 @@ import {
 } from '@tabler/icons-react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
+import { formatSignatureTime } from '@/module/purchases/domain/signatureTime';
 import {
   getPurchaseSignature,
   SignatureNotFoundError,
@@ -33,13 +34,7 @@ export default function PurchaseSignaturePage() {
     enabled: Boolean(token),
     retry: false,
   });
-  const dateTime = query.data?.at
-    ? new Intl.DateTimeFormat(currentLanguage === 'id' ? 'id-ID' : 'en-US', {
-        dateStyle: 'long',
-        timeStyle: 'short',
-        timeZone: 'Asia/Jakarta',
-      }).format(new Date(query.data.at))
-    : '';
+  const dateTime = formatSignatureTime(query.data?.at ?? '', currentLanguage);
 
   return (
     <Box bg="gray.0" mih="100vh" py={{ base: 'xl', sm: 64 }}>
