@@ -137,6 +137,7 @@ export const purchasesProcurement = {
     item: 'Barang',
     qty: 'Jumlah',
     unitPrice: 'Harga satuan',
+    lineAmount: 'Nilai item',
     tax: 'Pajak',
     specification: 'Spesifikasi yang ditawarkan',
     finalPrice: 'Final {amount}',

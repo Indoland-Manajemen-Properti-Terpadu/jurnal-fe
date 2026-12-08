@@ -58,9 +58,9 @@ export const BillPickedItems = ({
                   <Table.Td>
                     <Group gap="xs" wrap="nowrap">
                       <Text size="sm" fw={700}>
-                        {row.description}
+                        {row.displayItem?.description ?? row.description}
                       </Text>
-                      {row.isAdvance && (
+                      {row.isAdvance && !row.displayItem && (
                         <Badge variant="light" color="primary" radius="sm" size="sm">
                           {t('bills.wizard.advanceTag')}
                         </Badge>
@@ -73,32 +73,40 @@ export const BillPickedItems = ({
                     </Text>
                   </Table.Td>
                   <Table.Td ta="right">
-                    <Text size="sm">{formatQuantity(row.max)}</Text>
+                    <Text size="sm">{row.displayItem ? '—' : formatQuantity(row.max)}</Text>
                   </Table.Td>
                   <Table.Td>
-                    <NumberInput
-                      aria-label={t('bills.wizard.qtyAria', { name: row.description })}
-                      value={row.qty}
-                      onChange={(value) =>
-                        onQuantity(
-                          row.key,
-                          value === '' ? 0 : Math.min(Math.max(Number(value), 0), row.max)
-                        )
-                      }
-                      min={0}
-                      max={row.max}
-                      decimalScale={2}
-                      radius="md"
-                      size="sm"
-                      w={116}
-                    />
+                    {row.displayItem ? (
+                      <Text size="sm">
+                        {formatQuantity(row.displayItem.quantity)} {row.displayItem.unitName ?? ''}
+                      </Text>
+                    ) : (
+                      <NumberInput
+                        aria-label={t('bills.wizard.qtyAria', { name: row.description })}
+                        value={row.qty}
+                        onChange={(value) =>
+                          onQuantity(
+                            row.key,
+                            value === '' ? 0 : Math.min(Math.max(Number(value), 0), row.max)
+                          )
+                        }
+                        min={0}
+                        max={row.max}
+                        decimalScale={2}
+                        radius="md"
+                        size="sm"
+                        w={116}
+                      />
+                    )}
                   </Table.Td>
                   <Table.Td ta="right">
-                    <Text size="sm">{formatAmount(row.unitPrice, 2)}</Text>
+                    <Text size="sm">
+                      {formatAmount(row.displayItem?.unitPrice ?? row.unitPrice, 2)}
+                    </Text>
                   </Table.Td>
                   <Table.Td ta="right">
                     <Text size="sm" fw={700}>
-                      {formatAmount(row.amount, 2)}
+                      {formatAmount(row.displayItem?.amount ?? row.amount, 2)}
                     </Text>
                   </Table.Td>
                 </Table.Tr>

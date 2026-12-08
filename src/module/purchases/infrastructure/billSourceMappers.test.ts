@@ -1,3 +1,4 @@
+import { billItemsFor, estimateBill } from '@/module/purchases/domain/billSources';
 import { toBillSource } from './billSourceMappers';
 import type { BillSourceDto } from './billSourceDto';
 
@@ -29,5 +30,43 @@ describe('toBillSource, advance flags', () => {
       advanceOnlyPriceChangeEligible: false,
     });
     expect(toBillSource(dto())).toMatchObject({ advanceOnlyPriceChangeEligible: false });
+  });
+
+  it('shows CBD goods while billing the single advance item', () => {
+    const doc = toBillSource(
+      dto({
+        lines: [
+          {
+            purchaseOrderItem: 'legacy-advance',
+            description: 'Uang muka 100%',
+            open: 1,
+            unitPrice: 805_000,
+            displayItem: {
+              description: 'Plastik Sampah',
+              quantity: 35,
+              unit: 'Pack',
+              unitPrice: 23_000,
+              amount: 805_000,
+              physicalItemId: 'physical-1',
+              billingItemId: 'advance-1',
+              billingQuantity: 1,
+            },
+          },
+        ],
+      })
+    );
+
+    expect(estimateBill([doc]).rows[0].displayItem).toMatchObject({
+      description: 'Plastik Sampah',
+      quantity: 35,
+      unitPrice: 23_000,
+    });
+    expect(billItemsFor('ORDER', [doc], {})).toEqual([
+      {
+        purchaseOrder: 'po1',
+        purchaseOrderItem: 'advance-1',
+        quantity: 1,
+      },
+    ]);
   });
 });

@@ -54,6 +54,24 @@ export const OrderSummaryCard = ({
   const advanceLines = orderBills
     .filter((bill) => advanceBillIds.has(bill.id))
     .flatMap((bill) => bill.items);
+  const hasSeparateCommercialItems = order.commercialItems?.some(
+    (item) =>
+      item.physicalItemId && item.billingItemId && item.physicalItemId !== item.billingItemId
+  );
+  const displayItems =
+    hasSeparateCommercialItems && order.commercialItems
+      ? order.commercialItems.map((item) => ({
+          ...item,
+          specification: '',
+          taxName: '',
+          status: undefined,
+          statusLabel: undefined,
+          billOnly: false,
+        }))
+      : order.items.map((item) => ({
+          ...item,
+          taxName: item.tax?.name ?? '',
+        }));
 
   return (
     <Stack gap="lg">
@@ -172,7 +190,7 @@ export const OrderSummaryCard = ({
         flush
         title={t('orders.detail.itemsTitle')}
         subtitle={t('orders.detail.itemsSubtitle')}
-        count={t('orders.detail.itemsCount', { count: order.items.length })}
+        count={t('orders.detail.itemsCount', { count: displayItems.length })}
       >
         <Table.ScrollContainer type="native" minWidth={order.isService ? 850 : 760}>
           <Table className={tableClasses.table} verticalSpacing="sm" horizontalSpacing="lg">
@@ -198,11 +216,11 @@ export const OrderSummaryCard = ({
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {order.items.map((item) => (
+              {displayItems.map((item) => (
                 <Table.Tr key={item.id}>
                   <Table.Td>
                     <Text size="sm" fw={700}>
-                      {item.description || item.product?.name || '-'}
+                      {item.description || '-'}
                     </Text>
                     {item.specification && (
                       <Text size="xs" c="dimmed">
@@ -211,7 +229,7 @@ export const OrderSummaryCard = ({
                     )}
                     <Text size="xs" c="dimmed">
                       {formatQuantity(item.quantity)} {item.unitName ?? ''}
-                      {item.tax ? ` · ${item.tax.name}` : ''}
+                      {item.taxName ? ` · ${item.taxName}` : ''}
                     </Text>
                   </Table.Td>
                   {order.isService && (

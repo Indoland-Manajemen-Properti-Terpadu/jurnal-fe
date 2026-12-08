@@ -326,6 +326,7 @@ export const purchasesBills = {
     taxInvoiceNumber: 'Tax invoice number',
     held: 'In a request',
     invoiceNumber: 'Vendor invoice number',
+    tags: 'Tags',
     invoiceTotal: 'Vendor invoice total',
     billDate: 'Bill date',
     dueDate: 'Due date',

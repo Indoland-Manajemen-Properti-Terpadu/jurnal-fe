@@ -16,7 +16,6 @@ export interface RequestItemInput {
 export interface PurchaseRequestInput {
   transactionDate: string;
   requiredDate: string;
-  department: string;
   /** Needed when a line is goods; for services only it is left out and the service clears it. */
   deliveryWarehouseId?: string;
   purpose: string;

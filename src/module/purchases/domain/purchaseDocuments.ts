@@ -1,4 +1,5 @@
 import type { DocumentJournal } from '@/module/purchases/domain/documentJournal';
+import type { CommercialOrderItem } from '@/module/purchases/domain/commercialOrderItem';
 import type {
   ApprovalState,
   DocumentBase,
@@ -191,6 +192,7 @@ export interface PurchaseOrder extends DocumentBase, DocumentAmounts {
   /** Goods and services are received (FPB / BAPP) before billing; false bills straight from the order. */
   withReceipt: boolean;
   items: OrderItem[];
+  commercialItems?: CommercialOrderItem[];
   advance: OrderAdvance;
   /** Null when the order has no advance. */
   advanceState: OrderAdvanceState | null;

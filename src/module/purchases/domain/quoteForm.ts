@@ -106,7 +106,7 @@ export interface QuoteFormErrors {
     {
       unitPrice?: 'priceRequired';
       finalPrice?: 'negative';
-      specification?: 'specificationRequired' | 'tooLong';
+      specification?: 'tooLong';
     }
   >;
 }
@@ -346,8 +346,7 @@ export const validateQuoteForm = (
     if (!isNumber(line.unitPrice) || line.unitPrice <= 0) row.unitPrice = 'priceRequired';
     if (isNumber(line.finalPrice) && line.finalPrice < 0) row.finalPrice = 'negative';
     const specification = line.specification.trim();
-    if (!specification) row.specification = 'specificationRequired';
-    else if (specification.length > QUOTE_LIMITS.specification) row.specification = 'tooLong';
+    if (specification.length > QUOTE_LIMITS.specification) row.specification = 'tooLong';
     if (Object.keys(row).length > 0) lines[line.requestItemId] = row;
   });
 

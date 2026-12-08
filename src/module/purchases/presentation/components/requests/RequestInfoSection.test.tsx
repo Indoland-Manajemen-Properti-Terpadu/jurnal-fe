@@ -12,8 +12,6 @@ const renderSection = (values: RequestFormValues, showErrors = false) =>
       values={values}
       errors={validateRequestForm(values)}
       showErrors={showErrors}
-      departments={[{ id: 'd1', name: 'Engineering' }]}
-      departmentsLoading={false}
       warehouses={[{ id: 'w1', name: 'Gudang lt 10' }]}
       warehousesLoading={false}
       onChange={vi.fn()}
