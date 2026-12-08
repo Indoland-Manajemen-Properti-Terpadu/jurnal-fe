@@ -28,7 +28,7 @@ export interface AccessRoleDto {
 }
 
 /** A user's role is an id in the list and a full role once the API populates it. */
-export type UserRoleRefDto = string | { id: string };
+export type UserRoleRefDto = string | { id: string; name?: string; isDefault?: boolean };
 
 export interface UserDto {
   id: string;

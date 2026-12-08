@@ -75,4 +75,13 @@ describe('toMyGrants', () => {
     expect(toMyGrants({ role: 'superadmin', permissions: [] }).isSuperAdmin).toBe(true);
     expect(toMyGrants({ role: 'user', permissions: [] }).isSuperAdmin).toBe(false);
   });
+
+  it('marks a default Super Admin access role even when the legacy role is admin', () => {
+    expect(
+      toMyGrants(
+        { role: 'admin', permissions: [] },
+        { role: 'admin', accessRole: [{ id: 'super-admin', name: 'Super Admin', isDefault: true }] }
+      ).isSuperAdmin
+    ).toBe(true);
+  });
 });
