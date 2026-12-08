@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { Button, NumberInput, Stack, Text, TextInput } from '@mantine/core';
+import { Button, Stack, Text, TextInput } from '@mantine/core';
 import { MIME_TYPES } from '@mantine/dropzone';
 import { notifications } from '@mantine/notifications';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
 import CustomDropzone from '@/components/Dropzone/CustomDropzone';
 import { useTranslation } from '@/i18n';
 import {
-  cashOutOf,
   hasPayErrors,
   toPayInput,
   validatePayForm,
@@ -22,7 +21,6 @@ import {
   todayIso,
 } from '@/module/purchases/presentation/components/shared/format';
 import { useVoucherMinDate } from '@/module/purchases/presentation/hooks/useVoucherMinDate';
-import { usePaymentMethodOptions } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
 import { usePayVoucher } from '@/module/purchases/presentation/hooks/usePurchaseMutations';
 
 const MAX_FILES = 5;
@@ -42,19 +40,15 @@ export const PayDialog = ({ doc, opened, onClose }: Readonly<PayDialogProps>) =>
   const [showErrors, setShowErrors] = useState(false);
   const [proofFiles, setProofFiles] = useState<File[]>([]);
   const minDate = useVoucherMinDate(doc);
-  const { data: methods = [] } = usePaymentMethodOptions();
   const [edited, setEdited] = useState(false);
   const earliest = [doc.date, minDate].reduce((a, b) => (b > a ? b : a), '');
   const [values, setValues] = useState<PayFormValues>({
     paidAt: todayIso() > earliest ? todayIso() : earliest,
     depositAccountId: doc.depositAccountId ?? '',
     paymentMethodId: doc.paymentMethod?.id ?? '',
-    adminFee: '',
     referenceNumber: doc.referenceNumber,
   });
   const errors = validatePayForm(values, doc.attachments.length > 0 || proofFiles.length > 0);
-  const method = methods.find((item) => item.id === values.paymentMethodId);
-  const fee = values.adminFee === '' ? method?.adminFee : values.adminFee;
   const patch = (next: Partial<PayFormValues>) => {
     if (next.paidAt !== undefined) setEdited(true);
     setValues((current) => ({ ...current, ...next }));
@@ -100,15 +94,11 @@ export const PayDialog = ({ doc, opened, onClose }: Readonly<PayDialogProps>) =>
     <ModalFrame
       opened={opened}
       onClose={onClose}
+      size="min(720px, 94vw)"
       title={t('payments.detail.payTitle')}
       description={t('payments.detail.payDescription', { amount: formatAmount(doc.totalAmount) })}
       footer={
         <>
-          {fee !== undefined && (
-            <Text size="sm" fw={600}>
-              {t('payments.detail.cashOut')}: {formatAmount(cashOutOf(doc.totalAmount, fee))}
-            </Text>
-          )}
           <Button variant="default" disabled={pay.isPending} onClick={onClose}>
             {t('common.cancel')}
           </Button>
@@ -133,25 +123,11 @@ export const PayDialog = ({ doc, opened, onClose }: Readonly<PayDialogProps>) =>
       <DepositAccountField
         withAsterisk
         value={values.depositAccountId}
+        disabled={Boolean(doc.depositAccountId)}
         onChange={(id) => patch({ depositAccountId: id })}
         error={
           showErrors && errors.depositAccountId ? t('payments.detail.depositRequired') : undefined
         }
-      />
-      <NumberInput
-        radius="md"
-        label={t('payments.detail.adminFee')}
-        description={t('payments.detail.adminFeeHint')}
-        value={values.adminFee}
-        min={0}
-        hideControls
-        allowNegative={false}
-        thousandSeparator="."
-        decimalSeparator=","
-        decimalScale={2}
-        prefix="Rp "
-        onChange={(value) => patch({ adminFee: typeof value === 'number' ? value : '' })}
-        error={showErrors && errors.adminFee ? t('payments.detail.adminFeeInvalid') : undefined}
       />
       <TextInput
         radius="md"
@@ -172,7 +148,8 @@ export const PayDialog = ({ doc, opened, onClose }: Readonly<PayDialogProps>) =>
           </Text>
         )}
         <CustomDropzone
-          title={`${t('payments.detail.transferProof')} *`}
+          title={t('payments.detail.transferProof')}
+          required
           description={t('payments.detail.transferProofHint')}
           subDescription={t('attachments.limit')}
           accept={PROOF_TYPES}

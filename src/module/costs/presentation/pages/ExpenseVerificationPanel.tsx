@@ -1,80 +1,47 @@
 import {
+  Alert,
   Box,
   Button,
   Divider,
   Group,
   Modal,
   Paper,
-  Select,
   Stack,
-  Switch,
   Table,
   Text,
-  Textarea,
-  TextInput,
   ThemeIcon,
 } from '@mantine/core';
 import { IconCheck, IconShieldCheck } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
-import {
-  expenseCategoryLabel,
-  type Expense,
-  type ExpensePphType,
-  type ExpenseVerificationPreview,
-} from '@/module/costs/domain/expense';
+import type { Expense } from '@/module/costs/domain/expense';
 import { formatExpenseAmount } from '@/module/costs/presentation/format';
-
-export interface VerifyLine {
-  account: string;
-  ppn: boolean;
-}
 
 interface ExpenseVerificationPanelProps {
   opened: boolean;
   expense: Expense;
-  lines: VerifyLine[];
-  accountOptions: Array<{ value: string; label: string }>;
-  pphType: ExpensePphType;
-  taxInvoiceNumber: string;
-  preview?: ExpenseVerificationPreview;
-  note: string;
   saving: boolean;
   onClose: () => void;
-  onLineChange: (index: number, patch: Partial<VerifyLine>) => void;
-  onPphChange: (value: ExpensePphType) => void;
-  onTaxInvoiceChange: (value: string) => void;
-  onNoteChange: (value: string) => void;
   onVerify: () => void;
-  onReturn: () => void;
 }
 
 export default function ExpenseVerificationPanel({
   opened,
   expense,
-  lines,
-  accountOptions,
-  pphType,
-  taxInvoiceNumber,
-  preview,
-  note,
   saving,
   onClose,
-  onLineChange,
-  onPphChange,
-  onTaxInvoiceChange,
-  onNoteChange,
   onVerify,
-  onReturn,
 }: Readonly<ExpenseVerificationPanelProps>) {
   const { t, currentLanguage } = useTranslation('costs');
-  const hasPpn = lines.some((line) => line.ppn);
+  const missingAccount = expense.items.some(
+    (item) => !item.account || (item.expensePpn && !item.expenseTaxAccount)
+  );
 
   return (
     <Modal
       opened={opened}
       onClose={onClose}
       centered
-      size={950}
+      size={760}
       padding={0}
       title={
         <Group gap="sm" wrap="nowrap" maw="calc(100% - 2rem)">
@@ -102,142 +69,126 @@ export default function ExpenseVerificationPanel({
     >
       <Stack gap={0}>
         <Stack p={{ base: 'md', sm: 'lg' }} gap="md">
+          {missingAccount && (
+            <Alert color="orange" title={t('detail.missingExpenseAccount')}>
+              {t('detail.returnExpenseToComplete')}
+            </Alert>
+          )}
           <Paper withBorder radius="md" style={{ overflow: 'hidden' }}>
-            <Table verticalSpacing="sm" horizontalSpacing="md" highlightOnHover>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>{t('detail.billLine')}</Table.Th>
-                  <Table.Th>{t('detail.account')}</Table.Th>
-                  <Table.Th style={{ width: 130 }}>{t('detail.ppnRate')}</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {expense.items.map((item, index) => (
-                  <Table.Tr key={item.id}>
-                    <Table.Td style={{ minWidth: 250 }}>
-                      <Text size="sm" fw={600}>
-                        {item.description ||
-                          expenseCategoryLabel(item.expenseCategory, currentLanguage)}
-                      </Text>
-                      <Text size="xs" c="dimmed">
-                        {expenseCategoryLabel(item.expenseCategory, currentLanguage)} ·{' '}
-                        {formatExpenseAmount(item.expenseGross, currentLanguage)}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td style={{ minWidth: 260 }}>
-                      <Select
-                        aria-label={t('detail.account')}
-                        searchable
-                        data={accountOptions}
-                        value={lines[index]?.account || null}
-                        onChange={(account) => onLineChange(index, { account: account ?? '' })}
-                      />
-                    </Table.Td>
-                    <Table.Td>
-                      <Stack gap={2} align="flex-start">
-                        <Switch
-                          aria-label={`${t('detail.ppnIncluded')} ${index + 1}`}
-                          checked={Boolean(lines[index]?.ppn)}
-                          onChange={(event) =>
-                            onLineChange(index, { ppn: event.currentTarget.checked })
-                          }
-                        />
-                        <Text size="xs" c="dimmed">
-                          {lines[index]?.ppn ? t('detail.ppnYes') : t('detail.ppnNo')}
-                        </Text>
-                      </Stack>
-                    </Table.Td>
+            <Table.ScrollContainer minWidth={650} type="native">
+              <Table verticalSpacing="sm" horizontalSpacing="md">
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>{t('detail.billLine')}</Table.Th>
+                    <Table.Th>{t('detail.account')}</Table.Th>
+                    <Table.Th ta="right">{t('detail.dpp')}</Table.Th>
+                    <Table.Th ta="right">{t('detail.vatShort')}</Table.Th>
+                    <Table.Th ta="right">{t('detail.gross')}</Table.Th>
                   </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
+                </Table.Thead>
+                <Table.Tbody>
+                  {expense.items.map((item) => (
+                    <Table.Tr key={item.id}>
+                      <Table.Td style={{ minWidth: 190 }}>
+                        <Text size="sm" fw={600}>
+                          {item.expenseCategoryName || item.expenseCategory}
+                        </Text>
+                        {item.description && (
+                          <Text size="xs" c="dimmed">
+                            {item.description}
+                          </Text>
+                        )}
+                      </Table.Td>
+                      <Table.Td style={{ minWidth: 205 }}>
+                        {item.account
+                          ? `${item.account.accountNumber} · ${item.account.name}`
+                          : '—'}
+                      </Table.Td>
+                      <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
+                        {formatExpenseAmount(item.amount, currentLanguage)}
+                      </Table.Td>
+                      <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
+                        {formatExpenseAmount(item.taxAmount, currentLanguage)}
+                      </Table.Td>
+                      <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
+                        {formatExpenseAmount(item.expenseGross, currentLanguage)}
+                      </Table.Td>
+                    </Table.Tr>
+                  ))}
+                </Table.Tbody>
+              </Table>
+            </Table.ScrollContainer>
           </Paper>
 
-          <Group grow align="flex-start">
-            <Select
-              label={t('detail.pphType')}
-              data={[
-                { value: 'none', label: t('detail.pphNone') },
-                { value: 'pph23', label: t('detail.pph23') },
-                { value: 'pph21', label: t('detail.pph21') },
-              ]}
-              value={pphType}
-              onChange={(value) => onPphChange((value as ExpensePphType) || 'none')}
-            />
-            <TextInput
-              label={t('detail.taxInvoiceNumber')}
-              placeholder={hasPpn ? t('detail.taxInvoicePlaceholder') : t('detail.noPpn')}
-              value={taxInvoiceNumber}
-              disabled={!hasPpn}
-              onChange={(event) => onTaxInvoiceChange(event.currentTarget.value)}
-            />
-          </Group>
-
-          {preview && (
-            <Paper withBorder radius="md" p="md" bg="gray.0">
-              <Stack gap="xs">
-                <Group justify="space-between">
-                  <Text size="sm" c="dimmed">
-                    {t('detail.dppExpense')}
-                  </Text>
-                  <Text size="sm">{formatExpenseAmount(preview.subtotal, currentLanguage)}</Text>
-                </Group>
-                <Group justify="space-between">
-                  <Text size="sm" c="dimmed">
-                    {t('detail.inputVat')}
-                  </Text>
-                  <Text size="sm">{formatExpenseAmount(preview.taxAmount, currentLanguage)}</Text>
-                </Group>
-                {preview.withholdingAmount > 0 && (
-                  <Group justify="space-between">
-                    <Text size="sm" c="dimmed">
-                      {t('detail.pph')}
-                    </Text>
-                    <Text size="sm">
-                      -{formatExpenseAmount(preview.withholdingAmount, currentLanguage)}
-                    </Text>
-                  </Group>
-                )}
-                <Divider />
-                <Group justify="space-between">
-                  <Text size="sm" fw={700}>
-                    {t('detail.amountPaidToVendor')}
-                  </Text>
-                  <Text size="sm" fw={700}>
-                    {formatExpenseAmount(preview.finalAmount, currentLanguage)}
-                  </Text>
-                </Group>
-              </Stack>
-            </Paper>
-          )}
-
-          <Textarea
-            label={t('detail.verificationNote')}
-            value={note}
-            onChange={(event) => onNoteChange(event.currentTarget.value)}
-            minRows={2}
-          />
+          <Paper withBorder radius="md" p="md" bg="gray.0">
+            <Stack gap="xs">
+              <SummaryRow
+                label={t('detail.dppExpense')}
+                value={formatExpenseAmount(expense.subtotal, currentLanguage)}
+              />
+              <SummaryRow
+                label={t('detail.inputVat')}
+                value={formatExpenseAmount(expense.taxAmount, currentLanguage)}
+              />
+              {expense.withholdingAmount > 0 && (
+                <SummaryRow
+                  label={expense.withholdingTaxCode || t('detail.pph')}
+                  value={`-${formatExpenseAmount(expense.withholdingAmount, currentLanguage)}`}
+                />
+              )}
+              <SummaryRow
+                label={t('detail.taxInvoiceNumber')}
+                value={expense.taxInvoiceNumber || '—'}
+              />
+              <Divider />
+              <SummaryRow
+                label={t('detail.amountPaidToVendor')}
+                value={formatExpenseAmount(expense.finalAmount, currentLanguage)}
+                strong
+              />
+            </Stack>
+          </Paper>
+          <Text size="xs" c="dimmed">
+            {t('detail.verifyReviewHint')}
+          </Text>
         </Stack>
 
         <Box
           p={{ base: 'md', sm: 'lg' }}
           style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
         >
-          <Group justify="space-between">
-            <Button variant="default" onClick={onReturn} disabled={saving}>
-              {t('detail.return')}
+          <Group justify="flex-end">
+            <Button variant="default" onClick={onClose} disabled={saving}>
+              {t('form.cancel')}
             </Button>
-            <Group>
-              <Button variant="default" onClick={onClose} disabled={saving}>
-                {t('form.cancel')}
-              </Button>
-              <Button loading={saving} leftSection={<IconCheck size={16} />} onClick={onVerify}>
-                {t('detail.verify')}
-              </Button>
-            </Group>
+            <Button
+              loading={saving}
+              disabled={missingAccount}
+              leftSection={<IconCheck size={16} />}
+              onClick={onVerify}
+            >
+              {t('detail.verify')}
+            </Button>
           </Group>
         </Box>
       </Stack>
     </Modal>
+  );
+}
+
+function SummaryRow({
+  label,
+  value,
+  strong = false,
+}: Readonly<{ label: string; value: string; strong?: boolean }>) {
+  return (
+    <Group justify="space-between" wrap="nowrap">
+      <Text size="sm" c={strong ? undefined : 'dimmed'} fw={strong ? 700 : undefined}>
+        {label}
+      </Text>
+      <Text size="sm" fw={strong ? 700 : undefined} ta="right">
+        {value}
+      </Text>
+    </Group>
   );
 }

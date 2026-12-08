@@ -4,7 +4,7 @@ import { toDocumentJournals } from '@/module/purchases/infrastructure/documentJo
 import { toReorderOrderFields } from '@/module/purchases/infrastructure/purchaseReorderMappers';
 import { toOrderSent } from '@/module/purchases/infrastructure/orderSentMapper';
 import { toOrderItem } from '@/module/purchases/infrastructure/purchaseOrderItemMapper';
-import type { PaymentRequest } from '@/module/purchases/domain/paymentRequest';
+import { toActivityEntry } from '@/module/purchases/infrastructure/activityLogMappers';
 import type {
   BillItem,
   CreditApplication,
@@ -26,7 +26,6 @@ import type {
   DocumentRefDto,
   GoodsReceiptDto,
   PayablesAgingDto,
-  PaymentRequestDto,
   PaymentVoucherDto,
   PurchaseBillDto,
   PurchaseOrderDto,
@@ -98,6 +97,17 @@ export const toPurchaseOrder = (dto: PurchaseOrderDto): PurchaseOrder => ({
     available: dto.advance?.available ?? 0,
   },
   advanceState: toAdvanceState(dto.advanceState),
+  advanceCancellationApproval: dto.advanceCancellationApproval
+    ? {
+        status: dto.advanceCancellationApproval.status ?? '',
+        reason: dto.advanceCancellationApproval.reason ?? '',
+        requestedAt: dto.advanceCancellationApproval.requestedAt ?? null,
+        requestedBy: dto.advanceCancellationApproval.requestedBy?.name ?? null,
+        approval: toApproval(dto.advanceCancellationApproval),
+      }
+    : null,
+  effectivePaymentTermLabel: dto.effectivePaymentTermLabel ?? null,
+  activityLog: (dto.activityLog ?? []).map(toActivityEntry),
   retention: toOrderRetention(dto.retention),
   payableAmount: dto.payableAmount ?? 0,
   billedAmount: dto.billedAmount ?? 0,
@@ -253,85 +263,17 @@ export const toPaymentVoucher = (dto: PaymentVoucherDto): PaymentVoucher => ({
   })),
   totalAmount: dto.totalAmount,
   paymentMethod: typeof dto.paymentMethod === 'object' ? toPaymentMethod(dto.paymentMethod) : null,
-  depositAccountId: dto.depositAccount ?? null,
+  depositAccountId: refId(dto.depositAccount) || null,
+  depositAccountName:
+    dto.depositAccount && typeof dto.depositAccount === 'object'
+      ? (dto.depositAccount.name ?? null)
+      : null,
+  paymentSchedule: toDateOrNull(dto.paymentSchedule),
   adminFee: dto.adminFee ?? 0,
   referenceNumber: dto.referenceNumber ?? '',
   journalId: dto.journalTransaction ?? null,
   paidAt: dto.paidAt ?? null,
   voidReason: dto.voidReason ?? null,
-});
-
-export const toPaymentRequest = (dto: PaymentRequestDto): PaymentRequest => ({
-  ...base(dto),
-  statusLabel: dto.statusLabel ?? '',
-  kindLabel: dto.kindLabel ?? '',
-  kind: dto.kind,
-  status: dto.status as PaymentRequest['status'],
-  vendor: dto.vendor ? toParty(dto.vendor) : null,
-  isMultiVendor: dto.isMultiVendor === true,
-  vendorTotals: (dto.vendorTotals ?? []).map((total) => ({
-    vendorId: total.vendor,
-    vendorName: total.vendorName ?? '',
-    amount: total.amount,
-    billCount: total.billCount ?? 0,
-    voucher: total.voucher
-      ? {
-          id: total.voucher.id,
-          number: total.voucher.transactionNumber ?? '',
-          status: total.voucher.status ?? '',
-        }
-      : null,
-  })),
-  vendorBankAccounts: (dto.vendorBankAccounts ?? []).map((vendor) => ({
-    vendorId: vendor.vendor,
-    vendorName: vendor.vendorName ?? '',
-    bankAccounts: (vendor.bankAccounts ?? []).map((account) => ({
-      bankName: account.bankName ?? '',
-      branch: account.branch ?? '',
-      accountNumber: account.accountNumber ?? '',
-      accountHolder: account.accountHolder ?? '',
-    })),
-  })),
-  amount: dto.amount,
-  paymentStages: dto.paymentStages ?? [],
-  dueDate: toDateOrNull(dto.dueDate),
-  order: dto.purchaseOrderRef
-    ? {
-        id: dto.purchaseOrderRef.id,
-        number: dto.purchaseOrderRef.transactionNumber ?? '',
-        isService: Boolean(dto.purchaseOrderRef.isService),
-        total: dto.purchaseOrderRef.total ?? 0,
-        status: dto.purchaseOrderRef.status ?? '',
-      }
-    : null,
-  items: (dto.itemRefs ?? []).map((line) => ({
-    amount: line.amount,
-    sourceStage: line.sourceStage,
-    vendorId: line.vendor ?? dto.vendor?.id ?? '',
-    paymentStages: line.paymentStages ?? [],
-    bill: {
-      id: line.bill.id,
-      number: line.bill.transactionNumber ?? '',
-      vendorInvoiceNumber: line.bill.vendorInvoiceNumber ?? '',
-      dueDate: toDateOrNull(line.bill.dueDate),
-      finalAmount: line.bill.finalAmount ?? 0,
-      remainingAmount: line.bill.remainingAmount ?? 0,
-      status: line.bill.status ?? '',
-    },
-  })),
-  advanceAccountId: dto.advanceAccount ?? null,
-  advanceAppliedAmount: dto.advanceAppliedAmount ?? 0,
-  voucher: dto.paymentVoucherRef
-    ? {
-        id: dto.paymentVoucherRef.id,
-        number: dto.paymentVoucherRef.transactionNumber ?? '',
-        status: dto.paymentVoucherRef.status ?? '',
-        totalAmount: dto.paymentVoucherRef.totalAmount ?? 0,
-        paidAt: dto.paymentVoucherRef.paidAt ?? null,
-      }
-    : null,
-  cancelReason: dto.cancelReason ?? null,
-  approval: toApproval(dto),
 });
 
 export const toPurchaseReturn = (dto: PurchaseReturnDto): PurchaseReturn => ({

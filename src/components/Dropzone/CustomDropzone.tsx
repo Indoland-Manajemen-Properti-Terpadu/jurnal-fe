@@ -1,4 +1,4 @@
-import { Group, Stack, Text, rem, ActionIcon, Box } from '@mantine/core';
+import { Group, Stack, Text, rem, ActionIcon, Box, Input } from '@mantine/core';
 import { IconUpload, IconX, IconTrash, IconFileText } from '@tabler/icons-react';
 import {
   Dropzone,
@@ -109,14 +109,7 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
 
   return (
     <Stack gap="xs">
-      <Text style={textStyles.label} c={themeColors.black[0]}>
-        {title}
-        {required && (
-          <Text span c="red.7" fw={700} aria-hidden="true">
-            {' *'}
-          </Text>
-        )}
-      </Text>
+      <Input.Label required={required}>{title}</Input.Label>
       {compact && fileList}
       <Dropzone
         title={title}

@@ -47,6 +47,14 @@ export const canCancelAdvanceRequest = (
   request.status !== 'PAID' &&
   request.status !== 'CANCELLED';
 
+/** A bill-route advance can be removed before its first invoice or after every invoice is void. */
+export const hasActiveAdvanceBill = (advance: Pick<OrderAdvanceState, 'bills'>): boolean =>
+  advance.bills.some((bill) => bill.status !== 'VOID');
+
+export const canCancelOrderAdvance = (
+  advance: Pick<OrderAdvanceState, 'mode' | 'bills'>
+): boolean => advance.mode === 'BILL' && !hasActiveAdvanceBill(advance);
+
 /**
  * Why a receipt (FPB / BAPP) cannot be recorded yet: the service holds it until the advance invoice
  * is paid. Null means nothing blocks it; an empty text means blocked with no reason given.

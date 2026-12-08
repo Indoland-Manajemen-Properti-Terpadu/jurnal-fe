@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Alert, Text } from '@mantine/core';
 import {
   IconCalendar,
   IconClipboardText,
@@ -26,6 +27,7 @@ import { PaymentRequestAmountFields } from '@/module/purchases/presentation/comp
 import { PaymentRequestSupportingDetails } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestSupportingDetails';
 import { PaymentRequestSummary } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestSummary';
 import { PaymentRequestSourceFields } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestSourceFields';
+import { PaymentRequestFundingFields } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestFundingFields';
 import { paymentRequestSteps } from '@/module/purchases/presentation/components/paymentRequests/paymentRequestSteps';
 import { FormFrame } from '@/module/purchases/presentation/components/shared/FormFrame';
 import { WizardActionBar } from '@/module/purchases/presentation/components/shared/wizard/WizardActionBar';
@@ -41,9 +43,11 @@ import {
 import {
   useOpenBillsOfVendors,
   useOrders,
-  usePaymentRequestVendorOptions,
+  usePaymentRequestFundingOptions,
 } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
+import { usePaymentRequestVendorOptionsList } from '@/module/purchases/presentation/hooks/usePaymentRequestVendorOptionsList';
 import { routes } from '@/router/routes';
+import { usePaymentRequestTransferReturn } from '@/module/purchases/presentation/components/paymentRequests/usePaymentRequestTransferReturn';
 
 const BACK = routes.purchases.payments;
 
@@ -63,12 +67,20 @@ export const PaymentRequestFormBody = ({
 }: Readonly<PaymentRequestFormBodyProps>) => {
   const { t } = useTranslation('purchases');
   const navigate = useNavigate();
+  const { returnedTransferId, transferLinkFailed } = usePaymentRequestTransferReturn();
   // A settlement starts with the vendor it was opened for; the vendors are then chosen in step one.
-  const [values, setValues] = useState<PaymentRequestFormValues>(() =>
-    initial.kind === 'SETTLEMENT' && initial.vendorIds.length === 0 && initialVendor
-      ? { ...initial, vendorIds: [initialVendor.id] }
-      : initial
-  );
+  const [values, setValues] = useState<PaymentRequestFormValues>(() => {
+    const starting =
+      initial.kind === 'SETTLEMENT' && initial.vendorIds.length === 0 && initialVendor
+        ? { ...initial, vendorIds: [initialVendor.id] }
+        : initial;
+    return {
+      ...starting,
+      fundingTransferJournalIds: returnedTransferId
+        ? Array.from(new Set([...starting.fundingTransferJournalIds, returnedTransferId]))
+        : starting.fundingTransferJournalIds,
+    };
+  });
   const [vendorId, setVendorId] = useState(initialVendor?.id ?? '');
   // Names of the vendors chosen, so the headers keep them while the search list changes.
   const [vendorNames, setVendorNames] = useState<Record<string, string>>(() => ({
@@ -81,28 +93,9 @@ export const PaymentRequestFormBody = ({
   const [step, setStep] = useState(0);
   const [proformaFiles, setProformaFiles] = useState<File[]>([]);
   const isAdvance = values.kind === 'DP';
-  const regularVendorOptionsQuery = usePaymentRequestVendorOptions('REGULAR', !isAdvance);
-  const advanceVendorOptionsQuery = usePaymentRequestVendorOptions('ADVANCE');
-  const vendorOptions = useMemo(() => {
-    const vendorsById = new Map<string, Pick<PartyRef, 'id' | 'name'>>();
-    const sources = isAdvance
-      ? [advanceVendorOptionsQuery.data ?? []]
-      : [regularVendorOptionsQuery.data ?? [], advanceVendorOptionsQuery.data ?? []];
-
-    for (const vendors of sources) {
-      for (const vendor of vendors) {
-        if (!vendorsById.has(vendor.id)) vendorsById.set(vendor.id, vendor);
-      }
-    }
-
-    return Array.from(vendorsById.values());
-  }, [advanceVendorOptionsQuery.data, isAdvance, regularVendorOptionsQuery.data]);
-  const vendorOptionsLoading = isAdvance
-    ? advanceVendorOptionsQuery.isLoading
-    : regularVendorOptionsQuery.isLoading || advanceVendorOptionsQuery.isLoading;
-  const vendorOptionsFailed = isAdvance
-    ? advanceVendorOptionsQuery.isError
-    : regularVendorOptionsQuery.isError || advanceVendorOptionsQuery.isError;
+  const vendorOptions = usePaymentRequestVendorOptionsList(isAdvance);
+  const vendorOptionsLoading = vendorOptions.isLoading;
+  const vendorOptionsFailed = vendorOptions.isError;
 
   const create = useCreatePaymentRequest();
   const createWithAttachments = useCreatePaymentRequestWithAttachments();
@@ -154,6 +147,7 @@ export const PaymentRequestFormBody = ({
       ? values.advanceAmount
       : 0
     : sumMinor(Object.values(values.amounts).map((amount) => toMinor(amount || 0))) / 100;
+  const fundingOptionsQuery = usePaymentRequestFundingOptions(total);
 
   const patch = (next: Partial<PaymentRequestFormValues>) =>
     setValues((current) => ({ ...current, ...next }));
@@ -199,6 +193,9 @@ export const PaymentRequestFormBody = ({
       amounts: {},
       purchaseOrderId: '',
       advanceAmount: '',
+      paymentSchedule: '',
+      depositAccountId: '',
+      fundingTransferJournalIds: [],
     }));
     setProformaFiles([]);
     setVendorId('');
@@ -297,7 +294,7 @@ export const PaymentRequestFormBody = ({
             hasVendor={hasVendor}
             showErrors={showErrors}
             loading={billsQuery.isLoading}
-            vendorOptions={vendorOptions}
+            vendorOptions={vendorOptions.options}
             vendorOptionsLoading={vendorOptionsLoading}
             vendorOptionsFailed={vendorOptionsFailed}
             onChangeKind={changeKind}
@@ -373,6 +370,35 @@ export const PaymentRequestFormBody = ({
           summary={summary}
           footer={bar}
         >
+          {transferLinkFailed && (
+            <Alert color="orange" variant="light" radius="md" mb="md">
+              <Text size="sm">{t('paymentRequests.form.fundingTransferLinkFailed')}</Text>
+            </Alert>
+          )}
+          <PaymentRequestFundingFields
+            amount={total}
+            paymentSchedule={values.paymentSchedule}
+            depositAccountId={values.depositAccountId}
+            fundingTransferJournalIds={values.fundingTransferJournalIds}
+            fundingOptions={{
+              accounts: fundingOptionsQuery.data?.accounts ?? [],
+              isLoading: fundingOptionsQuery.isLoading,
+              isError: fundingOptionsQuery.isError,
+            }}
+            existingTransfers={editing?.fundingTransferRefs}
+            onPaymentScheduleChange={(paymentSchedule) => patch({ paymentSchedule })}
+            onDepositAccountChange={(depositAccountId) =>
+              patch({
+                depositAccountId,
+                ...(depositAccountId !== values.depositAccountId
+                  ? { fundingTransferJournalIds: [] }
+                  : {}),
+              })
+            }
+            onFundingTransferJournalIdsChange={(fundingTransferJournalIds) =>
+              patch({ fundingTransferJournalIds })
+            }
+          />
           <PaymentRequestSupportingDetails
             vendors={payeeVendors}
             isAdvance={isAdvance}

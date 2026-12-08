@@ -1,8 +1,23 @@
 import { PURCHASE_API } from './purchaseEndpoints';
 
 describe('purchase advance cancellation endpoint', () => {
-  it('addresses one DP request under its PO/SPK', () => {
-    expect(PURCHASE_API.orderAdvanceCancel('order-1', 'request-1')).toBe(
+  it('addresses cancellation of the PO/SPK advance', () => {
+    expect(PURCHASE_API.orderAdvanceCancel('order-1')).toBe(
+      '/v1/purchase-orders/order-1/advance/cancel'
+    );
+  });
+
+  it('addresses approval and rejection of the PO/SPK advance cancellation request', () => {
+    expect(PURCHASE_API.orderAdvanceCancelApprove('order-1')).toBe(
+      '/v1/purchase-orders/order-1/advance/cancel/approve'
+    );
+    expect(PURCHASE_API.orderAdvanceCancelReject('order-1')).toBe(
+      '/v1/purchase-orders/order-1/advance/cancel/reject'
+    );
+  });
+
+  it('keeps the request-specific cancellation route for request-mode advances', () => {
+    expect(PURCHASE_API.orderAdvanceRequestCancel('order-1', 'request-1')).toBe(
       '/v1/purchase-orders/order-1/advances/request-1/cancel'
     );
   });

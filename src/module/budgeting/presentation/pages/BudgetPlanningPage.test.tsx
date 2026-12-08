@@ -80,7 +80,7 @@ describe('<BudgetPlanningPage />', () => {
     expect(screen.getByRole('heading', { name: 'Budget Planning' })).toBeInTheDocument();
   });
 
-  it('shows approval actions to a Super Admin for a pending budget', () => {
+  it('shows approval actions to a Super Admin for a pending budget', async () => {
     // The budget API is the source of truth for whether this Super Admin can decide.
     testState.canApprove = false;
     testState.budget = {
@@ -92,7 +92,7 @@ describe('<BudgetPlanningPage />', () => {
       rejectionReason: '',
       approvalStage: 0,
       approvalPlan: [{ name: 'Finance', mode: 'ANY', roles: [] }],
-      pendingApprovers: [{ level: 0, name: 'Finance', roles: [] }],
+      pendingApprovers: [{ level: 0, name: 'Finance', roles: [], assignees: ['Hendra Wijaya'] }],
       canDecide: true,
       canEdit: false,
       approvedVersion: null,
@@ -106,9 +106,17 @@ describe('<BudgetPlanningPage />', () => {
 
     renderPage();
 
-    expect(screen.getByText('Menunggu persetujuan Finance')).toBeInTheDocument();
+    expect(screen.getByText('Perlu keputusan Anda')).toBeInTheDocument();
+    expect(screen.getByText('Finance')).toBeInTheDocument();
+    expect(screen.getByText('Hendra Wijaya')).toBeInTheDocument();
+    expect(screen.getByText('Pratinjau anggaran')).toBeInTheDocument();
+    expect(screen.getByText('Beban operasional')).toBeInTheDocument();
+    expect(screen.getAllByText('Rp 100,00', { selector: 'td' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Setujui' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Tolak' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Kembalikan' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /Lihat rincian bulanan/ }));
+    expect(screen.getByText('Januari')).toBeInTheDocument();
   });
 
   it('shows the submit action for a draft and waits for the approval flow', () => {

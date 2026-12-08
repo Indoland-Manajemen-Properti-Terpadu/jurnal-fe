@@ -18,7 +18,12 @@ import {
   submitProcurement,
 } from '@/module/purchases/infrastructure/procurementApi';
 import type { PriceChangeInput } from '@/module/purchases/domain/purchasePriceChanges';
-import { cancelOrderAdvance } from '@/module/purchases/infrastructure/purchaseAdvanceApi';
+import {
+  approveOrderAdvanceCancellation,
+  cancelOrderAdvance,
+  cancelOrderAdvanceRequest,
+  rejectOrderAdvanceCancellation,
+} from '@/module/purchases/infrastructure/purchaseAdvanceApi';
 import { createPaymentRequestWithAttachments } from '@/module/purchases/infrastructure/paymentRequestCreateApi';
 import type {
   CreditApplicationInput,
@@ -142,9 +147,24 @@ export const useVoidOrder = () =>
   useAction('voided', ({ id, reason }: WithReason) => api.voidOrder(id, reason));
 export const useCancelOrderAdvance = (onDone?: () => void) =>
   useAction(
+    'advanceCancellationRequested',
+    ({ orderId, reason }: { orderId: string; reason: string }) =>
+      cancelOrderAdvance(orderId, reason),
+    onDone
+  );
+export const useApproveOrderAdvanceCancellation = () =>
+  useAction('approved', ({ orderId, note }: { orderId: string; note?: string }) =>
+    approveOrderAdvanceCancellation(orderId, note)
+  );
+export const useRejectOrderAdvanceCancellation = () =>
+  useAction('rejected', ({ orderId, reason }: { orderId: string; reason: string }) =>
+    rejectOrderAdvanceCancellation(orderId, reason)
+  );
+export const useCancelAdvanceRequest = (onDone?: () => void) =>
+  useAction(
     'cancelled',
     ({ orderId, requestId, reason }: { orderId: string; requestId: string; reason: string }) =>
-      cancelOrderAdvance(orderId, requestId, reason),
+      cancelOrderAdvanceRequest(orderId, requestId, reason),
     onDone
   );
 

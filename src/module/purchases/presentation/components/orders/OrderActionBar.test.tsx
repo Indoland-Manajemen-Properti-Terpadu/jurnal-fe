@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import { fireEvent, render, screen } from '@test-utils';
+import { fireEvent, render, screen, within } from '@test-utils';
 import type { OrderAdvanceState, PurchaseOrder } from '@/module/purchases/domain/purchaseDocuments';
 import { OrderActionBar } from './OrderActionBar';
 
-const mutations = vi.hoisted(() => ({ send: vi.fn() }));
+const mutations = vi.hoisted(() => ({ send: vi.fn(), cancelAdvance: vi.fn() }));
 
 vi.mock('@/module/purchases/presentation/hooks/usePurchaseAccess', () => ({
   usePurchaseAccess: () => ({ can: () => true, canRead: () => true, isLoading: false }),
@@ -12,6 +12,7 @@ vi.mock('@/module/purchases/presentation/hooks/usePurchaseAccess', () => ({
 vi.mock('@/module/purchases/presentation/hooks/usePurchaseMutations', () => ({
   useCloseOrder: () => ({ mutate: vi.fn(), isPending: false }),
   useVoidOrder: () => ({ mutate: vi.fn(), isPending: false }),
+  useCancelOrderAdvance: () => ({ mutate: mutations.cancelAdvance, isPending: false }),
   useUpdateOrder: () => ({ mutate: vi.fn(), isPending: false }),
   useSendOrder: () => ({ mutate: mutations.send, reset: vi.fn(), isPending: false }),
 }));
@@ -38,7 +39,7 @@ const advance = (overrides: Partial<OrderAdvanceState> = {}): OrderAdvanceState 
 
 const CurrentPath = () => <span data-testid="current-path">{useLocation().search}</span>;
 
-const renderBar = (state: OrderAdvanceState | null) =>
+const renderBar = (state: OrderAdvanceState | null, cancellationStatus: string | null = null) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
@@ -55,6 +56,22 @@ const renderBar = (state: OrderAdvanceState | null) =>
               payableAmount: 100,
               advance: { available: 0 },
               advanceState: state,
+              advanceCancellationApproval: cancellationStatus
+                ? {
+                    status: cancellationStatus,
+                    reason: 'Tidak jadi DP',
+                    requestedAt: null,
+                    requestedBy: null,
+                    approval: {
+                      plan: [],
+                      entries: [],
+                      pending: [],
+                      canDecide: false,
+                      rejectionReason: null,
+                      rejectedAt: null,
+                    },
+                  }
+                : null,
               date: '2026-11-24',
               expectedDate: null,
               memo: '',
@@ -98,6 +115,64 @@ describe('OrderActionBar and the advance', () => {
 
     renderBar(advance({ canCreateBill: false }));
     expect(screen.queryByRole('button', { name: 'Catat Faktur DP' })).not.toBeInTheDocument();
+  });
+
+  it('offers PO-level DP cancellation when there is no active advance invoice', async () => {
+    renderBar(advance());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aksi Lainnya' }));
+
+    expect(await screen.findByRole('menuitem', { name: 'Batalkan DP' })).toBeInTheDocument();
+  });
+
+  it('offers PO-level DP cancellation after its invoice is voided', async () => {
+    renderBar(advance({ bills: [{ id: 'bill-1', number: 'FKT/1', status: 'VOID' }] }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aksi Lainnya' }));
+
+    expect(await screen.findByRole('menuitem', { name: 'Batalkan DP' })).toBeInTheDocument();
+  });
+
+  it('shows why PO-level DP cancellation is unavailable while an advance invoice is active', async () => {
+    renderBar(advance({ bills: [{ id: 'bill-1', number: 'FKT/1', status: 'VERIFIED' }] }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aksi Lainnya' }));
+
+    await screen.findByRole('menu');
+    expect(screen.getByText('Batalkan DP').closest('button')).toHaveAttribute('data-disabled');
+    expect(screen.getByText('Batalkan faktur DP terlebih dahulu.')).toBeInTheDocument();
+  });
+
+  it('keeps PO-level DP cancellation unavailable while its approval is pending', async () => {
+    renderBar(advance(), 'PENDING_APPROVAL');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aksi Lainnya' }));
+
+    expect(await screen.findByRole('menuitem', { name: 'Batalkan DP' })).toHaveAttribute(
+      'data-disabled'
+    );
+    expect(screen.getByText('Menunggu persetujuan')).toBeInTheDocument();
+  });
+
+  it('asks for a reason and submits the PO-level advance cancellation for approval', async () => {
+    mutations.cancelAdvance.mockClear();
+    renderBar(advance());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aksi Lainnya' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Batalkan DP' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Alasan pembatalan' }), {
+      target: { value: '  Tidak jadi DP  ' },
+    });
+    expect(
+      within(dialog).getByText(/tetap berlaku sampai seluruh tahap approval selesai/i)
+    ).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ajukan pembatalan DP' }));
+
+    expect(mutations.cancelAdvance).toHaveBeenCalledWith(
+      { orderId: 'po1', reason: 'Tidak jadi DP' },
+      { onSuccess: expect.any(Function) }
+    );
   });
 
   it('resends an existing order by email instead of only marking it as sent', async () => {

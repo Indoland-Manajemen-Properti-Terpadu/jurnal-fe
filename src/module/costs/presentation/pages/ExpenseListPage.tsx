@@ -24,11 +24,7 @@ import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
-import {
-  EXPENSE_CATEGORIES,
-  expenseCategoryLabel,
-  type ExpenseStatusFilter,
-} from '@/module/costs/domain/expense';
+import { type ExpenseStatusFilter } from '@/module/costs/domain/expense';
 import { useExpenses } from '@/module/costs/presentation/hooks/useCostQueries';
 import {
   formatExpenseAmount,
@@ -61,6 +57,7 @@ export default function ExpenseListPage() {
   const [search] = useDebouncedValue(searchInput, 350);
   const [status, setStatus] = useState<string | null>(null);
   const [category, setCategory] = useState<string | null>(null);
+  const [categoryQuery] = useDebouncedValue(category, 350);
   const [bookedMonthFilter, setBookedMonthFilter] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState('10');
@@ -69,15 +66,11 @@ export default function ExpenseListPage() {
     limit: Number(pageSize),
     search: search.trim() || undefined,
     status: (status || undefined) as ExpenseStatusFilter | undefined,
-    category: category || undefined,
+    category: categoryQuery?.trim() || undefined,
     bookedThisMonth: bookedMonthFilter || undefined,
   });
   const summary = query.data?.summary;
   const statusOptions = STATUS_FILTERS.map((value) => ({ value, label: t(`status.${value}`) }));
-  const categoryOptions = EXPENSE_CATEGORIES.map((item) => ({
-    value: item.id,
-    label: expenseCategoryLabel(item.id, currentLanguage),
-  }));
   const metrics = [
     {
       key: 'pendingVerification',
@@ -211,15 +204,14 @@ export default function ExpenseListPage() {
                     setPage(1);
                   }}
                 />
-                <Select
+                <TextInput
                   aria-label={t('table.category')}
                   placeholder={t('filterCategory')}
-                  data={categoryOptions}
-                  clearable
-                  value={category}
+                  maxLength={100}
+                  value={category ?? ''}
                   style={{ width: 216, maxWidth: '100%' }}
-                  onChange={(value) => {
-                    setCategory(value);
+                  onChange={(event) => {
+                    setCategory(event.currentTarget.value);
                     setBookedMonthFilter(false);
                     setPage(1);
                   }}

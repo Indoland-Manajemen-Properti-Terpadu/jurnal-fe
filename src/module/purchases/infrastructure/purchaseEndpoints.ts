@@ -23,7 +23,10 @@ export const PURCHASE_API = {
   orders: PO,
   order: (id: string) => `${PO}/${id}`,
   orderAction: (id: string, action: string) => `${PO}/${id}/${action}`,
-  orderAdvanceCancel: (orderId: string, requestId: string) =>
+  orderAdvanceCancel: (orderId: string) => `${PO}/${orderId}/advance/cancel`,
+  orderAdvanceCancelApprove: (orderId: string) => `${PO}/${orderId}/advance/cancel/approve`,
+  orderAdvanceCancelReject: (orderId: string) => `${PO}/${orderId}/advance/cancel/reject`,
+  orderAdvanceRequestCancel: (orderId: string, requestId: string) =>
     `${PO}/${orderId}/advances/${requestId}/cancel`,
   orderPrint: (id: string) => `${PO}/${id}/print`,
   orderAttachments: (id: string) => `${PO}/${id}/attachments`,
@@ -63,6 +66,7 @@ export const PURCHASE_API = {
   paymentRequestAction: (id: string, action: string) => `${PAYREQ}/${id}/${action}`,
   paymentRequestAttachments: (id: string) => `${PAYREQ}/${id}/attachments`,
   paymentRequestVendorOptions: `${PAYREQ}/vendor-options`,
+  paymentRequestFundingOptions: `${PAYREQ}/funding-options`,
 
   payments: PAY,
   paymentsByVendor: `${PAY}/by-vendor`,

@@ -2,6 +2,7 @@ import {
   ActionIcon,
   Badge,
   Button,
+  CopyButton,
   Group,
   Menu,
   Paper,
@@ -15,8 +16,10 @@ import {
   IconCheck,
   IconCopy,
   IconCoins,
+  IconCornerUpLeft,
   IconDotsVertical,
   IconReceipt2,
+  IconShare,
 } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
@@ -34,8 +37,12 @@ interface ExpenseDetailHeaderProps {
   canEdit: boolean;
   canSubmit: boolean;
   canCreatePaymentRequest: boolean;
+  canShareApproval: boolean;
   canVerify: boolean;
+  canReturn: boolean;
   onVerify: () => void;
+  onShareApproval: () => void;
+  onReturn: () => void;
   onSubmit: () => void;
   onCancel: () => void;
 }
@@ -46,8 +53,12 @@ export default function ExpenseDetailHeader({
   canEdit,
   canSubmit,
   canCreatePaymentRequest,
+  canShareApproval,
   canVerify,
+  canReturn,
   onVerify,
+  onShareApproval,
+  onReturn,
   onSubmit,
   onCancel,
 }: Readonly<ExpenseDetailHeaderProps>) {
@@ -94,14 +105,20 @@ export default function ExpenseDetailHeader({
               <Group gap="xs" align="center">
                 <Title order={3}>{expense.transactionNumber || t('detail.title')}</Title>
                 {expense.transactionNumber && (
-                  <ActionIcon
-                    variant="subtle"
-                    color="gray"
-                    aria-label={t('detail.copyNumber')}
-                    onClick={() => navigator.clipboard?.writeText(expense.transactionNumber)}
-                  >
-                    <IconCopy size={16} />
-                  </ActionIcon>
+                  <CopyButton value={window.location.href} timeout={1500}>
+                    {({ copied, copy }) => (
+                      <Button
+                        variant="subtle"
+                        color="gray"
+                        size="xs"
+                        leftSection={copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+                        onClick={copy}
+                        aria-label={t('detail.copyLink')}
+                      >
+                        {copied ? t('detail.linkCopied') : t('detail.copyLink')}
+                      </Button>
+                    )}
+                  </CopyButton>
                 )}
                 <Badge color={expenseStatusTone(expenseStatusKey(expense))} variant="light">
                   {stageStatusText}
@@ -154,7 +171,7 @@ export default function ExpenseDetailHeader({
                 {hasRejectedRequest ? t('detail.requestPaymentAgain') : t('detail.requestPayment')}
               </Button>
             )}
-            {expense.canVoid && expense.status !== 'PAID' && (
+            {(canShareApproval || canReturn || (expense.canVoid && expense.status !== 'PAID')) && (
               <Menu position="bottom-end" shadow="md">
                 <Menu.Target>
                   <ActionIcon variant="default" size="lg" aria-label={t('detail.moreActions')}>
@@ -162,9 +179,32 @@ export default function ExpenseDetailHeader({
                   </ActionIcon>
                 </Menu.Target>
                 <Menu.Dropdown>
-                  <Menu.Item color="red" onClick={onCancel}>
-                    {t('detail.cancel')}
-                  </Menu.Item>
+                  {canShareApproval && (
+                    <Menu.Item
+                      leftSection={<IconShare size={16} />}
+                      disabled={saving}
+                      onClick={onShareApproval}
+                    >
+                      {t('detail.shareApproval')}
+                    </Menu.Item>
+                  )}
+                  {canReturn && (
+                    <Menu.Item
+                      leftSection={<IconCornerUpLeft size={16} />}
+                      disabled={saving}
+                      onClick={onReturn}
+                    >
+                      {t('detail.return')}
+                    </Menu.Item>
+                  )}
+                  {(canShareApproval || canReturn) &&
+                    expense.canVoid &&
+                    expense.status !== 'PAID' && <Menu.Divider />}
+                  {expense.canVoid && expense.status !== 'PAID' && (
+                    <Menu.Item color="red" onClick={onCancel}>
+                      {t('detail.cancel')}
+                    </Menu.Item>
+                  )}
                 </Menu.Dropdown>
               </Menu>
             )}

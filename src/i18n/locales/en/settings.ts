@@ -101,6 +101,7 @@ export const settings = {
       PURCHASE_PRICE_CHANGE: 'PO/SPK Price Change',
       PURCHASE_RECEIPT_SERVICE: 'Service Completion Certificate (BAPP)',
       PURCHASE_PAYMENT: 'Payment Request (advance / invoice settlement)',
+      PURCHASE_DP_WAIVER: 'PO/SPK advance cancellation',
       ASSET_WRITE_OFF: 'Asset Disposal / Write-off Certificate',
       STOCK_TRANSFER: 'Transfer Between Warehouses',
       EXPENSE: 'Expense (before posting)',

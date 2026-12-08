@@ -113,9 +113,20 @@ export const purchasesOrders = {
       requestDraft: 'Advance payment request is a draft',
       voucher: 'Advance payment voucher',
       cancel: 'Cancel DP',
+      cancelRequest: 'Request DP cancellation',
       cancelTitle: 'Cancel the advance',
       cancelDescription:
         'Cancellation is blocked if the PO/SPK has ever been billed or the advance has ever been paid. If a draft voucher also includes another payment, void the draft voucher and issue the other payment again.',
+      cancelOrderDescription:
+        'This sends a cancellation request for approval. The advance remains in effect until every approval step is complete; once approved, its amount moves to settlement or the payment terms.',
+      cancelApprovalTitle: 'Advance cancellation approval',
+      cancelApprovalSubtitle: 'The advance is cancelled only after the final approval.',
+      cancelApprovalPending: 'Waiting for approval',
+      cancelApprovalApproved: 'Advance cancelled',
+      cancelApprovalRejected: 'Cancellation rejected',
+      activeBillWarning: 'The advance bill is active. Void it first to cancel the advance.',
+      cancelAfterVoid: 'Void the advance bill first.',
+      activeBillLink: 'Open advance bill {number}',
       cancelPermissionMissing:
         'This account cannot cancel the advance. Ask an administrator for the advance cancellation permission.',
       cancelReasonLabel: 'Cancellation reason',

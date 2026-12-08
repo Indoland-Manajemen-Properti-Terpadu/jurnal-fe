@@ -1,20 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
+  ExpenseDraftPreviewInput,
   ExpenseDraftInput,
   ExpenseListParams,
-  ExpenseVerificationPreviewInput,
 } from '@/module/costs/domain/expense';
 import {
   approveExpense,
   cancelExpense,
   createExpenseDraft,
   getExpense,
-  listExpenseDepartments,
   listExpenses,
-  previewExpenseVerification,
+  previewExpenseDraft,
   rejectExpense,
   returnExpense,
-  searchExpenseSuppliers,
+  searchExpenseContacts,
   submitExpense,
   updateExpenseDraft,
   uploadExpenseAttachments,
@@ -26,10 +25,9 @@ export const costKeys = {
   lists: () => [...costKeys.all, 'list'] as const,
   list: (params: ExpenseListParams) => [...costKeys.lists(), params] as const,
   detail: (id: string) => [...costKeys.all, 'detail', id] as const,
-  verificationPreview: (id: string, input: ExpenseVerificationPreviewInput) =>
-    [...costKeys.all, 'verificationPreview', id, input] as const,
-  suppliers: (search: string) => [...costKeys.all, 'suppliers', search] as const,
-  departments: () => [...costKeys.all, 'departments'] as const,
+  draftPreview: (input: ExpenseDraftPreviewInput) =>
+    [...costKeys.all, 'draftPreview', input] as const,
+  contacts: (search: string) => [...costKeys.all, 'contacts', search] as const,
 };
 
 export const useExpenses = (params: ExpenseListParams) =>
@@ -42,28 +40,18 @@ export const useExpense = (id: string | undefined) =>
     enabled: Boolean(id),
   });
 
-export const useExpenseVerificationPreview = (
-  id: string | undefined,
-  input: ExpenseVerificationPreviewInput,
-  enabled: boolean
-) =>
+export const useExpenseDraftPreview = (input: ExpenseDraftPreviewInput, enabled: boolean) =>
   useQuery({
-    queryKey: costKeys.verificationPreview(id ?? '', input),
-    queryFn: () => previewExpenseVerification(id as string, input),
-    enabled: Boolean(id) && enabled,
+    queryKey: costKeys.draftPreview(input),
+    queryFn: () => previewExpenseDraft(input),
+    enabled,
+    staleTime: 30_000,
   });
 
-export const useExpenseSuppliers = (search: string) =>
+export const useExpenseContacts = (search: string) =>
   useQuery({
-    queryKey: costKeys.suppliers(search),
-    queryFn: () => searchExpenseSuppliers(search),
-    staleTime: 5 * 60_000,
-  });
-
-export const useExpenseDepartments = () =>
-  useQuery({
-    queryKey: costKeys.departments(),
-    queryFn: listExpenseDepartments,
+    queryKey: costKeys.contacts(search),
+    queryFn: () => searchExpenseContacts(search),
     staleTime: 5 * 60_000,
   });
 
@@ -114,5 +102,4 @@ export const useApproveExpense = () =>
 export const useRejectExpense = () => useExpenseAction(({ id, input }) => rejectExpense(id, input));
 export const useReturnExpense = () => useExpenseAction(({ id, input }) => returnExpense(id, input));
 export const useCancelExpense = () => useExpenseAction(({ id, input }) => cancelExpense(id, input));
-export const useVerifyExpense = () =>
-  useExpenseAction<unknown>(({ id, input }) => verifyExpense(id, input));
+export const useVerifyExpense = () => useExpenseAction(({ id }) => verifyExpense(id));

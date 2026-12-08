@@ -16,7 +16,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
-import { receiptBlockReason } from '@/module/purchases/domain/orderAdvance';
+import { hasActiveAdvanceBill, receiptBlockReason } from '@/module/purchases/domain/orderAdvance';
 import { orderActions } from '@/module/purchases/domain/purchaseActions';
 import type { PurchaseOrder } from '@/module/purchases/domain/purchaseDocuments';
 import { downloadOrderPdf } from '@/module/purchases/infrastructure/purchaseApi';
@@ -29,11 +29,12 @@ import { usePurchaseErrorMessage } from '@/module/purchases/presentation/hooks/p
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
 import {
   useCloseOrder,
+  useCancelOrderAdvance,
   useVoidOrder,
 } from '@/module/purchases/presentation/hooks/usePurchaseMutations';
 import { routes } from '@/router/routes';
 
-type Dialog = 'edit' | 'send' | 'close' | 'void' | null;
+type Dialog = 'edit' | 'send' | 'close' | 'void' | 'cancelAdvance' | null;
 
 /** The next step is the only filled button: send a draft, then receive or bill. The rest is secondary. */
 export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
@@ -42,6 +43,7 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
   const describe = usePurchaseErrorMessage();
   const { can } = usePurchaseAccess();
   const close = useCloseOrder();
+  const cancelAdvance = useCancelOrderAdvance();
   const voidOrder = useVoidOrder();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [printing, setPrinting] = useState(false);
@@ -62,6 +64,13 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
   const showAdvance = actions.requestAdvance && can(PURCHASE_MENU.paymentRequests, 'create');
   const showClose = actions.close && canUpdate;
   const showVoid = actions.void && can(PURCHASE_MENU.documents, 'delete');
+  const showCancelAdvance =
+    order.advanceState !== null &&
+    order.advanceState.mode === 'BILL' &&
+    can(PURCHASE_MENU.advanceCancel, 'delete');
+  const advanceBillActive = order.advanceState !== null && hasActiveAdvanceBill(order.advanceState);
+  const cancellationApprovalPending =
+    order.advanceCancellationApproval?.status === 'PENDING_APPROVAL';
   const closeDialog = () => setDialog(null);
 
   const print = async () => {
@@ -126,7 +135,7 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
           </span>
         </Tooltip>
       )}
-      {(!approvalLocked || (order.canReorder && canCreate)) && (
+      {(!approvalLocked || (order.canReorder && canCreate) || showCancelAdvance) && (
         <Menu position="bottom-end" withinPortal>
           <Menu.Target>
             <Button
@@ -162,6 +171,25 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
               >
                 {t('orders.detail.requestAdvance')}
               </Menu.Item>
+            )}
+            {showCancelAdvance && (
+              <>
+                <Menu.Item
+                  color="red"
+                  leftSection={<IconX size={14} />}
+                  disabled={advanceBillActive || cancellationApprovalPending}
+                  onClick={() => setDialog('cancelAdvance')}
+                >
+                  {t('orders.detail.dp.cancel')}
+                </Menu.Item>
+                {(advanceBillActive || cancellationApprovalPending) && (
+                  <Menu.Label>
+                    {advanceBillActive
+                      ? t('orders.detail.dp.cancelAfterVoid')
+                      : t('orders.detail.dp.cancelApprovalPending')}
+                  </Menu.Label>
+                )}
+              </>
             )}
             {showClose && (
               <Menu.Item
@@ -212,6 +240,21 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
         onClose={closeDialog}
         onConfirm={(reason) =>
           voidOrder.mutate({ id: order.id, reason }, { onSuccess: closeDialog })
+        }
+      />
+      <ReasonModal
+        opened={dialog === 'cancelAdvance'}
+        title={t('orders.detail.dp.cancelTitle')}
+        description={t('orders.detail.dp.cancelOrderDescription')}
+        confirmLabel={t('orders.detail.dp.cancelRequest')}
+        label={t('orders.detail.dp.cancelReasonLabel')}
+        placeholder={t('orders.detail.dp.cancelReasonPlaceholder')}
+        minLength={1}
+        maxLength={500}
+        loading={cancelAdvance.isPending}
+        onClose={closeDialog}
+        onConfirm={(reason) =>
+          cancelAdvance.mutate({ orderId: order.id, reason }, { onSuccess: closeDialog })
         }
       />
     </>
