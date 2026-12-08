@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Box, Modal, Stack, Text, Textarea } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import { useSearchParams } from 'react-router-dom';
 import { AppShellLayout } from '@/components/AppShellLayout';
 import { useTranslation } from '@/i18n';
 import { useMyGrants } from '@/module/user-management';
@@ -20,6 +21,7 @@ import { BudgetStatusCard } from './BudgetStatusCard';
 import { BudgetLanding } from './BudgetLanding';
 import { BudgetApprovalHistorySection } from './BudgetApprovalHistorySection';
 import { BudgetDraftPreview } from './BudgetDraftPreview';
+import { BudgetPendingReview } from './BudgetPendingReview';
 import {
   useBudget,
   useBudgetAccounts,
@@ -33,10 +35,16 @@ import { useBudgetExport } from '../hooks/useBudgetExport';
 export default function BudgetPlanningPage() {
   const { t, currentLanguage } = useTranslation('budgeting');
   const { can, isReady } = useMyGrants();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedYear = Number(searchParams.get('year'));
+  const initialYear =
+    Number.isInteger(requestedYear) && requestedYear >= 2000 && requestedYear <= 2100
+      ? requestedYear
+      : new Date().getFullYear();
   const read = can('JP-BUDGET', 'read');
   const create = can('JP-BUDGET', 'create');
   const update = can('JP-BUDGET', 'update');
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [year, setYear] = useState(initialYear);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
@@ -54,6 +62,13 @@ export default function BudgetPlanningPage() {
   const save = useSaveBudget();
   const action = useBudgetAction();
   const exportReport = useBudgetExport();
+
+  useEffect(() => {
+    if (searchParams.get('year') === String(year)) return;
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('year', String(year));
+    setSearchParams(nextParams, { replace: true });
+  }, [searchParams, setSearchParams, year]);
 
   useEffect(() => {
     if (editing) return;
@@ -276,7 +291,19 @@ export default function BudgetPlanningPage() {
               onCancel={() => setEditing(false)}
             />
           )}
-          {detail.data && !editing && (
+          {detail.data && detail.data.status === 'PENDING_APPROVAL' && !editing && (
+            <BudgetPendingReview
+              budget={detail.data}
+              accounts={accounts.data?.accounts ?? []}
+              monthLabel={monthLabel}
+              money={money}
+              currentLanguage={currentLanguage}
+              actionPending={action.isPending}
+              onApprove={() => runAction('approve')}
+              onReject={() => setRejectOpen(true)}
+            />
+          )}
+          {detail.data && detail.data.status !== 'PENDING_APPROVAL' && !editing && (
             <BudgetStatusCard
               budget={detail.data}
               year={year}
@@ -289,7 +316,7 @@ export default function BudgetPlanningPage() {
               onReject={() => setRejectOpen(true)}
             />
           )}
-          {detail.data && detail.data.status !== 'APPROVED' && !editing && (
+          {detail.data && ['DRAFT', 'REJECTED'].includes(detail.data.status) && !editing && (
             <BudgetDraftPreview
               lines={detail.data.lines}
               accounts={accountOptions}
@@ -327,11 +354,11 @@ export default function BudgetPlanningPage() {
           <Modal
             opened={rejectOpen}
             onClose={() => setRejectOpen(false)}
-            title={t('rejectionPrompt')}
+            title={t('returnBudgetReason')}
           >
             <Stack>
               <Textarea
-                label={t('rejectionPrompt')}
+                label={t('returnBudgetReason')}
                 value={rejectReason}
                 onChange={(event) => setRejectReason(event.currentTarget.value)}
                 required
@@ -342,7 +369,7 @@ export default function BudgetPlanningPage() {
                 disabled={!rejectReason.trim()}
                 onClick={() => runAction('reject', rejectReason)}
               >
-                {t('reject')}
+                {t('returnBudget')}
               </Button>
             </Stack>
           </Modal>

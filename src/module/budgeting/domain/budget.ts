@@ -50,6 +50,7 @@ export type Budget = BudgetSummary & {
     level: number;
     name: string;
     roles: { id: string; name: string; approved: boolean }[];
+    assignees?: string[];
   }[];
   canDecide: boolean;
   canEdit: boolean;

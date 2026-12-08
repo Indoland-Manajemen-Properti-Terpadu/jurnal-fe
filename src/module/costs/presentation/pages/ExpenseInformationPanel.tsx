@@ -43,7 +43,6 @@ export default function ExpenseInformationPanel({ expense }: Readonly<{ expense:
             value: formatExpenseLongDate(expense.dueDate, currentLanguage),
           },
         ]),
-    { label: t('detail.department'), value: expense.department?.name || '—' },
     { label: t('detail.applicant'), value: applicantLabel || '—' },
     { label: t('detail.taxInvoiceNumber'), value: expense.taxInvoiceNumber || '—' },
     { label: t('detail.note'), value: expense.memo || '—' },

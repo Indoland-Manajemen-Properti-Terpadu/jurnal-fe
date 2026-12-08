@@ -1,21 +1,37 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { Grid, Loader, Select, SegmentedControl, Stack, Text, TextInput } from '@mantine/core';
-import { IconCalendar, IconFileInvoice } from '@tabler/icons-react';
+import {
+  Grid,
+  Group,
+  Loader,
+  Select,
+  SegmentedControl,
+  Stack,
+  Text,
+  TextInput,
+  ThemeIcon,
+} from '@mantine/core';
+import { IconAddressBook, IconCalendar, IconFileInvoice } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
-import type { Expense, ExpenseDraftInput } from '@/module/costs/domain/expense';
+import type {
+  Expense,
+  ExpenseDraftInput,
+  ExpenseDraftPreview,
+  ExpensePphType,
+} from '@/module/costs/domain/expense';
 import ExpenseFormSectionCard from './ExpenseFormSectionCard';
 import ExpenseLinesSection from './ExpenseLinesSection';
 import ExpenseProofSection from './ExpenseProofSection';
+import ExpenseTaxSection from './ExpenseTaxSection';
 
 interface ExpenseFormErrors {
   vendor: boolean;
-  department: boolean;
   transactionDate: boolean;
   dueDate: boolean;
   dueDateBeforeTransaction: boolean;
   paidAccount: boolean;
   paidDate: boolean;
   lines: boolean;
+  accounts: boolean;
 }
 
 interface ExpenseFormSectionsProps {
@@ -23,16 +39,30 @@ interface ExpenseFormSectionsProps {
   errors: ExpenseFormErrors;
   current?: Expense;
   currentLanguage: string;
-  suppliers: Array<{ value: string; label: string }>;
-  departments: Array<{ id: string; name: string }>;
+  contacts: Array<{ value: string; label: string; displayName: string; typeLabel: string }>;
   cashOptions: Array<{ value: string; label: string }>;
-  supplierLoading: boolean;
-  supplierSearch: string;
-  setSupplierSearch: Dispatch<SetStateAction<string>>;
+  accountOptions: Array<{ value: string; label: string }>;
+  accountLoading: boolean;
+  accountError: boolean;
+  preview?: ExpenseDraftPreview;
+  previewLoading: boolean;
+  previewError: boolean;
+  priceIncludesTax: boolean;
+  ppnLabel: string | null;
+  taxSettingsLoading: boolean;
+  taxSettingsError: boolean;
+  onPreviewRetry: () => void;
+  contactLoading: boolean;
+  contactSearch: string;
+  setContactSearch: Dispatch<SetStateAction<string>>;
   files: File[];
   setFiles: Dispatch<SetStateAction<File[]>>;
+  taxInvoiceFiles: File[];
+  setTaxInvoiceFiles: Dispatch<SetStateAction<File[]>>;
   patch: (next: Partial<ExpenseDraftInput>) => void;
   patchLine: (index: number, next: Partial<ExpenseDraftInput['lines'][number]>) => void;
+  onPriceIncludesTaxChange: (value: boolean) => void;
+  onTaxSettingsRetry: () => void;
 }
 
 const addDays = (date: string, days: number) => {
@@ -46,16 +76,30 @@ export default function ExpenseFormSections({
   errors,
   current,
   currentLanguage,
-  suppliers,
-  departments,
+  contacts,
   cashOptions,
-  supplierLoading,
-  supplierSearch,
-  setSupplierSearch,
+  accountOptions,
+  accountLoading,
+  accountError,
+  preview,
+  previewLoading,
+  previewError,
+  priceIncludesTax,
+  ppnLabel,
+  taxSettingsLoading,
+  taxSettingsError,
+  onPreviewRetry,
+  contactLoading,
+  contactSearch,
+  setContactSearch,
   files,
   setFiles,
+  taxInvoiceFiles,
+  setTaxInvoiceFiles,
   patch,
   patchLine,
+  onPriceIncludesTaxChange,
+  onTaxSettingsRetry,
 }: Readonly<ExpenseFormSectionsProps>) {
   const { t } = useTranslation('costs');
 
@@ -71,14 +115,32 @@ export default function ExpenseFormSections({
             <Select
               label={t('form.recipient')}
               placeholder={t('form.recipientPlaceholder')}
-              rightSection={supplierLoading ? <Loader size="xs" /> : undefined}
+              rightSection={contactLoading ? <Loader size="xs" /> : undefined}
               rightSectionPointerEvents="none"
               searchable
               nothingFoundMessage={t('form.noVendorsFound')}
-              data={suppliers}
+              data={contacts.map(({ value, label }) => ({ value, label }))}
+              renderOption={({ option }) => {
+                const contact = contacts.find((item) => item.value === option.value);
+                return (
+                  <Group wrap="nowrap" gap="sm" w="100%">
+                    <ThemeIcon size={34} radius="md" variant="light" color="primary">
+                      <IconAddressBook size={18} />
+                    </ThemeIcon>
+                    <Stack gap={2} style={{ minWidth: 0 }}>
+                      <Text size="sm" fw={600} truncate>
+                        {contact?.displayName ?? option.label}
+                      </Text>
+                      <Text size="xs" c="dimmed" truncate>
+                        {contact?.typeLabel || t('form.contactTypeUnknown')}
+                      </Text>
+                    </Stack>
+                  </Group>
+                );
+              }}
               value={values.vendor || null}
-              searchValue={supplierSearch}
-              onSearchChange={setSupplierSearch}
+              searchValue={contactSearch}
+              onSearchChange={setContactSearch}
               onChange={(vendor) => patch({ vendor: vendor ?? '' })}
               error={errors.vendor ? t('form.required') : undefined}
               required
@@ -109,18 +171,6 @@ export default function ExpenseFormSections({
                 });
               }}
               error={errors.transactionDate ? t('form.required') : undefined}
-              required
-            />
-          </Grid.Col>
-          <Grid.Col span={{ base: 12, xs: 6 }}>
-            <Select
-              label={t('form.department')}
-              placeholder={t('form.departmentPlaceholder')}
-              searchable
-              data={departments.map(({ id, name }) => ({ value: id, label: name }))}
-              value={values.department || null}
-              onChange={(department) => patch({ department: department ?? '' })}
-              error={errors.department ? t('form.required') : undefined}
               required
             />
           </Grid.Col>
@@ -219,14 +269,52 @@ export default function ExpenseFormSections({
         lines={values.lines}
         hasErrors={errors.lines}
         currentLanguage={currentLanguage}
+        preview={preview}
+        previewLoading={previewLoading}
+        priceIncludesTax={priceIncludesTax}
+        ppnLabel={ppnLabel}
+        taxSettingsLoading={taxSettingsLoading}
+        taxSettingsError={taxSettingsError}
+        onTaxSettingsRetry={onTaxSettingsRetry}
         onLinesChange={(lines) => patch({ lines })}
         onLineChange={patchLine}
+        onPriceIncludesTaxChange={onPriceIncludesTaxChange}
+      />
+
+      <ExpenseTaxSection
+        lines={values.lines}
+        accountOptions={accountOptions}
+        accountLoading={accountLoading}
+        accountError={accountError}
+        hasAccountErrors={errors.accounts}
+        pphType={values.pphType}
+        taxInvoiceNumber={values.taxInvoiceNumber}
+        taxInvoiceFiles={taxInvoiceFiles}
+        setTaxInvoiceFiles={setTaxInvoiceFiles}
+        remainingFileSlots={Math.max(0, 5 - (current?.attachments.length ?? 0) - files.length)}
+        preview={preview}
+        previewLoading={previewLoading}
+        previewError={previewError}
+        onPreviewRetry={onPreviewRetry}
+        currentLanguage={currentLanguage}
+        onLineChange={(index, next) => {
+          patchLine(index, next);
+          if (
+            next.ppn === false &&
+            !values.lines.some((line, lineIndex) => lineIndex !== index && line.ppn)
+          ) {
+            patch({ taxInvoiceNumber: '' });
+          }
+        }}
+        onPphChange={(pphType: ExpensePphType) => patch({ pphType })}
+        onTaxInvoiceChange={(taxInvoiceNumber) => patch({ taxInvoiceNumber })}
       />
 
       <ExpenseProofSection
         current={current}
         files={files}
         setFiles={setFiles}
+        reservedFileCount={taxInvoiceFiles.length}
         memo={values.memo}
         onMemoChange={(memo) => patch({ memo })}
       />

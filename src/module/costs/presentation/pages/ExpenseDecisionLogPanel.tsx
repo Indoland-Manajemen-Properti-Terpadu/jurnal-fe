@@ -27,34 +27,58 @@ const DECISION_HISTORY_ACTIONS = new Set([
 export default function ExpenseDecisionLogPanel({
   expense,
   approvalLevels = [],
-  approvalEnabled = true,
-}: Readonly<{ expense: Expense; approvalLevels?: ApprovalLevel[]; approvalEnabled?: boolean }>) {
+}: Readonly<{ expense: Expense; approvalLevels?: ApprovalLevel[] }>) {
   const { t, currentLanguage } = useTranslation('costs');
+  const isVerificationApprovalPending =
+    expense.expenseStage === 'PENDING_VERIFICATION' && expense.approvalPlan.length > 0;
   const approvalFlowVisible =
-    approvalEnabled ||
-    expense.approvalPlan.length > 0 ||
-    expense.expenseStage === 'PENDING_APPROVAL';
+    expense.expenseStage === 'PENDING_APPROVAL' ||
+    expense.expenseLog.some((entry) => ['APPROVED', 'REJECTED'].includes(entry.action));
   const levels = approvalFlowVisible
     ? expense.approvalPlan.length
       ? expense.approvalPlan
-      : approvalLevels.length
-        ? approvalLevels
-        : expense.pendingApprovers.map((approver) => ({
-            name: approver.name,
-            mode: 'ANY' as const,
-            minAmount: 0,
-            roles: approver.roles,
-          }))
+      : approvalLevels
     : [];
   const approvedCount = expense.expenseLog.filter((entry) => entry.action === 'APPROVED').length;
   const currentLevel = Math.max(expense.approvalStage ?? 0, approvedCount);
-  const historyRoles = resolveHistoryRoles(expense.expenseLog, levels, t('roles.accountant'));
+  const historyRoles = resolveHistoryRoles(expense.expenseLog, levels);
+  const historicalVerifierRoles = [
+    ...new Set(
+      expense.expenseLog.flatMap((entry) => {
+        if (!['VERIFIED', 'RETURNED'].includes(entry.action)) return [];
+        if (entry.roleName?.trim()) return [entry.roleName.trim()];
+        return entry.by?.roles ?? [];
+      })
+    ),
+  ];
+  const historicalVerifierName = historicalVerifierRoles.join(' / ');
+  const verificationLabel = historicalVerifierName
+    ? t('detail.verificationStep', { name: historicalVerifierName })
+    : t('detail.verification');
+  const verificationLevels = expense.approvalPlan.map((level, index) => ({
+    ...level,
+    verifierName:
+      level.roles
+        .map((role) => role.name)
+        .filter(Boolean)
+        .join(' / ') ||
+      level.name ||
+      t('detail.approvalLevel', { count: index + 1 }),
+  }));
   const decisionHistory = expense.expenseLog
     .map((entry, index) => ({ entry, index }))
     .filter(({ entry }) => DECISION_HISTORY_ACTIONS.has(entry.action))
     .reverse();
   const sequence = [
-    t('detail.sequenceVerification'),
+    ...(isVerificationApprovalPending
+      ? verificationLevels.map((level) =>
+          t('detail.sequenceVerificationRole', { name: level.verifierName })
+        )
+      : [
+          historicalVerifierName
+            ? t('detail.sequenceVerificationRole', { name: historicalVerifierName })
+            : t('detail.sequenceVerification'),
+        ]),
     ...levels.map((level, index) =>
       t('detail.sequenceApproval', {
         name:
@@ -77,10 +101,20 @@ export default function ExpenseDecisionLogPanel({
     >
       <Stack gap="md">
         <Stack gap="xs">
-          <DecisionStep
-            label={t('detail.accountingVerification')}
-            state={verificationState(expense.expenseStage, expense.expenseLog)}
-          />
+          {isVerificationApprovalPending ? (
+            verificationLevels.map((level, index) => (
+              <DecisionStep
+                key={`verification-${level.name}-${index}`}
+                label={t('detail.verificationStep', { name: level.verifierName })}
+                state={verificationApprovalState(index, expense.approvalStage ?? 0)}
+              />
+            ))
+          ) : (
+            <DecisionStep
+              label={verificationLabel}
+              state={verificationState(expense.expenseStage, expense.expenseLog)}
+            />
+          )}
           {levels.map((level, index) => (
             <DecisionStep
               key={`${level.name}-${index}`}
@@ -182,7 +216,7 @@ function DecisionStep({ label, state }: Readonly<{ label: string; state: StepSta
   const { t } = useTranslation('costs');
   const colors: Record<StepState, string> = {
     complete: 'green',
-    current: 'blue',
+    current: 'orange',
     queued: 'gray',
     returned: 'orange',
     rejected: 'red',
@@ -234,6 +268,12 @@ function verificationState(stage: ExpenseStage, log: Expense['expenseLog']): Ste
   return 'queued';
 }
 
+function verificationApprovalState(index: number, currentLevel: number): StepState {
+  if (index < currentLevel) return 'complete';
+  if (index === currentLevel) return 'current';
+  return 'queued';
+}
+
 function approvalState(
   stage: ExpenseStage,
   index: number,
@@ -256,22 +296,13 @@ function approvalState(
   return 'queued';
 }
 
-function resolveHistoryRoles(
-  log: ExpenseLogEntry[],
-  levels: ApprovalLevel[],
-  accountingRole: string
-) {
+function resolveHistoryRoles(log: ExpenseLogEntry[], levels: ApprovalLevel[]) {
   const result = new Map<number, string>();
   let levelIndex = 0;
   let approvalsInLevel = 0;
-  let hasVerified = false;
 
   log.forEach((entry, index) => {
-    if (entry.action === 'VERIFIED') {
-      result.set(index, accountingRole);
-      hasVerified = true;
-      return;
-    }
+    if (entry.action === 'VERIFIED') return;
     if (
       entry.action === 'SUBMITTED' ||
       entry.action === 'RESUBMITTED' ||
@@ -279,10 +310,7 @@ function resolveHistoryRoles(
     ) {
       return;
     }
-    if (entry.action === 'RETURNED') {
-      if (!hasVerified && levelIndex === 0) result.set(index, accountingRole);
-      return;
-    }
+    if (entry.action === 'RETURNED') return;
     if (entry.action === 'APPROVED') {
       const level = levels[levelIndex];
       if (level) {

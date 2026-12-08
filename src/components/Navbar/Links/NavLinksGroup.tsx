@@ -134,6 +134,7 @@ export function LinksGroup(props: LinksGroupProps) {
           aria-current={isActive && !hasLinks ? 'page' : undefined}
           data-collapsed={collapsed || undefined}
         >
+          {collapsed && badge && <Box className={classes.collapsedBadge}>{badge}</Box>}
           <Group justify="space-between" gap={8} wrap="nowrap" w="100%">
             <Group
               gap={12}
@@ -149,7 +150,7 @@ export function LinksGroup(props: LinksGroupProps) {
             </Group>
             {!collapsed && (
               <Group gap={6} wrap="nowrap">
-                {badge}
+                {!hasLinks || !opened ? badge : null}
                 {hasLinks && (
                   <CaretRight
                     className={classes.chevron}

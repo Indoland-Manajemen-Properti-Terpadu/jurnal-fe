@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { AppShellLayout } from '@/components/AppShellLayout';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
+import { useApprovalBadgeCounts } from '@/module/approval-badges';
 import { transferNewPath } from '@/module/inventory/presentation/components/shared/stockLinks';
 import { BalancesTab } from '@/module/inventory/presentation/components/stock/BalancesTab';
 import { HistoryTab } from '@/module/inventory/presentation/components/stock/HistoryTab';
@@ -12,12 +13,15 @@ import { TransfersTab } from '@/module/inventory/presentation/components/stock/T
 import { useStockFilters } from '@/module/inventory/presentation/components/stock/useStockFilters';
 import { useStockExport } from '@/module/inventory/presentation/hooks/useStockExport';
 import { useStockRights } from '@/module/inventory/presentation/hooks/useStockQueries';
+import { useMyGrants } from '@/module/user-management';
 
 export default function StockMovementsPage() {
   const { t } = useTranslation('stockMovements');
   const navigate = useNavigate();
   const { values, update, today } = useStockFilters();
   const { card, transfer, value } = useStockRights();
+  const { canRead, grants } = useMyGrants();
+  const approvals = useApprovalBadgeCounts(canRead, false, grants.isSuperAdmin);
   const exporter = useStockExport();
 
   const canExport = card.read && value.read && values.tab !== 'transfers';
@@ -50,7 +54,13 @@ export default function StockMovementsPage() {
     );
   };
 
-  const tabList = <StockTabList value={values.tab} onChange={(tab) => update({ tab })} />;
+  const tabList = (
+    <StockTabList
+      value={values.tab}
+      onChange={(tab) => update({ tab })}
+      transferApprovalCount={approvals.transfers}
+    />
+  );
 
   return (
     <AppShellLayout>
