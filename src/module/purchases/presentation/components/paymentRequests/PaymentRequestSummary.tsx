@@ -59,7 +59,7 @@ export const PaymentRequestSummary = ({
         <>
           <Group justify="space-between" wrap="nowrap">
             <Text size="sm" fw={700} c="primary">
-              {t('paymentRequests.form.totalForVendor')}
+              {t('paymentRequests.form.totalForPayment')}
             </Text>
             <Text size="lg" fw={700} c="primary.8" style={{ fontVariantNumeric: 'tabular-nums' }}>
               {formatAmount(total, 2)}
