@@ -1,12 +1,63 @@
 import { describe, expect, it } from 'vitest';
 import type {
   PurchaseBillDto,
+  PurchaseOrderDto,
   PurchaseReturnDto,
 } from '@/module/purchases/infrastructure/purchaseDto';
 import {
   toPurchaseBill,
+  toPurchaseOrder,
   toPurchaseReturn,
 } from '@/module/purchases/infrastructure/purchaseDocumentMappers';
+
+describe('toPurchaseOrder commercial items', () => {
+  it('keeps the vendor-facing CBD goods separate from accounting items', () => {
+    const dto = {
+      id: 'po-1',
+      transactionNumber: 'PO/2026/12/0001',
+      transactionDate: '2026-12-01',
+      createdBy: 'user-1',
+      createdAt: '2026-12-01T00:00:00Z',
+      vendor: { id: 'vendor-1', displayName: 'Vendor' },
+      status: 'SENT',
+      items: [],
+      subtotal: 805_000,
+      total: 805_000,
+      finalAmount: 805_000,
+      discountAmount: 0,
+      taxAmount: 0,
+      withholdingAmount: 0,
+      commercialItems: [
+        {
+          description: 'Plastik Sampah',
+          quantity: 35,
+          unit: 'Pack',
+          unitPrice: 23_000,
+          amount: 805_000,
+          receivedQty: 0,
+          billedQty: 0,
+          physicalItemId: 'physical-1',
+          billingItemId: 'advance-1',
+          billingQuantity: 1,
+        },
+      ],
+    } as unknown as PurchaseOrderDto;
+
+    const order = toPurchaseOrder(dto);
+    expect(order.items).toEqual([]);
+    expect(order.commercialItems).toMatchObject([
+      {
+        description: 'Plastik Sampah',
+        quantity: 35,
+        unitName: 'Pack',
+        unitPrice: 23_000,
+        amount: 805_000,
+        billingItemId: 'advance-1',
+        billingQuantity: 1,
+      },
+    ]);
+  });
+});
 
 describe('toPurchaseBill return references', () => {
   it('maps return transaction numbers for the bill detail related-documents card', () => {

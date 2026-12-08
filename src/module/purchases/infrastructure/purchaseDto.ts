@@ -171,6 +171,20 @@ export interface PurchaseOrderDto
   status: string;
   withReceipt?: boolean | null;
   items: PurchaseOrderItemDto[];
+  commercialItems?:
+    | {
+        description: string;
+        quantity: number;
+        unit?: string | { name?: string | null } | null;
+        unitPrice: number;
+        amount: number;
+        receivedQty?: number | null;
+        billedQty?: number | null;
+        physicalItemId: string;
+        billingItemId: string;
+        billingQuantity: number;
+      }[]
+    | null;
   advance?: {
     amount?: number | null;
     requested?: number | null;
