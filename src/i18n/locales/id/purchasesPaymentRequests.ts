@@ -175,7 +175,7 @@ export const purchasesPaymentRequests = {
     summaryAdvance: 'Uang muka PO/SPK',
     summaryNone: 'Belum ada yang dipilih',
     total: 'Total diajukan',
-    totalForVendor: 'Total diajukan untuk vendor',
+    totalForPayment: 'Total diajukan untuk pembayaran',
     notSelected: 'Belum dipilih',
     notAvailable: 'Belum tersedia',
     draftNote: 'Disimpan sebagai draf. Ajukan dari halaman detail agar bisa diproses.',
