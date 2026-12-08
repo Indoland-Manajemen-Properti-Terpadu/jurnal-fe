@@ -50,11 +50,6 @@ export const RequestHighlights = ({ doc }: Readonly<{ doc: PurchaseRequest }>) =
       value: day(doc.requiredDate),
     },
     {
-      icon: IconBuildingStore,
-      label: label('department'),
-      value: doc.department?.name || DASH,
-    },
-    {
       icon: IconUser,
       label: label('requester'),
       value: doc.requester?.name || DASH,

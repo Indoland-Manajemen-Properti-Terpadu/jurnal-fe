@@ -11,6 +11,21 @@ import { purchasesRequests } from './purchasesRequests';
 import { purchasesReturns } from './purchasesReturns';
 
 export const purchases = {
+  signature: {
+    title: 'Verifikasi tanda tangan',
+    verified: 'Tanda tangan terverifikasi',
+    verifiedHint: 'Rincian tindakan ini tercatat pada sistem pembelian ProApps.',
+    number: 'Nomor dokumen',
+    action: 'Tindakan',
+    name: 'Nama',
+    role: 'Jabatan',
+    at: 'Waktu (WIB)',
+    source: 'Informasi ini berasal dari catatan persetujuan dokumen pembelian.',
+    notFound: 'Tautan verifikasi tidak valid',
+    notFoundHint: 'Periksa kembali kode QR pada dokumen yang Anda terima.',
+    error: 'Verifikasi belum dapat ditampilkan',
+    errorHint: 'Terjadi kendala saat mengambil rincian tanda tangan. Coba lagi.',
+  },
   ...purchasesCommon,
   hub: purchasesHub,
   requests: purchasesRequests,

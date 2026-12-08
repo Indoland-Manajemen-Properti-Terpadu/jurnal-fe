@@ -1,4 +1,5 @@
-import { Table, Text } from '@mantine/core';
+import { Select, Table, Text } from '@mantine/core';
+import { useState } from 'react';
 import { IconAlertTriangle, IconClock, IconReceipt2, IconWallet } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { viewAction } from '@/module/purchases/presentation/components/lists/rowActions';
@@ -15,7 +16,7 @@ import { ListShell } from '@/module/purchases/presentation/components/shared/Lis
 import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { useListState } from '@/module/purchases/presentation/components/shared/useListState';
-import { useBills } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
+import { useBills, useTagOptions } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
 
 export const BillList = () => {
@@ -23,9 +24,15 @@ export const BillList = () => {
   const navigate = useNavigate();
   const { can } = usePurchaseAccess();
   const state = useListState();
+  const [tag, setTag] = useState('');
+  const tags = useTagOptions();
   // The status filter is the list's tabs: not verified, owed, owed and late, paid, voided.
   const { status: displayStatus, ...rest } = state.params;
-  const query = useBills({ ...rest, displayStatus: displayStatus || undefined });
+  const query = useBills({
+    ...rest,
+    displayStatus: displayStatus || undefined,
+    tag: tag || undefined,
+  });
 
   return (
     <ListShell
@@ -61,6 +68,22 @@ export const BillList = () => {
         value: status,
         label: t(`hub.bills.display.${status}`),
       }))}
+      filters={
+        <Select
+          aria-label={t('hub.bills.tagFilter')}
+          placeholder={t('hub.bills.allTags')}
+          data={(tags.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
+          value={tag || null}
+          onChange={(value) => {
+            setTag(value ?? '');
+            state.setPage(1);
+          }}
+          searchable
+          clearable
+          disabled={!tags.data?.length}
+          w={{ base: '100%', sm: 220 }}
+        />
+      }
       columns={[
         { key: 'number', label: t('common.number') },
         { key: 'vendor', label: t('common.vendor'), minWidth: 180 },
@@ -108,8 +131,11 @@ export const BillList = () => {
       isLoading={query.isLoading}
       isError={query.isError}
       onRetry={query.refetch}
-      isFiltered={state.isFiltered}
-      onResetFilters={state.reset}
+      isFiltered={state.isFiltered || Boolean(tag)}
+      onResetFilters={() => {
+        state.reset();
+        setTag('');
+      }}
       page={state.page}
       totalPages={query.data?.totalPages ?? 0}
       totalResults={query.data?.totalResults ?? 0}

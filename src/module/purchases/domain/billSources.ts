@@ -14,6 +14,14 @@ export interface BillSourceLine {
   unitPrice: number;
   taxRate: number;
   schedule: OrderSchedule | null;
+  /** The physical CBD item shown to the user; this never changes the bill input. */
+  displayItem?: {
+    description: string;
+    quantity: number;
+    unitName: string | null;
+    unitPrice: number;
+    amount: number;
+  } | null;
 }
 
 /** The payment term as the service sends it, field by field. */
@@ -121,6 +129,7 @@ export interface BillEstimateRow {
   amount: number;
   /** The line is the order's advance (DP), billed on its own. */
   isAdvance: boolean;
+  displayItem?: BillSourceLine['displayItem'];
 }
 
 export interface BillEstimate {
@@ -203,6 +212,7 @@ export const estimateBill = (
       rows.push({
         key,
         description: line.description,
+        displayItem: line.displayItem,
         from,
         qty,
         max: line.openQty,

@@ -14,6 +14,7 @@ import { useTranslation } from '@/i18n';
 import { estimateQuote } from '@/module/purchases/domain/quoteEstimate';
 import {
   QUOTE_LIMITS,
+  safeMinor,
   type QuoteFormErrors,
   type QuoteFormLine,
   type QuoteFormValues,
@@ -139,8 +140,16 @@ export const QuoteLinesSection = ({
                 />
               )}
             </SimpleGrid>
+            <Group justify="space-between" gap="sm">
+              <Text size="sm" c="dimmed">
+                {t('procurement.quote.lineAmount')} · {formatQuantity(line.quantity)} ×{' '}
+                {formatCurrency(Number(line.unitPrice) || 0)}
+              </Text>
+              <Text size="sm" fw={600} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                {money(Math.round(safeMinor(Number(line.unitPrice) || 0) * line.quantity))}
+              </Text>
+            </Group>
             <TextInput
-              withAsterisk
               radius="md"
               label={t('procurement.quote.specification')}
               placeholder={t('procurement.quote.specificationPlaceholder')}
@@ -150,11 +159,9 @@ export const QuoteLinesSection = ({
               }
               error={
                 showErrors && row?.specification
-                  ? row.specification === 'specificationRequired'
-                    ? t('procurement.quote.error.specificationRequired')
-                    : t('procurement.quote.error.specificationTooLong', {
-                        max: QUOTE_LIMITS.specification,
-                      })
+                  ? t('procurement.quote.error.specificationTooLong', {
+                      max: QUOTE_LIMITS.specification,
+                    })
                   : undefined
               }
             />

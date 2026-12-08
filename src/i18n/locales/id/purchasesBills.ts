@@ -325,6 +325,7 @@ export const purchasesBills = {
     taxInvoiceNumber: 'Nomor faktur pajak',
     held: 'Sedang diajukan',
     invoiceNumber: 'Nomor faktur vendor',
+    tags: 'Tag',
     invoiceTotal: 'Total faktur vendor',
     billDate: 'Tanggal tagihan',
     dueDate: 'Jatuh tempo',
