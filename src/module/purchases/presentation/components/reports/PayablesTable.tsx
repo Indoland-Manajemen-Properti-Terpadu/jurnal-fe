@@ -1,12 +1,28 @@
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { Button, Group, Pagination, Paper, Skeleton, Stack, Table, Text } from '@mantine/core';
-import { IconAlertCircle, IconCircleCheck } from '@tabler/icons-react';
+import {
+  ActionIcon,
+  Group,
+  Menu,
+  Pagination,
+  Paper,
+  Skeleton,
+  Stack,
+  Table,
+  Text,
+} from '@mantine/core';
+import {
+  IconAlertCircle,
+  IconCircleCheck,
+  IconDotsVertical,
+  IconFileInvoice,
+} from '@tabler/icons-react';
 import { EmptyState } from '@/components/EmptyState';
 import { useTranslation } from '@/i18n';
 import type { PayablesAging, PayablesAgingRow } from '@/module/purchases/domain/purchaseDocuments';
 import { AGING_BUCKETS } from '@/module/purchases/domain/payablesView';
 import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
 import { useVendorCredits } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
+import classes from './PayablesTable.module.css';
 
 interface PayablesTableProps {
   data: PayablesAging | undefined;
@@ -22,7 +38,7 @@ interface PayablesTableProps {
   isFiltered?: boolean;
 }
 
-const COLUMNS = 4 + AGING_BUCKETS.length;
+const COLUMNS = 5 + AGING_BUCKETS.length;
 
 const Head = ({ label, right }: { label: string; right?: boolean }) => (
   <Table.Th ta={right ? 'right' : undefined} style={{ whiteSpace: 'nowrap' }}>
@@ -67,7 +83,11 @@ const CreditAmount = ({ vendorId, precision }: { vendorId: string; precision?: n
   return (
     <Table.Td ta="right" style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
       <Text size="sm" c={credit.data ? undefined : 'dimmed'}>
-        {credit.data ? formatAmount(credit.data.total, precision) : t('reports.kpi.unavailable')}
+        {credit.data
+          ? credit.data.total === 0
+            ? '–'
+            : formatAmount(credit.data.total, precision)
+          : t('reports.kpi.unavailable')}
       </Text>
     </Table.Td>
   );
@@ -133,17 +153,24 @@ export const PayablesTable = ({
       );
     }
     return displayRows.map((row) => (
-      <Table.Tr key={row.vendorId || row.vendorName}>
+      <Table.Tr
+        key={row.vendorId || row.vendorName}
+        className={row.vendorId && onSelectVendor ? classes.clickableRow : undefined}
+        tabIndex={row.vendorId && onSelectVendor ? 0 : undefined}
+        aria-label={row.vendorName}
+        onClick={() => row.vendorId && onSelectVendor?.(row.vendorId)}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            if (row.vendorId) onSelectVendor?.(row.vendorId);
+          }
+        }}
+      >
         <Table.Td style={{ whiteSpace: 'nowrap' }}>
-          <Button
-            variant="subtle"
-            size="compact-sm"
-            px={0}
-            onClick={() => row.vendorId && onSelectVendor?.(row.vendorId)}
-            disabled={!row.vendorId || !onSelectVendor}
-          >
+          <Text size="sm" fw={600} c="primary">
             {row.vendorName}
-          </Button>
+          </Text>
         </Table.Td>
         <Table.Td ta="right">
           <Text size="sm">{row.billCount}</Text>
@@ -151,11 +178,33 @@ export const PayablesTable = ({
         {AGING_BUCKETS.map((key) => (
           <Amount key={key} value={row[key]} late={key !== 'current'} precision={data.precision} />
         ))}
-        <CreditAmount vendorId={row.vendorId} precision={data.precision} />
         <Table.Td ta="right" style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
           <Text size="sm" fw={700}>
             {formatAmount(row.totalRemaining, data.precision)}
           </Text>
+        </Table.Td>
+        <CreditAmount vendorId={row.vendorId} precision={data.precision} />
+        <Table.Td ta="right" onClick={(event) => event.stopPropagation()}>
+          <Menu position="bottom-end" withinPortal>
+            <Menu.Target>
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label={t('reports.vendorActions', { name: row.vendorName })}
+                disabled={!row.vendorId || !onSelectVendor}
+              >
+                <IconDotsVertical size={18} />
+              </ActionIcon>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Item
+                leftSection={<IconFileInvoice size={16} />}
+                onClick={() => row.vendorId && onSelectVendor?.(row.vendorId)}
+              >
+                {t('reports.viewInvoices')}
+              </Menu.Item>
+            </Menu.Dropdown>
+          </Menu>
         </Table.Td>
       </Table.Tr>
     ));
@@ -178,8 +227,9 @@ export const PayablesTable = ({
                 {AGING_BUCKETS.map((key) => (
                   <Head key={key} right label={t(`reports.col.${key}`)} />
                 ))}
-                <Head right label={t('reports.table.credit')} />
                 <Head right label={t('reports.col.total')} />
+                <Head right label={t('reports.table.credit')} />
+                <Head right label={t('reports.actions')} />
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>{body()}</Table.Tbody>

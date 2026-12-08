@@ -1,5 +1,5 @@
-import { Box, Button, Grid, Group, Paper, Skeleton, Stack, Text, Title } from '@mantine/core';
-import { IconAlertTriangle, IconCalendar, IconCoin, IconReceipt2 } from '@tabler/icons-react';
+import { Box, Button, Group, Paper, Skeleton, Stack, Text, ThemeIcon, Title } from '@mantine/core';
+import { IconAlertTriangle, IconChartBar, IconClockHour4, IconCoin } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type {
   ReceivableAgingFilter,
@@ -8,8 +8,7 @@ import type {
 } from '@/module/sales/domain/saleReceivables';
 import { shareLabel } from '@/module/sales/domain/saleReceivables';
 import { formatCompactIDR, formatCount, formatIDR } from '@/module/sales/domain/saleFormat';
-import { ReceivablesReconciliationPanel } from './ReceivablesReconciliationPanel';
-import { StatCard, StatCardRow } from '../shared/StatCard';
+import classes from './ReceivablesSummary.module.css';
 
 const AGING_ORDER: ReceivableAgingKey[] = [
   'current',
@@ -39,13 +38,13 @@ function AgingPanel({
   const total = overview?.summary.total.amount ?? 0;
 
   return (
-    <Paper withBorder radius="lg" p="md" bg="white" h="100%">
+    <Paper withBorder radius="lg" p="md" bg="white">
       <Stack gap="md">
         <div>
           <Title order={3} fz="md">
             {t('aging.title')}
           </Title>
-          <Text size="xs" c="dimmed">
+          <Text size="sm" c="dimmed">
             {t('aging.description')}
           </Text>
         </div>
@@ -115,7 +114,7 @@ function AgingPanel({
                             background: AGING_COLORS[key],
                           }}
                         />
-                        <Text size="xs" c="dimmed" truncate>
+                        <Text size="sm" c="dimmed" truncate>
                           {t(`aging.${key}`)}
                         </Text>
                       </Group>
@@ -143,75 +142,75 @@ function AgingPanel({
 export function ReceivablesSummary({
   overview,
   loading,
-  asOf,
   onAgingClick,
 }: Readonly<{
   overview?: ReceivablesOverview;
   loading: boolean;
-  asOf: string;
   onAgingClick: (aging: ReceivableAgingFilter) => void;
 }>) {
   const { t } = useTranslation('salesReceivables');
   const summary = overview?.summary;
+  const cards = [
+    {
+      key: 'total',
+      value: formatCompactIDR(summary?.total.amount),
+      caption: t('summary.openInvoices', { count: formatCount(summary?.total.count || 0) }),
+      icon: IconChartBar,
+    },
+    {
+      key: 'overdue',
+      value: formatCompactIDR(summary?.overdue.amount),
+      caption: t('summary.overdueHelp', {
+        count: formatCount(summary?.overdue.count || 0),
+        days: formatCount(summary?.overdue.oldestDays || 0),
+      }),
+      icon: IconAlertTriangle,
+    },
+    {
+      key: 'dueSoon',
+      value: formatCompactIDR(summary?.dueInSevenDays.amount),
+      caption: summary?.dueInSevenDays.count
+        ? t('summary.dueSoonHelp', { count: formatCount(summary.dueInSevenDays.count) })
+        : t('summary.dueSoonEmpty'),
+      icon: IconClockHour4,
+    },
+    {
+      key: 'credit',
+      value: formatCompactIDR(summary?.customerCredit.amount),
+      caption: t('summary.creditHelp', {
+        count: formatCount(summary?.customerCredit.customerCount || 0),
+      }),
+      icon: IconCoin,
+    },
+  ];
 
   return (
     <Stack gap="md">
-      <StatCardRow columns={4}>
-        <StatCard
-          label={t('summary.total')}
-          value={formatCompactIDR(summary?.total.amount)}
-          caption={t('summary.openInvoices', { count: formatCount(summary?.total.count || 0) })}
-          icon={<IconReceipt2 size={22} />}
-          loading={loading}
-          compact
-        />
-        <StatCard
-          label={t('summary.overdue')}
-          value={formatCompactIDR(summary?.overdue.amount)}
-          caption={t('summary.overdueHelp', {
-            count: formatCount(summary?.overdue.count || 0),
-            days: formatCount(summary?.overdue.oldestDays || 0),
-          })}
-          icon={<IconAlertTriangle size={22} />}
-          tone="red"
-          loading={loading}
-          compact
-        />
-        <StatCard
-          label={t('summary.dueSoon')}
-          value={formatCompactIDR(summary?.dueInSevenDays.amount)}
-          caption={
-            summary?.dueInSevenDays.count
-              ? t('summary.dueSoonHelp', {
-                  count: formatCount(summary.dueInSevenDays.count),
-                })
-              : t('summary.dueSoonEmpty')
-          }
-          icon={<IconCalendar size={22} />}
-          tone="orange"
-          loading={loading}
-          compact
-        />
-        <StatCard
-          label={t('summary.credit')}
-          value={formatCompactIDR(summary?.customerCredit.amount)}
-          caption={t('summary.creditHelp', {
-            count: formatCount(summary?.customerCredit.customerCount || 0),
-          })}
-          icon={<IconCoin size={22} />}
-          loading={loading}
-          compact
-        />
-      </StatCardRow>
-
-      <Grid gutter="md" align="stretch">
-        <Grid.Col span={{ base: 12, lg: 6 }}>
-          <AgingPanel overview={overview} loading={loading} onAgingClick={onAgingClick} />
-        </Grid.Col>
-        <Grid.Col span={{ base: 12, lg: 6 }}>
-          <ReceivablesReconciliationPanel overview={overview} loading={loading} asOf={asOf} />
-        </Grid.Col>
-      </Grid>
+      <div className={classes.grid}>
+        {cards.map((card) => (
+          <Paper key={card.key} withBorder radius="md" p="md" className={classes.card}>
+            <Group justify="space-between" align="flex-start" wrap="nowrap">
+              <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
+                {t(`summary.${card.key}`)}
+              </Text>
+              <ThemeIcon color="cyan" variant="light" radius="sm" size="md">
+                <card.icon size={17} />
+              </ThemeIcon>
+            </Group>
+            {loading ? (
+              <Skeleton height={24} mt="xs" radius="sm" />
+            ) : (
+              <Text size="lg" fw={700} className={classes.amount}>
+                {card.value}
+              </Text>
+            )}
+            <Text size="xs" c="dimmed" mt="xs">
+              {card.caption}
+            </Text>
+          </Paper>
+        ))}
+      </div>
+      <AgingPanel overview={overview} loading={loading} onAgingClick={onAgingClick} />
     </Stack>
   );
 }

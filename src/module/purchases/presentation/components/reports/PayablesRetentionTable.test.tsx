@@ -44,6 +44,10 @@ describe('PayablesRetentionTable', () => {
       '/purchases/orders/order-1'
     );
     expect(screen.getByText(/40\.000/)).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Pesanan' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Sisa Retensi' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Pelepasan' })).toBeInTheDocument();
     expect(screen.getAllByText('Ditahan')).toHaveLength(2);
+    expect(screen.getByText('Retensi 5%')).toBeInTheDocument();
   });
 });

@@ -1,4 +1,4 @@
-import { render, screen, userEvent } from '@test-utils';
+import { render, screen } from '@test-utils';
 import type { PayablesAging } from '@/module/purchases/domain/purchaseDocuments';
 import { PayablesKpis } from './PayablesKpis';
 
@@ -30,8 +30,7 @@ const data: PayablesAging = {
 };
 
 describe('PayablesKpis', () => {
-  it('opens overdue details when the overdue summary is activated', async () => {
-    const onAgeChange = vi.fn();
+  it('shows four statistics without interactive controls', () => {
     render(
       <PayablesKpis
         data={data}
@@ -39,32 +38,13 @@ describe('PayablesKpis', () => {
         retentionTotal={50_000}
         retentionCount={2}
         retentionLoading={false}
-        activeAge="all"
-        onAgeChange={onAgeChange}
-        onOpenRetention={vi.fn()}
       />
     );
 
-    await userEvent.click(screen.getByRole('button', { name: /sudah jatuh tempo/i }));
-    expect(onAgeChange).toHaveBeenCalledWith('overdue');
-  });
-
-  it('opens retention details from the retention summary', async () => {
-    const onOpenRetention = vi.fn();
-    render(
-      <PayablesKpis
-        data={data}
-        asOf="2026-12-04"
-        retentionTotal={50_000}
-        retentionCount={2}
-        retentionLoading={false}
-        activeAge="all"
-        onAgeChange={vi.fn()}
-        onOpenRetention={onOpenRetention}
-      />
-    );
-
-    await userEvent.click(screen.getByRole('button', { name: /hutang retensi/i }));
-    expect(onOpenRetention).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Total hutang')).toBeInTheDocument();
+    expect(screen.getByText('Lewat jatuh tempo')).toBeInTheDocument();
+    expect(screen.getByText('Jatuh tempo 7 hari')).toBeInTheDocument();
+    expect(screen.getByText('Hutang retensi')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

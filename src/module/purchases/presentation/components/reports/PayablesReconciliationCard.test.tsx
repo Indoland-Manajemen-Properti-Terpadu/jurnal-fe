@@ -34,8 +34,8 @@ describe('PayablesReconciliationCard', () => {
   it('shows a match using the liability account balance from the trial balance', () => {
     setup();
 
-    expect(screen.getByText('Saldo cocok')).toBeInTheDocument();
-    expect(screen.getByText('Akun 2-10200')).toBeInTheDocument();
+    expect(screen.getByText('Cocok')).toBeInTheDocument();
+    expect(screen.getByText('Saldo buku besar (2-10200)')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Buka neraca saldo' })).toHaveAttribute(
       'href',
       expect.stringContaining('trial-balance')
