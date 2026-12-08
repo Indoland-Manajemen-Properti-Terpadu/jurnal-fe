@@ -230,7 +230,9 @@ describe('<PaymentTermPage />', () => {
 
       expect(await screen.findByText('Termin pembayaran belum bisa dimuat.')).toBeInTheDocument();
       expect(screen.queryByText(/Network Error/)).not.toBeInTheDocument();
-      expect(http.get).toHaveBeenCalledWith(API_SETTINGS.GET_PAYMENT_TERMS, { params: { page: 1 } });
+      expect(http.get).toHaveBeenCalledWith(API_SETTINGS.GET_PAYMENT_TERMS, {
+        params: { page: 1 },
+      });
       mockList([free]);
       await user.click(screen.getByRole('button', { name: 'Coba Lagi' }));
 
