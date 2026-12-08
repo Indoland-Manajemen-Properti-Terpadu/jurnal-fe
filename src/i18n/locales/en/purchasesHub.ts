@@ -6,6 +6,13 @@ export const purchasesHub = {
   createNew: 'New',
   createReceipt: 'New Receipt',
   createBill: 'New Vendor Bill',
+  listActions: {
+    button: 'Actions needed',
+    title: 'Actions you need to take',
+    empty: 'No actions are waiting.',
+    summary: '{total} actions · {late} overdue · longest waiting first',
+    showing: 'Showing {from}–{to} of {total} actions',
+  },
   createReturn: 'New Purchase Return',
   noAccessTitle: 'You do not have access to Purchases yet',
   noAccessDescription: 'Contact your administrator to get access to the purchasing menus.',
@@ -251,6 +258,8 @@ export const purchasesHub = {
   },
   bills: {
     paidSub: 'Paid: {amount}',
+    tagFilter: 'Filter by tag',
+    allTags: 'All tags',
     search: 'Search bill number, vendor invoice or vendor',
     dueDate: 'Due date',
     payable: 'Payable',

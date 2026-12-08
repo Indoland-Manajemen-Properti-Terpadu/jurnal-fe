@@ -20,6 +20,7 @@ import { useTranslation } from '@/i18n';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { canReadTab, type ListTab } from '@/module/purchases/presentation/components/hub/hubTabs';
 import { BillList } from '@/module/purchases/presentation/components/lists/BillList';
+import { ListActionsDialog } from '@/module/purchases/presentation/components/hub/ListActionsDialog';
 import { OrderList } from '@/module/purchases/presentation/components/lists/OrderList';
 import { PaymentRequestList } from '@/module/purchases/presentation/components/lists/PaymentRequestList';
 import { ReceiptList } from '@/module/purchases/presentation/components/lists/ReceiptList';
@@ -107,6 +108,7 @@ export default function PurchaseListPage({ tab }: Readonly<PurchaseListPageProps
       description={t(`hub.pages.${tab}.description`)}
       actions={
         <>
+          <ListActionsDialog tab={tab} />
           <Tooltip label={t('hub.refresh')}>
             <ActionIcon
               variant="default"
