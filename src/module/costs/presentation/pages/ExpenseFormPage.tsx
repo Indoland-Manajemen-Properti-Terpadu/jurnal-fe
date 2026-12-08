@@ -12,18 +12,29 @@ import {
   expenseDraftFrom,
   type Expense,
   type ExpenseDraftInput,
+  type ExpenseDraftPreviewInput,
 } from '@/module/costs/domain/expense';
+import {
+  toExpenseDraftApiInput,
+  toExpenseDraftPreviewApiInput,
+} from '@/module/costs/domain/expensePricing';
 import {
   useCreateExpenseDraft,
   useExpense,
-  useExpenseDepartments,
-  useExpenseSuppliers,
+  useExpenseDraftPreview,
+  useExpenseContacts,
   useSubmitExpense,
   useUpdateExpenseDraft,
   useUploadExpenseAttachments,
 } from '@/module/costs/presentation/hooks/useCostQueries';
 import { useMyGrants } from '@/module/user-management';
 import { useSimpleAccounts } from '@/module/chart-of-accounts';
+import { useTaxes } from '@/module/settings';
+import { expenseAccountOptions } from '@/module/costs/domain/expenseAccountEligibility';
+import {
+  configuredExpensePpnLabel,
+  findConfiguredExpensePpn,
+} from '@/module/costs/domain/expenseTax';
 import { routes } from '@/router/routes';
 import ExpenseFormSections from './ExpenseFormSections';
 
@@ -53,13 +64,16 @@ export default function ExpenseFormPage() {
     initial.dueDate = plusDays(initial.transactionDate, 14);
     return initial;
   });
+  const [priceIncludesTax, setPriceIncludesTax] = useState(false);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
-  const [supplierSearch, setSupplierSearch] = useState('');
-  const [debouncedSupplierSearch] = useDebouncedValue(supplierSearch, 300);
-  const suppliers = useExpenseSuppliers(debouncedSupplierSearch);
-  const departments = useExpenseDepartments();
+  const [taxInvoiceFiles, setTaxInvoiceFiles] = useState<File[]>([]);
+  const [contactSearch, setContactSearch] = useState('');
+  const [debouncedContactSearch] = useDebouncedValue(contactSearch, 300);
+  const contacts = useExpenseContacts(debouncedContactSearch);
   const cashAccounts = useSimpleAccounts({ isBankAndCash: true });
+  const expenseAccounts = useSimpleAccounts();
+  const taxes = useTaxes();
   const create = useCreateExpenseDraft();
   const update = useUpdateExpenseDraft();
   const upload = useUploadExpenseAttachments();
@@ -71,14 +85,14 @@ export default function ExpenseFormPage() {
   useEffect(() => {
     if (current) {
       setValues(expenseDraftFrom(current));
-      setSupplierSearch(current.vendor?.name ?? '');
+      setPriceIncludesTax(true);
+      setContactSearch(current.vendor?.name ?? '');
     }
   }, [current]);
 
   const errors = useMemo(
     () => ({
       vendor: !values.vendor,
-      department: !values.department,
       transactionDate: !values.transactionDate || values.transactionDate > todayIso(),
       dueDate: values.payLater && !values.dueDate,
       dueDateBeforeTransaction:
@@ -94,25 +108,60 @@ export default function ExpenseFormPage() {
           (values.paidDirect.date < values.transactionDate || values.paidDirect.date > todayIso())
         ),
       lines: values.lines.some(
-        (line) => !line.category || !line.description.trim() || !(Number(line.gross) > 0)
+        (line) => !line.category.trim() || !line.description.trim() || !(Number(line.gross) > 0)
       ),
+      accounts: values.lines.some((line) => !line.account),
     }),
     [values]
   );
-  const supplierOptions = useMemo(() => {
-    const options = (suppliers.data ?? []).map(({ id: supplierId, name }) => ({
-      value: supplierId,
-      label: name,
-    }));
+  const previewInput = useMemo<ExpenseDraftPreviewInput>(
+    () =>
+      toExpenseDraftPreviewApiInput(
+        {
+          lines: values.lines.map((line) => ({ gross: Number(line.gross || 0), ppn: line.ppn })),
+          pphType: values.pphType,
+        },
+        priceIncludesTax
+      ),
+    [values.lines, values.pphType, priceIncludesTax]
+  );
+  const [debouncedPreviewInput] = useDebouncedValue(previewInput, 250);
+  const needsPreview = values.lines.some((line) => Number(line.gross) > 0);
+  const expensePreview = useExpenseDraftPreview(debouncedPreviewInput, needsPreview);
+  const previewPending =
+    needsPreview &&
+    (previewInput !== debouncedPreviewInput ||
+      expensePreview.isFetching ||
+      expensePreview.isError ||
+      !expensePreview.data);
+  const contactOptions = useMemo(() => {
+    const options = (contacts.data ?? []).map(({ id: contactId, name, contactTypes = [] }) => {
+      const typeLabel = contactTypes.length
+        ? contactTypes.map((type) => t(`form.contactTypes.${type}`)).join(', ')
+        : t('form.contactTypeUnknown');
+      return {
+        value: contactId,
+        label: `${name} · ${typeLabel}`,
+        displayName: name,
+        typeLabel,
+      };
+    });
     if (current?.vendor && !options.some((option) => option.value === current.vendor?.id)) {
-      options.unshift({ value: current.vendor.id, label: current.vendor.name });
+      options.unshift({
+        value: current.vendor.id,
+        label: current.vendor.name,
+        displayName: current.vendor.name,
+        typeLabel: '',
+      });
     }
     return options;
-  }, [current?.vendor, suppliers.data]);
+  }, [current?.vendor, contacts.data, t]);
   const cashOptions = cashAccounts.accounts.map((account) => ({
     value: account.id,
     label: `${account.accountNumber} · ${account.name}`,
   }));
+  const configuredPpn = findConfiguredExpensePpn(taxes.data ?? []);
+  const ppnLabel = configuredPpn ? configuredExpensePpnLabel(configuredPpn) : null;
 
   const patch = (next: Partial<ExpenseDraftInput>) =>
     setValues((currentValues) => ({ ...currentValues, ...next }));
@@ -144,44 +193,56 @@ export default function ExpenseFormPage() {
     setShowValidationErrors(true);
     if (
       errors.vendor ||
-      errors.department ||
       errors.transactionDate ||
       errors.dueDate ||
       errors.dueDateBeforeTransaction ||
       errors.paidDate ||
       errors.paidAccount ||
-      errors.lines
+      errors.lines ||
+      errors.accounts
     ) {
       notifications.show({ color: 'orange', message: t('form.required') });
       return;
     }
-    if (submit && files.length + (current?.attachments.length ?? 0) === 0) {
+    if (submit && previewPending) {
+      notifications.show({
+        color: 'orange',
+        message: t(expensePreview.isError ? 'form.previewUnavailable' : 'form.previewWait'),
+      });
+      return;
+    }
+    const existingFileCount = current?.attachments.length ?? 0;
+    if (submit && files.length + existingFileCount === 0) {
       notifications.show({ color: 'orange', message: t('form.fileRequired') });
       return;
     }
-    if (files.length + (current?.attachments.length ?? 0) > 5) {
+    if (files.length + taxInvoiceFiles.length + existingFileCount > 5) {
       notifications.show({ color: 'orange', message: t('form.fileCountExceeded') });
       return;
     }
-    if (files.some((file) => file.size > 5 * 1024 * 1024)) {
+    if ([...files, ...taxInvoiceFiles].some((file) => file.size > 5 * 1024 * 1024)) {
       notifications.show({ color: 'orange', message: t('form.fileTooLarge') });
       return;
     }
-    const input: ExpenseDraftInput = {
-      ...values,
-      paidDirect: values.payLater
-        ? null
-        : {
-            date: values.paidDirect?.date || values.transactionDate,
-            source: values.paidDirect?.source || '',
-            account: values.paidDirect?.account || '',
-          },
-    };
+    const input = toExpenseDraftApiInput(
+      {
+        ...values,
+        paidDirect: values.payLater
+          ? null
+          : {
+              date: values.paidDirect?.date || values.transactionDate,
+              source: values.paidDirect?.source || '',
+              account: values.paidDirect?.account || '',
+            },
+      },
+      priceIncludesTax
+    );
     let savedExpense: Expense | undefined;
     try {
       savedExpense =
         editMode && id ? await update.mutateAsync({ id, input }) : await create.mutateAsync(input);
-      if (files.length) await upload.mutateAsync({ id: savedExpense.id, files });
+      const attachments = [...files, ...taxInvoiceFiles];
+      if (attachments.length) await upload.mutateAsync({ id: savedExpense.id, files: attachments });
       if (submit) {
         await submitExpenseMutation.mutateAsync({ id: savedExpense.id, input: '' });
       }
@@ -222,13 +283,13 @@ export default function ExpenseFormPage() {
     ? errors
     : {
         vendor: false,
-        department: false,
         transactionDate: false,
         dueDate: false,
         dueDateBeforeTransaction: false,
         paidAccount: false,
         paidDate: false,
         lines: false,
+        accounts: false,
       };
   return (
     <Box p={{ base: 'md', sm: 'xl' }}>
@@ -250,16 +311,30 @@ export default function ExpenseFormPage() {
           errors={displayedErrors}
           current={current}
           currentLanguage={currentLanguage}
-          suppliers={supplierOptions}
-          departments={departments.data ?? []}
+          contacts={contactOptions}
           cashOptions={cashOptions}
-          supplierLoading={suppliers.isFetching}
-          supplierSearch={supplierSearch}
-          setSupplierSearch={setSupplierSearch}
+          accountOptions={expenseAccountOptions(expenseAccounts.accounts)}
+          accountLoading={expenseAccounts.isLoading}
+          accountError={expenseAccounts.isError}
+          preview={expensePreview.data}
+          previewLoading={previewPending}
+          previewError={expensePreview.isError}
+          priceIncludesTax={priceIncludesTax}
+          ppnLabel={ppnLabel}
+          taxSettingsLoading={taxes.isLoading}
+          taxSettingsError={taxes.isError}
+          onPreviewRetry={() => expensePreview.refetch()}
+          onTaxSettingsRetry={() => taxes.refetch()}
+          contactLoading={contacts.isFetching}
+          contactSearch={contactSearch}
+          setContactSearch={setContactSearch}
           files={files}
           setFiles={setFiles}
+          taxInvoiceFiles={taxInvoiceFiles}
+          setTaxInvoiceFiles={setTaxInvoiceFiles}
           patch={patch}
           patchLine={patchLine}
+          onPriceIncludesTaxChange={setPriceIncludesTax}
         />
 
         <Group justify="space-between" wrap="wrap">

@@ -94,6 +94,15 @@ describe('navigation registry', () => {
     }
   });
 
+  it('places budget planning in the main navigation after financial reports', () => {
+    const main = navigationSections.find((section) => section.id === 'main');
+    const ids = main?.items.map((item) => item.id) ?? [];
+    expect(ids.slice(0, 3)).toEqual(['dashboard', 'reports', 'budgetPlanning']);
+    expect(main?.items.find((item) => item.id === 'budgetPlanning')?.link).toBe(
+      routes.budgeting.planning
+    );
+  });
+
   it('shows no status badge: an entry is only a label, an icon and a page', () => {
     for (const entry of [...items, ...children]) {
       expect(Object.keys(entry), entry.id).not.toContain('status');
