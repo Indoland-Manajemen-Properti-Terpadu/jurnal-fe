@@ -18,11 +18,13 @@ import {
   ReturnDetailPage,
   ReturnFormPage,
 } from '@/module/purchases';
+import PurchaseSignaturePage from '@/module/purchases/presentation/pages/PurchaseSignaturePage';
 import { routes } from '../routes';
 
 const { purchases } = routes;
 
 export const purchasesRoutes: RouteObject[] = [
+  { path: purchases.signatureVerify, element: <PurchaseSignaturePage /> },
   { path: purchases.main, element: <PurchasesPage /> },
   { path: purchases.requests, element: <PurchaseListPage tab="requests" /> },
   { path: purchases.orders, element: <PurchaseListPage tab="orders" /> },
