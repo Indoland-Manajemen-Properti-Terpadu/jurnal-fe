@@ -12,7 +12,7 @@ Sales overview and invoices (accounts receivable): a dashboard for receivables a
 | `edit`            | `/sales/:id/edit`            | `SaleFormPage` (drafts only; any other invoice redirects to detail) |
 | `detail`          | `/sales/:id`                 | `SaleDetailPage`                                                    |
 | `payments`        | `/sales/payments`            | `SalePaymentsPage` (list of received payments)                      |
-| `receivables`     | `/sales/receivables`         | `ReceivablesPage` (customer/invoice views, aging, GL check, CSV)      |
+| `receivables`     | `/sales/receivables`         | `ReceivablesPage` (customer/invoice views, aging, CSV)                |
 | `quotations`      | `/sales/quotations`          | `QuoteListPage` (tabs, summary, search, row menu)                   |
 | `quotationAdd`    | `/sales/quotations/new`      | `QuoteFormPage` (three steps)                                       |
 | `quotationEdit`   | `/sales/quotations/:id/edit` | `QuoteFormPage` (drafts only; others open the detail)               |
@@ -213,4 +213,4 @@ Things the screens could use that the API does not offer yet (checked on the liv
 
 ## Receivables workbench
 
-`ReceivablesPage` keeps current receivable aging and list filters on today's open invoice balances. The date on the reconciliation card is read-only; the card compares the current invoice total with the as-of invoice balance through one forward adjustment, then with the actual ledger balance. Customer credit is displayed separately and never subtracted from accounts receivable. Customer details show an aging bar, open invoices and recent payments. A customer with multiple overdue invoices chooses one before composing a reminder. The reminder dialog shows a data-backed invoice preview, PDF download, recipient and editable message; submitting sends the selected invoice as a PDF attachment without changing ledger state. The public invoice link is not a payment checkout link, and there is no create-late-fee-invoice endpoint yet.
+`ReceivablesPage` keeps current receivable aging and list filters on today's open invoice balances. Customer credit is displayed separately and never subtracted from accounts receivable. Customer details show an aging bar, open invoices and recent payments. A customer with multiple overdue invoices chooses one before composing a reminder. The reminder dialog shows a data-backed invoice preview, PDF download, recipient and editable message; submitting sends the selected invoice as a PDF attachment without changing ledger state. The public invoice link is not a payment checkout link, and there is no create-late-fee-invoice endpoint yet.

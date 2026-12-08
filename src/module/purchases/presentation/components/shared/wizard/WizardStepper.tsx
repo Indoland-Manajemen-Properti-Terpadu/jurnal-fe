@@ -14,6 +14,7 @@ interface WizardStepperProps {
   steps: WizardStep[];
   /** Index of the step on screen. */
   active: number;
+  compact?: boolean;
   /** Earlier steps can be revisited; later ones only through "Lanjut" so each is validated. */
   onStepClick: (index: number) => void;
 }
@@ -22,13 +23,18 @@ interface WizardStepperProps {
  * The stepper of every purchasing form, the same as the sales forms: an icon orb per step with
  * "LANGKAH n", the title and a dimmed line. Done steps are filled, the current one is outlined.
  */
-export const WizardStepper = ({ steps, active, onStepClick }: Readonly<WizardStepperProps>) => {
+export const WizardStepper = ({
+  steps,
+  active,
+  compact = false,
+  onStepClick,
+}: Readonly<WizardStepperProps>) => {
   const { t } = useTranslation('purchases');
   return (
-    <Paper withBorder radius="lg" p="lg" bg="white">
+    <Paper withBorder radius="lg" p={compact ? 'md' : 'lg'} bg="white">
       <Group
         component="ol"
-        gap="md"
+        gap={compact ? 'sm' : 'md'}
         wrap="nowrap"
         align="center"
         m={0}
@@ -43,7 +49,7 @@ export const WizardStepper = ({ steps, active, onStepClick }: Readonly<WizardSte
             <Group
               key={step.id}
               component="li"
-              gap="md"
+              gap={compact ? 'sm' : 'md'}
               wrap="nowrap"
               align="center"
               flex={index < steps.length - 1 ? 1 : '0 0 auto'}
@@ -56,7 +62,7 @@ export const WizardStepper = ({ steps, active, onStepClick }: Readonly<WizardSte
               >
                 <Group gap="sm" wrap="nowrap">
                   <ThemeIcon
-                    size={44}
+                    size={compact ? 36 : 44}
                     radius="xl"
                     variant={state === 'done' ? 'filled' : state === 'current' ? 'white' : 'light'}
                     color={state === 'todo' ? 'gray' : 'primary'}
@@ -64,7 +70,7 @@ export const WizardStepper = ({ steps, active, onStepClick }: Readonly<WizardSte
                       state === 'current' ? '2px solid var(--mantine-color-primary-6)' : undefined
                     }
                   >
-                    {state === 'done' ? <IconCheck size={20} /> : step.icon}
+                    {state === 'done' ? <IconCheck size={compact ? 18 : 20} /> : step.icon}
                   </ThemeIcon>
                   <Stack gap={0}>
                     <Text

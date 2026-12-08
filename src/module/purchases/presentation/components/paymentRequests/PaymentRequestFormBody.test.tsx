@@ -121,6 +121,22 @@ describe('PaymentRequestFormBody', () => {
   });
 
   it('creates a new DP with selected proforma files in one mutation', async () => {
+    usePaymentRequestFundingOptions.mockReturnValue({
+      data: {
+        precision: 2,
+        accounts: [
+          {
+            account: { id: 'bank-1', name: 'Bank', accountNumber: '1' },
+            balance: 200000,
+            needed: 120000,
+            shortage: 0,
+            sufficient: true,
+          },
+        ],
+      },
+      isLoading: false,
+      isError: false,
+    });
     render(
       <MemoryRouter>
         <PaymentRequestFormBody
@@ -128,6 +144,8 @@ describe('PaymentRequestFormBody', () => {
             ...emptyPaymentRequestForm('DP'),
             purchaseOrderId: 'order-1',
             advanceAmount: 120000,
+            paymentSchedule: '2026-12-08',
+            depositAccountId: 'bank-1',
           }}
           initialVendor={{ id: 'vendor-1', name: 'Vendor', npwp: null, paymentTermDays: null }}
         />
@@ -186,7 +204,98 @@ describe('PaymentRequestFormBody', () => {
     expect(screen.getAllByText('Nominal').length).toBeGreaterThan(1);
   });
 
+  it('keeps the final action disabled when the selected account is underfunded', () => {
+    usePaymentRequestFundingOptions.mockReturnValue({
+      data: {
+        precision: 2,
+        accounts: [
+          {
+            account: { id: 'bank-1', name: 'Bank', accountNumber: '1' },
+            balance: 0,
+            needed: 120000,
+            shortage: 120000,
+            sufficient: false,
+          },
+        ],
+      },
+      isLoading: false,
+      isError: false,
+    });
+    render(
+      <MemoryRouter>
+        <PaymentRequestFormBody
+          initial={{
+            ...emptyPaymentRequestForm('DP'),
+            purchaseOrderId: 'order-1',
+            advanceAmount: 120000,
+            paymentSchedule: '2026-12-08',
+            depositAccountId: 'bank-1',
+          }}
+          initialVendor={{ id: 'vendor-1', name: 'Vendor', npwp: null, paymentTermDays: null }}
+        />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    expect(screen.getByRole('button', { name: 'Simpan Payment Request' })).toBeDisabled();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('requires a proforma file for an advance request', () => {
+    usePaymentRequestFundingOptions.mockReturnValue({
+      data: {
+        precision: 2,
+        accounts: [
+          {
+            account: { id: 'bank-1', name: 'Bank', accountNumber: '1' },
+            balance: 200000,
+            needed: 120000,
+            shortage: 0,
+            sufficient: true,
+          },
+        ],
+      },
+      isLoading: false,
+      isError: false,
+    });
+    render(
+      <MemoryRouter>
+        <PaymentRequestFormBody
+          initial={{
+            ...emptyPaymentRequestForm('DP'),
+            purchaseOrderId: 'order-1',
+            advanceAmount: 120000,
+            paymentSchedule: '2026-12-08',
+            depositAccountId: 'bank-1',
+          }}
+          initialVendor={{ id: 'vendor-1', name: 'Vendor', npwp: null, paymentTermDays: null }}
+        />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    expect(screen.getByRole('button', { name: 'Simpan Payment Request' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Add proforma' }));
+    expect(screen.getByRole('button', { name: 'Simpan Payment Request' })).toBeEnabled();
+  });
+
   it('keeps the original transaction date when editing a draft', async () => {
+    usePaymentRequestFundingOptions.mockReturnValue({
+      data: {
+        precision: 2,
+        accounts: [
+          {
+            account: { id: 'bank-1', name: 'Bank', accountNumber: '1' },
+            balance: 200000,
+            needed: 120000,
+            shortage: 0,
+            sufficient: true,
+          },
+        ],
+      },
+      isLoading: false,
+      isError: false,
+    });
     const editing = {
       id: 'request-1',
       number: 'PR/01',
@@ -196,7 +305,7 @@ describe('PaymentRequestFormBody', () => {
       amount: 120000,
       vendorTotals: [],
       items: [],
-      attachments: [],
+      attachments: [{ id: 'file-1', name: 'proforma.pdf', url: '/proforma.pdf' }],
     } as unknown as PaymentRequest;
 
     render(
@@ -206,6 +315,8 @@ describe('PaymentRequestFormBody', () => {
             ...emptyPaymentRequestForm('DP'),
             purchaseOrderId: 'order-1',
             advanceAmount: 120000,
+            paymentSchedule: '2026-12-08',
+            depositAccountId: 'bank-1',
           }}
           initialVendor={{ id: 'vendor-1', name: 'Vendor', npwp: null, paymentTermDays: null }}
           editing={editing}

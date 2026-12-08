@@ -40,14 +40,16 @@ export const filterPayablesRows = (
   rows: readonly PayablesAgingRow[],
   search: string,
   age: PayablesAgeFilter,
-  dueSoonVendorIds: ReadonlySet<string> = new Set()
+  dueSoonVendorIds: ReadonlySet<string> = new Set(),
+  matchingInvoiceVendorIds: ReadonlySet<string> = new Set()
 ): PayablesAgingRow[] => {
   const needle = search.trim().toLocaleLowerCase();
   return rows.filter((row) => {
     const matchesSearch =
       !needle ||
       row.vendorName.toLocaleLowerCase().includes(needle) ||
-      row.vendorId.toLocaleLowerCase().includes(needle);
+      row.vendorId.toLocaleLowerCase().includes(needle) ||
+      matchingInvoiceVendorIds.has(row.vendorId);
     const matchesAge =
       age === 'all' ||
       (age === 'dueWithin7'
