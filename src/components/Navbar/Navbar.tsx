@@ -19,7 +19,7 @@ import { routes } from '@/router/routes';
 import { filterNavigation, type CanReadMenu } from '@/components/Navbar/navigationAccess';
 import { navigationSections, type NavBadge } from '@/components/Navbar/navigationRegistry';
 import { useNavigationAccess } from '@/components/Navbar/useNavigationAccess';
-import { useApprovalBadgeCounts } from '@/module/approval-badges';
+import { emptySidebarBadgeCounts, useApprovalBadgeCounts } from '@/module/approval-badges';
 import { useTranslation } from '@/i18n';
 import { LinksGroup, type LinksGroupChild } from '@/components/Navbar/Links/NavLinksGroup';
 import classes from '@/components/Navbar/Navbar.module.css';
@@ -94,7 +94,7 @@ const NavbarComponent = ({
     .map((w) => w[0]?.toUpperCase())
     .join('');
 
-  const approvals = useApprovalBadgeCounts().data;
+  const approvals = useApprovalBadgeCounts().data ?? emptySidebarBadgeCounts;
   const badgeCounts: Record<NavBadge, number> = {
     pendingChanges: approvals.pendingChanges,
     assetDecisions: approvals.assetDecisions,
