@@ -11,7 +11,7 @@ export function useApprovalBadgeCounts() {
   return useQuery({
     queryKey: ['sidebar-badges', subject],
     queryFn: fetchSidebarBadgeCounts,
-    initialData: emptySidebarBadgeCounts,
+    placeholderData: emptySidebarBadgeCounts,
     retry: false,
     refetchInterval: REFRESH_MS,
     staleTime: 15_000,
