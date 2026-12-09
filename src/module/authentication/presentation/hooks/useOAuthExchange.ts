@@ -5,6 +5,7 @@ import { routes } from '@/router/routes';
 import { useAuthStore } from '@/store/useAuthentications';
 import { useTranslation } from '@/i18n';
 import { exchangeOAuthCode } from '@/module/authentication/infrastructure/authApi';
+import { consumePostLoginPath } from '@/lib/http/postLoginRedirect';
 
 export const useOAuthExchange = () => {
   const navigate = useNavigate();
@@ -23,7 +24,7 @@ export const useOAuthExchange = () => {
         title: ta('login.successTitle'),
         message: ta('oauth.successMessage'),
       });
-      navigate(routes.dashboard);
+      navigate(consumePostLoginPath() ?? routes.dashboard, { replace: true });
     },
     onError: () => {
       notifications.show({

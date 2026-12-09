@@ -1,4 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuthQueryScope } from '@/lib/http/useAuthQueryScope';
+import { inventoryActionKeys } from '@/module/approval-badges';
 import type { TransferInput } from '@/module/inventory/domain/stockTransfer';
 import {
   approveTransfer,
@@ -18,7 +20,12 @@ import {
 export const useTransferMutations = () => {
   const queryClient = useQueryClient();
   const scope = useInventoryScope();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: inventoryKeys.all(scope) });
+  const subject = useAuthQueryScope();
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: inventoryKeys.all(scope) }),
+      queryClient.invalidateQueries({ queryKey: inventoryActionKeys.transfersPrefix(subject) }),
+    ]);
 
   return {
     create: useMutation({

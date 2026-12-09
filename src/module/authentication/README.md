@@ -23,7 +23,7 @@ Sign-in: the login page (email and password, with a forgot-password view and a b
 
 ## Flow
 
-A successful login or OAuth exchange stores the access and refresh tokens and the user name in the auth store, shows a welcome notification and goes to the dashboard. A failed login shows "Access Denied" and stays; a failed OAuth exchange shows a message and goes back to the login page. The OAuth exchange runs once per page load even if the effect re-runs.
+A successful login or OAuth exchange stores the access and refresh tokens and the user name in the auth store, shows a welcome notification, and returns to the internal page that triggered an expired-session redirect. If there is no saved page, it goes to the dashboard. A failed login shows "Access Denied" and stays; a failed OAuth exchange shows a message and goes back to the login page. The OAuth exchange runs once per page load even if the effect re-runs.
 
 ## i18n
 
