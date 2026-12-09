@@ -220,7 +220,7 @@ export const PayablesTable = ({
             horizontalSpacing="md"
             highlightOnHover
           >
-            <Table.Thead bg="var(--jurnal-color-surface-hover)">
+            <Table.Thead bg="var(--jurnal-color-table-header)">
               <Table.Tr>
                 <Head label={t('reports.col.vendor')} />
                 <Head right label={t('reports.table.billCount')} />

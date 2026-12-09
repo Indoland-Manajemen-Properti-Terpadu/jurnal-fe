@@ -9,7 +9,7 @@
 
 @media (min-width: 62em) {
   .facts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--facts-count), minmax(0, 1fr));
   }
 }
 

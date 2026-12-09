@@ -38,4 +38,21 @@ describe('AttachmentsCard reference file actions', () => {
     );
     expect(screen.getByRole('button', { name: 'Bagikan berkas' })).toBeInTheDocument();
   });
+
+  it('shows only the empty attachment message in a read-only inline section', () => {
+    render(
+      <AttachmentsCard
+        bare
+        target="request"
+        documentId="request-1"
+        attachments={[]}
+        canUpload={false}
+        titleKey="procurement.notes.evidenceTitle"
+      />
+    );
+
+    expect(screen.getByText('Bukti negosiasi')).toBeInTheDocument();
+    expect(screen.getByText('Belum ada lampiran.')).toBeInTheDocument();
+    expect(screen.queryByText(/Maksimal 5 berkas/)).not.toBeInTheDocument();
+  });
 });

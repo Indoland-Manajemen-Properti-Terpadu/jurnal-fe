@@ -41,7 +41,7 @@ export const ReturnLinesEditor = ({
       </Group>
       <Table.ScrollContainer type="native" minWidth={680}>
         <Table className={tableClasses.table} verticalSpacing="xs" horizontalSpacing="xs">
-          <Table.Thead bg="var(--jurnal-color-surface-hover)">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               {(['item', 'billed', 'returned', 'returnable', 'now'] as const).map((key) => (
                 <Table.Th key={key} ta={key === 'item' ? undefined : 'right'}>

@@ -20,11 +20,14 @@ describe('billNewFilesMissing', () => {
 });
 
 describe('billNewDataStepReady', () => {
-  it('requires the vendor invoice number and date, but allows missing files on a draft', () => {
-    expect(billNewDataStepReady('', '2026-11-30', false)).toBe(false);
-    expect(billNewDataStepReady('INV-1', '', false)).toBe(false);
-    expect(billNewDataStepReady('INV-1', '2026-11-30', true)).toBe(false);
-    expect(billNewDataStepReady('INV-1', '2026-11-30', false)).toBe(true);
+  it('keeps Lanjut disabled until required invoice data and files are present', () => {
+    expect(billNewDataStepReady('', '2026-11-30', false, 1, 0, 0)).toBe(false);
+    expect(billNewDataStepReady('INV-1', '', false, 1, 0, 0)).toBe(false);
+    expect(billNewDataStepReady('INV-1', '2026-11-30', true, 1, 0, 0)).toBe(false);
+    expect(billNewDataStepReady('INV-1', '2026-11-30', false, 0, 0, 0)).toBe(false);
+    expect(billNewDataStepReady('INV-1', '2026-11-30', false, 1, 0, 110)).toBe(false);
+    expect(billNewDataStepReady('INV-1', '2026-11-30', false, 1, 0, 0)).toBe(true);
+    expect(billNewDataStepReady('INV-1', '2026-11-30', false, 1, 1, 110)).toBe(true);
   });
 });
 

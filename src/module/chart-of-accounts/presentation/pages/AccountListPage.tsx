@@ -111,7 +111,7 @@ const GeneralJournalPage: React.FC = () => {
           <AccountStatsCards stats={stats} />
 
           {/* Main Content Card with Pill Tabs, Search, Filters, and Table */}
-          <Paper withBorder radius="lg" p="md" bg="white">
+          <Paper withBorder radius="lg" p={0} bg="white" style={{ overflow: 'hidden' }}>
             <Tabs
               value={activeTab}
               onChange={(val) => {
@@ -121,7 +121,7 @@ const GeneralJournalPage: React.FC = () => {
               variant="pills"
               radius="md"
             >
-              <Tabs.List mb="md">
+              <Tabs.List px="lg" py="sm">
                 <Tabs.Tab value="all" leftSection={<IconListTree size={16} />}>
                   {t('list.tabs.all', { count: stats.total })}
                 </Tabs.Tab>
@@ -133,8 +133,7 @@ const GeneralJournalPage: React.FC = () => {
                 </Tabs.Tab>
               </Tabs.List>
 
-              <Stack gap="md">
-                {/* Search, Filter Category, & Actions Toolbar */}
+              <Box bg="var(--jurnal-color-table-header)" px="lg" py="sm">
                 <Group justify="space-between" wrap="wrap" gap="md">
                   <Group gap="sm" wrap="wrap" style={{ flex: 1, minWidth: 280 }}>
                     <TextInput
@@ -197,8 +196,9 @@ const GeneralJournalPage: React.FC = () => {
                     )}
                   </Group>
                 </Group>
+              </Box>
 
-                {/* Table Component */}
+              <Box p="lg">
                 <TableAccounts
                   accounts={journalAccounts}
                   filter={filter}
@@ -207,7 +207,7 @@ const GeneralJournalPage: React.FC = () => {
                   onRetry={() => refetch()}
                   onResetFilters={resetFilters}
                 />
-              </Stack>
+              </Box>
             </Tabs>
           </Paper>
         </Stack>

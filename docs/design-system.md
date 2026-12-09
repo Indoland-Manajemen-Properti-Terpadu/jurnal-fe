@@ -56,6 +56,7 @@ Semantic roles, emitted as `--jurnal-color-<role>`:
 | `surface`                           | white                   | cards, tables, modals                    |
 | `surface-hover` / `bg-subtle`       | gray 50                 | row hover, table header, page tint       |
 | `surface-muted`                     | gray 100                | inset areas, scrollbar track             |
+| `table-header`                      | slate 50                | table headings and filter toolbars       |
 | `border-subtle` / `border-muted`    | gray 200                | dividers, card borders                   |
 | `border-strong`                     | gray 400                | emphasised dividers                      |
 | `success` `warning` `danger` `info` | green/amber/red/sky 500 | icons, dots, fills, borders              |
@@ -138,6 +139,7 @@ Every pair below meets WCAG 2.x AA and is checked by `src/theme/contrast.test.ts
 | ------------------------------------------ | ----------- | ------------------------- |
 | text-primary on surface / surface-muted    | 17.7 / 16.1 | AA text                   |
 | text-secondary on surface / bg-subtle      | 4.83 / 4.63 | AA text                   |
+| text-secondary on table-header             | 4.62        | AA text                   |
 | primary on surface / primary-subtle        | 12.3 / 11.5 | AA text                   |
 | text-on-brand (white) on primary           | 12.3        | AA text                   |
 | success-strong on surface / success-subtle | 5.02 / 4.79 | AA text                   |

@@ -112,7 +112,7 @@ export const ImportPreviewStep: React.FC<ImportPreviewStepProps> = ({
       <Paper withBorder radius="md" style={{ overflow: 'hidden' }}>
         <ScrollArea.Autosize mah={320} type="always">
           <Table highlightOnHover verticalSpacing="xs" fz="xs">
-            <Table.Thead bg="gray.0">
+            <Table.Thead bg="var(--jurnal-color-table-header)">
               <Table.Tr>
                 <Table.Th style={{ width: 130 }}>{t('settings.import.colNumber')}</Table.Th>
                 <Table.Th>{t('settings.import.colName')}</Table.Th>

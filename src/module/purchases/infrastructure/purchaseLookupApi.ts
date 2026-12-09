@@ -229,3 +229,8 @@ export const listTags = async (): Promise<NamedRef[]> => {
   });
   return data.data.map(({ id, name }) => ({ id, name }));
 };
+
+export const createTag = async (name: string): Promise<string | null> => {
+  const { data } = await http.post<ApiEnvelope<{ id?: string }>>(PURCHASE_API.tags, { name });
+  return data.id ?? null;
+};

@@ -194,7 +194,7 @@ export const OrderSummaryCard = ({
       >
         <Table.ScrollContainer type="native" minWidth={order.isService ? 850 : 760}>
           <Table className={tableClasses.table} verticalSpacing="sm" horizontalSpacing="lg">
-            <Table.Thead bg="var(--jurnal-color-surface-muted)">
+            <Table.Thead bg="var(--jurnal-color-table-header)">
               <Table.Tr>
                 {[
                   'item',

@@ -1,8 +1,10 @@
-import { MultiSelect, Stack, Textarea, TextInput } from '@mantine/core';
+import { Stack, Textarea, TextInput } from '@mantine/core';
+import { TagSelect } from '@/components/TagSelect/TagSelect';
 import { useTranslation } from '@/i18n';
 import type { BillFormValues } from '@/module/purchases/domain/billForm';
 import type { BillSource } from '@/module/purchases/domain/purchaseDocuments';
 import { useTagOptions } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
+import { useCreatePurchaseTag } from '@/module/purchases/presentation/hooks/usePurchaseMutations';
 
 interface Props {
   source: BillSource;
@@ -13,6 +15,7 @@ interface Props {
 export const BillAdditionalFields = ({ source, values, onChange }: Readonly<Props>) => {
   const { t } = useTranslation('purchases');
   const tags = useTagOptions();
+  const createTag = useCreatePurchaseTag();
 
   return (
     <Stack gap="md" mt="lg">
@@ -25,16 +28,18 @@ export const BillAdditionalFields = ({ source, values, onChange }: Readonly<Prop
           onChange={(event) => onChange('withholdingTaxCode', event.currentTarget.value)}
         />
       )}
-      <MultiSelect
-        searchable
-        clearable
-        radius="md"
+      <TagSelect
         label={t('bills.form.tagsOptional')}
         placeholder={t('bills.form.tagsPlaceholder')}
-        nothingFoundMessage={t('bills.form.noTags')}
-        data={(tags.data ?? []).map((tag) => ({ value: tag.id, label: tag.name }))}
+        emptyText={t('bills.form.noTags')}
+        addPlaceholder={t('bills.form.addTagPlaceholder')}
+        addLabel={t('bills.form.addTag')}
+        options={(tags.data ?? []).map((tag) => ({ value: tag.id, label: tag.name }))}
         value={values.tagIds}
         onChange={(value) => onChange('tagIds', value)}
+        onCreate={(name) => createTag.mutateAsync(name).catch(() => null)}
+        isLoading={tags.isLoading}
+        isCreating={createTag.isPending}
       />
       <Textarea
         radius="md"

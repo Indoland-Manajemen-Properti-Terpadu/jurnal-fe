@@ -189,7 +189,7 @@ const TableAccounts = ({
     <Paper withBorder radius="md" bg="white" p={0} style={{ overflow: 'hidden' }}>
       <Table.ScrollContainer minWidth={1280}>
         <Table verticalSpacing="sm" horizontalSpacing="md" highlightOnHover>
-          <Table.Thead bg="gray.0">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               <Table.Th w={48}>
                 <Checkbox
