@@ -22,6 +22,7 @@ const textPairs: Array<[ColorRole, ColorRole]> = [
   ['textPrimary', 'surfaceMuted'],
   ['textSecondary', 'surface'],
   ['textSecondary', 'bgSubtle'],
+  ['textSecondary', 'tableHeader'],
   ['primary', 'surface'],
   ['primary', 'primarySubtle'],
   ['textOnBrand', 'primary'],

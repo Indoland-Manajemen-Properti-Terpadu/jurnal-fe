@@ -28,6 +28,7 @@ export const colorRoles = {
   surfaceHover: palette.gray[50],
   surfaceMuted: palette.gray[100],
   bgSubtle: palette.gray[50],
+  tableHeader: palette.slate[50],
 
   borderSubtle: palette.gray[200],
   borderMuted: palette.gray[200],

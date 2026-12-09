@@ -89,8 +89,19 @@ describe('ProcurementNotes', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
-  it('is read only once the procurement is submitted', () => {
-    setup(procurement({ reason: 'Sudah ada' }), false);
-    expect(screen.getByLabelText(/Alasan pemilihan & catatan negosiasi/)).toBeDisabled();
+  it('shows the saved reason as text once the procurement is submitted', () => {
+    setup(procurement({ status: 'SUBMITTED', reason: 'Sudah ada' }), false);
+    expect(screen.getByText('Sudah ada')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Catatan tidak dapat diubah/)).not.toBeInTheDocument();
+  });
+
+  it('shows a single-vendor reason without a disabled field after approval', () => {
+    setup(
+      procurement({ route: 'SINGLE', status: 'APPROVED', singleReason: 'Vendor terpilih' }),
+      false
+    );
+    expect(screen.getByText('Vendor terpilih')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 });

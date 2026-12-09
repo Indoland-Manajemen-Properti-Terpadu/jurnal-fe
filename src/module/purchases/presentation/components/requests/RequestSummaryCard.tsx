@@ -1,10 +1,10 @@
-import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { Anchor, Group, Stack, Table, Text } from '@mantine/core';
+import { Anchor, Badge, Box, Group, Stack, Text, ThemeIcon } from '@mantine/core';
 import {
+  IconBriefcase,
   IconClipboardText,
-  IconFileDescription,
   IconListDetails,
   IconPaperclip,
+  IconPackage,
 } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { PurchaseRequest } from '@/module/purchases/domain/purchaseRequest';
@@ -33,7 +33,7 @@ export const RequestSummaryCard = ({ request }: Readonly<{ request: PurchaseRequ
       >
         <InfoGrid
           items={[
-            { label: t('common.purpose'), value: request.purpose, span: 2 },
+            { label: t('common.purpose'), value: request.purpose },
             {
               label: t('requests.detail.requester'),
               value: requester ? (
@@ -55,28 +55,37 @@ export const RequestSummaryCard = ({ request }: Readonly<{ request: PurchaseRequ
                 ? t(`procurement.route.${request.procurement.route}`)
                 : t('requests.detail.routePending'),
             },
+            {
+              label: t('requests.detail.deliveryWarehouse'),
+              value: request.deliveryWarehouse?.name ?? (
+                <Text c="dimmed" fw={400}>
+                  {t('requests.detail.deliveryWarehousePending')}
+                </Text>
+              ),
+            },
             { label: t('requests.detail.requesterNote'), value: request.memo, span: 2 },
           ]}
         />
       </SectionCard>
 
       <SectionCard
-        icon={IconFileDescription}
+        icon={IconPaperclip}
         label
         flush
         title={t('requests.detail.iomTitle')}
         subtitle={t('requests.detail.iomSubtitle')}
+        count={t('requests.detail.iomFileCount', { count: request.iom.attachments.length })}
       >
         <InfoGrid
           items={[
-            { label: t('requests.form.iomNumber'), value: request.iom.number },
+            { label: t('requests.detail.iomNumber'), value: request.iom.number },
             {
-              label: t('requests.form.iomDate'),
+              label: t('requests.detail.iomDate'),
               value: formatDay(request.iom.date, currentLanguage),
             },
           ]}
         />
-        {request.iom.attachments.length > 0 && (
+        {request.iom.attachments.length > 0 ? (
           <Stack
             gap={6}
             px="lg"
@@ -92,70 +101,84 @@ export const RequestSummaryCard = ({ request }: Readonly<{ request: PurchaseRequ
               </Group>
             ))}
           </Stack>
+        ) : (
+          <Text
+            size="sm"
+            c="dimmed"
+            px="lg"
+            py="md"
+            style={{ borderTop: '1px solid var(--jurnal-color-border-subtle)' }}
+          >
+            {t('requests.detail.iomEmpty')}
+          </Text>
         )}
       </SectionCard>
 
       <SectionCard
         icon={IconListDetails}
+        label
         flush
         title={t('requests.detail.itemsTitle')}
-        subtitle={t('requests.detail.itemsCount', { count: request.items.length })}
+        subtitle={t('requests.detail.itemsSubtitle')}
+        count={t('requests.detail.itemsCount', { count: request.items.length })}
       >
-        <Table.ScrollContainer type="native" minWidth={520}>
-          <Table className={tableClasses.table} verticalSpacing="sm" horizontalSpacing="lg">
-            <Table.Thead bg="var(--jurnal-color-surface-muted)">
-              <Table.Tr>
-                <Table.Th>
-                  <Text size="xs" fw={700} c="dark.7">
-                    {t('requests.form.col.item')}
-                  </Text>
-                </Table.Th>
-                <Table.Th ta="right">
-                  <Text size="xs" fw={700} c="dark.7">
-                    {t('requests.form.col.quantity')}
-                  </Text>
-                </Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {request.items.map((item) => (
-                <Table.Tr key={item.id}>
-                  <Table.Td>
-                    <Text size="sm" fw={500} component="div">
-                      {item.product?.name ?? (item.description || DASH)}
+        <Stack gap={0}>
+          {request.items.map((item, index) => {
+            const ItemIcon = item.kind === 'SERVICE' ? IconBriefcase : IconPackage;
+            return (
+              <Group
+                key={item.id}
+                px="lg"
+                py="md"
+                wrap="nowrap"
+                gap="md"
+                style={
+                  index < request.items.length - 1
+                    ? { borderBottom: '1px solid var(--jurnal-color-border-subtle)' }
+                    : undefined
+                }
+              >
+                <ThemeIcon
+                  size={48}
+                  radius="md"
+                  variant="light"
+                  color={item.kind === 'SERVICE' ? 'violet' : 'primary'}
+                  style={{ flexShrink: 0 }}
+                >
+                  <ItemIcon size={24} stroke={1.8} />
+                </ThemeIcon>
+                <Box style={{ minWidth: 0, flex: 1 }}>
+                  <Text fw={700}>{item.product?.name ?? (item.description || DASH)}</Text>
+                  {item.product && item.description && (
+                    <Text size="sm" c="dimmed">
+                      {item.description}
                     </Text>
-                    <Text size="xs" c="dimmed">
-                      {t(`requests.kind.${item.kind}`)}
+                  )}
+                  {item.specification && (
+                    <Text size="sm" c="dimmed">
+                      {item.specification}
                     </Text>
-                    {item.product && item.description && (
-                      <Text size="xs" c="dimmed">
-                        {item.description}
-                      </Text>
-                    )}
-                    {item.specification && (
-                      <Text size="xs" c="dimmed">
-                        {item.specification}
-                      </Text>
-                    )}
-                  </Table.Td>
-                  <Table.Td
-                    ta="right"
-                    style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
-                  >
-                    <Text size="sm">
-                      {formatQuantity(item.quantity)} {item.unit?.name ?? ''}
-                    </Text>
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-        </Table.ScrollContainer>
+                  )}
+                </Box>
+                <Badge
+                  color="gray"
+                  variant="outline"
+                  radius="xl"
+                  tt="none"
+                  style={{ flexShrink: 0 }}
+                >
+                  {formatQuantity(item.quantity)} {item.unit?.name ?? ''}
+                </Badge>
+              </Group>
+            );
+          })}
+        </Stack>
         <Text
-          size="xs"
+          size="sm"
           c="dimmed"
           px="lg"
           py="sm"
+          bg="var(--jurnal-color-table-header)"
           style={{ borderTop: '1px solid var(--jurnal-color-border-subtle)' }}
         >
           {t('requests.detail.noPriceHint')}

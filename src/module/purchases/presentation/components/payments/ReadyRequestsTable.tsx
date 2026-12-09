@@ -25,7 +25,7 @@ export const ReadyRequestsTable = ({
   return (
     <Table.ScrollContainer type="native" minWidth={640}>
       <Table className={tableClasses.table} verticalSpacing="xs" horizontalSpacing="sm">
-        <Table.Thead bg="var(--jurnal-color-surface-hover)">
+        <Table.Thead bg="var(--jurnal-color-table-header)">
           <Table.Tr>
             <Table.Th w={40} />
             {(['request', 'vendor', 'target', 'amount'] as const).map((key) => (

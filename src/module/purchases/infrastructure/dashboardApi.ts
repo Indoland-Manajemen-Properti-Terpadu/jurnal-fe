@@ -1,4 +1,5 @@
 import type {
+  ActionTargetType,
   DashboardActions,
   DashboardConfig,
   DashboardSummary,
@@ -67,8 +68,13 @@ export const getDashboardSummary = async (): Promise<DashboardSummary> => {
 };
 
 /** "Perlu tindakan": what this user can act on now, most overdue first (the server sorts it). */
-export const getDashboardActions = async (): Promise<DashboardActions> => {
-  const { data } = await http.get<ApiEnvelope<ActionsDto>>(`${DASHBOARD}/actions`);
+export const getDashboardActions = async (
+  targetType?: ActionTargetType
+): Promise<DashboardActions> => {
+  const { data } = await http.get<ApiEnvelope<ActionsDto>>(
+    `${DASHBOARD}/actions`,
+    targetType ? { targetType } : undefined
+  );
   return {
     total: data.total,
     late: data.late,

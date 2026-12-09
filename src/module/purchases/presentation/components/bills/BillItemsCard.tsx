@@ -35,7 +35,7 @@ export const BillItemsCard = ({ bill }: Readonly<{ bill: PurchaseBill }>) => {
     >
       <Table.ScrollContainer type="native" minWidth={560}>
         <Table className={tableClasses.table} verticalSpacing="sm" horizontalSpacing="lg">
-          <Table.Thead bg="var(--jurnal-color-surface-muted)">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               {columns.map((key) => (
                 <Table.Th key={key} ta={key === 'item' ? undefined : 'right'}>

@@ -118,6 +118,7 @@ export const purchasesCommon = {
       subtitle: 'Keputusan dan tahapan persetujuan dokumen ini',
       empty: 'Belum ada riwayat',
       step: 'langkah {step} dari {total}',
+      fromStage: '{actor} dari {stage}',
       approvedFallback: 'Disetujui oleh {role}',
       rejectedFallback: 'Dokumen ditolak',
     },
@@ -264,6 +265,7 @@ export const purchasesCommon = {
   notify: {
     failedTitle: 'Tindakan belum berhasil',
     created: 'Dokumen berhasil dibuat',
+    tagCreated: 'Tag baru ditambahkan',
     updated: 'Perubahan berhasil disimpan',
     submitted: 'Dokumen berhasil diajukan',
     advanceCancellationRequested: 'Permintaan pembatalan DP dikirim untuk persetujuan',

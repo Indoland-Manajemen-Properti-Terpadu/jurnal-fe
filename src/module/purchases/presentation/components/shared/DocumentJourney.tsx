@@ -194,7 +194,7 @@ export const DocumentJourney = ({
                   data-current={step.current || undefined}
                 >
                   <ThemeIcon
-                    size={36}
+                    size={22}
                     radius="xl"
                     className={classes.marker}
                     variant={
@@ -210,7 +210,7 @@ export const DocumentJourney = ({
                     }
                   >
                     {step.state === 'done' ? (
-                      <IconCheck size={16} stroke={2.5} />
+                      <IconCheck size={12} stroke={2.5} />
                     ) : (
                       <Text fz="xs" fw={600} component="span">
                         {index + 1}
@@ -221,8 +221,8 @@ export const DocumentJourney = ({
                     <div className={classes.head}>
                       <div className={classes.stageTitle}>
                         <Text
-                          fz="md"
-                          fw={600}
+                          fz="sm"
+                          fw={700}
                           lh={1.35}
                           c={step.state === 'done' || step.state === 'next' ? 'dark.9' : 'dimmed'}
                         >
@@ -347,7 +347,7 @@ export const DocumentJourney = ({
         {visibleSteps.map((step, index) => (
           <li key={step.kind} className={classes.item} data-done={step.state === 'done'}>
             <ThemeIcon
-              size={36}
+              size={22}
               radius="xl"
               className={classes.marker}
               variant={step.state === 'done' ? 'filled' : step.state === 'next' ? 'light' : 'white'}
@@ -361,7 +361,7 @@ export const DocumentJourney = ({
               }
             >
               {step.state === 'done' ? (
-                <IconCheck size={16} stroke={2.5} />
+                <IconCheck size={12} stroke={2.5} />
               ) : (
                 <Text fz="xs" fw={600} component="span">
                   {index + 1}
@@ -371,8 +371,8 @@ export const DocumentJourney = ({
             <div className={classes.body}>
               <div className={classes.head}>
                 <Text
-                  fz="md"
-                  fw={600}
+                  fz="sm"
+                  fw={700}
                   lh={1.35}
                   c={step.state === 'done' || step.state === 'next' ? 'dark.9' : 'dimmed'}
                 >

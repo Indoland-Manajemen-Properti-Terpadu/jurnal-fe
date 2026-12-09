@@ -118,6 +118,7 @@ export const purchasesCommon = {
       subtitle: 'Decisions and approval steps for this document',
       empty: 'No history yet',
       step: 'step {step} of {total}',
+      fromStage: '{actor} from {stage}',
       approvedFallback: 'Approved by {role}',
       rejectedFallback: 'Document rejected',
     },
@@ -265,6 +266,7 @@ export const purchasesCommon = {
   notify: {
     failedTitle: 'The action was not completed',
     created: 'Document created',
+    tagCreated: 'New tag added',
     updated: 'Changes saved',
     submitted: 'Document submitted',
     advanceCancellationRequested: 'Advance cancellation request sent for approval',

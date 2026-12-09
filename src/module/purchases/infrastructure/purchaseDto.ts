@@ -110,7 +110,7 @@ export interface ActivityLogDto {
   stageLabel?: string | null;
   stage?: string | null;
   role?: { id?: string; name?: string } | null;
-  by?: { id?: string; name?: string } | null;
+  by?: { id?: string; name?: string; title?: string | null } | null;
   at?: string;
   note?: string | null;
   text?: string | null;

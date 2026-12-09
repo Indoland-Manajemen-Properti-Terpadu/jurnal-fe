@@ -87,9 +87,21 @@ describe('getDashboardActions', () => {
     });
 
     const actions = await getDashboardActions();
+    expect(get).toHaveBeenCalledWith('/v1/purchase-dashboard/actions', undefined);
     expect(actions.bySeverity).toEqual({ stale: 1, warn: 0, ok: 1 });
     expect(actions.oldest).toMatchObject({ key: 'f-1', severity: 'stale', late: 12 });
     expect(actions.items.map((item) => item.key)).toEqual(['f-1', 'b-2']);
     expect(actions.items[1]).toMatchObject({ subtitle: '', due: null, severity: 'ok' });
+  });
+
+  it('requests actions and counts for only the selected document type', async () => {
+    get.mockResolvedValue({ data: { total: 14, late: 4, items: [] } });
+
+    const actions = await getDashboardActions('purchaseBill');
+
+    expect(get).toHaveBeenCalledWith('/v1/purchase-dashboard/actions', {
+      targetType: 'purchaseBill',
+    });
+    expect(actions).toMatchObject({ total: 14, late: 4, items: [] });
   });
 });

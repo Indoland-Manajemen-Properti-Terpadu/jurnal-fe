@@ -10,13 +10,14 @@ export const purchasesBills = {
       invoiceRule: 'May be left blank when saving a draft. Required before verification.',
       taxRule:
         'May be left blank when saving a draft. Required before verification when the bill has VAT.',
+      invoiceNextRule: 'Upload before continuing to item details.',
+      taxNextRule: 'Upload before continuing if the bill has VAT.',
       verifyRequired:
         'Upload the vendor invoice and tax invoice when VAT applies before saving and verifying. You can still save a draft.',
     },
     titleCreate: 'Record Vendor Bill',
     titleEdit: 'Edit Bill {number}',
-    subtitleCreate:
-      'Vendor bill for goods or services already received. Quantities are limited by the receipt and prices are locked to the PO.',
+    subtitleCreate: 'Bills for received goods or services. Quantity and prices follow the PO.',
     subtitleCreateBySource: {
       RECEIPT:
         'A vendor bill for received goods or services. Quantity is limited by receipts and prices follow the PO/SPK.',
@@ -66,14 +67,16 @@ export const purchasesBills = {
     dueDate: 'Due date',
     dueDateHint: 'Leave blank to follow the payment term.',
     dueDateFromTermEmpty: 'No due date applies to this payment term.',
-    additionalDetails: 'Tags and notes (optional)',
+    additionalDetails: 'Tags and notes',
     dueDateFromTerm: 'Leave blank to work it out from the {term} term.',
     dueDateSuggested: 'Leave blank to use the {term} term, due {date}.',
     tags: 'Tags',
-    tagsOptional: 'Tags (optional)',
-    memoOptional: 'Notes (optional)',
+    tagsOptional: 'Tags',
+    memoOptional: 'Notes',
     tagsPlaceholder: 'Select transaction tags',
     noTags: 'No tag found',
+    addTagPlaceholder: 'Add a new tag',
+    addTag: 'Add tag',
     kind: { none: 'None', percentage: 'Percent', nominal: 'Amount' },
     adjustmentKind: '{label} type',
     adjustmentValue: '{label} value',

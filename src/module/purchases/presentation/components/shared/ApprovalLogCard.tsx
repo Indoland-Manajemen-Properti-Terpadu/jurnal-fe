@@ -1,4 +1,4 @@
-import { Group, Text } from '@mantine/core';
+import { Text } from '@mantine/core';
 import { IconHistory } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { type ActivityEntry, activityTone } from '@/module/purchases/domain/activityLog';
@@ -28,34 +28,43 @@ export const ApprovalLogCard = ({ entries }: Readonly<{ entries: ActivityEntry[]
         </Text>
       ) : (
         <Timeline
-          items={entries.map((entry, index) => ({
-            id: entry.id,
-            state: index === entries.length - 1 ? 'latest' : 'done',
-            tone: activityTone(entry.action),
-            children: (
-              <>
-                <Group gap="xs" wrap="wrap">
+          items={entries.map((entry, index) => {
+            const actor = entry.byName
+              ? `${entry.byName}${entry.roleName ? ` (${entry.roleName})` : ''}`
+              : entry.roleName;
+            const actorAndStage =
+              actor && entry.stageLabel
+                ? t('approval.log.fromStage', { actor, stage: entry.stageLabel })
+                : actor || entry.stageLabel;
+
+            return {
+              id: entry.id,
+              state: index === entries.length - 1 ? 'latest' : 'done',
+              tone: activityTone(entry.action),
+              children: (
+                <>
                   <Text size="sm" fw={700} c={LABEL_COLOR[activityTone(entry.action) ?? 'neutral']}>
                     {entry.label}
                   </Text>
-                  {entry.step !== null && entry.totalSteps !== null && (
+                  {actorAndStage && (
                     <Text size="xs" c="dimmed">
-                      {t('approval.log.step', { step: entry.step, total: entry.totalSteps })}
+                      {actorAndStage}
                     </Text>
                   )}
-                </Group>
-                <Text size="xs" c="dimmed">
-                  {[entry.byName, entry.roleName, entry.stageLabel].filter(Boolean).join(' · ')}
-                  {entry.at ? ` · ${dateFormatV1(entry.at, 'D MMM YYYY, HH:mm')}` : ''}
-                </Text>
-                {entry.note && (
-                  <Text size="sm" mt={2}>
-                    {entry.note}
-                  </Text>
-                )}
-              </>
-            ),
-          }))}
+                  {entry.at && (
+                    <Text size="xs" c="dimmed">
+                      {dateFormatV1(entry.at, 'D MMM YYYY, HH:mm')}
+                    </Text>
+                  )}
+                  {entry.note && (
+                    <Text size="sm" mt={2}>
+                      {entry.note}
+                    </Text>
+                  )}
+                </>
+              ),
+            };
+          })}
         />
       )}
     </SectionCard>

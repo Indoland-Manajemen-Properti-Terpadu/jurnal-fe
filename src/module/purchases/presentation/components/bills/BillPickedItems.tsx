@@ -35,7 +35,7 @@ export const BillPickedItems = ({
             verticalSpacing="sm"
             horizontalSpacing="md"
           >
-            <Table.Thead bg="var(--jurnal-color-surface-muted)">
+            <Table.Thead bg="var(--jurnal-color-table-header)">
               <Table.Tr>
                 {COLUMNS.map((key) => (
                   <Table.Th key={key} ta={RIGHT.has(key) ? 'right' : undefined}>

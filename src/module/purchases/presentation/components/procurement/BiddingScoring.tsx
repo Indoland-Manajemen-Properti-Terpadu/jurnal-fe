@@ -70,7 +70,7 @@ export const BiddingScoring = ({
       </Accordion>
       <Table.ScrollContainer type="native" minWidth={880}>
         <Table verticalSpacing="xs" withTableBorder>
-          <Table.Thead bg="var(--jurnal-color-surface-hover)">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               <Table.Th miw={140}>{t('procurement.col.vendor')}</Table.Th>
               {SCORE_KEYS.map((key) => (

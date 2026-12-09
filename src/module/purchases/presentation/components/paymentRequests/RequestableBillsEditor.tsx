@@ -199,7 +199,7 @@ export const RequestableBillsEditor = ({
             horizontalSpacing="md"
             style={{ tableLayout: 'fixed' }}
           >
-            <Table.Thead bg="var(--jurnal-color-surface-hover)">
+            <Table.Thead bg="var(--jurnal-color-table-header)">
               <Table.Tr>
                 {(
                   [

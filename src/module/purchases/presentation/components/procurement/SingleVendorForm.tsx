@@ -7,6 +7,7 @@ import {
   Group,
   Menu,
   NumberInput,
+  Paper,
   SimpleGrid,
   Stack,
   Table,
@@ -21,7 +22,10 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
-import { TermScheduleTable } from '@/module/purchases/presentation/components/procurement/TermScheduleTable';
+import {
+  hasSplitSchedule,
+  TermScheduleTable,
+} from '@/module/purchases/presentation/components/procurement/TermScheduleTable';
 import {
   isRejectedVendor,
   type Procurement,
@@ -30,6 +34,8 @@ import {
 import type { RequestItem } from '@/module/purchases/domain/purchaseRequest';
 import { RejectedVendorNote } from '@/module/purchases/presentation/components/procurement/RejectedVendorNote';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
+import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
+import { MoneyRows } from '@/module/purchases/presentation/components/shared/MoneyRows';
 import {
   formatAmount,
   formatQuantity,
@@ -189,105 +195,124 @@ export const SingleVendorForm = ({
             )}
           </SimpleGrid>
 
-          <Table.ScrollContainer type="native" minWidth={520}>
-            <Table verticalSpacing="xs" withTableBorder>
-              <Table.Thead bg="var(--jurnal-color-surface-hover)">
-                <Table.Tr>
-                  <Table.Th>{t('procurement.detail.item')}</Table.Th>
-                  <Table.Th ta="right">{t('procurement.single.quotedPrice')}</Table.Th>
-                  <Table.Th ta="right" w={200}>
-                    {t('procurement.single.finalPrice')}
-                  </Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {quote.lines.map((line) => {
-                  const item = items.find((entry) => entry.id === line.requestItemId);
-                  return (
-                    <Table.Tr key={line.requestItemId}>
-                      <Table.Td>
-                        <Text size="sm">
-                          {item ? (item.product?.name ?? item.description) : '-'}
-                        </Text>
-                        <Text size="xs" c="dimmed">
-                          {item ? `${formatQuantity(item.quantity)} ${item.unit?.name ?? ''}` : ''}
-                        </Text>
-                      </Table.Td>
-                      <Table.Td ta="right">
-                        <Text size="sm" fw={600}>
-                          {formatAmount(line.unitPrice)}
-                        </Text>
-                        <Text size="xs" c="dimmed">
-                          {line.taxName
-                            ? t('procurement.single.beforeTax')
-                            : t('procurement.detail.noTax')}
-                        </Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <NumberInput
-                          size="xs"
-                          radius="md"
-                          prefix="Rp "
-                          min={0}
-                          allowNegative={false}
-                          {...MONEY}
-                          disabled={!editable || busy || rejected}
-                          aria-label={t('procurement.single.finalPriceAria')}
-                          value={drafts[line.requestItemId] ?? ''}
-                          onChange={(value) =>
-                            setDrafts((current) => ({
-                              ...current,
-                              [line.requestItemId]: value === '' ? '' : Number(value),
-                            }))
-                          }
-                          onBlur={() => {
-                            const draft = drafts[line.requestItemId];
-                            const next = draft === '' || draft === undefined ? null : draft;
-                            const current = line.finalPrice ?? line.unitPrice;
-                            if (next !== null && next !== current) {
-                              onFinalPrice(
-                                quote,
-                                line.requestItemId,
-                                next === line.unitPrice ? null : next
-                              );
-                            }
-                          }}
-                        />
-                      </Table.Td>
-                    </Table.Tr>
-                  );
-                })}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
+          <Paper withBorder radius="md" p={0} style={{ overflow: 'hidden' }}>
+            <Table.ScrollContainer type="native" minWidth={640}>
+              <Table className={tableClasses.table} verticalSpacing="md" horizontalSpacing="md">
+                <Table.Thead bg="var(--jurnal-color-table-header)">
+                  <Table.Tr>
+                    <Table.Th w="50%">{t('procurement.detail.item')}</Table.Th>
+                    <Table.Th w="25%" ta="right">
+                      {t('procurement.single.quotedPrice')}
+                    </Table.Th>
+                    <Table.Th w="25%" ta="right">
+                      {t('procurement.single.finalPrice')}
+                    </Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {quote.lines.map((line) => {
+                    const item = items.find((entry) => entry.id === line.requestItemId);
+                    return (
+                      <Table.Tr key={line.requestItemId}>
+                        <Table.Td>
+                          <Text size="sm">
+                            {item ? (item.product?.name ?? item.description) : '-'}
+                          </Text>
+                          <Text size="xs" c="dimmed">
+                            {item
+                              ? `${formatQuantity(item.quantity)} ${item.unit?.name ?? ''}`
+                              : ''}
+                          </Text>
+                        </Table.Td>
+                        <Table.Td ta="right">
+                          <Text size="sm" fw={600}>
+                            {formatAmount(line.unitPrice)}
+                          </Text>
+                          <Text size="xs" c="dimmed">
+                            {line.taxName
+                              ? t('procurement.single.beforeTax')
+                              : t('procurement.detail.noTax')}
+                          </Text>
+                        </Table.Td>
+                        <Table.Td ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                          {editable ? (
+                            <NumberInput
+                              size="xs"
+                              radius="md"
+                              prefix="Rp "
+                              min={0}
+                              allowNegative={false}
+                              {...MONEY}
+                              disabled={busy || rejected}
+                              aria-label={t('procurement.single.finalPriceAria')}
+                              value={drafts[line.requestItemId] ?? ''}
+                              onChange={(value) =>
+                                setDrafts((current) => ({
+                                  ...current,
+                                  [line.requestItemId]: value === '' ? '' : Number(value),
+                                }))
+                              }
+                              onBlur={() => {
+                                const draft = drafts[line.requestItemId];
+                                const next = draft === '' || draft === undefined ? null : draft;
+                                const current = line.finalPrice ?? line.unitPrice;
+                                if (next !== null && next !== current) {
+                                  onFinalPrice(
+                                    quote,
+                                    line.requestItemId,
+                                    next === line.unitPrice ? null : next
+                                  );
+                                }
+                              }}
+                            />
+                          ) : (
+                            <Text size="sm" fw={600}>
+                              {formatAmount(line.finalPrice ?? line.unitPrice)}
+                            </Text>
+                          )}
+                        </Table.Td>
+                      </Table.Tr>
+                    );
+                  })}
+                </Table.Tbody>
+              </Table>
+            </Table.ScrollContainer>
+          </Paper>
 
-          {totals?.schedule && <TermScheduleTable schedule={totals.schedule} />}
-
-          {totals && (
-            <Stack gap={4} ml="auto" w={{ base: '100%', sm: 320 }}>
-              {[
-                [t('procurement.detail.subtotal'), totals.subtotal],
-                ...(totals.taxAmount > 0
-                  ? [[t('procurement.detail.taxAmount'), totals.taxAmount]]
-                  : []),
-              ].map(([label, amount]) => (
-                <Group key={label as string} justify="space-between">
-                  <Text size="sm" c="dimmed">
-                    {label}
-                  </Text>
-                  <Text size="sm">{formatAmount(amount as number)}</Text>
-                </Group>
-              ))}
-              <Group justify="space-between" pt={4}>
-                <Text size="sm" fw={700}>
-                  {t('procurement.detail.total')}
-                </Text>
-                <Text size="sm" fw={700}>
-                  {formatAmount(totals.total)}
-                </Text>
-              </Group>
+          {totals && hasSplitSchedule(totals.schedule) ? (
+            <TermScheduleTable
+              schedule={totals.schedule}
+              summary={{
+                subtotal: totals.subtotal,
+                taxAmount: totals.taxAmount,
+                total: totals.total,
+              }}
+            />
+          ) : totals ? (
+            <Stack ml="auto" w={{ base: '100%', sm: 360 }}>
+              <MoneyRows
+                rows={[
+                  {
+                    label: t('procurement.detail.subtotal'),
+                    amount: formatAmount(totals.subtotal),
+                  },
+                  ...(totals.taxAmount > 0
+                    ? [
+                        {
+                          label: t('procurement.detail.taxAmount'),
+                          amount: formatAmount(totals.taxAmount),
+                        },
+                      ]
+                    : []),
+                  {
+                    label: t('procurement.detail.total'),
+                    amount: formatAmount(totals.total),
+                    emphasis: 'total',
+                  },
+                ]}
+              />
             </Stack>
-          )}
+          ) : null}
 
           {children && (
             <>

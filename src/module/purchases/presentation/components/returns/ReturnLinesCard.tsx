@@ -15,7 +15,7 @@ export const ReturnLinesCard = ({ items }: Readonly<{ items: ReturnItem[] }>) =>
     <SectionCard icon={IconListDetails} title={t('returns.detail.linesTitle')}>
       <Table.ScrollContainer type="native" minWidth={420}>
         <Table className={tableClasses.table} verticalSpacing="sm" horizontalSpacing="sm">
-          <Table.Thead bg="var(--jurnal-color-surface-hover)">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               {(['item', 'quantity', 'amount'] as const).map((key) => (
                 <Table.Th key={key} ta={key === 'item' ? undefined : 'right'}>

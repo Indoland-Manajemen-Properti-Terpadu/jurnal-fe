@@ -96,7 +96,7 @@ export const RequestableBillsSelector = ({
       )}
       <Table.ScrollContainer type="native" minWidth={820}>
         <Table className={tableClasses.table} verticalSpacing="xs" horizontalSpacing="sm">
-          <Table.Thead bg="var(--jurnal-color-surface-hover)">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               <Table.Th>
                 <Group gap="xs" wrap="nowrap">

@@ -263,7 +263,7 @@ export const ReorderDialog = ({ opened, onClose, sourceId }: Readonly<ReorderDia
           </Text>
           <Table.ScrollContainer minWidth={680}>
             <Table verticalSpacing="sm" highlightOnHover>
-              <Table.Thead>
+              <Table.Thead bg="var(--jurnal-color-table-header)">
                 <Table.Tr>
                   <Table.Th w={36} />
                   <Table.Th>{t('orders.reorder.item')}</Table.Th>

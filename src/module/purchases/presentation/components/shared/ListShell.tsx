@@ -206,7 +206,7 @@ export function ListShell<T>({
           align="center"
           wrap="wrap"
           p="md"
-          bg="var(--jurnal-color-surface-muted)"
+          bg="var(--jurnal-color-table-header)"
           style={{ borderBottom: '1px solid var(--jurnal-color-border-subtle)' }}
         >
           <TextInput
@@ -242,7 +242,7 @@ export function ListShell<T>({
                 horizontalSpacing="md"
                 highlightOnHover={Boolean(onRowClick)}
               >
-                <Table.Thead bg="var(--jurnal-color-surface-muted)">
+                <Table.Thead bg="var(--jurnal-color-table-header)">
                   <Table.Tr>
                     {columns.map((column) => (
                       <Table.Th
