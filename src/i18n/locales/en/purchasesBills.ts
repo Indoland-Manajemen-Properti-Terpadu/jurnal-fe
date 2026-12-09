@@ -17,7 +17,7 @@ export const purchasesBills = {
     },
     titleCreate: 'Record Vendor Bill',
     titleEdit: 'Edit Bill {number}',
-    subtitleCreate: 'Vendor bill for received goods or services. Quantities and prices follow the PO.',
+    subtitleCreate: 'Bills for received goods or services. Quantity and prices follow the PO.',
     subtitleCreateBySource: {
       RECEIPT:
         'A vendor bill for received goods or services. Quantity is limited by receipts and prices follow the PO/SPK.',
