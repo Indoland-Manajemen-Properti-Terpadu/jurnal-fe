@@ -3,7 +3,12 @@ import { Badge, Button, Group, Modal, Pagination, Stack, Text, ThemeIcon } from 
 import { IconBell } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
-import { actionPath, actionPrefix, lateDays } from '@/module/purchases/domain/dashboard';
+import {
+  actionPath,
+  actionPrefix,
+  lateDays,
+  type ActionTargetType,
+} from '@/module/purchases/domain/dashboard';
 import type { ListTab } from '@/module/purchases/presentation/components/hub/hubTabs';
 import { formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { useDashboardActions } from '@/module/purchases/presentation/hooks/useDashboard';
@@ -11,18 +16,28 @@ import classes from '@/module/purchases/presentation/components/hub/OverviewTab.
 
 const PAGE_SIZE = 5;
 
-const ACTION_TABS: ListTab[] = ['requests', 'orders', 'receipts', 'bills', 'payments'];
+type ActionTab = Exclude<ListTab, 'returns'>;
+
+const TARGET_TYPES: Record<ActionTab, ActionTargetType> = {
+  requests: 'purchaseRequest',
+  orders: 'purchaseOrder',
+  receipts: 'goodsReceipt',
+  bills: 'purchaseBill',
+  payments: 'paymentRequest',
+};
 
 export const ListActionsDialog = ({ tab }: Readonly<{ tab: ListTab }>) => {
   const { t, currentLanguage } = useTranslation('purchases');
   const navigate = useNavigate();
-  const query = useDashboardActions();
+  const hasActions = tab !== 'returns';
+  const query = useDashboardActions(hasActions, hasActions ? TARGET_TYPES[tab] : undefined);
   const [opened, setOpened] = useState(false);
   const [page, setPage] = useState(1);
-  if (!ACTION_TABS.includes(tab)) return null;
+  if (!hasActions) return null;
 
   const items = query.data?.items ?? [];
   const total = query.data?.total ?? 0;
+  const actionColor = (query.data?.late ?? 0) > 0 ? 'red' : 'primary';
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const activePage = Math.min(page, pages);
   const visible = items.slice((activePage - 1) * PAGE_SIZE, activePage * PAGE_SIZE);
@@ -30,7 +45,8 @@ export const ListActionsDialog = ({ tab }: Readonly<{ tab: ListTab }>) => {
   return (
     <>
       <Button
-        variant="default"
+        variant="light"
+        color={actionColor}
         leftSection={<IconBell size={18} />}
         onClick={() => {
           setPage(1);
@@ -39,7 +55,7 @@ export const ListActionsDialog = ({ tab }: Readonly<{ tab: ListTab }>) => {
       >
         {t('hub.listActions.button')}
         {total > 0 && (
-          <Badge ml="xs" variant="filled" color="primary">
+          <Badge ml="xs" variant="filled" color={actionColor}>
             {total}
           </Badge>
         )}

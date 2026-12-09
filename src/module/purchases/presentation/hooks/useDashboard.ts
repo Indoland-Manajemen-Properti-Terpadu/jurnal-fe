@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type {
+  ActionTargetType,
   DashboardActions,
   DashboardConfig,
   DashboardSummary,
@@ -32,11 +33,11 @@ export const useDashboardSummary = (enabled = true) => {
   });
 };
 
-export const useDashboardActions = (enabled = true) => {
+export const useDashboardActions = (enabled = true, targetType?: ActionTargetType) => {
   const scope = usePurchaseScope();
   return useQuery<DashboardActions, PurchaseError>({
-    queryKey: purchaseKeys.dashboard(scope, 'actions'),
-    queryFn: getDashboardActions,
+    queryKey: [...purchaseKeys.dashboard(scope, 'actions'), targetType ?? 'all'],
+    queryFn: () => getDashboardActions(targetType),
     enabled,
   });
 };
