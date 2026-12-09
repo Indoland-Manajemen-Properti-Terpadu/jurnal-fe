@@ -5,6 +5,15 @@ import { BillFileFields } from './BillFileFields';
 const files = { invoice: [], tax: [] };
 
 describe('BillFileFields', () => {
+  it('explains the upload gate when advancing through a new bill', () => {
+    render(<BillFileFields files={files} onChange={vi.fn()} taxRequired requiredForNext />);
+
+    expect(screen.getByText('Wajib diunggah sebelum lanjut ke rincian item.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Wajib diunggah sebelum lanjut jika tagihan memiliki PPN.')
+    ).toBeInTheDocument();
+  });
+
   it('marks the vendor invoice as required for verification and explains that drafts can omit it', () => {
     const { container } = render(<BillFileFields files={files} onChange={vi.fn()} />);
 

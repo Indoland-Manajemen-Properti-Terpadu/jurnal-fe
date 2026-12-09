@@ -24,10 +24,16 @@ interface BillFileFieldsProps {
   files: BillFiles;
   onChange: (files: BillFiles) => void;
   taxRequired?: boolean;
+  requiredForNext?: boolean;
 }
 
 /** The vendor's invoice and the tax invoice, picked now and sent once the bill is saved. */
-export const BillFileFields = ({ files, onChange, taxRequired }: Readonly<BillFileFieldsProps>) => {
+export const BillFileFields = ({
+  files,
+  onChange,
+  taxRequired,
+  requiredForNext = false,
+}: Readonly<BillFileFieldsProps>) => {
   const { t } = useTranslation('purchases');
   const field = (key: keyof BillFiles) => (
     <Grid.Col span={{ base: 12, md: 6 }} key={key}>
@@ -36,7 +42,13 @@ export const BillFileFields = ({ files, onChange, taxRequired }: Readonly<BillFi
         required={key === 'invoice' || (key === 'tax' && taxRequired)}
         description={t('bills.form.file.drop')}
         subDescription={t(
-          key === 'invoice' ? 'bills.form.file.invoiceRule' : 'bills.form.file.taxRule'
+          requiredForNext
+            ? key === 'invoice'
+              ? 'bills.form.file.invoiceNextRule'
+              : 'bills.form.file.taxNextRule'
+            : key === 'invoice'
+              ? 'bills.form.file.invoiceRule'
+              : 'bills.form.file.taxRule'
         )}
         accept={ACCEPT}
         maxSize={MAX_BYTES}
