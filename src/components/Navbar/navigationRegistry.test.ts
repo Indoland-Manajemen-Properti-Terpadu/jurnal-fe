@@ -110,9 +110,7 @@ describe('navigation registry', () => {
     expect(accounting?.items.find((item) => item.id === 'budgetPlanning')?.link).toBe(
       routes.budgeting.planning
     );
-    expect(accounting?.items.find((item) => item.id === 'reports')?.link).toBe(
-      routes.reports.main
-    );
+    expect(accounting?.items.find((item) => item.id === 'reports')?.link).toBe(routes.reports.main);
   });
 
   it('shows no status badge: an entry is only a label, an icon and a page', () => {
