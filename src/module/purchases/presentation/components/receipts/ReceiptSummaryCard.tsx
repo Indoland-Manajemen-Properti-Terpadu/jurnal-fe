@@ -124,7 +124,7 @@ export const ReceiptSummaryCard = ({
         >
           <Table.ScrollContainer type="native" minWidth={520}>
             <Table className={tableClasses.table} verticalSpacing="sm" horizontalSpacing="lg">
-              <Table.Thead bg="var(--jurnal-color-surface-muted)">
+              <Table.Thead bg="var(--jurnal-color-table-header)">
                 <Table.Tr>
                   {[
                     'item',

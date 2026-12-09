@@ -138,7 +138,7 @@ export const PaymentRequestVoucherCard = ({
       {voucher ? (
         <Table.ScrollContainer type="native" minWidth={480}>
           <Table className={tableClasses.table} verticalSpacing="sm" horizontalSpacing="lg">
-            <Table.Thead bg="var(--jurnal-color-surface-muted)">
+            <Table.Thead bg="var(--jurnal-color-table-header)">
               <Table.Tr>
                 {(['number', 'vendor', 'depositAccount', 'status', 'amount'] as const).map(
                   (key) => (
@@ -264,7 +264,7 @@ export const PaymentRequestItemsCard = ({
     >
       <Table.ScrollContainer type="native" minWidth={560}>
         <Table className={tableClasses.table} verticalSpacing="sm" horizontalSpacing="lg">
-          <Table.Thead bg="var(--jurnal-color-surface-muted)">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               {(
                 [

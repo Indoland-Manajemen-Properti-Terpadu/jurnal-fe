@@ -72,7 +72,7 @@ export const PriceChangeHistoryCard = ({
           </Stack>
           <Table.ScrollContainer minWidth={760} type="native">
             <Table verticalSpacing="xs">
-              <Table.Thead>
+              <Table.Thead bg="var(--jurnal-color-table-header)">
                 <Table.Tr>
                   <Table.Th>{t('bills.priceChange.item')}</Table.Th>
                   <Table.Th ta="right">{t('bills.priceChange.oldPrice')}</Table.Th>

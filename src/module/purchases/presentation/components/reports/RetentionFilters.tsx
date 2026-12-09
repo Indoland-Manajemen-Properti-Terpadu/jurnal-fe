@@ -36,7 +36,7 @@ export const RetentionFilters = ({
     }));
 
   return (
-    <Group px="md" py="sm" gap="sm" bg="var(--jurnal-color-surface-hover)" wrap="wrap">
+    <Group px="md" py="sm" gap="sm" bg="var(--jurnal-color-table-header)" wrap="wrap">
       <TextInput
         aria-label={t('reports.search')}
         placeholder={t('reports.retentionSearchPlaceholder')}

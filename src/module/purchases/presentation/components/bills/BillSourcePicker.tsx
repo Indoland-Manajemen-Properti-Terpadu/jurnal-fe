@@ -102,7 +102,7 @@ export const BillSourcePicker = ({
       <Paper withBorder radius="md" style={{ overflow: 'hidden' }}>
         <Table.ScrollContainer type="native" minWidth={720}>
           <Table className={tableClasses.table} verticalSpacing="md" horizontalSpacing="lg">
-            <Table.Thead bg="var(--jurnal-color-surface-muted)">
+            <Table.Thead bg="var(--jurnal-color-table-header)">
               <Table.Tr>
                 <Table.Th w={44} />
                 {[

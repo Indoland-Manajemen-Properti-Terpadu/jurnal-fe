@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
   Anchor,
   Box,
@@ -149,7 +149,10 @@ export const DocumentFrame = ({
               )}
             </Group>
             {facts && facts.length > 0 && (
-              <div className={classes.facts}>
+              <div
+                className={classes.facts}
+                style={{ '--facts-count': facts.length } as CSSProperties}
+              >
                 {facts.map(({ icon: FactIcon, label, value, sub }) => (
                   <div key={label} className={classes.fact}>
                     <ThemeIcon size={40} radius="md" color="primary" variant="light">

@@ -48,7 +48,7 @@ export const ReceiptLinesEditor = ({
       </Group>
       <Table.ScrollContainer type="native" minWidth={680}>
         <Table className={tableClasses.table} verticalSpacing="xs" horizontalSpacing="xs">
-          <Table.Thead bg="var(--jurnal-color-surface-hover)">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               {[
                 'item',

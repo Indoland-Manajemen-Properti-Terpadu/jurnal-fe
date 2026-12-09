@@ -266,7 +266,7 @@ export const PayableBillsTable = ({
             horizontalSpacing="md"
             highlightOnHover
           >
-            <Table.Thead bg="var(--jurnal-color-surface-hover)">
+            <Table.Thead bg="var(--jurnal-color-table-header)">
               <Table.Tr>
                 <Table.Th className={classes.columnHeader}>{t('reports.bills.col.bill')}</Table.Th>
                 <Table.Th className={classes.columnHeader}>

@@ -46,7 +46,7 @@ export const BillsTableCard = ({
       ) : (
         <Table.ScrollContainer type="native" minWidth={520}>
           <Table className={tableClasses.table} verticalSpacing="sm" horizontalSpacing="lg">
-            <Table.Thead bg="var(--jurnal-color-surface-muted)">
+            <Table.Thead bg="var(--jurnal-color-table-header)">
               <Table.Tr>
                 {(['number', 'due', 'status', 'remaining'] as const).map((key) => (
                   <Table.Th key={key} ta={key === 'remaining' ? 'right' : undefined}>
