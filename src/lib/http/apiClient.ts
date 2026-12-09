@@ -1,6 +1,7 @@
 /* eslint-disable linebreak-style */
 import axios from 'axios';
 import { routes } from '@/router/routes';
+import { rememberPostLoginPath } from '@/lib/http/postLoginRedirect';
 import { BASE_URL, API_AUTH } from '@/lib/http/endpoints';
 import { useAuthStore } from '@/store/useAuthentications';
 import { useApiLoadingStore } from '@/store/useApiLoading';
@@ -99,6 +100,7 @@ apiClient.interceptors.response.use(
       if (!refreshToken) {
         isRefreshing = false;
         useAuthStore.getState().clearTokens();
+        rememberPostLoginPath();
         navigate(routes.login);
         return Promise.reject(error);
       }
@@ -134,6 +136,7 @@ apiClient.interceptors.response.use(
         isRefreshing = false;
         onRefreshError(refreshError);
         useAuthStore.getState().clearTokens();
+        rememberPostLoginPath();
         navigate(routes.login);
         return Promise.reject(refreshError);
       }

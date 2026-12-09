@@ -19,6 +19,11 @@ vi.mock('@/module/user-management', () => ({
 }));
 
 vi.mock('@/module/costs/presentation/hooks/useCostQueries', () => ({
+  useExpenseTags: () => ({
+    data: [],
+    isLoading: false,
+    isError: false,
+  }),
   useExpenseActionItems: () => ({
     data: [],
     isLoading: false,

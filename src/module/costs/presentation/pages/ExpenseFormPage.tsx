@@ -23,6 +23,8 @@ import {
   useExpense,
   useExpenseDraftPreview,
   useExpenseContacts,
+  useExpenseTags,
+  useCreateExpenseTag,
   useSubmitExpense,
   useUpdateExpenseDraft,
   useUploadExpenseAttachments,
@@ -71,6 +73,8 @@ export default function ExpenseFormPage() {
   const [contactSearch, setContactSearch] = useState('');
   const [debouncedContactSearch] = useDebouncedValue(contactSearch, 300);
   const contacts = useExpenseContacts(debouncedContactSearch);
+  const expenseTags = useExpenseTags();
+  const createExpenseTag = useCreateExpenseTag();
   const cashAccounts = useSimpleAccounts({ isBankAndCash: true });
   const expenseAccounts = useSimpleAccounts();
   const taxes = useTaxes();
@@ -79,7 +83,11 @@ export default function ExpenseFormPage() {
   const upload = useUploadExpenseAttachments();
   const submitExpenseMutation = useSubmitExpense();
   const busy =
-    create.isPending || update.isPending || upload.isPending || submitExpenseMutation.isPending;
+    create.isPending ||
+    update.isPending ||
+    upload.isPending ||
+    submitExpenseMutation.isPending ||
+    createExpenseTag.isPending;
   const current = expense.data;
 
   useEffect(() => {
@@ -171,6 +179,25 @@ export default function ExpenseFormPage() {
         lineIndex === index ? { ...line, ...next } : line
       ),
     });
+  const changeTagNames = async (names: string[]) => {
+    const availableTags = expenseTags.data ?? [];
+    const tagIds: string[] = [];
+    try {
+      for (const name of names) {
+        const normalizedName = name.trim();
+        if (normalizedName) {
+          const existing = availableTags.find(
+            (tag) => tag.name.trim().toLocaleLowerCase() === normalizedName.toLocaleLowerCase()
+          );
+          const tag = existing ?? (await createExpenseTag.mutateAsync(normalizedName));
+          if (!tagIds.includes(tag.id)) tagIds.push(tag.id);
+        }
+      }
+      patch({ tags: tagIds });
+    } catch {
+      notifications.show({ color: 'red', message: t('form.tagCreateFailed') });
+    }
+  };
   const showError = (error: unknown) => {
     const apiError = toApiError(error);
     const message = apiError.fieldErrors.some(
@@ -332,6 +359,15 @@ export default function ExpenseFormPage() {
           setFiles={setFiles}
           taxInvoiceFiles={taxInvoiceFiles}
           setTaxInvoiceFiles={setTaxInvoiceFiles}
+          tagOptions={expenseTags.data ?? []}
+          tagNames={values.tags.map(
+            (tagId) => expenseTags.data?.find((tag) => tag.id === tagId)?.name ?? tagId
+          )}
+          tagLoading={expenseTags.isLoading}
+          tagCreating={createExpenseTag.isPending}
+          tagLoadFailed={expenseTags.isError}
+          onTagsChange={changeTagNames}
+          onRetryTags={() => expenseTags.refetch()}
           patch={patch}
           patchLine={patchLine}
           onPriceIncludesTaxChange={setPriceIncludesTax}

@@ -38,7 +38,7 @@ const M = PURCHASE_MENU;
 /** Menus that open each page. An approval menu also opens the list its document lives in. */
 const TAB_MENUS: Record<ListTab, PurchaseMenu[]> = {
   requests: [M.request, M.requestVerify, M.approveProcurement],
-  orders: [M.documents, M.approveProcurement],
+  orders: [M.documents, M.approveProcurement, M.approvePriceChange],
   receipts: [M.receipts, M.approveReceipt],
   bills: [M.documents],
   payments: [M.payments, M.paymentRequests, M.approvePayment],
