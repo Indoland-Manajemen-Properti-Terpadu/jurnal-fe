@@ -275,8 +275,10 @@ export const purchasesProcurement = {
     '{count} pesanan telah dibuat. Buka detail pesanan untuk melihat status dan langkah berikutnya.',
   viewOrder: 'Lihat Pesanan',
   orders: {
-    title: 'Pesanan dari pengadaan ini',
-    subtitle: 'PO atau SPK per vendor pemenang',
+    title: 'Pesanan',
+    subtitle:
+      'Dokumen turunan permintaan ini. Lanjutkan penerimaan, faktur, dan pembayaran dari detailnya.',
+    columns: { number: 'Nomor', vendor: 'Vendor', status: 'Status', valueDpp: 'Nilai (DPP)' },
     goods: 'PO',
     service: 'SPK',
   },

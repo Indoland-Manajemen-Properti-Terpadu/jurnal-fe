@@ -1,5 +1,5 @@
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { ActionIcon, Badge, Group, Menu, Table, Text, Tooltip } from '@mantine/core';
+import { ActionIcon, Badge, Group, Menu, Paper, Table, Text } from '@mantine/core';
 import { IconDots, IconEdit, IconEye, IconPaperclip, IconTrash } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import {
@@ -38,164 +38,172 @@ export const QuotesTable = ({
   );
 
   return (
-    <Table.ScrollContainer type="native" minWidth={760}>
-      <Table className={tableClasses.table} verticalSpacing="sm" highlightOnHover>
-        <Table.Thead bg="var(--jurnal-color-surface-hover)">
-          <Table.Tr>
-            {['vendor', 'term', 'lead', 'warranty'].map((key) => (
-              <Table.Th key={key}>
+    <Paper withBorder radius="md" p={0} bg="white" style={{ overflow: 'hidden' }}>
+      <Table.ScrollContainer type="native" minWidth={860}>
+        <Table
+          className={tableClasses.table}
+          verticalSpacing="md"
+          horizontalSpacing="md"
+          highlightOnHover
+        >
+          <Table.Thead bg="var(--jurnal-color-table-header)">
+            <Table.Tr>
+              {['vendor', 'term', 'lead', 'warranty'].map((key, index) => (
+                <Table.Th key={key} w={['30%', '20%', '13%', '13%'][index]}>
+                  <Text size="xs" fw={700} c="dimmed" tt="uppercase">
+                    {t(`procurement.col.${key}`)}
+                  </Text>
+                </Table.Th>
+              ))}
+              <Table.Th w="15%" ta="right">
                 <Text size="xs" fw={700} c="dimmed" tt="uppercase">
-                  {t(`procurement.col.${key}`)}
+                  {t('procurement.col.total')}
                 </Text>
               </Table.Th>
-            ))}
-            <Table.Th ta="right">
-              <Text size="xs" fw={700} c="dimmed" tt="uppercase">
-                {t('procurement.col.total')}
-              </Text>
-            </Table.Th>
-            <Table.Th w={96} />
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>
-          {procurement.quotes.map((quote) => {
-            const amounts = totals[quote.id];
-            const rejected = isRejectedVendor(procurement, quote.vendor.id);
-            const cheapest =
-              !rejected &&
-              amounts?.complete === true &&
-              eligibleComplete.length > 1 &&
-              amounts.total === cheapestTotal;
-            const expired = Boolean(quote.validUntil) && (quote.validUntil as string) < todayKey();
-            return (
-              <Table.Tr key={quote.id}>
-                <Table.Td>
-                  <Group gap={6} wrap="wrap">
-                    <Text size="sm" fw={600}>
-                      {quote.vendor.name}
+              <Table.Th w="9%" ta="right">
+                <Text size="xs" fw={700} c="dimmed" tt="uppercase">
+                  {t('common.actions')}
+                </Text>
+              </Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {procurement.quotes.map((quote) => {
+              const amounts = totals[quote.id];
+              const rejected = isRejectedVendor(procurement, quote.vendor.id);
+              const cheapest =
+                !rejected &&
+                amounts?.complete === true &&
+                eligibleComplete.length > 1 &&
+                amounts.total === cheapestTotal;
+              const expired =
+                Boolean(quote.validUntil) && (quote.validUntil as string) < todayKey();
+              return (
+                <Table.Tr key={quote.id}>
+                  <Table.Td>
+                    <Group gap={6} wrap="wrap">
+                      <Text size="sm" fw={600}>
+                        {quote.vendor.name}
+                      </Text>
+                      {amounts && !amounts.complete && (
+                        <Badge size="xs" radius="sm" variant="light" color="yellow">
+                          {t('procurement.incomplete')}
+                        </Badge>
+                      )}
+                      {rejected && (
+                        <Badge size="xs" radius="sm" variant="light" color="red">
+                          {t('procurement.rejected.badge')}
+                        </Badge>
+                      )}
+                      {expired && (
+                        <Badge size="xs" radius="sm" variant="light" color="red">
+                          {t('procurement.expired')}
+                        </Badge>
+                      )}
+                    </Group>
+                    <Text size="xs" c="dimmed">
+                      {[
+                        quote.number,
+                        amounts && amounts.vendorOrders > 0
+                          ? t('procurement.vendorOld', { count: amounts.vendorOrders })
+                          : t('procurement.vendorNew'),
+                        quote.validUntil
+                          ? t('procurement.validUntilShort', {
+                              date: formatDay(quote.validUntil, currentLanguage),
+                            })
+                          : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </Text>
-                    {amounts && !amounts.complete && (
-                      <Badge size="xs" radius="sm" variant="light" color="yellow">
-                        {t('procurement.incomplete')}
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm">{quote.term?.name ?? '-'}</Text>
+                  </Table.Td>
+                  <Table.Td style={{ whiteSpace: 'nowrap' }}>
+                    <Text size="sm">
+                      {quote.leadDays === null
+                        ? '-'
+                        : t('procurement.days', { count: quote.leadDays })}
+                    </Text>
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm">{quote.warranty || '-'}</Text>
+                  </Table.Td>
+                  <Table.Td
+                    ta="right"
+                    style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+                  >
+                    <Text size="sm" fw={600}>
+                      {amounts ? formatAmount(amounts.total) : '-'}
+                    </Text>
+                    {cheapest && (
+                      <Badge size="xs" radius="sm" variant="light" color="green">
+                        {t('procurement.cheapest')}
                       </Badge>
                     )}
-                    {rejected && (
-                      <Badge size="xs" radius="sm" variant="light" color="red">
-                        {t('procurement.rejected.badge')}
-                      </Badge>
-                    )}
-                    {expired && (
-                      <Badge size="xs" radius="sm" variant="light" color="red">
-                        {t('procurement.expired')}
-                      </Badge>
-                    )}
-                  </Group>
-                  <Text size="xs" c="dimmed">
-                    {[
-                      quote.number,
-                      amounts && amounts.vendorOrders > 0
-                        ? t('procurement.vendorOld', { count: amounts.vendorOrders })
-                        : t('procurement.vendorNew'),
-                      quote.validUntil
-                        ? t('procurement.validUntilShort', {
-                            date: formatDay(quote.validUntil, currentLanguage),
-                          })
-                        : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </Text>
-                </Table.Td>
-                <Table.Td>
-                  <Text size="sm">{quote.term?.name ?? '-'}</Text>
-                </Table.Td>
-                <Table.Td style={{ whiteSpace: 'nowrap' }}>
-                  <Text size="sm">
-                    {quote.leadDays === null
-                      ? '-'
-                      : t('procurement.days', { count: quote.leadDays })}
-                  </Text>
-                </Table.Td>
-                <Table.Td>
-                  <Text size="sm">{quote.warranty || '-'}</Text>
-                </Table.Td>
-                <Table.Td
-                  ta="right"
-                  style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
-                >
-                  <Text size="sm" fw={600}>
-                    {amounts ? formatAmount(amounts.total) : '-'}
-                  </Text>
-                  {cheapest && (
-                    <Badge size="xs" radius="sm" variant="light" color="green">
-                      {t('procurement.cheapest')}
-                    </Badge>
-                  )}
-                </Table.Td>
-                <Table.Td>
-                  <Group gap={2} justify="flex-end" wrap="nowrap">
-                    {quote.attachments.length > 0 && (
-                      <Tooltip label={t('procurement.files', { count: quote.attachments.length })}>
-                        <ActionIcon
-                          variant="subtle"
-                          color="gray"
-                          component="a"
-                          href={quote.attachments[0].url}
-                          target="_blank"
-                          rel="noreferrer"
-                          aria-label={t('procurement.openFile', { vendor: quote.vendor.name })}
-                        >
-                          <IconPaperclip size={16} />
-                        </ActionIcon>
-                      </Tooltip>
-                    )}
-                    <Menu position="bottom-end" withinPortal shadow="md" radius="md">
-                      <Menu.Target>
-                        <ActionIcon
-                          variant="subtle"
-                          color="gray"
-                          disabled={busy}
-                          aria-label={t('procurement.menuAria', { vendor: quote.vendor.name })}
-                        >
-                          <IconDots size={16} />
-                        </ActionIcon>
-                      </Menu.Target>
-                      <Menu.Dropdown>
-                        <Menu.Item
-                          leftSection={<IconEye size={14} />}
-                          onClick={() => onView(quote)}
-                        >
-                          {t('procurement.menu.view')}
-                        </Menu.Item>
-                        {editable && (
-                          <>
+                  </Table.Td>
+                  <Table.Td>
+                    <Group justify="flex-end" wrap="nowrap">
+                      <Menu position="bottom-end" withinPortal shadow="md" radius="md">
+                        <Menu.Target>
+                          <ActionIcon
+                            variant="subtle"
+                            color="gray"
+                            disabled={busy}
+                            aria-label={t('procurement.menuAria', { vendor: quote.vendor.name })}
+                          >
+                            <IconDots size={16} />
+                          </ActionIcon>
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                          <Menu.Item
+                            leftSection={<IconEye size={14} />}
+                            onClick={() => onView(quote)}
+                          >
+                            {t('procurement.menu.view')}
+                          </Menu.Item>
+                          {quote.attachments.length > 0 && (
                             <Menu.Item
-                              leftSection={<IconEdit size={14} />}
-                              onClick={() => onEdit(quote)}
+                              component="a"
+                              href={quote.attachments[0].url}
+                              target="_blank"
+                              rel="noreferrer"
+                              leftSection={<IconPaperclip size={14} />}
                             >
-                              {t('procurement.menu.edit')}
+                              {t('procurement.openFile', { vendor: quote.vendor.name })}
                             </Menu.Item>
-                            {!rejected && (
+                          )}
+                          {editable && (
+                            <>
                               <Menu.Item
-                                color="red"
-                                leftSection={<IconTrash size={14} />}
-                                onClick={() => onRemove(quote)}
+                                leftSection={<IconEdit size={14} />}
+                                onClick={() => onEdit(quote)}
                               >
-                                {t('procurement.menu.remove')}
+                                {t('procurement.menu.edit')}
                               </Menu.Item>
-                            )}
-                          </>
-                        )}
-                      </Menu.Dropdown>
-                    </Menu>
-                  </Group>
-                </Table.Td>
-              </Table.Tr>
-            );
-          })}
-        </Table.Tbody>
-      </Table>
-    </Table.ScrollContainer>
+                              {!rejected && (
+                                <Menu.Item
+                                  color="red"
+                                  leftSection={<IconTrash size={14} />}
+                                  onClick={() => onRemove(quote)}
+                                >
+                                  {t('procurement.menu.remove')}
+                                </Menu.Item>
+                              )}
+                            </>
+                          )}
+                        </Menu.Dropdown>
+                      </Menu>
+                    </Group>
+                  </Table.Td>
+                </Table.Tr>
+              );
+            })}
+          </Table.Tbody>
+        </Table>
+      </Table.ScrollContainer>
+    </Paper>
   );
 };
 

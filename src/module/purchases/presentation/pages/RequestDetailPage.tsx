@@ -1,11 +1,5 @@
 import { Grid, Stack } from '@mantine/core';
-import {
-  IconBuildingWarehouse,
-  IconCalendar,
-  IconFileText,
-  IconShieldCheck,
-  IconUser,
-} from '@tabler/icons-react';
+import { IconBuildingWarehouse, IconCalendar, IconFileText, IconUser } from '@tabler/icons-react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { requestActions } from '@/module/purchases/domain/purchaseActions';
@@ -16,8 +10,6 @@ import { RequestStatusNotice } from '@/module/purchases/presentation/components/
 import { RequestSummaryCard } from '@/module/purchases/presentation/components/requests/RequestSummaryCard';
 import { StateFrame } from '@/module/purchases/presentation/components/requests/StateFrame';
 import { AttachmentsCard } from '@/module/purchases/presentation/components/shared/AttachmentsCard';
-import { ApprovalTrail } from '@/module/purchases/presentation/components/shared/ApprovalTrail';
-import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import { DocumentApprovalLog } from '@/module/purchases/presentation/components/shared/DocumentApprovalLog';
 import { DocumentJourney } from '@/module/purchases/presentation/components/shared/DocumentJourney';
 import { DocumentFrame } from '@/module/purchases/presentation/components/shared/DocumentFrame';
@@ -134,14 +126,6 @@ export default function RequestDetailPage() {
         </Grid.Col>
         <Grid.Col span={{ base: 12, lg: 4 }}>
           <Stack gap="lg">
-            {doc.requestApproval && doc.requestApproval.plan.length > 0 && (
-              <SectionCard icon={IconShieldCheck} title={t('requests.detail.verificationApproval')}>
-                <ApprovalTrail
-                  approval={doc.requestApproval}
-                  status={doc.status === 'SUBMITTED' ? 'PENDING_APPROVAL' : doc.status}
-                />
-              </SectionCard>
-            )}
             <DocumentApprovalLog kind="request" id={doc.id} />
             <DocumentJourney steps={journey.steps} flowDriven={journey.flowDriven} />
             <AttachmentsCard

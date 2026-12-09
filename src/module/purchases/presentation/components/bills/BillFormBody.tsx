@@ -212,7 +212,14 @@ export const BillFormBody = ({
 
   const stepOk = [
     source === 'MANUAL' ? Boolean(values.vendorId) : !pickError,
-    billNewDataStepReady(values.vendorInvoiceNumber, values.date, hasHeaderErrors),
+    billNewDataStepReady(
+      values.vendorInvoiceNumber,
+      values.date,
+      hasHeaderErrors,
+      files.invoice.length,
+      files.tax.length,
+      preview?.taxAmount ?? estimate.tax
+    ),
     true,
   ];
   const next = () => {
@@ -351,6 +358,7 @@ export const BillFormBody = ({
             files,
             onChange: setFiles,
             taxRequired: (preview?.taxAmount ?? estimate.tax) > 0,
+            requiredForNext: true,
           }}
         />
       )}

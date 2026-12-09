@@ -25,13 +25,15 @@ describe('ApprovalLogCard', () => {
     expect(screen.getByText('Belum ada riwayat')).toBeInTheDocument();
   });
 
-  it('lists who did what, as which role, and the note', () => {
-    render(<ApprovalLogCard entries={[entry({ note: 'sesuai anggaran' })]} />);
+  it('shows the action, actor and source, then date on separate lines', () => {
+    render(
+      <ApprovalLogCard entries={[entry({ stageLabel: 'Permintaan', note: 'sesuai anggaran' })]} />
+    );
 
     expect(screen.getByText('Disetujui')).toBeInTheDocument();
-    expect(screen.getByText(/Budi/)).toBeInTheDocument();
-    expect(screen.getByText(/Chief Finance/)).toBeInTheDocument();
-    expect(screen.getByText(/langkah 1 dari 2/)).toBeInTheDocument();
+    expect(screen.getByText('Budi (Chief Finance) dari Permintaan')).toBeInTheDocument();
+    expect(screen.getByText(/25 Nov 2026/)).toBeInTheDocument();
+    expect(screen.queryByText(/langkah 1 dari 2/)).not.toBeInTheDocument();
     expect(screen.getByText('sesuai anggaran')).toBeInTheDocument();
   });
 

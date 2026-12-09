@@ -139,7 +139,7 @@ export const BiddingWinner = ({
             )}
             <Table.ScrollContainer type="native" minWidth={560}>
               <Table verticalSpacing="xs" withRowBorders>
-                <Table.Thead bg="var(--jurnal-color-surface-hover)">
+                <Table.Thead bg="var(--jurnal-color-table-header)">
                   <Table.Tr>
                     {['item', 'qty', 'unitPrice', 'lineTotal', 'gap'].map((key) => (
                       <Table.Th key={key} ta={key === 'item' ? 'left' : 'right'}>

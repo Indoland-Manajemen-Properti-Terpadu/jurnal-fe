@@ -271,8 +271,9 @@ export const purchasesProcurement = {
     '{count} order(s) created. Open the order details to see their status and next step.',
   viewOrder: 'View Order',
   orders: {
-    title: 'Orders from this procurement',
-    subtitle: 'A PO or SPK per winning vendor',
+    title: 'Orders',
+    subtitle: 'Request orders. Continue receipts, bills, and payments from each order.',
+    columns: { number: 'Number', vendor: 'Vendor', status: 'Status', valueDpp: 'Value (DPP)' },
     goods: 'PO',
     service: 'SPK',
   },

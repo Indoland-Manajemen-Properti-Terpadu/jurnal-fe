@@ -51,7 +51,7 @@ export const BillManualLines = ({
     <>
       <Table.ScrollContainer type="native" minWidth={900}>
         <Table className={tableClasses.table} verticalSpacing="xs" horizontalSpacing="xs">
-          <Table.Thead bg="var(--jurnal-color-surface-hover)">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               {['product', 'account', 'description', 'quantity', 'unitPrice', 'tax'].map((key) => (
                 <Table.Th key={key}>

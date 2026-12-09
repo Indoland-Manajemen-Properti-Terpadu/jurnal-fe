@@ -1,12 +1,31 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as purchaseLookups from './purchaseLookupApi';
-import { listDepartments, listPaymentTerms, listUnits, listWarehouses } from './purchaseLookupApi';
+import {
+  createTag,
+  listDepartments,
+  listPaymentTerms,
+  listUnits,
+  listWarehouses,
+} from './purchaseLookupApi';
 
-const http = vi.hoisted(() => ({ get: vi.fn() }));
+const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('@/lib/http/apiClient', () => ({ default: http }));
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+describe('createTag', () => {
+  it('creates a transaction tag and returns its id for immediate selection', async () => {
+    http.post.mockResolvedValue({ data: { data: { id: 'tag-1' } } });
+
+    expect(await createTag('Operasional')).toBe('tag-1');
+    expect(http.post).toHaveBeenCalledWith(
+      '/v1/tags',
+      { name: 'Operasional' },
+      { timeout: expect.any(Number) }
+    );
+  });
 });
 
 describe('listDepartments', () => {

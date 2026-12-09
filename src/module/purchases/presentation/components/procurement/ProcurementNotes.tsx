@@ -73,34 +73,45 @@ export const ProcurementNotes = ({
 
   const body = (
     <Stack gap="md">
-      {fields.map(({ key, needed }) => (
-        <Textarea
-          key={key}
-          radius="md"
-          autosize
-          minRows={2}
-          withAsterisk={needed}
-          disabled={!editable}
-          label={t(`procurement.notes.${key === 'reason' ? `reason.${route}` : key}`)}
-          description={t(
-            `procurement.notes.${key === 'reason' ? `reasonHint.${route}` : `${key}Hint`}`
-          )}
-          value={values[key]}
-          onChange={(event) => setValues({ ...values, [key]: event.currentTarget.value })}
-          onBlur={leave}
-        />
-      ))}
-      <Text size="xs" c="dimmed">
-        {editable
-          ? saving || saveState === 'pending'
+      {fields.map(({ key, needed }) => {
+        const label = t(`procurement.notes.${key === 'reason' ? `reason.${route}` : key}`);
+        return editable ? (
+          <Textarea
+            key={key}
+            radius="md"
+            autosize
+            minRows={2}
+            withAsterisk={needed}
+            label={label}
+            description={t(
+              `procurement.notes.${key === 'reason' ? `reasonHint.${route}` : `${key}Hint`}`
+            )}
+            value={values[key]}
+            onChange={(event) => setValues({ ...values, [key]: event.currentTarget.value })}
+            onBlur={leave}
+          />
+        ) : (
+          <div key={key}>
+            <Text size="sm" fw={600} mb={4}>
+              {label}
+            </Text>
+            <Text size="sm" c={procurement[key] ? undefined : 'dimmed'}>
+              {procurement[key] || '—'}
+            </Text>
+          </div>
+        );
+      })}
+      {editable && (
+        <Text size="xs" c="dimmed">
+          {saving || saveState === 'pending'
             ? t('procurement.notes.saving')
             : saveState === 'failed'
               ? t('procurement.notes.saveFailed')
               : saveState === 'saved'
                 ? t('procurement.notes.saved')
-                : t('procurement.notes.autosave')
-          : t('procurement.notes.locked')}
-      </Text>
+                : t('procurement.notes.autosave')}
+        </Text>
+      )}
     </Stack>
   );
   if (bare) return body;

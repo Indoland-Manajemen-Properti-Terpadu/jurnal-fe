@@ -85,7 +85,7 @@ export const QuoteDetailModal = ({
           <Divider />
           <Table.ScrollContainer type="native" minWidth={560}>
             <Table verticalSpacing="xs" withRowBorders>
-              <Table.Thead>
+              <Table.Thead bg="var(--jurnal-color-table-header)">
                 <Table.Tr>
                   {['item', 'qty', 'unitPrice', 'tax', 'specification'].map((key) => (
                     <Table.Th

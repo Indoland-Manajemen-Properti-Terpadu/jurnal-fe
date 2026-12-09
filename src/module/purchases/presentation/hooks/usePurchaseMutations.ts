@@ -36,6 +36,7 @@ import type {
 } from '@/module/purchases/domain/purchaseInputs';
 import { toApiError } from '@/lib/http/apiError';
 import * as api from '@/module/purchases/infrastructure/purchaseApi';
+import { createTag } from '@/module/purchases/infrastructure/purchaseLookupApi';
 import { purchaseKeys } from '@/module/purchases/presentation/hooks/purchaseKeys';
 import { usePurchaseNotifier } from '@/module/purchases/presentation/hooks/usePurchaseNotifier';
 import { usePurchaseScope } from '@/module/purchases/presentation/hooks/usePurchaseScope';
@@ -87,6 +88,9 @@ const isOpnameBlock = (error: unknown) => Boolean(toApiError(error).blockingOpna
 type WithId = { id: string };
 type WithReason = WithId & { reason: string };
 type Doc = { number: string };
+
+export const useCreatePurchaseTag = () =>
+  useAction('tagCreated', (name: string) => createTag(name));
 
 /* ---------- Purchase request (FPPBJ) ---------- */
 export const useCreateRequest = (onDone?: (doc: WithId & Doc) => void) =>

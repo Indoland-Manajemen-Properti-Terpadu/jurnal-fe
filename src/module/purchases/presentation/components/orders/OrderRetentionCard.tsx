@@ -146,7 +146,7 @@ export const OrderRetentionCard = ({
         {releases.length > 0 && (
           <Table.ScrollContainer type="native" minWidth={520}>
             <Table className={tableClasses.table} verticalSpacing="sm" horizontalSpacing="lg">
-              <Table.Thead bg="var(--jurnal-color-surface-muted)">
+              <Table.Thead bg="var(--jurnal-color-table-header)">
                 <Table.Tr>
                   <Table.Th>{t('orders.detail.retention.col.release')}</Table.Th>
                   <Table.Th>{t('orders.detail.retention.col.doc', { doc })}</Table.Th>

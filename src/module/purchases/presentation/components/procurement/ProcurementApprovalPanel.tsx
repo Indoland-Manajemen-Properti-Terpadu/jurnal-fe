@@ -26,6 +26,7 @@ export const ProcurementApprovalPanel = ({
   return (
     <ApprovalPanel
       bare
+      actionsOnly
       approval={approval}
       status={status}
       waitingStatus="SUBMITTED"

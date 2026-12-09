@@ -221,7 +221,7 @@ export const BillPriceChangeDialog = ({
           <Paper withBorder radius="md" style={{ overflow: 'hidden' }}>
             <Table.ScrollContainer minWidth={900} type="native">
               <Table verticalSpacing="sm">
-                <Table.Thead bg="var(--jurnal-color-surface-muted)">
+                <Table.Thead bg="var(--jurnal-color-table-header)">
                   <Table.Tr>
                     <Table.Th>{t('bills.priceChange.item')}</Table.Th>
                     <Table.Th ta="right">{t('bills.priceChange.qtyToBill')}</Table.Th>

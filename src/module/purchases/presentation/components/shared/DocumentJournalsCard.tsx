@@ -51,7 +51,7 @@ const JournalTable = ({ journal }: Readonly<{ journal: DocumentJournal }>) => {
       </Group>
       <Table.ScrollContainer type="native" minWidth={560}>
         <Table className={tableClasses.table} verticalSpacing="xs" horizontalSpacing="lg">
-          <Table.Thead bg="var(--jurnal-color-surface-muted)">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               <Table.Th>
                 <Text size="xs" fw={700} c="dark.7">

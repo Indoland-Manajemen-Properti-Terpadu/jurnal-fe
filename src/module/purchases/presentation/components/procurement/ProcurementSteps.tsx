@@ -1,4 +1,4 @@
-import { Box, Group, Paper, SimpleGrid, Text, ThemeIcon } from '@mantine/core';
+import { Group, SimpleGrid, Text, ThemeIcon } from '@mantine/core';
 import { IconCheck, IconChecklist } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import {
@@ -9,8 +9,7 @@ import {
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 
 /**
- * "Langkah pengadaan": quotes, winner, notes and approval as four numbered cells, the one to do next
- * highlighted, with a line under them that says what comes next and where to do it.
+ * "Langkah pengadaan": quotes, winner, notes and approval as numbered cells, with the next step highlighted.
  */
 export const ProcurementSteps = ({ procurement }: Readonly<{ procurement: Procurement }>) => {
   const { t } = useTranslation('purchases');
@@ -87,24 +86,6 @@ export const ProcurementSteps = ({ procurement }: Readonly<{ procurement: Procur
           </Group>
         ))}
       </SimpleGrid>
-      {next >= 0 && (
-        <Paper
-          radius={0}
-          p={0}
-          bg="transparent"
-          style={{ borderTop: '1px solid var(--jurnal-color-border-subtle)' }}
-        >
-          <Group justify="space-between" wrap="wrap" px="lg" py="sm" gap="xs">
-            <Text size="sm">
-              {t('procurement.steps.next')} <b>{stepLabel(steps[next].key)}</b>
-            </Text>
-            <Text size="xs" c="dimmed">
-              {t(`procurement.steps.hint.${steps[next].key}`)}
-            </Text>
-          </Group>
-        </Paper>
-      )}
-      <Box />
     </SectionCard>
   );
 };
