@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
 import apiClient from '@/lib/http/apiClient';
 import { useAuthStore } from '@/store/useAuthentications';
+import { rememberPostLoginPath } from '@/lib/http/postLoginRedirect';
 import { useLogin } from './useLogin';
 
 vi.mock('@/lib/http/apiClient', () => ({ default: { post: vi.fn() } }));
@@ -43,6 +44,8 @@ describe('useLogin', () => {
     navigate.mockReset();
     setTokens.mockReset();
     setUserName.mockReset();
+    window.sessionStorage.clear();
+    window.history.replaceState({}, '', '/');
     vi.mocked(useAuthStore).mockReturnValue({ setTokens, setUserName } as never);
   });
 
@@ -60,8 +63,28 @@ describe('useLogin', () => {
 
     expect(setTokens).toHaveBeenCalledWith('a', 'r');
     expect(setUserName).toHaveBeenCalledWith('Siti');
-    expect(navigate).toHaveBeenCalledWith('/dashboard');
+    expect(navigate).toHaveBeenCalledWith('/dashboard', { replace: true });
     expect(notifications.show).toHaveBeenCalledWith(expect.objectContaining({ color: 'green' }));
+  });
+
+  it('returns to the saved page after successful login', async () => {
+    post.mockResolvedValue({
+      data: {
+        user: { name: 'Siti' },
+        tokens: { access: { token: 'a' }, refresh: { token: 'r' } },
+      },
+    } as never);
+    window.history.replaceState({}, '', '/finance/cost/expense-123?tab=approval');
+    rememberPostLoginPath();
+    const { result } = renderHook(() => useLogin(), { wrapper });
+
+    act(() => result.current.mutate({ email: 'siti@indoland.id', password: 'secret1' }));
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(navigate).toHaveBeenCalledWith('/finance/cost/expense-123?tab=approval', {
+      replace: true,
+    });
+    expect(window.sessionStorage.getItem('jurnal.post-login-path')).toBeNull();
   });
 
   it('shows access denied and stores nothing when the server rejects the login', async () => {

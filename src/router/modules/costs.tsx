@@ -1,5 +1,5 @@
 import type { RouteObject } from 'react-router-dom';
-import { CostPage } from '@/module/costs';
+import CostPage from '@/module/costs/presentation/pages/CostPage';
 import { routes } from '../routes';
 
 export const costsRoutes: RouteObject[] = [

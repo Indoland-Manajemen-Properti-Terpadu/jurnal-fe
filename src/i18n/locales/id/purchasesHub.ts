@@ -187,6 +187,7 @@ export const purchasesHub = {
       ea: 'Setujui biaya',
       er: 'Perbaiki biaya yang dikembalikan',
       ep: 'Ajukan pembayaran biaya',
+      pc: 'Setujui perubahan harga PO/SPK',
       other: 'Ada dokumen yang menunggu tindakan Anda',
     },
     agingTitle: 'Umur hutang',

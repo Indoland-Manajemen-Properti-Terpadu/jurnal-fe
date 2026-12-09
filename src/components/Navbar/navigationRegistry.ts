@@ -47,13 +47,14 @@ import { routes } from '@/router/routes';
  * Every entry opens a page. A module that is not built yet still has its page (the shared
  * `PlannedModulePage`), so the whole menu can be seen and each module starts from a real route.
  */
-/** Approval counts a sidebar entry can show for the signed-in user. */
+/** Need-action counts a sidebar entry can show for the signed-in user. */
 export type NavBadge =
   | 'pendingChanges'
   | 'assetDecisions'
   | 'expenses'
   | 'budget'
-  | 'inventoryApprovals'
+  | 'inventoryActions'
+  | 'warehouseStock'
   | 'transfers'
   | 'opname'
   | 'sales'
@@ -238,7 +239,7 @@ export const navigationSections: NavSection[] = [
         labelKey: 'inventory',
         icon: Warehouse,
         link: routes.products.main,
-        badge: 'inventoryApprovals',
+        badge: 'inventoryActions',
         children: [
           child(
             'products',
@@ -249,7 +250,10 @@ export const navigationSections: NavSection[] = [
           ),
           child('productCategories', Tag, routes.products.categories, [...NAV_MENU.products]),
           child('productUnits', Ruler, routes.products.units, [...NAV_MENU.products]),
-          child('warehouses', Warehouse, routes.inventory.warehouses),
+          {
+            ...child('warehouses', Warehouse, routes.inventory.warehouses),
+            badge: 'warehouseStock',
+          },
           {
             ...child('stockMovements', ArrowsLeftRight, routes.inventory.stockMovements),
             badge: 'transfers',

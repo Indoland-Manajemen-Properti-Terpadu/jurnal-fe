@@ -5,6 +5,7 @@ import { routes } from '@/router/routes';
 import { useAuthStore } from '@/store/useAuthentications';
 import { useTranslation } from '@/i18n';
 import { login, type LoginCredentials } from '@/module/authentication/infrastructure/authApi';
+import { consumePostLoginPath } from '@/lib/http/postLoginRedirect';
 
 export const useLogin = () => {
   const navigate = useNavigate();
@@ -23,7 +24,7 @@ export const useLogin = () => {
         title: ta('login.successTitle'),
         message: ta('login.successMessage', { name: user.name }),
       });
-      navigate(routes.dashboard);
+      navigate(consumePostLoginPath() ?? routes.dashboard, { replace: true });
     },
     onError: () => {
       notifications.show({

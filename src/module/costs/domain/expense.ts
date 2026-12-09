@@ -152,12 +152,19 @@ export interface ExpenseDraftInput {
   pphType: ExpensePphType;
   taxInvoiceNumber: string;
   memo: string;
+  tags: string[];
 }
 
 export interface ExpenseAccountRef {
   id: string;
   accountNumber: string;
   name: string;
+}
+
+export interface ExpenseTag {
+  id: string;
+  name: string;
+  color?: string;
 }
 
 export interface ExpenseAttachment {
@@ -239,6 +246,7 @@ export interface Expense {
   remainingAmount: number;
   memo: string;
   taxInvoiceNumber: string;
+  tags: string[];
   createdBy: ExpensePersonRef | null;
   items: ExpenseLine[];
   attachments: ExpenseAttachment[];
@@ -288,6 +296,7 @@ export interface ExpenseListParams {
   search?: string;
   status?: ExpenseStatusFilter;
   category?: string;
+  tag?: string;
   startDate?: string;
   endDate?: string;
   bookedThisMonth?: boolean;
@@ -336,6 +345,7 @@ export const emptyExpenseDraft = (today: string): ExpenseDraftInput => ({
   pphType: 'none',
   taxInvoiceNumber: '',
   memo: '',
+  tags: [],
 });
 
 export const expenseDraftFrom = (expense: Expense): ExpenseDraftInput => ({
@@ -365,6 +375,7 @@ export const expenseDraftFrom = (expense: Expense): ExpenseDraftInput => ({
       : 'none',
   taxInvoiceNumber: expense.taxInvoiceNumber,
   memo: expense.memo,
+  tags: expense.tags,
 });
 
 export const expenseCategoryLabel = (categoryId: string, language: string): string => {

@@ -18,6 +18,7 @@ import {
   IconPlus,
   IconReceipt2,
   IconSearch,
+  IconTag,
 } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
@@ -25,7 +26,7 @@ import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { type ExpenseStatusFilter } from '@/module/costs/domain/expense';
 import ExpenseActionsCard from '@/module/costs/presentation/components/ExpenseActionsCard';
-import { useExpenses } from '@/module/costs/presentation/hooks/useCostQueries';
+import { useExpenses, useExpenseTags } from '@/module/costs/presentation/hooks/useCostQueries';
 import {
   formatExpenseAmount,
   formatExpenseCompactAmount,
@@ -53,11 +54,12 @@ export default function ExpenseListPage() {
   const canRead = can(EXPENSE_MENU, 'read') || can('JP-EXP-APR', 'read');
   const canCreate = can(EXPENSE_MENU, 'create');
   const canPay = can('JP-PURCH-PAYREQ', 'create');
+  const canCreatePaymentVoucher = can('JP-PURCH-PAY', 'create');
   const [searchInput, setSearchInput] = useState('');
   const [search] = useDebouncedValue(searchInput, 350);
   const [status, setStatus] = useState<string | null>(null);
-  const [category, setCategory] = useState<string | null>(null);
-  const [categoryQuery] = useDebouncedValue(category, 350);
+  const [tag, setTag] = useState<string | null>(null);
+  const tags = useExpenseTags();
   const [bookedMonthFilter, setBookedMonthFilter] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState('10');
@@ -66,7 +68,7 @@ export default function ExpenseListPage() {
     limit: Number(pageSize),
     search: search.trim() || undefined,
     status: (status || undefined) as ExpenseStatusFilter | undefined,
-    category: categoryQuery?.trim() || undefined,
+    tag: tag || undefined,
     bookedThisMonth: bookedMonthFilter || undefined,
   });
   const summary = query.data?.summary;
@@ -122,14 +124,27 @@ export default function ExpenseListPage() {
           title={t('title')}
           description={t('description')}
           actions={
-            canCreate ? (
-              <Button
-                leftSection={<IconPlus size={16} />}
-                onClick={() => navigate(routes.costs.add)}
-              >
-                {t('add')}
-              </Button>
-            ) : null
+            <Group gap="sm" wrap="wrap">
+              {canRead && (
+                <ExpenseActionsCard
+                  enabled={isReady && canRead}
+                  permissions={{
+                    canUpdateApproval: can('JP-EXP-APR', 'update'),
+                    canCreatePaymentRequest: canPay,
+                    canCreatePaymentVoucher,
+                    isSuperAdmin: grants.isSuperAdmin,
+                  }}
+                />
+              )}
+              {canCreate && (
+                <Button
+                  leftSection={<IconPlus size={16} />}
+                  onClick={() => navigate(routes.costs.add)}
+                >
+                  {t('add')}
+                </Button>
+              )}
+            </Group>
           }
         />
 
@@ -167,15 +182,6 @@ export default function ExpenseListPage() {
           ))}
         </SimpleGrid>
 
-        <ExpenseActionsCard
-          enabled={isReady && canRead}
-          permissions={{
-            canUpdateApproval: can('JP-EXP-APR', 'update'),
-            canCreatePaymentRequest: canPay,
-            isSuperAdmin: grants.isSuperAdmin,
-          }}
-        />
-
         <Paper withBorder radius="lg" p="md" bg="white">
           <Stack gap="md">
             <Box>
@@ -205,14 +211,26 @@ export default function ExpenseListPage() {
                     setPage(1);
                   }}
                 />
-                <TextInput
-                  aria-label={t('table.category')}
-                  placeholder={t('filterCategory')}
-                  maxLength={100}
-                  value={category ?? ''}
+                <Select
+                  aria-label={t('filterTag')}
+                  placeholder={
+                    tags.isLoading
+                      ? t('filterTagLoading')
+                      : tags.isError
+                        ? t('filterTagLoadFailed')
+                        : tags.data?.length
+                          ? t('filterTag')
+                          : t('filterTagEmpty')
+                  }
+                  leftSection={<IconTag size={16} />}
+                  data={(tags.data ?? []).map(({ id, name }) => ({ value: id, label: name }))}
+                  value={tag}
+                  clearable
+                  searchable
+                  disabled={tags.isLoading || tags.isError || !tags.data?.length}
                   style={{ width: 216, maxWidth: '100%' }}
-                  onChange={(event) => {
-                    setCategory(event.currentTarget.value);
+                  onChange={(value) => {
+                    setTag(value);
                     setBookedMonthFilter(false);
                     setPage(1);
                   }}
@@ -226,7 +244,7 @@ export default function ExpenseListPage() {
               failed={query.isError}
               search={search}
               status={status}
-              category={category}
+              tag={tag}
               bookedMonthFilter={bookedMonthFilter}
               canCreate={canCreate}
               canPay={canPay}

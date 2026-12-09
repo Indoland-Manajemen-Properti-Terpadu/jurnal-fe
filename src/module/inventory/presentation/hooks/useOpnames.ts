@@ -1,4 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuthQueryScope } from '@/lib/http/useAuthQueryScope';
+import { inventoryActionKeys } from '@/module/approval-badges';
 import {
   OPNAME_MENU,
   type OpnameInput,
@@ -149,7 +151,12 @@ export const useOpnameRights = (): OpnameRights => {
 export const useOpnameMutations = () => {
   const queryClient = useQueryClient();
   const scope = useInventoryScope();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: inventoryKeys.all(scope) });
+  const subject = useAuthQueryScope();
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: inventoryKeys.all(scope) }),
+      queryClient.invalidateQueries({ queryKey: inventoryActionKeys.opnamesPrefix(subject) }),
+    ]);
 
   return {
     create: useMutation({

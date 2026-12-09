@@ -19,10 +19,7 @@ import { routes } from '@/router/routes';
 import { filterNavigation, type CanReadMenu } from '@/components/Navbar/navigationAccess';
 import { navigationSections, type NavBadge } from '@/components/Navbar/navigationRegistry';
 import { useNavigationAccess } from '@/components/Navbar/useNavigationAccess';
-import { usePendingChangesCount } from '@/module/pending-changes';
-import { useAssetDecisionCount } from '@/module/asset-decisions';
 import { useApprovalBadgeCounts } from '@/module/approval-badges';
-import { useMyGrants } from '@/module/user-management/access';
 import { useTranslation } from '@/i18n';
 import { LinksGroup, type LinksGroupChild } from '@/components/Navbar/Links/NavLinksGroup';
 import classes from '@/components/Navbar/Navbar.module.css';
@@ -82,7 +79,6 @@ const NavbarComponent = ({
   const navigate = useNavigate();
   const { t } = useTranslation('navigation');
   const canRead = useNavigationAccess();
-  const { can, grants } = useMyGrants();
   const navGroups = getNavGroups(t, canRead);
   const navigationLinks = navGroups.flatMap((group) =>
     group.links.flatMap((item) =>
@@ -98,25 +94,14 @@ const NavbarComponent = ({
     .map((w) => w[0]?.toUpperCase())
     .join('');
 
-  const pendingCountQuery = usePendingChangesCount();
-  const rawCount = pendingCountQuery.data;
-  const pendingCount =
-    typeof rawCount === 'number'
-      ? rawCount
-      : ((rawCount as { data?: { count?: number } } | undefined)?.data?.count ?? 0);
-
-  const assetDecisions = useAssetDecisionCount(grants.isSuperAdmin).data ?? 0;
-  const approvals = useApprovalBadgeCounts(
-    canRead,
-    can('JP-STOCK-OPN-APR', 'update'),
-    grants.isSuperAdmin
-  );
+  const approvals = useApprovalBadgeCounts().data;
   const badgeCounts: Record<NavBadge, number> = {
-    pendingChanges: pendingCount,
-    assetDecisions,
+    pendingChanges: approvals.pendingChanges,
+    assetDecisions: approvals.assetDecisions,
     expenses: approvals.expenses,
     budget: approvals.budget,
-    inventoryApprovals: approvals.transfers + approvals.opname,
+    inventoryActions: approvals.warehouseStock + approvals.transfers + approvals.opname,
+    warehouseStock: approvals.warehouseStock,
     transfers: approvals.transfers,
     opname: approvals.opname,
     sales:
@@ -129,16 +114,16 @@ const NavbarComponent = ({
     salesOrders: approvals.sales.orders,
     salesReturns: approvals.sales.returns,
     purchases:
-      approvals.purchaseRequests +
-      approvals.purchaseOrders +
-      approvals.purchaseReceipts +
-      approvals.purchaseBills +
-      approvals.purchasePayments,
-    purchaseRequests: approvals.purchaseRequests,
-    purchaseOrders: approvals.purchaseOrders,
-    purchaseReceipts: approvals.purchaseReceipts,
-    purchaseBills: approvals.purchaseBills,
-    purchasePayments: approvals.purchasePayments,
+      approvals.purchases.requests +
+      approvals.purchases.orders +
+      approvals.purchases.receipts +
+      approvals.purchases.bills +
+      approvals.purchases.payments,
+    purchaseRequests: approvals.purchases.requests,
+    purchaseOrders: approvals.purchases.orders,
+    purchaseReceipts: approvals.purchases.receipts,
+    purchaseBills: approvals.purchases.bills,
+    purchasePayments: approvals.purchases.payments,
     pettyCash: approvals.pettyCash,
   };
   const renderBadge = (kind: NavBadge | undefined) => {

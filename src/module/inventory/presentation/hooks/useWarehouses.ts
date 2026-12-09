@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuthQueryScope } from '@/lib/http/useAuthQueryScope';
 import { useTranslation } from '@/i18n';
 import { describeApiError } from '@/lib/http/apiError';
+import { inventoryActionKeys } from '@/module/approval-badges';
 import { WAREHOUSE_MENU, type WarehouseInput } from '@/module/inventory/domain/warehouse';
 import {
   fetchMenuRights,
@@ -107,8 +109,12 @@ export const useWarehouseRights = (): MenuRights => {
 export const useWarehouseMutations = () => {
   const queryClient = useQueryClient();
   const scope = useInventoryScope();
+  const subject = useAuthQueryScope();
   const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: inventoryKeys.warehouses(scope) });
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: inventoryKeys.warehouses(scope) }),
+      queryClient.invalidateQueries({ queryKey: inventoryActionKeys.warehouseStock(subject) }),
+    ]);
 
   return {
     create: useMutation({
