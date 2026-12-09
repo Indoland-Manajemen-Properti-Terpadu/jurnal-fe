@@ -8,7 +8,7 @@ export const toActivityEntry = (dto: ActivityLogDto): ActivityEntry => ({
   step: dto.step ?? null,
   totalSteps: dto.totalSteps ?? null,
   stageLabel: dto.stageLabel ?? '',
-  roleName: dto.role?.name ?? '',
+  roleName: dto.by?.title ?? '',
   byName: dto.by?.name ?? '',
   at: dto.at ?? '',
   note: dto.note ?? '',

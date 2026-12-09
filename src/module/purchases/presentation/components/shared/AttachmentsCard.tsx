@@ -214,9 +214,11 @@ export const AttachmentsCard = ({
           <Text size="sm" fw={600}>
             {t(titleKey)}
           </Text>
-          <Text size="xs" c="dimmed">
-            {t('attachments.limit')}
-          </Text>
+          {canUpload && (
+            <Text size="xs" c="dimmed">
+              {t('attachments.limit')}
+            </Text>
+          )}
         </div>
         {body}
       </Stack>

@@ -30,6 +30,25 @@ const setup = (approval: ApprovalState, onApprove = vi.fn()) =>
   );
 
 describe('ApprovalPanel, levels in order', () => {
+  it('hides the approval trail in actions-only mode after approval is complete', () => {
+    render(
+      <ApprovalPanel
+        actionsOnly
+        approval={twoLevels({
+          entries: [{ level: 0, roleId: 'cf', byId: 'u1', at: '2026-11-23T05:00:00.000Z' }],
+        })}
+        status="APPROVED"
+        waitingStatus="SUBMITTED"
+        canApprove
+        onApprove={vi.fn()}
+        onReject={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByText('Chief Finance')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Setujui/ })).not.toBeInTheDocument();
+  });
+
   it('shows which level is waiting and numbers the approve button', () => {
     setup(twoLevels());
     expect(screen.getByText('Tingkat 1 dari 2')).toBeInTheDocument();

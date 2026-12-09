@@ -117,4 +117,29 @@ describe('TermScheduleTable', () => {
 
     expect(screen.queryByText('Termin setelah DP')).not.toBeInTheDocument();
   });
+
+  it('keeps the cost summary in the payment table and hides empty installments', () => {
+    const schedule: TermSchedule = {
+      ...withAdvance,
+      rows: [
+        row('ADVANCE', 0, 'Uang muka 100%', 100, 200000),
+        row('FULL', 1, 'Sekali bayar', 0, 0),
+        row('TERM', 2, 'Termin setelah DP', 0, 0),
+      ],
+      amount: 200000,
+    };
+
+    render(
+      <TermScheduleTable
+        schedule={schedule}
+        summary={{ subtotal: 200000, taxAmount: 22000, total: 222000 }}
+      />
+    );
+
+    expect(screen.getByText('Uang muka 100%')).toBeInTheDocument();
+    expect(screen.queryByText('Sekali bayar')).not.toBeInTheDocument();
+    expect(screen.queryByText('Termin setelah DP')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Total')).toHaveLength(1);
+    expect(screen.getByText('Rp 222.000')).toBeInTheDocument();
+  });
 });
