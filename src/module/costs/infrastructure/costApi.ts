@@ -5,6 +5,7 @@ import type {
   ExpenseDraftPreview,
   ExpenseDraftPreviewInput,
   ExpenseDraftInput,
+  ExpenseTag,
   ExpenseDocumentRef,
   ExpenseListParams,
   ExpenseListResponse,
@@ -43,6 +44,7 @@ interface ExpenseDto extends Record<string, unknown> {
   remainingAmount?: number;
   memo?: string;
   taxInvoiceNumber?: string;
+  tags?: unknown[] | null;
   createdBy?: IdRefDto;
   createdByInfo?: IdRefDto;
   paymentRequestRefs?: Array<Record<string, unknown>> | null;
@@ -140,6 +142,14 @@ const toExpense = (dto: ExpenseDto): Expense => {
     remainingAmount: Number(dto.remainingAmount ?? 0),
     memo: String(dto.memo ?? ''),
     taxInvoiceNumber: String(dto.taxInvoiceNumber ?? ''),
+    tags: (dto.tags ?? [])
+      .map((tag) => {
+        if (typeof tag === 'string') return tag;
+        if (!tag || typeof tag !== 'object') return '';
+        const ref = tag as Record<string, unknown>;
+        return String(ref.id ?? ref._id ?? '');
+      })
+      .filter(Boolean),
     createdBy,
     items: (dto.items ?? []).map((item, index) => ({
       id: String(item.id ?? item._id ?? index),
@@ -310,6 +320,21 @@ export interface LookupOption {
   name: string;
   contactTypes?: string[];
 }
+
+export const listExpenseTags = async (): Promise<ExpenseTag[]> => {
+  const body = await call(() =>
+    apiClient.get<Envelope<ExpenseTag[]>>(`${COSTS}/tags`, {
+      params: { limit: 100 },
+      ...NO_STORE_REQUEST,
+    })
+  );
+  return (body.data ?? []).map(({ id, name, color }) => ({ id, name, color }));
+};
+
+export const createExpenseTag = async (name: string): Promise<ExpenseTag> => {
+  const body = await call(() => apiClient.post<Envelope<ExpenseTag>>(`${COSTS}/tags`, { name }));
+  return body.data;
+};
 
 export const searchExpenseContacts = async (search: string): Promise<LookupOption[]> => {
   const body = await call(() =>

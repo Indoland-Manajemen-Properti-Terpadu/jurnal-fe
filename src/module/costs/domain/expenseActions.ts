@@ -13,6 +13,7 @@ export interface ExpenseActionItem {
 export interface ExpenseActionPermissions {
   canUpdateApproval: boolean;
   canCreatePaymentRequest: boolean;
+  canCreatePaymentVoucher: boolean;
   isSuperAdmin: boolean;
 }
 
@@ -89,19 +90,23 @@ export const buildExpenseActionItems = (
       ];
     }
     const request = activePaymentRequest(expense);
+    const hasPaymentAction = request
+      ? (request.status.trim().toUpperCase() === 'APPROVED' &&
+          permissions.canCreatePaymentVoucher) ||
+        permissions.isSuperAdmin
+      : permissions.canCreatePaymentRequest;
     if (
-      permissions.canCreatePaymentRequest &&
+      hasPaymentAction &&
       expense.expenseStage === 'POSTED' &&
       expense.remainingAmount > 0 &&
-      !expense.paidDirect &&
-      (!request || permissions.isSuperAdmin)
+      !expense.paidDirect
     ) {
       return [
         {
           key: `payment-${expense.id}`,
           kind: 'payment',
           expense,
-          paymentRequest: permissions.isSuperAdmin ? request : null,
+          paymentRequest: request,
           waitingDays: waitingDays(expense, now),
         },
       ];

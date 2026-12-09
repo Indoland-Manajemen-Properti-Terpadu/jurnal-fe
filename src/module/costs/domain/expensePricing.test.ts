@@ -13,6 +13,7 @@ const expenseInput = (gross: number, ppn = true): ExpenseDraftInput => ({
   pphType: 'none',
   taxInvoiceNumber: '',
   memo: '',
+  tags: ['tag-1'],
 });
 
 describe('expense price input mapping', () => {
@@ -34,5 +35,9 @@ describe('expense price input mapping', () => {
     );
 
     expect(result.lines[0].gross).toBe(111);
+  });
+
+  it('preserves selected tag ids while converting line prices', () => {
+    expect(toExpenseDraftApiInput(expenseInput(100), false).tags).toEqual(['tag-1']);
   });
 });

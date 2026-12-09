@@ -16,9 +16,17 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppShellLayout } from '@/components/AppShellLayout';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
+import { useOpnameActionItems } from '@/module/approval-badges';
 import { OPNAME_STEPS, type OpnameStatus } from '@/module/inventory/domain/stockOpname';
+import {
+  InventoryNeedActionsCard,
+  type InventoryNeedActionItem,
+} from '@/module/inventory/presentation/components/shared/InventoryNeedActionsCard';
 import { DateField } from '@/module/inventory/presentation/components/shared/DateField';
-import { stockTakeNewPath } from '@/module/inventory/presentation/components/shared/stockLinks';
+import {
+  stockTakeDetailPath,
+  stockTakeNewPath,
+} from '@/module/inventory/presentation/components/shared/stockLinks';
 import { OpnameMetrics } from '@/module/inventory/presentation/components/stockTake/OpnameMetrics';
 import { OpnameTable } from '@/module/inventory/presentation/components/stockTake/OpnameTable';
 import { useOpnameRights, useOpnames } from '@/module/inventory/presentation/hooks/useOpnames';
@@ -26,6 +34,8 @@ import {
   ALL_ACTIVE_WAREHOUSES,
   useWarehouseList,
 } from '@/module/inventory/presentation/hooks/useWarehouses';
+import { useMyGrants } from '@/module/user-management';
+import { dateFormatV1 } from '@/utils/formatDate';
 
 const PAGE_SIZE = 10;
 const SEARCH_DELAY_MS = 300;
@@ -44,6 +54,9 @@ export default function StockTakePage() {
   const { t } = useTranslation('stockTake');
   const navigate = useNavigate();
   const rights = useOpnameRights();
+  const { grants } = useMyGrants();
+  const canDecideOpnames = rights.approve || grants.isSuperAdmin;
+  const actionQuery = useOpnameActionItems(canDecideOpnames, grants.isSuperAdmin);
   const [params, setParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState(params.get('q') ?? '');
   const [search] = useDebouncedValue(searchInput.trim(), SEARCH_DELAY_MS);
@@ -83,6 +96,46 @@ export default function StockTakePage() {
     search !== '' || warehouse !== '' || status !== undefined || from !== '' || to !== '';
   const canCreate = rights.count || rights.review;
   const goCreate = () => navigate(stockTakeNewPath({ warehouse: warehouse || undefined }));
+  const actionItems: InventoryNeedActionItem[] = (actionQuery.data ?? []).map((item) => ({
+    key: item.id,
+    title: t('needAction.opnameTitle'),
+    reference: item.number,
+    description: t('needAction.warehouse', {
+      name: item.warehouseName || t('warehouseMissing'),
+    }),
+    meta: [
+      t('needAction.progress', { counted: item.counted, total: item.total }),
+      t('needAction.countDate', { date: dateFormatV1(item.date, 'D MMM YYYY') }),
+      ...(item.createdByName ? [t('needAction.createdBy', { name: item.createdByName })] : []),
+    ],
+    actionLabel: t('needAction.opnameAction'),
+    href: stockTakeDetailPath(item.id),
+    waitingSince: item.submittedAt || item.date,
+  }));
+  const actionCopy = {
+    trigger: t('needAction.trigger'),
+    title: t('needAction.title'),
+    subtitle: t('needAction.subtitle', { count: actionItems.length }),
+    close: t('needAction.close'),
+    loadFailed: t('needAction.loadFailed'),
+    retry: t('needAction.retry'),
+    emptyTitle: t('needAction.emptyTitle'),
+    emptyBody: t('needAction.emptyBody'),
+    emptyFilterTitle: t('needAction.emptyFilterTitle'),
+    emptyFilterBody: t('needAction.emptyFilterBody'),
+    filterLabel: t('needAction.filterLabel'),
+    filters: {
+      all: (count: number) => t('needAction.filters.all', { count }),
+      longRunning: (count: number) => t('needAction.filters.longRunning', { count }),
+      overdue: (count: number) => t('needAction.filters.overdue', { count }),
+      new: (count: number) => t('needAction.filters.new', { count }),
+    },
+    waitingToday: t('needAction.waitingToday'),
+    waitingDays: (count: number) => t('needAction.waitingDays', { count }),
+    paginationLabel: t('needAction.paginationLabel'),
+    showing: (start: number, end: number, total: number) =>
+      t('needAction.showing', { from: start, to: end, total }),
+  };
 
   return (
     <AppShellLayout>
@@ -94,6 +147,15 @@ export default function StockTakePage() {
             description={t('description')}
             actions={
               <Group gap="xs">
+                {canDecideOpnames && (
+                  <InventoryNeedActionsCard
+                    items={actionItems}
+                    loading={actionQuery.isLoading}
+                    failed={actionQuery.isError}
+                    onRetry={() => actionQuery.refetch()}
+                    copy={actionCopy}
+                  />
+                )}
                 <Tooltip label={t('loadFailed.retry')}>
                   <ActionIcon
                     size="lg"

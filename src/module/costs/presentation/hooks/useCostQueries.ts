@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuthQueryScope } from '@/lib/http/useAuthQueryScope';
 import type {
   ExpenseDraftPreviewInput,
   ExpenseDraftInput,
@@ -12,9 +13,11 @@ import {
 import {
   approveExpense,
   cancelExpense,
+  createExpenseTag,
   createExpenseDraft,
   getExpense,
   listExpenses,
+  listExpenseTags,
   previewExpenseDraft,
   rejectExpense,
   returnExpense,
@@ -33,6 +36,7 @@ export const costKeys = {
   draftPreview: (input: ExpenseDraftPreviewInput) =>
     [...costKeys.all, 'draftPreview', input] as const,
   contacts: (search: string) => [...costKeys.all, 'contacts', search] as const,
+  tags: () => [...costKeys.all, 'tags'] as const,
 };
 
 export const useExpenses = (params: ExpenseListParams) =>
@@ -53,23 +57,27 @@ export const useExpenseActionItems = (
   permissions: {
     canUpdateApproval: boolean;
     canCreatePaymentRequest: boolean;
+    canCreatePaymentVoucher: boolean;
     isSuperAdmin: boolean;
   },
   enabled = true
-) =>
-  useQuery({
+) => {
+  const subject = useAuthQueryScope();
+  return useQuery({
     queryKey: [
       ...costKeys.all,
       'actions',
+      subject,
       permissions.canUpdateApproval,
       permissions.canCreatePaymentRequest,
+      permissions.canCreatePaymentVoucher,
       permissions.isSuperAdmin,
     ],
     queryFn: async () => {
       const statuses = EXPENSE_ACTION_STATUSES.filter((status) =>
         status === 'pending_verification' || status === 'pending_approval'
           ? permissions.canUpdateApproval
-          : permissions.canCreatePaymentRequest
+          : permissions.canCreatePaymentRequest || permissions.canCreatePaymentVoucher
       );
       const groups = await Promise.all(statuses.map(listAllExpensesForStatus));
       const expenses = new Map(groups.flat().map((expense) => [expense.id, expense]));
@@ -77,7 +85,9 @@ export const useExpenseActionItems = (
     },
     enabled,
     staleTime: 15_000,
+    refetchInterval: 30_000,
   });
+};
 
 export const useExpense = (id: string | undefined) =>
   useQuery({
@@ -101,10 +111,33 @@ export const useExpenseContacts = (search: string) =>
     staleTime: 5 * 60_000,
   });
 
+export const useExpenseTags = () =>
+  useQuery({
+    queryKey: costKeys.tags(),
+    queryFn: listExpenseTags,
+    staleTime: 5 * 60_000,
+  });
+
+export const useCreateExpenseTag = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => createExpenseTag(name),
+    onSuccess: async (tag) => {
+      queryClient.setQueryData<Awaited<ReturnType<typeof listExpenseTags>>>(
+        costKeys.tags(),
+        (current) =>
+          current?.some((item) => item.id === tag.id) ? current : [...(current ?? []), tag]
+      );
+      await queryClient.invalidateQueries({ queryKey: costKeys.tags() });
+    },
+  });
+};
+
 const useRefreshCosts = () => {
   const queryClient = useQueryClient();
   return async (id?: string) => {
     await queryClient.invalidateQueries({ queryKey: costKeys.lists() });
+    await queryClient.invalidateQueries({ queryKey: [...costKeys.all, 'actions'] });
     if (id) await queryClient.invalidateQueries({ queryKey: costKeys.detail(id) });
   };
 };

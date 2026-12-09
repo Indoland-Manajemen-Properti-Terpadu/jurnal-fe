@@ -1,75 +1,111 @@
 import { useState } from 'react';
-import { Alert, Box, Button, Group, Paper, Skeleton, Stack, Text } from '@mantine/core';
-import { IconAlertCircle, IconChevronDown, IconChevronUp } from '@tabler/icons-react';
+import {
+  Alert,
+  Badge,
+  Box,
+  Button,
+  Group,
+  Modal,
+  Pagination,
+  SegmentedControl,
+  Skeleton,
+  Stack,
+  Text,
+  ThemeIcon,
+} from '@mantine/core';
+import { IconAlertCircle, IconBell } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
+import { expenseStatusKey } from '@/module/costs/domain/expense';
 import type {
   ExpenseActionItem,
   ExpenseActionPermissions,
 } from '@/module/costs/domain/expenseActions';
 import { useExpenseActionItems } from '@/module/costs/presentation/hooks/useCostQueries';
-import { formatExpenseAmount } from '@/module/costs/presentation/format';
 import { routes } from '@/router/routes';
 import classes from './ExpenseActionsCard.module.css';
 
 const VISIBLE_ACTIONS = 5;
+type ActionFilter = 'all' | 'longRunning' | 'overdue' | 'new';
+type ActionCategory = Exclude<ActionFilter, 'all'>;
+
+const getActionFilter = (item: ExpenseActionItem): ActionCategory => {
+  if (expenseStatusKey(item.expense) === 'overdue') return 'overdue';
+  if (item.waitingDays !== null && item.waitingDays > 7) return 'longRunning';
+  return 'new';
+};
 
 interface ExpenseActionsCardProps {
   enabled: boolean;
   permissions: ExpenseActionPermissions;
 }
 
-const ExpenseActionRow = ({ item }: Readonly<{ item: ExpenseActionItem }>) => {
-  const { t, currentLanguage } = useTranslation('costs');
-  const { expense, kind, waitingDays } = item;
-  const destination =
-    kind === 'payment'
-      ? item.paymentRequest
-        ? routes.purchases.paymentRequestDetail.replace(':id', item.paymentRequest.id)
-        : `${routes.purchases.paymentRequestAdd}?bill=${encodeURIComponent(expense.id)}`
-      : routes.costs.detail.replace(':id', expense.id);
-  const amount =
-    kind === 'payment'
-      ? expense.remainingAmount
-      : expense.finalAmount > 0
-        ? expense.finalAmount
-        : expense.total;
+const ExpenseActionRow = ({
+  item,
+  onOpen,
+}: Readonly<{ item: ExpenseActionItem; onOpen: () => void }>) => {
+  const { t } = useTranslation('costs');
+  const { expense, kind, waitingDays, paymentRequest } = item;
+  const isPayment = kind === 'payment';
+  const canIssueVoucher = paymentRequest?.status.trim().toUpperCase() === 'APPROVED';
+  const destination = isPayment
+    ? paymentRequest
+      ? canIssueVoucher
+        ? `${routes.purchases.paymentAdd}?request=${encodeURIComponent(paymentRequest.id)}`
+        : routes.purchases.paymentRequestDetail.replace(':id', paymentRequest.id)
+      : `${routes.purchases.paymentRequestAdd}?bill=${encodeURIComponent(expense.id)}`
+    : routes.costs.detail.replace(':id', expense.id);
+  const isOverdue = expenseStatusKey(expense) === 'overdue';
+  const isLongRunning = waitingDays !== null && waitingDays > 7 && !isOverdue;
+  const severity = isOverdue ? 'overdue' : isLongRunning ? 'stale' : 'ok';
+  const actionLabel = paymentRequest
+    ? t('actions.followPaymentRequest')
+    : t(`actions.kind.${kind}`);
+  const actionButtonLabel =
+    kind === 'verify'
+      ? t('actions.cta.verify')
+      : kind === 'approve'
+        ? t('actions.cta.approve')
+        : canIssueVoucher
+          ? t('actions.cta.issuePaymentVoucher')
+          : paymentRequest
+            ? t('actions.cta.viewPaymentRequest')
+            : t('actions.cta.createPaymentRequest');
 
   return (
-    <Link
-      to={destination}
-      className={classes.row}
-      data-severity={waitingDays !== null && waitingDays > 7 ? 'stale' : 'ok'}
-    >
-      <Stack gap={3} className={classes.details}>
-        <Text size="sm" fw={700}>
-          {item.paymentRequest ? t('actions.followPaymentRequest') : t(`actions.kind.${kind}`)}
+    <Link to={destination} className={classes.row} data-severity={severity} onClick={onOpen}>
+      <Stack gap={4} className={classes.details}>
+        <Text size="xs" fw={600} lh={1.3}>
+          {actionLabel}
         </Text>
-        <Text size="sm" c="primary.7" fw={600}>
+        <Text size="xs" c="primary.7" fw={600}>
           {expense.transactionNumber}
         </Text>
-        {expense.vendor?.name && <Text size="sm">{expense.vendor.name}</Text>}
-        {item.paymentRequest && (
-          <Text size="xs" c="dimmed">
-            {item.paymentRequest.number}
-          </Text>
-        )}
-        {waitingDays !== null && waitingDays > 0 && (
-          <Text size="xs" c="dimmed">
-            {t('actions.waitingDays', { count: waitingDays })}
-          </Text>
-        )}
+        <Group gap="xs" className={classes.meta}>
+          {expense.vendor?.name && (
+            <Text size="xs" c="dark.7">
+              {expense.vendor.name}
+            </Text>
+          )}
+          {paymentRequest && (
+            <Text size="xs" c="dimmed">
+              {paymentRequest.number}
+            </Text>
+          )}
+          {waitingDays !== null && (
+            <Text size="xs" c={isOverdue ? 'red.8' : isLongRunning ? 'orange.8' : 'dimmed'}>
+              {waitingDays === 0
+                ? t('actions.waitingToday')
+                : t('actions.waitingDays', { count: waitingDays })}
+            </Text>
+          )}
+        </Group>
       </Stack>
-      <Text fw={700} className={classes.amount}>
-        {formatExpenseAmount(amount, currentLanguage)}
-      </Text>
-      <span className={classes.cta}>
-        {item.paymentRequest
-          ? t('actions.openPaymentRequest')
-          : kind === 'payment'
-            ? t('table.paymentRequest')
-            : t('actions.openExpense')}
-      </span>
+      <Group className={classes.action} gap="md" wrap="nowrap">
+        <span className={classes.cta} data-severity={severity}>
+          {actionButtonLabel}
+        </span>
+      </Group>
     </Link>
   );
 };
@@ -80,80 +116,147 @@ export default function ExpenseActionsCard({
 }: Readonly<ExpenseActionsCardProps>) {
   const { t } = useTranslation('costs');
   const query = useExpenseActionItems(permissions, enabled);
-  const [expanded, setExpanded] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [filter, setFilter] = useState<ActionFilter>('all');
+  const [page, setPage] = useState(1);
   const items = query.data ?? [];
-  const visible = expanded ? items : items.slice(0, VISIBLE_ACTIONS);
+  const counts: Record<ActionFilter, number> = {
+    all: items.length,
+    longRunning: items.filter((item) => getActionFilter(item) === 'longRunning').length,
+    overdue: items.filter((item) => getActionFilter(item) === 'overdue').length,
+    new: items.filter((item) => getActionFilter(item) === 'new').length,
+  };
+  const filteredItems =
+    filter === 'all' ? items : items.filter((item) => getActionFilter(item) === filter);
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / VISIBLE_ACTIONS));
+  const currentPage = Math.min(page, totalPages);
+  const visible = filteredItems.slice(
+    (currentPage - 1) * VISIBLE_ACTIONS,
+    currentPage * VISIBLE_ACTIONS
+  );
+  const segmentOptions = (['all', 'longRunning', 'overdue', 'new'] as const).map((value) => ({
+    value,
+    label: t(`actions.filters.${value}`, { count: counts[value] }),
+  }));
+  const showingFrom = filteredItems.length === 0 ? 0 : (currentPage - 1) * VISIBLE_ACTIONS + 1;
+  const showingTo = (currentPage - 1) * VISIBLE_ACTIONS + visible.length;
+
+  if (!query.isLoading && !query.isError && items.length === 0) return null;
 
   return (
-    <Paper withBorder radius="lg" p={0} bg="white" className={classes.card}>
-      <Group justify="space-between" align="flex-start" p="md" wrap="nowrap">
-        <Box>
-          <Text fw={700}>{t('actions.title')}</Text>
-          <Text size="xs" c="dimmed">
-            {t('actions.subtitle')}
-          </Text>
-        </Box>
-        <Text size="sm" fw={700} c="dark.8" ta="right" style={{ flexShrink: 0 }}>
-          {t('actions.count', { count: items.length })}
-        </Text>
-      </Group>
+    <>
+      <Button
+        variant="default"
+        leftSection={<IconBell size={16} />}
+        rightSection={
+          <Badge size="sm" color={items.length > 0 ? 'primary' : 'gray'}>
+            {items.length}
+          </Badge>
+        }
+        loading={query.isLoading}
+        onClick={() => {
+          setFilter('all');
+          setPage(1);
+          setOpened(true);
+        }}
+      >
+        {t('actions.trigger')}
+      </Button>
 
-      <div className={classes.list} id="expense-action-list">
-        {query.isLoading && (
-          <Stack gap={0}>
-            <Skeleton height={84} />
-            <Skeleton height={84} mt={1} />
-          </Stack>
-        )}
-        {query.isError && (
-          <Alert
-            color="red"
-            variant="light"
-            icon={<IconAlertCircle size={18} />}
-            title={t('actions.loadFailed')}
-            mx="md"
+      <Modal
+        opened={opened}
+        onClose={() => setOpened(false)}
+        centered
+        size={640}
+        title={
+          <Group gap="sm" wrap="nowrap">
+            <ThemeIcon size={32} radius="md" color="primary" variant="light">
+              <IconBell size={16} />
+            </ThemeIcon>
+            <Box>
+              <Text size="sm" fw={700}>
+                {t('actions.title')}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {items.length === 1
+                  ? t('actions.modalSubtitleOne')
+                  : t('actions.modalSubtitleMany', { count: items.length })}
+              </Text>
+            </Box>
+          </Group>
+        }
+        closeButtonProps={{ 'aria-label': t('actions.close') }}
+      >
+        {!query.isLoading && !query.isError && items.length > 0 && (
+          <SegmentedControl
+            fullWidth
+            size="sm"
+            data={segmentOptions}
+            value={filter}
+            aria-label={t('actions.filterLabel')}
+            onChange={(value) => {
+              setFilter(value as ActionFilter);
+              setPage(1);
+            }}
             mb="md"
-          >
-            <Button size="xs" variant="light" color="red" onClick={() => query.refetch()}>
-              {t('actions.retry')}
-            </Button>
-          </Alert>
+          />
         )}
-        {!query.isLoading && !query.isError && items.length === 0 && (
-          <Box px="md" pb="md">
-            <Text size="sm" fw={600}>
-              {t('actions.emptyTitle')}
-            </Text>
-            <Text size="sm" c="dimmed">
-              {t('actions.emptyDescription')}
-            </Text>
-          </Box>
-        )}
-        {!query.isLoading && !query.isError && visible.length > 0 && (
-          <Stack gap={0}>
-            {visible.map((item) => (
-              <ExpenseActionRow key={item.key} item={item} />
-            ))}
-          </Stack>
-        )}
-      </div>
 
-      {items.length > VISIBLE_ACTIONS && (
-        <button
-          type="button"
-          className={classes.more}
-          aria-expanded={expanded}
-          aria-controls="expense-action-list"
-          onClick={() => setExpanded((value) => !value)}
-        >
-          {expanded ? t('actions.showFewer') : t('actions.showAll')}
-          {expanded ? (
-            <IconChevronUp size={16} aria-hidden />
-          ) : (
-            <IconChevronDown size={16} aria-hidden />
+        <div className={classes.list} id="expense-action-list">
+          {query.isLoading && (
+            <Stack gap={0}>
+              <Skeleton height={72} />
+              <Skeleton height={72} mt={1} />
+            </Stack>
           )}
-        </button>
-      )}
-    </Paper>
+          {query.isError && (
+            <Alert
+              color="red"
+              variant="light"
+              icon={<IconAlertCircle size={18} />}
+              title={t('actions.loadFailed')}
+            >
+              <Button size="xs" variant="light" color="red" onClick={() => query.refetch()}>
+                {t('actions.retry')}
+              </Button>
+            </Alert>
+          )}
+          {!query.isLoading && !query.isError && filteredItems.length === 0 && (
+            <Box py="md">
+              <Text size="sm" fw={600}>
+                {items.length === 0 ? t('actions.emptyTitle') : t('actions.emptyFilterTitle')}
+              </Text>
+              <Text size="sm" c="dimmed">
+                {items.length === 0
+                  ? t('actions.emptyDescription')
+                  : t('actions.emptyFilterDescription')}
+              </Text>
+            </Box>
+          )}
+          {!query.isLoading && !query.isError && visible.length > 0 && (
+            <Stack gap={0}>
+              {visible.map((item) => (
+                <ExpenseActionRow key={item.key} item={item} onOpen={() => setOpened(false)} />
+              ))}
+            </Stack>
+          )}
+        </div>
+
+        {!query.isLoading && !query.isError && (
+          <Group justify="space-between" className={classes.footer}>
+            <Text size="xs" c="dimmed">
+              {t('actions.showing', {
+                from: showingFrom,
+                to: showingTo,
+                total: filteredItems.length,
+              })}
+            </Text>
+            {totalPages > 1 && (
+              <Pagination value={currentPage} total={totalPages} onChange={setPage} size="sm" />
+            )}
+          </Group>
+        )}
+      </Modal>
+    </>
   );
 }

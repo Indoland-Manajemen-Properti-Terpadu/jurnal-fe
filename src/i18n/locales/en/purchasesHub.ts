@@ -185,6 +185,7 @@ export const purchasesHub = {
       ea: 'Approve the expense',
       er: 'Fix the returned expense',
       ep: 'Request payment of the expense',
+      pc: 'Approve the PO/SPK price change',
       other: 'A document is waiting for your action',
     },
     agingTitle: 'Payables age',

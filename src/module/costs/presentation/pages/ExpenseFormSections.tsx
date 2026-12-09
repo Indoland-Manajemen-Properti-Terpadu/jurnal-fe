@@ -17,6 +17,7 @@ import type {
   ExpenseDraftInput,
   ExpenseDraftPreview,
   ExpensePphType,
+  ExpenseTag,
 } from '@/module/costs/domain/expense';
 import ExpenseFormSectionCard from './ExpenseFormSectionCard';
 import ExpenseLinesSection from './ExpenseLinesSection';
@@ -59,6 +60,13 @@ interface ExpenseFormSectionsProps {
   setFiles: Dispatch<SetStateAction<File[]>>;
   taxInvoiceFiles: File[];
   setTaxInvoiceFiles: Dispatch<SetStateAction<File[]>>;
+  tagOptions: ExpenseTag[];
+  tagNames: string[];
+  tagLoading: boolean;
+  tagCreating: boolean;
+  tagLoadFailed: boolean;
+  onTagsChange: (names: string[]) => void;
+  onRetryTags: () => void;
   patch: (next: Partial<ExpenseDraftInput>) => void;
   patchLine: (index: number, next: Partial<ExpenseDraftInput['lines'][number]>) => void;
   onPriceIncludesTaxChange: (value: boolean) => void;
@@ -96,6 +104,13 @@ export default function ExpenseFormSections({
   setFiles,
   taxInvoiceFiles,
   setTaxInvoiceFiles,
+  tagOptions,
+  tagNames,
+  tagLoading,
+  tagCreating,
+  tagLoadFailed,
+  onTagsChange,
+  onRetryTags,
   patch,
   patchLine,
   onPriceIncludesTaxChange,
@@ -317,6 +332,13 @@ export default function ExpenseFormSections({
         reservedFileCount={taxInvoiceFiles.length}
         memo={values.memo}
         onMemoChange={(memo) => patch({ memo })}
+        tagOptions={tagOptions}
+        tagNames={tagNames}
+        tagLoading={tagLoading}
+        tagCreating={tagCreating}
+        tagLoadFailed={tagLoadFailed}
+        onTagsChange={onTagsChange}
+        onRetryTags={onRetryTags}
       />
     </Stack>
   );

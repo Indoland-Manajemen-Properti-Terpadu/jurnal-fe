@@ -1,10 +1,20 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { ActionIcon, Group, Input, Stack, Text, Textarea } from '@mantine/core';
+import {
+  ActionIcon,
+  Button,
+  Group,
+  Input,
+  Loader,
+  Stack,
+  TagsInput,
+  Text,
+  Textarea,
+} from '@mantine/core';
 import { Dropzone } from '@mantine/dropzone';
 import { notifications } from '@mantine/notifications';
-import { IconCloudUpload, IconPaperclip, IconX } from '@tabler/icons-react';
+import { IconCloudUpload, IconPaperclip, IconTag, IconX } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
-import type { Expense } from '@/module/costs/domain/expense';
+import type { Expense, ExpenseTag } from '@/module/costs/domain/expense';
 import ExpenseFormSectionCard from './ExpenseFormSectionCard';
 
 interface ExpenseProofSectionProps {
@@ -14,6 +24,13 @@ interface ExpenseProofSectionProps {
   reservedFileCount: number;
   memo: string;
   onMemoChange: (memo: string) => void;
+  tagOptions: ExpenseTag[];
+  tagNames: string[];
+  tagLoading: boolean;
+  tagCreating: boolean;
+  tagLoadFailed: boolean;
+  onTagsChange: (names: string[]) => void;
+  onRetryTags: () => void;
 }
 
 const ACCEPTED_FILE_TYPES = {
@@ -32,6 +49,13 @@ export default function ExpenseProofSection({
   reservedFileCount,
   memo,
   onMemoChange,
+  tagOptions,
+  tagNames,
+  tagLoading,
+  tagCreating,
+  tagLoadFailed,
+  onTagsChange,
+  onRetryTags,
 }: Readonly<ExpenseProofSectionProps>) {
   const { t } = useTranslation('costs');
   const existingFileCount = current?.attachments.length ?? 0;
@@ -133,6 +157,32 @@ export default function ExpenseProofSection({
         onChange={(event) => onMemoChange(event.currentTarget.value)}
         mt="md"
       />
+      <TagsInput
+        label={t('form.tag')}
+        placeholder={t('form.tagPlaceholder')}
+        description={t('form.tagHint')}
+        leftSection={<IconTag size={16} color="var(--mantine-color-dimmed)" />}
+        rightSection={tagLoading || tagCreating ? <Loader size="xs" /> : undefined}
+        rightSectionPointerEvents="none"
+        data={tagOptions.map((tag) => tag.name)}
+        value={tagNames}
+        onChange={onTagsChange}
+        disabled={tagLoading || tagCreating || tagLoadFailed}
+        maxTags={20}
+        maxLength={100}
+        splitChars={['Enter']}
+        mt="md"
+      />
+      {tagLoadFailed && (
+        <Group justify="space-between" align="center" mt="xs">
+          <Text size="xs" c="red">
+            {t('form.tagLoadFailed')}
+          </Text>
+          <Button size="xs" variant="subtle" onClick={onRetryTags}>
+            {t('form.tagRetry')}
+          </Button>
+        </Group>
+      )}
     </ExpenseFormSectionCard>
   );
 }
