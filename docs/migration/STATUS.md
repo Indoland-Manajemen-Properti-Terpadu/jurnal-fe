@@ -163,6 +163,10 @@ The new-fund form explains both opening modes from comment #10405: a selected `f
 
 The follow-up covering BAPP invoice handling, payables reporting, and FPPBJ rejection/resubmission was merged to `develop-frontend` in PR #402 (`099bd1a9`) and promoted to `staging` in PR #403 (`9265a751`). PR #403 passed CI (8/8 checks). Staging workflow [#47741734999](https://github.com/Indoland-Manajemen-Properti-Terpadu/jurnal-fe/actions/runs/47741734999) completed the deploy guard and image build/push, but raw SSH logs show `no such service: frontend-staging` for both `docker compose pull` and `docker compose up`; the success echo did not confirm a server update, so the staging container was not proven deployed.
 
+### Release update (2026-12-09)
+
+The purchasing UI/UX follow-up was merged to `develop-frontend` in PR #447 and promoted to `staging` in PR #448. Typecheck, lint and format, all three unit test shards, and production build passed on both PRs. Staging workflow [#48245706641](https://github.com/Indoland-Manajemen-Properti-Terpadu/jurnal-fe/actions/runs/48245706641) built and pushed the image, but raw SSH logs again show `no such service: frontend-staging` for `docker compose pull` and `docker compose up`; the staging application was not proven updated, and manual staging smoke is pending. Production promotion is being handled in PR #449.
+
 Manual staging soak and smoke testing, including live BAPP actions, payables report, and FPPBJ resubmission, were not completed before promotion. The repository does not specify a frontend staging URL, and the previously tried `dev-jurnal.proapps.id` host did not resolve. The owner requested promotion through `main-frontend` on 2026-12-07. Production UI behavior for this follow-up remains to be verified after deployment; the migration status rows above remain unchanged.
 
 ### Budget planning reference revamp (2026-12-07)
