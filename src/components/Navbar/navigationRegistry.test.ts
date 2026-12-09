@@ -94,12 +94,24 @@ describe('navigation registry', () => {
     }
   });
 
-  it('places budget planning in the main navigation after financial reports', () => {
+  it('keeps financial reports and budget planning in the accounting navigation', () => {
     const main = navigationSections.find((section) => section.id === 'main');
-    const ids = main?.items.map((item) => item.id) ?? [];
-    expect(ids.slice(0, 3)).toEqual(['dashboard', 'reports', 'budgetPlanning']);
-    expect(main?.items.find((item) => item.id === 'budgetPlanning')?.link).toBe(
+    const accounting = navigationSections.find((section) => section.id === 'accounting');
+
+    expect(main?.items.map((item) => item.id)).toEqual(['dashboard', 'contacts']);
+    expect(accounting?.items.map((item) => item.id)).toEqual([
+      'chartOfAccounts',
+      'beginningBalances',
+      'assets',
+      'budgetPlanning',
+      'closingBooks',
+      'reports',
+    ]);
+    expect(accounting?.items.find((item) => item.id === 'budgetPlanning')?.link).toBe(
       routes.budgeting.planning
+    );
+    expect(accounting?.items.find((item) => item.id === 'reports')?.link).toBe(
+      routes.reports.main
     );
   });
 
