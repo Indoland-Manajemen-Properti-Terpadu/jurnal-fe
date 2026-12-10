@@ -41,14 +41,28 @@ const accounts = [
   }),
 ];
 
+const inUseAccount = account({
+  id: 'piutang-belum-ditagih',
+  name: 'Piutang Belum Ditagih',
+  accountNumber: '1-10200',
+  isInUse: true,
+  referenceDescription: 'Dipakai di transaksi',
+});
+
 const allFilter: AccountFilter = { tab: 'all', category: null, search: '' };
 
-const Harness = ({ initial = allFilter }: { initial?: AccountFilter }) => {
+const Harness = ({
+  initial = allFilter,
+  accountData = accounts,
+}: {
+  initial?: AccountFilter;
+  accountData?: JournalAccounts[];
+}) => {
   const [filter] = useState(initial);
   return (
     <MemoryRouter>
       <TableAccounts
-        accounts={accounts}
+        accounts={accountData}
         filter={filter}
         onRetry={vi.fn()}
         onResetFilters={vi.fn()}
@@ -73,12 +87,30 @@ describe('AccountTable default tax', () => {
 describe('AccountTable selection', () => {
   beforeEach(() => useAccountStore.getState().setSelectedRecords([]));
 
+  it('explains disabled in-use accounts with a tooltip instead of a status badge', async () => {
+    render(
+      <Harness
+        initial={{ ...allFilter, search: 'Piutang Belum Ditagih' }}
+        accountData={[inUseAccount]}
+      />
+    );
+    const checkbox = screen.getByRole('checkbox', { name: 'Pilih akun Piutang Belum Ditagih' });
+    const row = screen.getByText('Piutang Belum Ditagih').closest('tr') as HTMLTableRowElement;
+
+    expect(checkbox).toBeDisabled();
+    expect(row).not.toHaveTextContent('Sedang dipakai');
+
+    await userEvent.setup().hover(checkbox.closest('span') as HTMLElement);
+
+    expect(await screen.findByText('Sedang dipakai: Dipakai di transaksi')).toBeInTheDocument();
+  });
+
   it('select all also selects open sub accounts that are still collapsed', async () => {
     render(<Harness />);
     await userEvent
       .setup()
       .click(screen.getByRole('checkbox', { name: 'Pilih semua akun yang tampil' }));
-    expect(selectedIds()).toEqual(['hutang', 'midtrans', 'vendor']);
+    expect(selectedIds()).toEqual(['midtrans', 'vendor']);
   });
 
   it('keeps the header checkbox in sync and clears on a second click', async () => {
@@ -91,11 +123,13 @@ describe('AccountTable selection', () => {
     expect(selectedIds()).toEqual([]);
   });
 
-  it('a parent checkbox selects its open sub accounts and skips locked ones', async () => {
+  it('disables parent checkboxes and lets users select eligible child accounts directly', async () => {
     render(<Harness />);
-    await userEvent
-      .setup()
-      .click(screen.getByRole('checkbox', { name: 'Pilih akun Kas Dan Setara Kas' }));
+    const user = userEvent.setup();
+    const parent = screen.getByRole('checkbox', { name: 'Pilih akun Kas Dan Setara Kas' });
+    expect(parent).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Buka sub-akun Kas Dan Setara Kas' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Pilih akun Midtrans' }));
     expect(selectedIds()).toEqual(['midtrans']);
   });
 });

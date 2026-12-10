@@ -16,18 +16,27 @@ describe('voucherActions', () => {
 });
 
 describe('billActions', () => {
-  const bill = {
-    status: 'VERIFIED',
-    paidAmount: 0,
-    returnedAmount: 0,
-    creditAppliedAmount: 0,
-    heldAmount: 0,
-    requestableAmount: 100,
-    remainingAmount: 100,
-  } as PurchaseBill;
+  const bill = (status: PurchaseBill['status']) =>
+    ({
+      status,
+      paidAmount: 0,
+      returnedAmount: 0,
+      creditAppliedAmount: 0,
+      heldAmount: 0,
+      requestableAmount: 100,
+      remainingAmount: 100,
+    }) as PurchaseBill;
 
   it('does not offer a return for an advance invoice', () => {
-    expect(billActions(bill, true).createReturn).toBe(false);
-    expect(billActions(bill).createReturn).toBe(true);
+    expect(billActions(bill('VERIFIED'), true).createReturn).toBe(false);
+    expect(billActions(bill('VERIFIED')).createReturn).toBe(true);
+  });
+
+  it('allows adding attachments only while the bill is a draft', () => {
+    expect(billActions(bill('DRAFT')).attach).toBe(true);
+
+    for (const status of ['VERIFIED', 'PARTIAL_PAID', 'PAID', 'VOID'] as const) {
+      expect(billActions(bill(status)).attach).toBe(false);
+    }
   });
 });

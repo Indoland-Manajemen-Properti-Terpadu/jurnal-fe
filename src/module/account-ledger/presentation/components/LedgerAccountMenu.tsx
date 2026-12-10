@@ -4,7 +4,15 @@ import { useTranslation } from '@/i18n';
 import { canArchiveAccount, deleteBlockReason } from '@/module/chart-of-accounts';
 
 interface LedgerAccountMenuProps {
-  account: { isLocked?: boolean; isArchived?: boolean; subAccount?: unknown[]; amount?: number };
+  account: {
+    isLocked?: boolean | string;
+    isArchived?: boolean;
+    isHead?: boolean;
+    isInUse?: boolean;
+    referenceDescription?: string | null;
+    subAccount?: unknown[];
+    amount?: number;
+  };
   isArchiving: boolean;
   onArchive: () => void;
   onDelete: () => void;
@@ -64,6 +72,11 @@ export const LedgerAccountMenu: React.FC<LedgerAccountMenuProps> = ({
         {blockReason === 'hasBalance' && (
           <Text fz="xs" c="dimmed" px="sm" py={6}>
             {t('common.deleteBlockedBalance')}
+          </Text>
+        )}
+        {blockReason === 'inUse' && (
+          <Text fz="xs" c="dimmed" px="sm" py={6}>
+            {account.referenceDescription || t('common.deleteBlockedInUse')}
           </Text>
         )}
       </Menu.Dropdown>

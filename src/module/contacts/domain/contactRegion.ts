@@ -5,7 +5,12 @@ import {
   getCitiesByProvince,
 } from '@/constants/regionsIndonesia';
 
-export type SelectOption = { value: string; label: string };
+export type SelectOption = {
+  value: string;
+  label: string;
+  categoryID?: string;
+  disabled?: boolean;
+};
 
 const toOptions = (values: string[]): SelectOption[] =>
   values.map((value) => ({ value, label: value }));

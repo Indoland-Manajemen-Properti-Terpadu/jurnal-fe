@@ -35,7 +35,8 @@ interface PaymentMethodFormModalProps {
   form: UseFormReturnType<PaymentMethodFormValues>;
   onSubmit: (values: PaymentMethodFormValues) => void | Promise<void>;
   isPending: boolean;
-  accounts: Array<{ value: string; label: string }>;
+  defaultAccounts: Array<{ value: string; label: string }>;
+  feeAccounts: Array<{ value: string; label: string }>;
   isAccountsLoading: boolean;
 }
 
@@ -46,7 +47,8 @@ export function PaymentMethodFormModal({
   form,
   onSubmit,
   isPending,
-  accounts,
+  defaultAccounts,
+  feeAccounts,
   isAccountsLoading,
 }: PaymentMethodFormModalProps) {
   const { t: st } = useTranslation('settings');
@@ -82,12 +84,13 @@ export function PaymentMethodFormModal({
             label={st('paymentMethod.defaultAccount')}
             placeholder={st('paymentMethod.defaultAccountPlaceholder')}
             description={st('paymentMethod.defaultAccountHint')}
-            data={accounts}
+            data={defaultAccounts}
             searchable
             clearable
             disabled={isAccountsLoading}
             leftSection={<IconBuildingBank size={16} />}
             {...form.getInputProps('defaultAccount')}
+            onChange={(value) => form.setFieldValue('defaultAccount', value)}
           />
 
           <Divider my="xs" />
@@ -103,6 +106,11 @@ export function PaymentMethodFormModal({
                 min={0}
                 required
                 {...form.getInputProps('adminFee')}
+                onChange={(value) => {
+                  const adminFee = typeof value === 'number' ? value : Number(value) || 0;
+                  form.setFieldValue('adminFee', adminFee);
+                  if (adminFee === 0) form.setFieldValue('feeAccount', null);
+                }}
               />
             </Grid.Col>
 
@@ -119,13 +127,14 @@ export function PaymentMethodFormModal({
                     ? st('paymentMethod.feeAccountRequiredHint')
                     : st('paymentMethod.feeAccountOptionalHint')
                 }
-                data={accounts}
+                data={feeAccounts}
                 searchable
                 clearable
                 disabled={isAccountsLoading}
                 required={isFeeRequired}
                 leftSection={<IconReceipt2 size={16} />}
                 {...form.getInputProps('feeAccount')}
+                onChange={(value) => form.setFieldValue('feeAccount', value)}
               />
             </Grid.Col>
           </Grid>

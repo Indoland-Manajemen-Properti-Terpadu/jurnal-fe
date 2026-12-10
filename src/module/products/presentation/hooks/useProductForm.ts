@@ -4,13 +4,19 @@ import { t } from '@/i18n';
 import type { Product, ProductFormValues } from '@/module/products/domain/product';
 import {
   accountChoices,
-  filterAccountsByNormalBalance,
+  enrichAccountOptions,
   formatTaxLabel,
   priceError,
   requiredWhen,
   toInitialValues,
 } from '@/module/products/domain/productRules';
-import { useAccountOptions, useCategories, useTaxes, useUnits } from './useProductQueries';
+import {
+  useAccountOptions,
+  useCategories,
+  useProductAccountCategories,
+  useTaxes,
+  useUnits,
+} from './useProductQueries';
 
 const tp = (key: string) => t(key, undefined, 'products');
 
@@ -22,7 +28,7 @@ export const useProductForm = (product?: Product) => {
   const accounts = useAccountOptions();
   const salesAccounts = useAccountOptions('sales');
   const purchaseAccounts = useAccountOptions('purchase');
-  const receivableAccounts = useAccountOptions('receivable');
+  const categoryAccounts = useProductAccountCategories();
   const units = useUnits();
 
   const form = useForm<ProductFormValues>({
@@ -62,51 +68,63 @@ export const useProductForm = (product?: Product) => {
     },
   });
 
-  // Purchase and inventory accounts are debit-side too (cost or asset); the account the
-  // product already uses stays selectable.
+  const categoryOptions = useMemo(() => categoryAccounts.data ?? [], [categoryAccounts.data]);
+  const allOptions = useMemo(
+    () => enrichAccountOptions(accounts.data ?? [], categoryOptions),
+    [accounts.data, categoryOptions]
+  );
+  const salesOptions = useMemo(
+    () => enrichAccountOptions(salesAccounts.data ?? [], categoryOptions),
+    [salesAccounts.data, categoryOptions]
+  );
+  const purchaseOptions = useMemo(
+    () => enrichAccountOptions(purchaseAccounts.data ?? [], categoryOptions),
+    [purchaseAccounts.data, categoryOptions]
+  );
+
+  // Account categories are the source of eligibility; a legacy selection stays visible but disabled.
   const purchaseAccountData = useMemo(
     () =>
-      accountChoices(
-        purchaseAccounts.data ?? [],
-        accounts.data ?? [],
-        'debit',
-        product?.buyingInfo.purchaseAccount
-      ).map((a) => ({ value: a.id, label: a.label })),
-    [purchaseAccounts.data, accounts.data, product?.buyingInfo.purchaseAccount]
+      accountChoices(purchaseOptions, categoryOptions, product?.buyingInfo.purchaseAccount, [
+        'HPP',
+        'BOP',
+        'BLN',
+      ]).map((a) => ({ value: a.id, label: a.label, disabled: a.disabled })),
+    [purchaseOptions, categoryOptions, product?.buyingInfo.purchaseAccount]
   );
 
   const inventoryAccountData = useMemo(
     () =>
-      filterAccountsByNormalBalance(
-        accounts.data ?? [],
-        'debit',
-        product?.inventoryInfo.inventoryAccount
-      ).map((a) => ({ value: a.id, label: a.label })),
-    [accounts.data, product?.inventoryInfo.inventoryAccount]
+      accountChoices(
+        allOptions,
+        categoryOptions,
+        product?.inventoryInfo.inventoryAccount,
+        ['PSD'],
+        true
+      ).map((a) => ({ value: a.id, label: a.label, disabled: a.disabled })),
+    [allOptions, categoryOptions, product?.inventoryInfo.inventoryAccount]
   );
 
-  // Each list offers accounts in its valid category; the account already saved on the
-  // product stays selectable so legacy products can still be edited and corrected.
+  // Category rules govern each list; a legacy selection stays visible but disabled if invalid.
   const salesAccountData = useMemo(
     () =>
-      accountChoices(
-        salesAccounts.data ?? [],
-        accounts.data ?? [],
-        'credit',
-        product?.sellingInfo.salesAccount
-      ).map((a) => ({ value: a.id, label: a.label })),
-    [salesAccounts.data, accounts.data, product?.sellingInfo.salesAccount]
+      accountChoices(salesOptions, categoryOptions, product?.sellingInfo.salesAccount, [
+        'PDP',
+        'PLN',
+      ]).map((a) => ({ value: a.id, label: a.label, disabled: a.disabled })),
+    [salesOptions, categoryOptions, product?.sellingInfo.salesAccount]
   );
 
   const receivableAccountData = useMemo(
     () =>
       accountChoices(
-        receivableAccounts.data ?? [],
-        accounts.data ?? [],
-        'debit',
-        product?.sellingInfo.accountReceivable
-      ).map((a) => ({ value: a.id, label: a.label })),
-    [receivableAccounts.data, accounts.data, product?.sellingInfo.accountReceivable]
+        allOptions,
+        categoryOptions,
+        product?.sellingInfo.accountReceivable,
+        ['AR'],
+        true
+      ).map((a) => ({ value: a.id, label: a.label, disabled: a.disabled })),
+    [allOptions, categoryOptions, product?.sellingInfo.accountReceivable]
   );
 
   const unitData = useMemo(

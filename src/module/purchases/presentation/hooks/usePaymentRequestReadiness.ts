@@ -12,7 +12,6 @@ export interface PaymentRequestReadiness {
   bankCheckIncomplete: boolean;
   bankCheckPending: boolean;
   bankCheckFailed: boolean;
-  vendorBankLabel?: string;
   fundingAccountMissing: boolean;
   paymentScheduleMissing: boolean;
   fundingInsufficient: boolean;
@@ -21,11 +20,10 @@ export interface PaymentRequestReadiness {
   fundingShortage: number;
 }
 
-/** Checks the draft's submission prerequisites and exposes the single-vendor bank reference. */
+/** Checks the draft's submission prerequisites before it can be sent for approval. */
 export const usePaymentRequestReadiness = (
   doc: PaymentRequest | undefined,
-  canSubmit: boolean,
-  showBankLabel: boolean
+  canSubmit: boolean
 ): PaymentRequestReadiness => {
   const vendorIds = [
     ...new Set(
@@ -40,7 +38,7 @@ export const usePaymentRequestReadiness = (
     queries: vendorIds.map((id) => ({
       queryKey: ['purchase-vendor-bank', id],
       queryFn: () => fetchContact(id),
-      enabled: canSubmit || (showBankLabel && id === doc?.vendor?.id),
+      enabled: canSubmit,
       staleTime: 0,
     })),
   });
@@ -73,22 +71,12 @@ export const usePaymentRequestReadiness = (
     !chosenFunding?.sufficient
   );
 
-  const vendorIndex = vendorIds.findIndex((id) => id === doc?.vendor?.id);
-  const bankAccounts =
-    (vendorIndex >= 0 ? contacts[vendorIndex]?.data?.bankAccounts : undefined) ?? [];
-  const completeAccounts = bankAccounts.filter((account) => hasVendorBankAccount([account]));
-  const vendorBankLabel =
-    showBankLabel && completeAccounts.length === 1
-      ? `${completeAccounts[0].bankName} ${completeAccounts[0].accountNumber} a.n. ${completeAccounts[0].accountHolder}`
-      : undefined;
-
   return {
     missingProforma,
     missingVendors,
     bankCheckIncomplete,
     bankCheckPending,
     bankCheckFailed,
-    vendorBankLabel,
     fundingAccountMissing,
     paymentScheduleMissing,
     fundingInsufficient,

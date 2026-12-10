@@ -117,15 +117,15 @@ export type Tax = {
 export type CreateTaxPayload = {
   name: string;
   rate: number | string;
-  salesAccount?: string;
-  purchaseAccount?: string;
+  salesAccount?: string | null;
+  purchaseAccount?: string | null;
 };
 
 export type UpdateTaxPayload = {
   name?: string;
   rate?: number | string;
-  salesAccount?: string;
-  purchaseAccount?: string;
+  salesAccount?: string | null;
+  purchaseAccount?: string | null;
 };
 
 export type Tag = {

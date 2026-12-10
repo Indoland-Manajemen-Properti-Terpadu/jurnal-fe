@@ -75,6 +75,25 @@ export default function PaymentMethodPage() {
       account.type || account.category?.name || (account.isBankAndCash ? 'Kas & Bank' : '');
     return category ? ` (${category})` : '';
   });
+  const isDepositMethod = editingMethod?.external_id === 'proapps-deposit';
+  const defaultAccounts = accounts.filter(
+    (account) => account.categoryID === 'KB' || (isDepositMethod && account.categoryID === 'KLL')
+  );
+  const feeAccounts = accounts.filter(
+    (account) => account.categoryID === 'BOP' || account.categoryID === 'BLN'
+  );
+  const withCurrentSelection = (
+    options: typeof accounts,
+    selection: PaymentMethod['defaultAccount']
+  ) => {
+    const id = typeof selection === 'object' ? selection?.id : selection;
+    if (!id || options.some((account) => account.value === id)) return options;
+    const label =
+      typeof selection === 'object' && selection?.name
+        ? `${selection.accountNumber ? `${selection.accountNumber} - ` : ''}${selection.name}`
+        : id;
+    return [...options, { value: id, label, disabled: true }];
+  };
 
   const msg = (key: SettingValidationKey | null) => (key ? st(key) : null);
   const form = useForm<PaymentMethodFormValues>({
@@ -118,7 +137,7 @@ export default function PaymentMethodPage() {
       name: values.name,
       adminFee: values.adminFee,
       defaultAccount: values.defaultAccount || null,
-      feeAccount: values.adminFee > 0 ? values.feeAccount || null : values.feeAccount || null,
+      feeAccount: values.adminFee > 0 ? values.feeAccount || null : null,
     };
 
     if (editingMethod) {
@@ -342,7 +361,8 @@ export default function PaymentMethodPage() {
         form={form}
         onSubmit={handleSubmit}
         isPending={createMutation.isPending || updateMutation.isPending}
-        accounts={accounts}
+        defaultAccounts={withCurrentSelection(defaultAccounts, editingMethod?.defaultAccount)}
+        feeAccounts={withCurrentSelection(feeAccounts, editingMethod?.feeAccount)}
         isAccountsLoading={isAccountsLoading}
       />
 

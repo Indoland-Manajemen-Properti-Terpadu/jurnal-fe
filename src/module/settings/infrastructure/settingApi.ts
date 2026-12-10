@@ -63,7 +63,7 @@ export const seedAccountMappings = async (): Promise<void> => {
 
 export const updateAccountMapping = async (
   id: string,
-  accountId: string
+  accountId: string | null
 ): Promise<AccountMappingItem> => {
   const { data } = await apiClient.put<ApiEnvelope<AccountMappingItem>>(
     API_SETTINGS.PUT_ACCOUNT_MAPPING(id),
@@ -73,7 +73,7 @@ export const updateAccountMapping = async (
 };
 
 export const updateAccountMappingBatch = async (
-  mappings: Array<{ id: string; account: string }>
+  mappings: Array<{ id: string; account: string | null }>
 ): Promise<AccountMappingItem[]> => {
   const { data } = await apiClient.put<ApiEnvelope<AccountMappingItem[]>>(
     API_SETTINGS.PUT_ACCOUNT_MAPPING_BATCH,

@@ -1,11 +1,13 @@
 import { Grid, Stack } from '@mantine/core';
-import { IconFileInvoice, IconReceiptRefund, IconWallet } from '@tabler/icons-react';
+import { IconFileInvoice, IconReceiptRefund } from '@tabler/icons-react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
+import { billActions } from '@/module/purchases/domain/purchaseActions';
 import { BillActionBar } from '@/module/purchases/presentation/components/bills/BillActionBar';
 import { BillInfoCard } from '@/module/purchases/presentation/components/bills/BillInfoCard';
 import { BillItemsCard } from '@/module/purchases/presentation/components/bills/BillItemsCard';
+import { BillPaymentsCard } from '@/module/purchases/presentation/components/bills/BillPaymentsCard';
 import { BillRetentionReleaseAmountsCard } from '@/module/purchases/presentation/components/bills/BillRetentionReleaseAmountsCard';
 import { BillVariancesCard } from '@/module/purchases/presentation/components/bills/BillVariancesCard';
 import { CreditApplicationsCard } from '@/module/purchases/presentation/components/bills/CreditApplicationsCard';
@@ -59,6 +61,20 @@ export default function BillDetailPage() {
   }
   const open = doc.status === 'VERIFIED' || doc.status === 'PARTIAL_PAID';
   const isRetentionRelease = doc.kind === 'RETENTION_RELEASE';
+  const appliedTaxes = doc.items.flatMap((item) =>
+    item.taxAmount > 0 && item.tax ? [item.tax] : []
+  );
+  const uniqueAppliedTaxes = [
+    ...new Map(appliedTaxes.map((tax) => [`${tax.name}:${tax.rate}`, tax])).values(),
+  ];
+  const summaryTaxLabel =
+    uniqueAppliedTaxes.length === 1
+      ? `${
+          currentLanguage === 'en' && /^ppn(?:\s|$)/i.test(uniqueAppliedTaxes[0].name)
+            ? 'VAT'
+            : uniqueAppliedTaxes[0].name
+        } ${new Intl.NumberFormat(currentLanguage, { maximumFractionDigits: 2 }).format(uniqueAppliedTaxes[0].rate)}%`
+      : t('amounts.tax');
   const amountRows = [
     { label: t('bills.detail.payableLabel'), value: formatAmount(doc.finalAmount) },
     ...(doc.returnedAmount > 0
@@ -107,16 +123,10 @@ export default function BillDetailPage() {
           <Stack gap="lg">
             <BillInfoCard bill={doc} />
             {!isRetentionRelease && <BillItemsCard bill={doc} />}
-            <RelatedDocsCard
-              icon={IconWallet}
-              title={t('bills.detail.paymentsTitle')}
-              subtitle={t('bills.detail.paymentsSubtitle')}
-              count={t('bills.detail.docsCount', { count: doc.paymentRequestRefs.length })}
-              emptyText={t('bills.detail.paymentsEmpty')}
-              docs={doc.paymentRequestRefs.map((ref) => ({
-                ...ref,
-                to: routes.purchases.paymentRequestDetail.replace(':id', ref.id),
-              }))}
+            <BillPaymentsCard
+              billId={doc.id}
+              paymentRequests={doc.paymentRequestRefs}
+              canReadPaymentRequests={can(PURCHASE_MENU.paymentRequests, 'read')}
             />
             <RelatedDocsCard
               icon={IconReceiptRefund}
@@ -134,13 +144,7 @@ export default function BillDetailPage() {
               allocations={extras.data?.allocations ?? []}
               canVoid={open && can(PURCHASE_MENU.payments, 'delete')}
             />
-            <DocumentJournalsCard journals={doc.journals} />
-            <AttachmentsCard
-              target="bill"
-              documentId={doc.id}
-              attachments={doc.attachments}
-              canUpload={can(PURCHASE_MENU.documents, 'update') && doc.status !== 'VOID'}
-            />
+            <DocumentJournalsCard journals={doc.journals} billNumber={doc.number} />
           </Stack>
         </Grid.Col>
         <Grid.Col span={{ base: 12, lg: 4 }}>
@@ -154,12 +158,30 @@ export default function BillDetailPage() {
                 taxAmount={doc.taxAmount}
                 retentionAmount={doc.retentionAmount}
                 withholdingAmount={doc.withholdingAmount}
+                subtotalLabel={t('amounts.taxBase')}
+                taxLabel={summaryTaxLabel}
                 extra={amountRows}
-                closing={{ label: t('bills.detail.remaining'), value: doc.remainingAmount }}
+                closing={{
+                  label: t('bills.detail.remaining'),
+                  value: doc.remainingAmount,
+                  tone: doc.remainingAmount <= 0 ? 'success' : 'default',
+                }}
                 subtitle={t('bills.detail.amountsSubtitle')}
               />
             )}
             <DocumentJourney steps={journey.steps} flowDriven={journey.flowDriven} />
+            {(doc.attachments.length > 0 || doc.status === 'DRAFT') && (
+              <AttachmentsCard
+                target="bill"
+                documentId={doc.id}
+                attachments={doc.attachments}
+                canUpload={billActions(doc).attach && can(PURCHASE_MENU.documents, 'update')}
+                titleKey="attachments.billTitle"
+                subtitleKey="attachments.billSubtitle"
+                showCount
+                showFileActions
+              />
+            )}
           </Stack>
         </Grid.Col>
       </Grid>

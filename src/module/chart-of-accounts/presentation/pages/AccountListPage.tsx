@@ -25,6 +25,7 @@ import { ConfirmModal } from '@/components';
 import deleteModalImage from '@/assets/images/illustrations/delete-confirm.svg';
 import useAccountStore from '../hooks/useAccountStore';
 import { useDeleteAccount } from '../hooks/useDeleteAccount';
+import { canDeleteAccount } from '../../domain/accountRules';
 import { SettingAccountModal } from './SettingAccountModal';
 import TableAccounts from '../components/AccountTable';
 import GeneralJournalLayout from './AccountListLayout';
@@ -80,6 +81,7 @@ const GeneralJournalPage: React.FC = () => {
   };
 
   const handleDeleteAccount = () => {
+    if (selectedRecords.length === 0 || !selectedRecords.every(canDeleteAccount)) return;
     const ids = {
       accountIds: selectedRecords.map((item) => item.id),
     };
@@ -188,6 +190,9 @@ const GeneralJournalPage: React.FC = () => {
                           size="sm"
                           radius="md"
                           leftSection={<IconTrash size={16} />}
+                          disabled={
+                            selectedRecords.length === 0 || !selectedRecords.every(canDeleteAccount)
+                          }
                           onClick={() => openModal('deleteConfirmation')}
                         >
                           {t('list.deleteSelected', { count: selectedRecords.length })}
