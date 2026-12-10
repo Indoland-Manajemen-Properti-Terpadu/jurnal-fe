@@ -103,7 +103,7 @@ describe('IssueVoucherDialog with several vendors', () => {
     renderDialog(several);
 
     await userEvent.selectOptions(screen.getByLabelText('Metode Pembayaran'), 'method-1');
-    await userEvent.click(await screen.findByRole('button', { name: 'Terbitkan PV' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Buat PV' }));
 
     expect(mutations.byVendor).toHaveBeenCalledTimes(1);
     expect(mutations.byVendor.mock.calls[0][0]).toMatchObject({
@@ -121,7 +121,7 @@ describe('IssueVoucherDialog with several vendors', () => {
 
     await userEvent.click(await screen.findByLabelText(/Hanya Vendor v2/));
     await userEvent.selectOptions(screen.getByLabelText('Metode Pembayaran'), 'method-1');
-    await userEvent.click(screen.getByRole('button', { name: 'Terbitkan PV' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Buat PV' }));
 
     expect(mutations.create).toHaveBeenCalledTimes(1);
     expect(mutations.create.mock.calls[0][0]).toMatchObject({
@@ -151,7 +151,7 @@ describe('IssueVoucherDialog with several vendors', () => {
     renderDialog(request());
 
     await userEvent.selectOptions(screen.getByLabelText('Metode Pembayaran'), 'method-1');
-    await userEvent.click(await screen.findByRole('button', { name: 'Terbitkan PV' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Buat PV' }));
 
     expect(mutations.create).toHaveBeenCalledTimes(1);
     expect(mutations.create.mock.calls[0][0]).not.toHaveProperty('vendor');
@@ -165,7 +165,7 @@ describe('IssueVoucherDialog with several vendors', () => {
   it('blocks voucher issuance until a payment method is selected', async () => {
     renderDialog(request());
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Terbitkan PV' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Buat PV' }));
 
     expect(screen.getByRole('alert')).toHaveTextContent(/Pilih metode pembayaran/);
     expect(mutations.create).not.toHaveBeenCalled();
