@@ -41,20 +41,9 @@ import {
 } from '@/module/costs/domain/expenseTax';
 import { routes } from '@/router/routes';
 import ExpenseFormSections from './ExpenseFormSections';
+import { plusDays, todayIso } from './expenseFormDate';
 
 const EXPENSE_MENU = 'JP-EXP';
-const todayIso = () =>
-  new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-const plusDays = (date: string, days: number) => {
-  const next = new Date(`${date}T00:00:00.000Z`);
-  next.setUTCDate(next.getUTCDate() + days);
-  return next.toISOString().slice(0, 10);
-};
 
 export default function ExpenseFormPage() {
   const { id } = useParams();
