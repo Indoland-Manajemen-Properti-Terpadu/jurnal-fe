@@ -200,3 +200,9 @@ The local frontend was checked against read-only production Demo Site data. FPPB
 The account and purchasing detail changes were merged to `develop-frontend` in [PR #465](https://github.com/Indoland-Manajemen-Properti-Terpadu/jurnal-fe/pull/465) and promoted to `staging` in [PR #466](https://github.com/Indoland-Manajemen-Properti-Terpadu/jurnal-fe/pull/466). Typecheck, lint, all three unit test shards, and the production build passed on both PRs. No schema migration is required.
 
 The staging workflow [#48489119709](https://github.com/Indoland-Manajemen-Properti-Terpadu/jurnal-fe/actions/runs/48489119709) built and pushed the image. Its SSH step reported `no such service: frontend-staging` for both Compose pull and up, despite a green workflow result. The staging application was therefore not proven updated, and manual staging smoke remains unverified. Production promotion and deployment must be checked separately.
+
+### PRO-153 petty cash advance journal flow (2026-12-10)
+
+The frontend updates for petty cash advance account mapping, journal references, reimbursement previews, reconciliation, account-scoped query state, and detail drawer layout were merged to `develop-frontend` in [PR #470](https://github.com/Indoland-Manajemen-Properti-Terpadu/jurnal-fe/pull/470) (`028adef3`). Typecheck, lint/format, all three unit-test shards, and production build passed in PR CI. No schema migration is required.
+
+Promotion to `staging` and `main-frontend` is in progress. Demo Site UAT, the same-tab QA-to-finance2 account-switch smoke, and final drawer-spacing visual verification remain pending. Generic ticket findings 1–5 still need reproduction details and are outside this patch; point 6 was completed by Zaki and excluded; the point 8 account lock is expected after journal use. Do not report staging or production as updated until the deployment and UI checks are verified.
