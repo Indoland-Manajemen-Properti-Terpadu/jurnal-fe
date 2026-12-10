@@ -73,6 +73,7 @@ export default function ProfilePage() {
 
             <Tabs.Panel value="account">
               <AccountTab
+                key={user.id}
                 user={user}
                 canEdit={canEditOwnDetails(access.data)}
                 isSaving={updateProfile.isPending}

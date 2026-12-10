@@ -24,7 +24,7 @@ The page used to read `GET /v1/users/get-id` and save through `PATCH /v1/users/:
 
 ## State
 
-Server data is in TanStack Query: `['profile']` for the user and `['profile', 'access']` for the rights. A successful save invalidates the user. Form inputs are local state. Nothing is mirrored in Zustand (`useAuthStore` only holds tokens and the name for the header).
+Server data is in TanStack Query: `['profile', subject]` for the user and `['profile', subject, 'access']` for rights, where `subject` is the signed-in user's JWT subject. The app clears its query cache when that subject changes, including logout and a different account signing in within the same tab. A successful save invalidates the current user's profile. Form inputs are local state and the account form remounts when the profile user ID changes. Nothing is mirrored in Zustand (`useAuthStore` only holds tokens and the name for the header).
 
 ## i18n
 

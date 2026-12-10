@@ -160,6 +160,29 @@ export function ReplenishmentDetailDrawer({ replenishmentId, opened, onClose }: 
             />
           </DetailSection>
 
+          {record.items.some((item) => item.voucher?.expenseJournal) && (
+            <DetailSection title={t('replenishmentDrawer.expenseJournals')}>
+              <Stack gap="xs">
+                {record.items.flatMap((item) =>
+                  item.voucher?.expenseJournal
+                    ? [
+                        <Anchor
+                          key={item.voucherId}
+                          component={Link}
+                          to={routes.journalEntries.detail.replace(
+                            ':idTransaction',
+                            item.voucher.expenseJournal
+                          )}
+                        >
+                          {item.voucher.voucherNumber} · {t('detail.journalPosted')}
+                        </Anchor>,
+                      ]
+                    : []
+                )}
+              </Stack>
+            </DetailSection>
+          )}
+
           <JourneySection steps={reimbursementJourney(record)} />
           <AuditTimeline entityType="REIMBURSEMENT" entityId={record.id} />
         </>

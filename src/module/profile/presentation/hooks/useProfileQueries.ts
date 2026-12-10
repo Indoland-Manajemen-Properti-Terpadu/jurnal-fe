@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
 import { useTranslation } from '@/i18n';
+import { useAuthQueryScope } from '@/lib/http/useAuthQueryScope';
 import type { UpdateProfileInput } from '../../domain/profile';
 import {
   changePassword,
@@ -9,21 +10,28 @@ import {
   updateProfile,
 } from '../../infrastructure/profileApi';
 
-const PROFILE_QUERY_KEY = ['profile'];
-const ACCESS_QUERY_KEY = ['profile', 'access'];
+const profileQueryKey = (subject: string) => ['profile', subject] as const;
+const accessQueryKey = (subject: string) => ['profile', subject, 'access'] as const;
 
-export const useGetProfile = () => useQuery({ queryKey: PROFILE_QUERY_KEY, queryFn: fetchProfile });
+export const useGetProfile = () => {
+  const subject = useAuthQueryScope();
+  return useQuery({ queryKey: profileQueryKey(subject), queryFn: fetchProfile });
+};
 
-export const useMyAccess = () => useQuery({ queryKey: ACCESS_QUERY_KEY, queryFn: fetchMyAccess });
+export const useMyAccess = () => {
+  const subject = useAuthQueryScope();
+  return useQuery({ queryKey: accessQueryKey(subject), queryFn: fetchMyAccess });
+};
 
 export const useUpdateProfile = () => {
   const queryClient = useQueryClient();
+  const subject = useAuthQueryScope();
   const { t } = useTranslation('profile');
 
   return useMutation({
     mutationFn: (input: UpdateProfileInput) => updateProfile(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: profileQueryKey(subject) });
       notifications.show({
         color: 'teal',
         title: t('notifications.successTitle'),

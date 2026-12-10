@@ -22,6 +22,8 @@ export const PETTY_CASH_API = {
   reimbursements: `${BASE}/reimbursements`,
   reimbursementPreview: `${BASE}/reimbursements/preview`,
   reimbursement: (reimbursementId: string) => `${BASE}/reimbursements/${reimbursementId}`,
+  reimbursementDisbursementPreview: (reimbursementId: string) =>
+    `${BASE}/reimbursements/${reimbursementId}/disbursement-preview`,
   reimbursementAction: (
     reimbursementId: string,
     action: 'approve' | 'reject' | 'cancel' | 'disburse'

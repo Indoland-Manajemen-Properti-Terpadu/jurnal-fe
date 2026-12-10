@@ -237,6 +237,7 @@ export interface AdvanceAccessContext {
   fundCustodianId: string;
   singleUserOverride: boolean;
   custodianVerifiedById: string | null;
+  canVerify?: boolean;
 }
 
 export const canRequestAdvance = (profile: PettyCashAccessProfile) =>
@@ -286,7 +287,8 @@ export const allowedAdvanceActions = (
     actions.push('setAccounts');
   }
   if (status === 'SETTLEMENT_SUBMITTED' && custodianRight && custodian && !isRequester) {
-    actions.push('custodianVerify', 'custodianReject');
+    if (advance.canVerify !== false) actions.push('custodianVerify');
+    actions.push('custodianReject');
   }
   if (
     status === 'CUSTODIAN_VERIFIED' &&
@@ -294,7 +296,8 @@ export const allowedAdvanceActions = (
     !isRequester &&
     profile.userId !== advance.custodianVerifiedById
   ) {
-    actions.push('financeVerify', 'financeReject');
+    if (advance.canVerify !== false) actions.push('financeVerify');
+    actions.push('financeReject');
   }
   if (status === 'DISBURSED' && canControlRestrictions(profile) && !isRequester) {
     actions.push('convert');

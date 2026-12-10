@@ -136,6 +136,7 @@ export const pettyCashCounts = {
     journalPosted: 'Jurnal sudah dibukukan ke buku besar.',
     fundingJournal: 'Jurnal pencairan dana',
     journals: 'Jurnal penggantian dana',
+    expenseJournals: 'Jurnal beban voucher',
     journalEntry: 'Jurnal {{number}}',
     loadFailed: 'Detail penggantian belum bisa ditampilkan',
   },
@@ -188,6 +189,7 @@ export const pettyCashCounts = {
     expenseBreakdown: 'Beban yang dibukukan',
     taxBreakdown: 'Pajak masukan',
     journalToggle: 'Lihat jurnal yang akan dibukukan',
+    journalKind: { voucher: 'Voucher', funding: 'Pengisian kas' },
     account: 'Akun',
     debit: 'Debit',
     credit: 'Kredit',
@@ -233,6 +235,12 @@ export const pettyCashCounts = {
     disburseBody: 'Jurnal dibukukan ke buku besar dan kas kecil terisi kembali.',
     disburseDate: 'Tanggal pencairan',
     disburseDateHint: 'Tanggal ini menjadi tanggal jurnal di buku besar.',
+    disbursePreviewLoading: 'Memuat nominal dan jurnal terbaru…',
+    disbursePreviewFailed: 'Pratinjau pencairan belum bisa dimuat. Coba lagi sebentar.',
+    disbursePreviewRetry: 'Muat ulang pratinjau',
+    disburseAmountChanged:
+      'Nominal pencairan berubah sejak pengajuan. Periksa pratinjau terbaru sebelum konfirmasi lagi.',
+    disburseReviewPrompt: 'Nominal yang akan dikonfirmasi: {{amount}}.',
   },
 };
 
