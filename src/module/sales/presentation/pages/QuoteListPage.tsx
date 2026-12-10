@@ -27,6 +27,7 @@ import { AppShellLayout } from '@/components/AppShellLayout';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
+import { SalesNeedActionsDialog } from '../components/SalesNeedActionsDialog';
 import { formatCount } from '../../domain/saleFormat';
 import {
   QUOTE_STATUS_FILTERS,
@@ -100,6 +101,7 @@ export function QuoteListPage() {
             description={t('page.description')}
             actions={
               <Group gap="xs">
+                <SalesNeedActionsDialog kind="quotes" />
                 <Tooltip label={t('page.refreshTooltip')} withArrow>
                   <ActionIcon
                     variant="default"

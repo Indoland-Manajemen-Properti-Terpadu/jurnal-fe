@@ -1,5 +1,6 @@
 export interface SidebarBadgeCounts {
   pendingChanges: number;
+  /** Write-off approvals plus pending assets this user may activate. */
   assetDecisions: number;
   expenses: number;
   budget: number;

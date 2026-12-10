@@ -127,7 +127,10 @@ export const useDisposalPreview = (id: string, disposalDate: string, disposalPri
 /** A write changes the list, the totals, the detail and the journals alike. */
 export const useInvalidateAssets = () => {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: assetKeys.all });
+  return () => {
+    queryClient.invalidateQueries({ queryKey: assetKeys.all });
+    queryClient.invalidateQueries({ queryKey: ['sidebar-badges'] });
+  };
 };
 
 export const useCreateAsset = () => {

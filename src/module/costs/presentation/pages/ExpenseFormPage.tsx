@@ -34,7 +34,9 @@ import { useSimpleAccounts } from '@/module/chart-of-accounts';
 import { useTaxes } from '@/module/settings';
 import { expenseAccountOptions } from '@/module/costs/domain/expenseAccountEligibility';
 import {
+  configuredExpensePphLabel,
   configuredExpensePpnLabel,
+  findConfiguredExpensePph,
   findConfiguredExpensePpn,
 } from '@/module/costs/domain/expenseTax';
 import { routes } from '@/router/routes';
@@ -92,11 +94,19 @@ export default function ExpenseFormPage() {
 
   useEffect(() => {
     if (current) {
-      setValues(expenseDraftFrom(current));
+      const draft = expenseDraftFrom(current);
+      if (!draft.withholdingTaxId && current.withholdingTaxCode) {
+        const taxCode = current.withholdingTaxCode.trim().toLocaleLowerCase();
+        const legacyTax = findConfiguredExpensePph(taxes.data ?? []).find((tax) =>
+          tax.name.trim().toLocaleLowerCase().startsWith(taxCode)
+        );
+        if (legacyTax?.id) draft.withholdingTaxId = legacyTax.id;
+      }
+      setValues(draft);
       setPriceIncludesTax(true);
       setContactSearch(current.vendor?.name ?? '');
     }
-  }, [current]);
+  }, [current, taxes.data]);
 
   const errors = useMemo(
     () => ({
@@ -127,11 +137,11 @@ export default function ExpenseFormPage() {
       toExpenseDraftPreviewApiInput(
         {
           lines: values.lines.map((line) => ({ gross: Number(line.gross || 0), ppn: line.ppn })),
-          pphType: values.pphType,
+          withholdingTaxId: values.withholdingTaxId,
         },
         priceIncludesTax
       ),
-    [values.lines, values.pphType, priceIncludesTax]
+    [values.lines, values.withholdingTaxId, priceIncludesTax]
   );
   const [debouncedPreviewInput] = useDebouncedValue(previewInput, 250);
   const needsPreview = values.lines.some((line) => Number(line.gross) > 0);
@@ -170,6 +180,10 @@ export default function ExpenseFormPage() {
   }));
   const configuredPpn = findConfiguredExpensePpn(taxes.data ?? []);
   const ppnLabel = configuredPpn ? configuredExpensePpnLabel(configuredPpn) : null;
+  const pphTaxOptions = findConfiguredExpensePph(taxes.data ?? []).map((tax) => ({
+    value: tax.id as string,
+    label: configuredExpensePphLabel(tax),
+  }));
 
   const patch = (next: Partial<ExpenseDraftInput>) =>
     setValues((currentValues) => ({ ...currentValues, ...next }));
@@ -348,6 +362,7 @@ export default function ExpenseFormPage() {
           previewError={expensePreview.isError}
           priceIncludesTax={priceIncludesTax}
           ppnLabel={ppnLabel}
+          pphTaxOptions={pphTaxOptions}
           taxSettingsLoading={taxes.isLoading}
           taxSettingsError={taxes.isError}
           onPreviewRetry={() => expensePreview.refetch()}

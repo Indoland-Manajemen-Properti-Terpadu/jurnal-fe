@@ -155,6 +155,8 @@ export const costs = {
     previewRetry: 'Coba lagi',
     pphType: 'Jenis PPh',
     pphNone: 'Tanpa PPh',
+    pphNotConfiguredTitle: 'Pajak PPh belum ditambahkan',
+    pphNotConfigured: 'Tambahkan pajak PPh beserta tarifnya di Pengaturan > Pajak.',
     pph23: 'PPh 23 (2%)',
     pph21: 'PPh 21 (2,5%)',
     amountPositive: 'Jumlah harus lebih dari 0.',

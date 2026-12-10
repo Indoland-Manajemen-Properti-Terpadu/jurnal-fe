@@ -95,19 +95,16 @@ export function InventoryNeedActionsCard({
     value,
     label: copy.filters[value](counts[value]),
   }));
+  const actionColor = items.length > 0 ? 'red' : 'primary';
 
   if (!loading && !failed && items.length === 0) return null;
 
   return (
     <>
       <Button
-        variant="default"
-        leftSection={<IconBell size={16} />}
-        rightSection={
-          <Badge size="sm" color={items.length > 0 ? 'primary' : 'gray'}>
-            {items.length}
-          </Badge>
-        }
+        variant="light"
+        color={actionColor}
+        leftSection={<IconBell size={18} />}
         loading={loading}
         onClick={() => {
           setFilter('all');
@@ -116,13 +113,18 @@ export function InventoryNeedActionsCard({
         }}
       >
         {copy.trigger}
+        {items.length > 0 && (
+          <Badge ml="xs" size="sm" color={actionColor} variant="filled">
+            {items.length}
+          </Badge>
+        )}
       </Button>
 
       <Modal
         opened={opened}
         onClose={() => setOpened(false)}
         centered
-        size={680}
+        size="lg"
         title={
           <Group gap="sm" wrap="nowrap">
             <ThemeIcon size={32} radius="md" color="primary" variant="light">
@@ -189,19 +191,27 @@ export function InventoryNeedActionsCard({
               {visible.map((item) => (
                 <Paper
                   className={classes.row}
-                  data-severity={inventoryNeedActionCategory(item, now)}
+                  data-severity={
+                    inventoryNeedActionCategory(item, now) === 'overdue'
+                      ? 'overdue'
+                      : inventoryNeedActionCategory(item, now) === 'longRunning'
+                        ? 'stale'
+                        : 'ok'
+                  }
                   key={item.key}
-                  p="sm"
+                  p={0}
                 >
-                  <Group justify="space-between" align="center" gap="md" wrap="wrap">
+                  <Group justify="space-between" align="center" gap="md" wrap="nowrap">
                     <Stack gap={4} className={classes.text}>
-                      <Text size="sm" fw={700}>
+                      <Text size="sm" fw={600}>
                         {item.title}
                       </Text>
-                      <Text size="sm" c="primary.7" fw={600} className={classes.reference}>
+                      <Text size="xs" c="primary.7" fw={600} className={classes.reference}>
                         {item.reference}
                       </Text>
-                      <Text size="sm">{item.description}</Text>
+                      <Text size="xs" c="dimmed">
+                        {item.description}
+                      </Text>
                       {item.meta?.map((entry) => (
                         <Text size="xs" c="dimmed" key={entry}>
                           {entry}
@@ -228,9 +238,14 @@ export function InventoryNeedActionsCard({
                       <Button
                         component={Link}
                         to={item.href}
-                        variant="light"
-                        color="primary"
-                        size="sm"
+                        color={
+                          inventoryNeedActionCategory(item, now) === 'overdue'
+                            ? 'red'
+                            : inventoryNeedActionCategory(item, now) === 'longRunning'
+                              ? 'orange'
+                              : 'primary'
+                        }
+                        size="compact-xs"
                         onClick={() => setOpened(false)}
                       >
                         {item.actionLabel}

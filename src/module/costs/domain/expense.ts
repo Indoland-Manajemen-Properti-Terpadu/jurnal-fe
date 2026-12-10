@@ -149,7 +149,7 @@ export interface ExpenseDraftInput {
   dueDate: string;
   paidDirect: { date: string; source: string; account: string } | null;
   lines: ExpenseLineInput[];
-  pphType: ExpensePphType;
+  withholdingTaxId: string;
   taxInvoiceNumber: string;
   memo: string;
   tags: string[];
@@ -239,6 +239,7 @@ export interface Expense {
   taxAmount: number;
   withholdingAmount: number;
   withholdingTaxCode: string;
+  withholdingTaxId: string;
   withholdingType: string | null;
   withholdingValue: number;
   finalAmount: number;
@@ -317,11 +318,9 @@ export interface ExpenseListResponse {
   };
 }
 
-export type ExpensePphType = 'none' | 'pph23' | 'pph21';
-
 export interface ExpenseDraftPreviewInput {
   lines: Array<{ gross: number; ppn: boolean }>;
-  pphType: ExpensePphType;
+  withholdingTaxId: string;
 }
 
 export interface ExpenseDraftPreview {
@@ -342,7 +341,7 @@ export const emptyExpenseDraft = (today: string): ExpenseDraftInput => ({
   dueDate: '',
   paidDirect: null,
   lines: [{ category: '', description: '', gross: '', account: '', ppn: false }],
-  pphType: 'none',
+  withholdingTaxId: '',
   taxInvoiceNumber: '',
   memo: '',
   tags: [],
@@ -368,11 +367,7 @@ export const expenseDraftFrom = (expense: Expense): ExpenseDraftInput => ({
     account: item.account?.id ?? '',
     ppn: item.expensePpn,
   })),
-  pphType: expense.withholdingTaxCode.toLowerCase().includes('23')
-    ? 'pph23'
-    : expense.withholdingTaxCode.toLowerCase().includes('21')
-      ? 'pph21'
-      : 'none',
+  withholdingTaxId: expense.withholdingTaxId,
   taxInvoiceNumber: expense.taxInvoiceNumber,
   memo: expense.memo,
   tags: expense.tags,

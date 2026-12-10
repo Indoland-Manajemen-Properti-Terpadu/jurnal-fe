@@ -324,6 +324,7 @@ export interface AdvanceSettlementLineDto {
 export interface AdvanceDto {
   id: string;
   advanceNumber: string;
+  canDecide?: boolean | null;
   fund: { id: string; code: string; name: string; custodian: string };
   disbursePocket?: string | null;
   requester: UserRefDto;
