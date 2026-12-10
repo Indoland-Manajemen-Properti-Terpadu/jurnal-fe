@@ -2,6 +2,9 @@ export interface AccountOption {
   value: string;
   label: string;
   categoryID?: string;
+  isBankAndCash?: boolean;
+  isContra?: boolean;
+  isPostable?: boolean;
   disabled?: boolean;
 }
 
@@ -13,6 +16,7 @@ export interface AccountLike {
   categoryID?: string;
   category?: { name?: string; categoryID?: string };
   isBankAndCash?: boolean;
+  isContra?: boolean;
   isHead?: boolean;
   isPostable?: boolean;
   isArchived?: boolean;
@@ -21,6 +25,27 @@ export interface AccountLike {
 }
 
 const TAX_BLOCKED_CATEGORY_IDS = new Set(['KB', 'EKU', 'PDP', 'PLN', 'DA']);
+const PETTY_CASH_ADVANCE_CATEGORY_IDS = new Set(['AR', 'ALL']);
+
+/** Select accounts that can carry the advance balance in the general ledger. */
+export const isPettyCashAdvanceAccountOption = (option: AccountOption): boolean =>
+  PETTY_CASH_ADVANCE_CATEGORY_IDS.has(option.categoryID ?? '') &&
+  option.isPostable === true &&
+  !option.isContra &&
+  !option.isBankAndCash &&
+  !option.disabled;
+
+/** Keep the current account visible when it has become ineligible, but prevent new use. */
+export const filterPettyCashAdvanceAccountOptions = (
+  options: AccountOption[],
+  currentId?: string | null
+): AccountOption[] => {
+  const eligible = options.filter(isPettyCashAdvanceAccountOption);
+  if (!currentId || eligible.some((option) => option.value === currentId)) return eligible;
+
+  const current = options.find((option) => option.value === currentId);
+  return [...eligible, { ...(current ?? { value: currentId, label: currentId }), disabled: true }];
+};
 
 /** Keeps BLN eligible for non-creditable VAT while hiding categories Jira marks as invalid. */
 export const filterTaxAccountOptions = (
@@ -49,7 +74,7 @@ export const buildAccountOptions = (
 
   const visit = (
     entries: unknown[],
-    inherited?: Pick<AccountLike, 'type' | 'category' | 'categoryID'>
+    inherited?: Pick<AccountLike, 'type' | 'category' | 'categoryID' | 'isBankAndCash' | 'isContra'>
   ) => {
     entries.forEach((entry) => {
       const raw = entry as AccountLike | null;
@@ -59,6 +84,8 @@ export const buildAccountOptions = (
         type: raw.type ?? inherited?.type,
         categoryID: raw.categoryID ?? inherited?.categoryID,
         category: raw.category ?? inherited?.category,
+        isBankAndCash: raw.isBankAndCash ?? inherited?.isBankAndCash,
+        isContra: raw.isContra ?? inherited?.isContra,
       };
       const hasChildren = Array.isArray(raw.subAccount) && raw.subAccount.length > 0;
       const eligible =
@@ -74,6 +101,9 @@ export const buildAccountOptions = (
         };
         const categoryID = account.categoryID ?? account.category?.categoryID;
         if (categoryID) option.categoryID = categoryID;
+        if (account.isBankAndCash !== undefined) option.isBankAndCash = account.isBankAndCash;
+        if (account.isContra !== undefined) option.isContra = account.isContra;
+        if (account.isPostable !== undefined) option.isPostable = account.isPostable;
         options.set(account.id, option);
       }
       if (Array.isArray(raw.subAccount) && raw.subAccount.length > 0) {
@@ -81,6 +111,8 @@ export const buildAccountOptions = (
           type: account.type,
           categoryID: account.categoryID,
           category: account.category,
+          isBankAndCash: account.isBankAndCash,
+          isContra: account.isContra,
         });
       }
     });

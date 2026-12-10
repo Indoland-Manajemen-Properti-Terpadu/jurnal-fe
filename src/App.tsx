@@ -14,9 +14,11 @@ import { Notifications } from '@mantine/notifications';
 import { cssVariablesResolver, myTheme } from '@/theme';
 import { useI18nStore } from '@/i18n/store';
 import { ApiLoadingBar } from '@/components/ApiLoadingBar';
+import { bindQueryClientToAuthSubject } from '@/lib/http/authQueryCache';
 import { Router } from './router/index';
 
 const queryClient = new QueryClient();
+bindQueryClientToAuthSubject(queryClient);
 
 export default function App() {
   const language = useI18nStore((state) => state.language);

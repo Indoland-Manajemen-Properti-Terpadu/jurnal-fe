@@ -54,7 +54,14 @@ export interface ReconciliationRow {
   fund: { id: string; code: string; name: string; accountNumber: string };
   pagu: number;
   glBalance: number;
+  /** Server-computed GL expectation; older responses may not include it. */
+  expectedGlBalance?: number;
   glDifference: number;
+  /** GL movements posted ahead of reimbursement; absent on older responses. */
+  postedAdvanceAmount?: number;
+  postedVoucherAmount?: number;
+  /** Site display precision for amounts in this report, between 0 and 4. */
+  precision?: number;
   cashBalance: number;
   cashBookBalance: number;
   cashBookDifference: number;

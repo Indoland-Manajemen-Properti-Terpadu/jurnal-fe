@@ -8,6 +8,7 @@ import type {
   PettyCashLookups,
   PettyCashVoucherRecord,
   ReimbursementRecord,
+  ReplenishmentDisbursementPreview,
   ReplenishmentPreview,
 } from '@/module/petty-cash/domain/pettyCashEntities';
 import type { PettyCashAccessProfile } from '@/module/petty-cash/domain/pettyCashAccess';
@@ -24,6 +25,7 @@ import type {
   PendingApproverDto,
   ReimbursementDto,
   ReplenishmentPreviewDto,
+  ReplenishmentDisbursementPreviewDto,
   VoucherDto,
 } from '@/module/petty-cash/infrastructure/pettyCashDto';
 
@@ -268,6 +270,7 @@ export const toReimbursement = (dto: ReimbursementDto): ReimbursementRecord => (
             beneficiary: item.voucher.beneficiary,
             totalAmount: item.voucher.totalAmount,
             status: item.voucher.status,
+            expenseJournal: item.voucher.expenseJournal ?? null,
           },
           amount: item.amount,
         }
@@ -299,10 +302,30 @@ export const toReimbursement = (dto: ReimbursementDto): ReimbursementRecord => (
 
 export const toPreview = (dto: ReplenishmentPreviewDto): ReplenishmentPreview => ({ ...dto });
 
+export const toDisbursementPreview = (
+  dto: ReplenishmentDisbursementPreviewDto
+): ReplenishmentDisbursementPreview => {
+  const { journalPreview, datedJournalPreview, ...rest } = dto;
+  return {
+    ...rest,
+    voucherCount: dto.voucherCount ?? 0,
+    countId: dto.countId ?? null,
+    expenseBreakdown: dto.expenseBreakdown ?? [],
+    taxBreakdown: dto.taxBreakdown ?? [],
+    datedJournalPreview: datedJournalPreview ?? journalPreview ?? [],
+    warnings: dto.warnings ?? [],
+  };
+};
+
 export const toAdvance = (dto: AdvanceDto): AdvanceRecord => ({
   id: dto.id,
   advanceNumber: dto.advanceNumber,
   canDecide: Boolean(dto.canDecide),
+  canVerify: dto.canVerify ?? undefined,
+  advanceAccount: dto.advanceAccount ?? null,
+  disbursementJournal: dto.disbursementJournal ?? null,
+  cashSettlementJournals: dto.cashSettlementJournals ?? [],
+  settlementJournal: dto.settlementJournal ?? null,
   fund: {
     id: dto.fund.id,
     code: dto.fund.code,

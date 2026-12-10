@@ -1,9 +1,11 @@
 import type {
   Page,
+  ReplenishmentDisbursementPreview,
   ReimbursementRecord,
   ReplenishmentPreview,
 } from '@/module/petty-cash/domain/pettyCashEntities';
 import type {
+  ReplenishmentDisbursementPreviewInput,
   ReplenishmentInput,
   ReplenishmentPreviewInput,
 } from '@/module/petty-cash/domain/replenishment';
@@ -11,12 +13,14 @@ import type { ReimbursementStatus } from '@/module/petty-cash/domain/pettyCashSt
 import type {
   ApiEnvelope,
   PageDto,
+  ReplenishmentDisbursementPreviewDto,
   ReimbursementDto,
   ReplenishmentPreviewDto,
 } from '@/module/petty-cash/infrastructure/pettyCashDto';
 import { PETTY_CASH_API } from '@/module/petty-cash/infrastructure/pettyCashEndpoints';
 import { http } from '@/module/petty-cash/infrastructure/pettyCashHttp';
 import {
+  toDisbursementPreview,
   toPage,
   toPreview,
   toReimbursement,
@@ -44,6 +48,24 @@ export const getReimbursement = async (reimbursementId: string): Promise<Reimbur
   toReimbursement(
     (await http.get<ApiEnvelope<ReimbursementDto>>(PETTY_CASH_API.reimbursement(reimbursementId)))
       .data
+  );
+
+/** Recalculates the exact payout and journals for the current date, bank and pocket selection. */
+export const previewReplenishmentDisbursement = async (
+  reimbursementId: string,
+  input: ReplenishmentDisbursementPreviewInput
+): Promise<ReplenishmentDisbursementPreview> =>
+  toDisbursementPreview(
+    (
+      await http.get<ApiEnvelope<ReplenishmentDisbursementPreviewDto>>(
+        PETTY_CASH_API.reimbursementDisbursementPreview(reimbursementId),
+        {
+          bankAccountId: input.bankAccountId,
+          disbursementDate: input.disbursementDate,
+          pocket: input.pocket,
+        }
+      )
+    ).data
   );
 
 /** Saves nothing: shows what a replenishment of these vouchers would pay and post. */
@@ -101,5 +123,18 @@ export const disburseReplenishment = (
   id: string,
   disbursementDate: string,
   idempotencyKey: string,
-  pocket?: string
-) => act(id, 'disburse', { disbursementDate, ...(pocket ? { pocket } : {}) }, idempotencyKey);
+  pocket?: string,
+  expectedTotalAmount?: number,
+  bankAccountId?: string
+) =>
+  act(
+    id,
+    'disburse',
+    {
+      disbursementDate,
+      ...(bankAccountId ? { bankAccountId } : {}),
+      ...(pocket ? { pocket } : {}),
+      ...(typeof expectedTotalAmount === 'number' ? { expectedTotalAmount } : {}),
+    },
+    idempotencyKey
+  );

@@ -10,3 +10,4 @@ export type { JournalEntryByAccount, JournalEntryDetail } from './domain/journal
 export { voidGate } from './domain/journalVoid';
 export { emptyHistoryFilters } from './domain/journalHistory';
 export { useJournalHistory } from './presentation/hooks/useJournalHistory';
+export { journalEntryKeys } from './presentation/hooks/journalEntryKeys';

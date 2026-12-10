@@ -1,14 +1,49 @@
-.footer {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  margin-top: var(--mantine-spacing-md);
-  padding: var(--mantine-spacing-md) 0;
-  background: var(--mantine-color-white);
-  border-top: 1px solid var(--mantine-color-gray-2);
+.content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--mantine-color-body);
 }
 
-/* Actions render nothing when the reader may not act; then the footer disappears too. */
-.footer:empty {
-  display: none;
+.header {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background: var(--mantine-color-body);
+}
+
+.header::after {
+  position: absolute;
+  inset-inline: calc(-1 * var(--mantine-spacing-lg));
+  bottom: 0;
+  border-bottom: 1px solid var(--mantine-color-gray-2);
+  content: '';
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-top: var(--mantine-spacing-md);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.footer {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-lg);
+  background: var(--mantine-color-body);
+}
+
+.footer::before {
+  position: absolute;
+  inset-inline: calc(-1 * var(--mantine-spacing-lg));
+  top: 0;
+  border-top: 1px solid var(--mantine-color-gray-2);
+  content: '';
 }

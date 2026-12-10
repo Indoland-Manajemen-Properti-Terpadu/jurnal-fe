@@ -56,6 +56,12 @@ export const toReplenishmentInput = (
 
 export type ReplenishmentPreviewInput = Omit<ReplenishmentInput, 'notes' | 'pocket'>;
 
+export interface ReplenishmentDisbursementPreviewInput {
+  bankAccountId: string;
+  disbursementDate: string;
+  pocket?: string;
+}
+
 /**
  * The preview accepts the fund, vouchers, bank account and count only; the backend refuses `notes`
  * (400). Leaving them out also means typing a note does not ask for a new preview.

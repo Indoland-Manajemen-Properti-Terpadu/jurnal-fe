@@ -249,6 +249,7 @@ export interface ReimbursementItemDto {
         beneficiary: string;
         totalAmount: number;
         status: VoucherStatus;
+        expenseJournal?: string | null;
       };
   amount: number;
 }
@@ -295,6 +296,7 @@ export interface ReimbursementDto {
 
 export interface DatedJournalPreviewDto {
   date: string;
+  kind?: 'VOUCHER' | 'FUNDING' | string;
   lines: Array<{ account: string; debit: number; credit: number }>;
 }
 
@@ -313,6 +315,27 @@ export interface ReplenishmentPreviewDto {
   warnings: Array<{ code: string; message: string }>;
 }
 
+export interface ReplenishmentDisbursementPreviewDto {
+  voucherTotal: number;
+  varianceAmount: number;
+  varianceType: VarianceTypeDto;
+  totalAmount: number;
+  voucherCount?: number;
+  countId?: string | null;
+  expenseBreakdown?: Array<{ accountId: string; account: string; amount: number }>;
+  taxBreakdown?: Array<{ accountId: string; account: string; amount: number }>;
+  /** Some API responses use `journalPreview` for this same dated list. */
+  datedJournalPreview?: DatedJournalPreviewDto[];
+  journalPreview?: DatedJournalPreviewDto[];
+  isBalanced: boolean;
+  cashAfterDisbursement: number;
+  warnings?: Array<{ code: string; message: string }>;
+  bankAccountId?: string;
+  pocket?: string | null;
+  submittedTotalAmount?: number;
+  changedSinceSubmission?: boolean;
+}
+
 export interface AdvanceSettlementLineDto {
   lineNo: number;
   /** An object in the detail answer; list items may carry only the id. */
@@ -325,6 +348,12 @@ export interface AdvanceDto {
   id: string;
   advanceNumber: string;
   canDecide?: boolean | null;
+  /** Newer detail responses expose whether the current user may verify this advance. */
+  canVerify?: boolean | null;
+  advanceAccount?: string | null;
+  disbursementJournal?: string | null;
+  cashSettlementJournals?: string[] | null;
+  settlementJournal?: string | null;
   fund: { id: string; code: string; name: string; custodian: string };
   disbursePocket?: string | null;
   requester: UserRefDto;

@@ -33,7 +33,12 @@ function Breakdown({
 export function PayoutSummary({
   preview,
   children,
-}: Readonly<{ preview: ReplenishmentPreview; children?: ReactNode }>) {
+  showIndicativeNote = true,
+}: Readonly<{
+  preview: ReplenishmentPreview;
+  children?: ReactNode;
+  showIndicativeNote?: boolean;
+}>) {
   const { t, currentLanguage } = useTranslation('pettyCash');
   const hasVariance = preview.varianceAmount !== 0;
   const shortage = preview.varianceAmount < 0;
@@ -55,7 +60,7 @@ export function PayoutSummary({
     ...(hasVariance
       ? [t(shortage ? 'replenishForm.shortageNote' : 'replenishForm.surplusNote')]
       : []),
-    t('replenishForm.previewIndicative'),
+    ...(showIndicativeNote ? [t('replenishForm.previewIndicative')] : []),
   ];
 
   return (
@@ -107,6 +112,11 @@ export function JournalDisclosure({ preview }: Readonly<{ preview: Replenishment
               <Stack key={`${journal.date}-${dateIndex}`} gap="xs">
                 <Text size="sm" fw={600}>
                   {dateFormatV1(journal.date)}
+                  {journal.kind === 'VOUCHER'
+                    ? ` · ${t('replenishForm.journalKind.voucher')}`
+                    : journal.kind === 'FUNDING'
+                      ? ` · ${t('replenishForm.journalKind.funding')}`
+                      : ''}
                 </Text>
                 <Table.ScrollContainer minWidth={320}>
                   <Table verticalSpacing="xs">
