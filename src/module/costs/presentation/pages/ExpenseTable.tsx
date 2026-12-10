@@ -23,6 +23,7 @@ import {
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { useTranslation } from '@/i18n';
 import type { Expense, ExpenseListResponse } from '@/module/costs/domain/expense';
+import { activePaymentRequest } from '@/module/costs/domain/expenseActions';
 import { expenseCategoryLabel, expenseStatusKey } from '@/module/costs/domain/expense';
 import {
   expenseStatusTone,
@@ -83,6 +84,11 @@ export default function ExpenseTable({
     const waiting =
       expense.expenseStage === 'PENDING_APPROVAL' ? expense.pendingApprovers[0] : undefined;
     const approvalTotal = (expense.approvalStage ?? 0) + expense.pendingApprovers.length;
+    const canRequestPayment =
+      expense.expenseStage === 'POSTED' &&
+      expense.remainingAmount > 0 &&
+      canPay &&
+      !activePaymentRequest(expense);
     const statusText =
       expense.expenseStage === 'PENDING_APPROVAL' && waiting
         ? `${t('status.pending_approval')} · ${waiting.name} (${(expense.approvalStage ?? 0) + 1}/${approvalTotal})`
@@ -188,7 +194,7 @@ export default function ExpenseTable({
               <Menu.Item leftSection={<IconEye size={16} />} onClick={() => onOpen(expense.id)}>
                 {t('table.view')}
               </Menu.Item>
-              {expense.expenseStage === 'POSTED' && expense.remainingAmount > 0 && canPay && (
+              {canRequestPayment && (
                 <Menu.Item
                   leftSection={<IconCurrencyDollar size={16} />}
                   onClick={() => onPaymentRequest(expense.id)}

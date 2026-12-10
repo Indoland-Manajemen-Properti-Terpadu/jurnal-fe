@@ -232,6 +232,10 @@ export const costs = {
     payment: 'Pembayaran',
     paymentDescription: 'Payment Request yang melunasi biaya ini.',
     paymentRequestRef: 'Pengajuan pembayaran',
+    paymentRequestActiveTitle: 'Sudah ada Payment Request untuk biaya ini',
+    paymentRequestActiveDescription:
+      'Payment Request {number} masih berstatus {status}. Silakan lanjutkan proses melalui Payment Request tersebut.',
+    paymentRequestActiveLink: 'Lihat Payment Request',
     paymentColumnNumber: 'Nomor',
     paymentColumnStatus: 'Status',
     paymentColumnAmount: 'Nominal',

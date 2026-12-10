@@ -42,7 +42,7 @@ const waitingDays = (expense: Expense, now: number): number | null => {
   return Number.isFinite(timestamp) ? Math.max(0, Math.floor((now - timestamp) / DAY_MS)) : null;
 };
 
-const activePaymentRequest = (expense: Expense) =>
+export const activePaymentRequest = (expense: Pick<Expense, 'paymentRequestRefs'>) =>
   [...expense.paymentRequestRefs]
     .reverse()
     .find((request) => ACTIVE_PAYMENT_REQUEST_STATUSES.has(request.status.trim().toUpperCase())) ??
