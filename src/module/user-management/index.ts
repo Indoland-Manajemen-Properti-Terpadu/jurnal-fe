@@ -6,3 +6,5 @@ export { default as RoleFormPage } from './presentation/pages/RoleFormPage';
 export { useUsers } from './presentation/hooks/useUsers';
 export { useRoles } from './presentation/hooks/useRoles';
 export { useMyGrants } from './presentation/hooks/useMyGrants';
+export { mayDo } from './domain/grantRules';
+export { fetchMyGrants } from './infrastructure/myPermissionsApi';

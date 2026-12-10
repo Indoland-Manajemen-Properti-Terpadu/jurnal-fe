@@ -10,7 +10,7 @@ const expenseInput = (gross: number, ppn = true): ExpenseDraftInput => ({
   dueDate: '2026-12-22',
   paidDirect: null,
   lines: [{ category: 'Listrik', description: 'Tagihan', gross, account: 'account-1', ppn }],
-  pphType: 'none',
+  withholdingTaxId: '',
   taxInvoiceNumber: '',
   memo: '',
   tags: ['tag-1'],
@@ -30,7 +30,7 @@ describe('expense price input mapping', () => {
 
   it('uses the same price mapping for the server preview', () => {
     const result = toExpenseDraftPreviewApiInput(
-      { lines: [{ gross: 100, ppn: true }], pphType: 'none' },
+      { lines: [{ gross: 100, ppn: true }], withholdingTaxId: '' },
       false
     );
 

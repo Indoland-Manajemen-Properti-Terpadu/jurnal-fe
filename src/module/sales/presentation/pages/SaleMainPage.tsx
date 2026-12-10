@@ -29,6 +29,7 @@ import {
 } from '../../domain/saleListState';
 import type { SaleTab } from '../../domain/saleStatus';
 import { PaySaleModal } from '../components/PaySaleModal';
+import { SalesNeedActionsDialog } from '../components/SalesNeedActionsDialog';
 import { BulkRecurringDialog } from '../components/bulk/BulkRecurringDialog';
 import { SaleFilters } from '../components/list/SaleFilters';
 import type { SaleRowHandlers } from '../components/list/SaleRowActions';
@@ -131,6 +132,7 @@ export function SaleMainPage() {
             description={t('page.description')}
             actions={
               <Group gap="xs">
+                <SalesNeedActionsDialog kind="invoices" />
                 <Tooltip label={t('page.refreshTooltip')} withArrow>
                   <ActionIcon
                     variant="default"

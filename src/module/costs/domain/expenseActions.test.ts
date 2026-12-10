@@ -18,6 +18,7 @@ const expense = (paymentRequestRefs: Expense['paymentRequestRefs'] = []): Expens
   taxAmount: 0,
   withholdingAmount: 0,
   withholdingTaxCode: '',
+  withholdingTaxId: '',
   withholdingType: null,
   withholdingValue: 0,
   finalAmount: 100_000,

@@ -302,6 +302,7 @@ export const toPreview = (dto: ReplenishmentPreviewDto): ReplenishmentPreview =>
 export const toAdvance = (dto: AdvanceDto): AdvanceRecord => ({
   id: dto.id,
   advanceNumber: dto.advanceNumber,
+  canDecide: Boolean(dto.canDecide),
   fund: {
     id: dto.fund.id,
     code: dto.fund.code,

@@ -7,6 +7,7 @@ import { routes } from '@/router/routes';
 import { useTranslation } from '@/i18n';
 import { AssetListParams } from '@/module/assets/domain/asset';
 import { AssetStatsGrid } from '@/module/assets/presentation/components/AssetStatsGrid';
+import { AssetNeedActionsDialog } from '@/module/assets/presentation/components/AssetNeedActionsDialog';
 import { AssetTable } from '@/module/assets/presentation/components/AssetTable';
 import { NeedsYouCard } from '@/module/assets/presentation/components/NeedsYouCard';
 import { useAssetListParams } from '@/module/assets/presentation/hooks/useAssetListParams';
@@ -45,6 +46,7 @@ export function AssetPage() {
             description={t('moduleSubtitle')}
             actions={
               <Group gap="sm" wrap="wrap">
+                <AssetNeedActionsDialog />
                 <Tooltip label={t('refreshData')} withArrow>
                   <ActionIcon
                     variant="default"
