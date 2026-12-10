@@ -6,6 +6,7 @@ import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { FundAdminMenu } from '@/module/petty-cash/presentation/components/FundAdminMenu';
 import { RecordVoucherButton } from '@/module/petty-cash/presentation/components/RecordVoucherButton';
+import { PettyCashNeedActionsDialog } from '@/module/petty-cash/presentation/components/PettyCashNeedActionsDialog';
 import { FundSelector } from '@/module/petty-cash/presentation/components/FundSelector';
 import { PettyCashWorkspace } from '@/module/petty-cash/presentation/components/PettyCashWorkspace';
 import { QueryErrorState } from '@/module/petty-cash/presentation/components/QueryErrorState';
@@ -32,6 +33,7 @@ export default function PettyCashPage() {
         description={t('workspace.subtitle')}
         actions={
           <>
+            <PettyCashNeedActionsDialog />
             <FundAdminMenu
               fund={selected}
               onCreated={(fundId) => setParams({ [FUND_PARAM]: fundId }, { replace: true })}
@@ -72,9 +74,22 @@ export default function PettyCashPage() {
             </Alert>
           )}
           <PettyCashWorkspace
-            key={selected.id}
+            key={`${selected.id}:${params.get('action') ?? ''}`}
             fund={selected}
             initialTab={params.get('tab')}
+            initialAction={params.get('action')}
+            initialActionType={params.get('actionType')}
+            onCloseAction={() =>
+              setParams(
+                (current) => {
+                  const next = new URLSearchParams(current);
+                  next.delete('action');
+                  next.delete('actionType');
+                  return next;
+                },
+                { replace: true }
+              )
+            }
             switcher={
               <FundSelector
                 funds={items}

@@ -37,6 +37,7 @@ interface ExpenseDto extends Record<string, unknown> {
   taxAmount?: number;
   withholdingAmount?: number;
   withholdingTaxCode?: string;
+  withholdingTax?: IdRefDto;
   withholdingType?: string | null;
   withholdingValue?: number;
   finalAmount?: number;
@@ -135,6 +136,7 @@ const toExpense = (dto: ExpenseDto): Expense => {
     taxAmount: Number(dto.taxAmount ?? 0),
     withholdingAmount: Number(dto.withholdingAmount ?? 0),
     withholdingTaxCode: String(dto.withholdingTaxCode ?? ''),
+    withholdingTaxId: idRef(dto.withholdingTax)?.id ?? '',
     withholdingType: dto.withholdingType ?? null,
     withholdingValue: Number(dto.withholdingValue ?? 0),
     finalAmount: Number(dto.finalAmount ?? 0),

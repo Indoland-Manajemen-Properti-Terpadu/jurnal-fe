@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { Paper, Stack, Tabs } from '@mantine/core';
 import {
   IconBook2,
@@ -48,8 +48,18 @@ const TABS = ['vouchers', 'counts', 'replenishments', 'advances', 'cashBook', 'r
 export function PettyCashWorkspace({
   fund,
   initialTab,
+  initialAction,
+  initialActionType,
+  onCloseAction,
   switcher,
-}: Readonly<{ fund: PettyCashFund; initialTab?: string | null; switcher?: ReactNode }>) {
+}: Readonly<{
+  fund: PettyCashFund;
+  initialTab?: string | null;
+  initialAction?: string | null;
+  initialActionType?: string | null;
+  onCloseAction?: () => void;
+  switcher?: ReactNode;
+}>) {
   const { t } = useTranslation('pettyCash');
   const access = usePettyCashAccess();
   const canReadReports = access.can('JP-PC', 'read');
@@ -59,10 +69,25 @@ export function PettyCashWorkspace({
   const [tab, setTab] = useState<string | null>(
     initialTab && TABS.includes(initialTab) ? initialTab : 'vouchers'
   );
-  const [voucher, setVoucher] = useState<Selection | null>(null);
-  const [count, setCount] = useState<Selection | null>(null);
-  const [replenishment, setReplenishment] = useState<Selection | null>(null);
-  const [advance, setAdvance] = useState<Selection | null>(null);
+  const [voucher, setVoucher] = useState<Selection | null>(
+    initialActionType === 'voucher' && initialAction ? { id: initialAction, open: true } : null
+  );
+  const [count, setCount] = useState<Selection | null>(
+    initialActionType === 'count' && initialAction ? { id: initialAction, open: true } : null
+  );
+  const [replenishment, setReplenishment] = useState<Selection | null>(
+    initialActionType === 'replenishment' && initialAction
+      ? { id: initialAction, open: true }
+      : null
+  );
+  const [advance, setAdvance] = useState<Selection | null>(
+    initialActionType === 'advance' && initialAction ? { id: initialAction, open: true } : null
+  );
+
+  const closeAction = (setter: Dispatch<SetStateAction<Selection | null>>) => {
+    setter(closeSelection);
+    onCloseAction?.();
+  };
 
   return (
     <Stack gap="lg">
@@ -148,23 +173,23 @@ export function PettyCashWorkspace({
         fund={fund}
         voucherId={voucher?.id ?? null}
         opened={Boolean(voucher?.open)}
-        onClose={() => setVoucher(closeSelection)}
+        onClose={() => closeAction(setVoucher)}
       />
       <CountDetailDrawer
         countId={count?.id ?? null}
         opened={Boolean(count?.open)}
-        onClose={() => setCount(closeSelection)}
+        onClose={() => closeAction(setCount)}
       />
       <ReplenishmentDetailDrawer
         replenishmentId={replenishment?.id ?? null}
         opened={Boolean(replenishment?.open)}
-        onClose={() => setReplenishment(closeSelection)}
+        onClose={() => closeAction(setReplenishment)}
       />
       <AdvanceDetailDrawer
         fund={fund}
         advanceId={advance?.id ?? null}
         opened={Boolean(advance?.open)}
-        onClose={() => setAdvance(closeSelection)}
+        onClose={() => closeAction(setAdvance)}
       />
     </Stack>
   );

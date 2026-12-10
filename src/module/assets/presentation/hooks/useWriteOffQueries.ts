@@ -94,6 +94,7 @@ const useInvalidateWriteOffs = () => {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: writeOffKeys.all }),
       queryClient.invalidateQueries({ queryKey: assetKeys.all }),
+      queryClient.invalidateQueries({ queryKey: ['sidebar-badges'] }),
     ]);
 };
 

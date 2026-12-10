@@ -16,7 +16,6 @@ import type {
   Expense,
   ExpenseDraftInput,
   ExpenseDraftPreview,
-  ExpensePphType,
   ExpenseTag,
 } from '@/module/costs/domain/expense';
 import ExpenseFormSectionCard from './ExpenseFormSectionCard';
@@ -50,6 +49,7 @@ interface ExpenseFormSectionsProps {
   previewError: boolean;
   priceIncludesTax: boolean;
   ppnLabel: string | null;
+  pphTaxOptions: Array<{ value: string; label: string }>;
   taxSettingsLoading: boolean;
   taxSettingsError: boolean;
   onPreviewRetry: () => void;
@@ -94,6 +94,7 @@ export default function ExpenseFormSections({
   previewError,
   priceIncludesTax,
   ppnLabel,
+  pphTaxOptions,
   taxSettingsLoading,
   taxSettingsError,
   onPreviewRetry,
@@ -302,7 +303,10 @@ export default function ExpenseFormSections({
         accountLoading={accountLoading}
         accountError={accountError}
         hasAccountErrors={errors.accounts}
-        pphType={values.pphType}
+        withholdingTaxId={values.withholdingTaxId}
+        pphTaxOptions={pphTaxOptions}
+        taxSettingsLoading={taxSettingsLoading}
+        taxSettingsError={taxSettingsError}
         taxInvoiceNumber={values.taxInvoiceNumber}
         taxInvoiceFiles={taxInvoiceFiles}
         setTaxInvoiceFiles={setTaxInvoiceFiles}
@@ -321,7 +325,7 @@ export default function ExpenseFormSections({
             patch({ taxInvoiceNumber: '' });
           }
         }}
-        onPphChange={(pphType: ExpensePphType) => patch({ pphType })}
+        onPphChange={(withholdingTaxId) => patch({ withholdingTaxId })}
         onTaxInvoiceChange={(taxInvoiceNumber) => patch({ taxInvoiceNumber })}
       />
 

@@ -21,7 +21,7 @@ const draft = (tags: string[]): ExpenseDraftInput => ({
   lines: [
     { category: 'Listrik', description: 'Tagihan', gross: 111, account: 'account-1', ppn: true },
   ],
-  pphType: 'none',
+  withholdingTaxId: '',
   taxInvoiceNumber: '',
   memo: 'Lantai 3',
   tags,

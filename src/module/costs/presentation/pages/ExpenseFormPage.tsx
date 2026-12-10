@@ -34,25 +34,16 @@ import { useSimpleAccounts } from '@/module/chart-of-accounts';
 import { useTaxes } from '@/module/settings';
 import { expenseAccountOptions } from '@/module/costs/domain/expenseAccountEligibility';
 import {
+  configuredExpensePphLabel,
   configuredExpensePpnLabel,
+  findConfiguredExpensePph,
   findConfiguredExpensePpn,
 } from '@/module/costs/domain/expenseTax';
 import { routes } from '@/router/routes';
 import ExpenseFormSections from './ExpenseFormSections';
+import { plusDays, todayIso } from './expenseFormDate';
 
 const EXPENSE_MENU = 'JP-EXP';
-const todayIso = () =>
-  new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-const plusDays = (date: string, days: number) => {
-  const next = new Date(`${date}T00:00:00.000Z`);
-  next.setUTCDate(next.getUTCDate() + days);
-  return next.toISOString().slice(0, 10);
-};
 
 export default function ExpenseFormPage() {
   const { id } = useParams();
@@ -92,11 +83,19 @@ export default function ExpenseFormPage() {
 
   useEffect(() => {
     if (current) {
-      setValues(expenseDraftFrom(current));
+      const draft = expenseDraftFrom(current);
+      if (!draft.withholdingTaxId && current.withholdingTaxCode) {
+        const taxCode = current.withholdingTaxCode.trim().toLocaleLowerCase();
+        const legacyTax = findConfiguredExpensePph(taxes.data ?? []).find((tax) =>
+          tax.name.trim().toLocaleLowerCase().startsWith(taxCode)
+        );
+        if (legacyTax?.id) draft.withholdingTaxId = legacyTax.id;
+      }
+      setValues(draft);
       setPriceIncludesTax(true);
       setContactSearch(current.vendor?.name ?? '');
     }
-  }, [current]);
+  }, [current, taxes.data]);
 
   const errors = useMemo(
     () => ({
@@ -127,11 +126,11 @@ export default function ExpenseFormPage() {
       toExpenseDraftPreviewApiInput(
         {
           lines: values.lines.map((line) => ({ gross: Number(line.gross || 0), ppn: line.ppn })),
-          pphType: values.pphType,
+          withholdingTaxId: values.withholdingTaxId,
         },
         priceIncludesTax
       ),
-    [values.lines, values.pphType, priceIncludesTax]
+    [values.lines, values.withholdingTaxId, priceIncludesTax]
   );
   const [debouncedPreviewInput] = useDebouncedValue(previewInput, 250);
   const needsPreview = values.lines.some((line) => Number(line.gross) > 0);
@@ -170,6 +169,10 @@ export default function ExpenseFormPage() {
   }));
   const configuredPpn = findConfiguredExpensePpn(taxes.data ?? []);
   const ppnLabel = configuredPpn ? configuredExpensePpnLabel(configuredPpn) : null;
+  const pphTaxOptions = findConfiguredExpensePph(taxes.data ?? []).map((tax) => ({
+    value: tax.id as string,
+    label: configuredExpensePphLabel(tax),
+  }));
 
   const patch = (next: Partial<ExpenseDraftInput>) =>
     setValues((currentValues) => ({ ...currentValues, ...next }));
@@ -348,6 +351,7 @@ export default function ExpenseFormPage() {
           previewError={expensePreview.isError}
           priceIncludesTax={priceIncludesTax}
           ppnLabel={ppnLabel}
+          pphTaxOptions={pphTaxOptions}
           taxSettingsLoading={taxes.isLoading}
           taxSettingsError={taxes.isError}
           onPreviewRetry={() => expensePreview.refetch()}

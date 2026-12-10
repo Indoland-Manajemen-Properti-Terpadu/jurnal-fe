@@ -12,6 +12,7 @@ import {
 } from '@mantine/core';
 import { IconCash, IconDownload, IconPlus, IconScale } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
+import { BudgetNeedActionsDialog } from './BudgetNeedActionsDialog';
 
 type Props = {
   year: number;
@@ -56,6 +57,7 @@ export function BudgetLanding({
             </div>
           </Group>
           <Group gap="sm" wrap="wrap" justify="flex-end">
+            <BudgetNeedActionsDialog onSelectYear={setYear} />
             <Select
               aria-label={t('year')}
               data={years.map((value) => ({ value: String(value), label: String(value) }))}
