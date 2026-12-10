@@ -31,6 +31,7 @@ import {
 import type { AccountMappingItem } from '@/module/settings/domain/settingTypes';
 import { useTranslation } from '@/i18n';
 import { useAccountOptions } from '@/module/settings/presentation/hooks/useAccountOptions';
+import { filterPettyCashAdvanceAccountOptions } from '@/module/settings/domain/accountOptions';
 
 const PRIMARY_GROUPS = new Set(['ar_ap', 'sales', 'purchase', 'inventory']);
 
@@ -292,6 +293,13 @@ export default function AccountMappingPage() {
                                 ? draftChanges[item.id]
                                 : (item.account?.id ?? null);
                               const isModified = hasDraft;
+                              const options =
+                                item.key === 'petty_cash_advance'
+                                  ? filterPettyCashAdvanceAccountOptions(
+                                      accountOptions,
+                                      currentAccountId
+                                    )
+                                  : accountOptions;
 
                               return (
                                 <Table.Tr key={item.id} bg={isModified ? 'orange.0' : undefined}>
@@ -305,7 +313,7 @@ export default function AccountMappingPage() {
                                   </Table.Td>
                                   <Table.Td>
                                     <Select
-                                      data={accountOptions}
+                                      data={options}
                                       value={currentAccountId}
                                       onChange={(val) => handleAccountChange(item.id, val)}
                                       searchable

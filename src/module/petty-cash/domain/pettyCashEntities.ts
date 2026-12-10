@@ -266,6 +266,7 @@ export interface ReimbursementItem {
     beneficiary: string;
     totalAmount: number;
     status: VoucherStatus;
+    expenseJournal?: string | null;
   } | null;
   amount: number;
 }
@@ -331,10 +332,21 @@ export interface ReplenishmentPreview {
   countId: string | null;
   expenseBreakdown: Array<{ accountId: string; account: string; amount: number }>;
   taxBreakdown: Array<{ accountId: string; account: string; amount: number }>;
-  datedJournalPreview: Array<{ date: string; lines: JournalPreviewLine[] }>;
+  datedJournalPreview: Array<{
+    date: string;
+    kind?: 'VOUCHER' | 'FUNDING' | string;
+    lines: JournalPreviewLine[];
+  }>;
   isBalanced: boolean;
   cashAfterDisbursement: number;
   warnings: Array<{ code: string; message: string }>;
+}
+
+export interface ReplenishmentDisbursementPreview extends ReplenishmentPreview {
+  bankAccountId?: string;
+  pocket?: string | null;
+  submittedTotalAmount?: number;
+  changedSinceSubmission?: boolean;
 }
 
 export interface AdvanceSettlementLine {
@@ -367,6 +379,12 @@ export interface AdvanceRecord {
   id: string;
   advanceNumber: string;
   canDecide: boolean;
+  /** Absent on legacy responses. When false, the API explicitly denies verification. */
+  canVerify?: boolean;
+  advanceAccount?: string | null;
+  disbursementJournal?: string | null;
+  cashSettlementJournals: string[];
+  settlementJournal?: string | null;
   fund: { id: string; code: string; name: string; custodianId: string };
   /** Pocket the cash was handed out from; the leftover returns there by default. */
   disbursePocket: string | null;

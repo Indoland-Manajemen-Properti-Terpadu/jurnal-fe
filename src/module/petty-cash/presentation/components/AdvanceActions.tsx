@@ -58,6 +58,7 @@ export function AdvanceActions({ advance, fund, onChanged }: Readonly<Props>) {
     fundCustodianId: fund.custodian.id,
     singleUserOverride: fund.settings.singleUserOverride,
     custodianVerifiedById: advance.custodianVerifiedBy?.id ?? null,
+    canVerify: advance.canVerify,
   });
   if (actions.length === 0) return null;
 

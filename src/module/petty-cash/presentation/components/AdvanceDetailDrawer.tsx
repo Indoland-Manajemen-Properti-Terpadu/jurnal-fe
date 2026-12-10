@@ -1,6 +1,8 @@
 import { Anchor, Group, Stack } from '@mantine/core';
 import { IconPaperclip } from '@tabler/icons-react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
+import { routes } from '@/router/routes';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { dateFormatV1 } from '@/utils/formatDate';
 import { settlementBalance } from '@/module/petty-cash/domain/advance';
@@ -159,6 +161,54 @@ export function AdvanceDetailDrawer({ fund, advanceId, opened, onClose }: Readon
           </DetailSection>
 
           {advance.settlement.submittedAt && <SettlementSection advance={advance} />}
+
+          {(advance.advanceAccount ||
+            advance.disbursementJournal ||
+            advance.cashSettlementJournals.length > 0 ||
+            advance.settlementJournal) && (
+            <DetailSection title={t('advanceDrawer.accounting')}>
+              {advance.advanceAccount && (
+                <DetailFacts
+                  facts={[
+                    { label: t('advanceDrawer.advanceAccount'), value: advance.advanceAccount },
+                  ]}
+                />
+              )}
+              <Stack gap="xs">
+                {advance.disbursementJournal && (
+                  <Anchor
+                    component={Link}
+                    to={routes.journalEntries.detail.replace(
+                      ':idTransaction',
+                      advance.disbursementJournal
+                    )}
+                  >
+                    {t('advanceDrawer.disbursementJournal')}
+                  </Anchor>
+                )}
+                {advance.cashSettlementJournals.map((journalId, index) => (
+                  <Anchor
+                    key={journalId}
+                    component={Link}
+                    to={routes.journalEntries.detail.replace(':idTransaction', journalId)}
+                  >
+                    {t('advanceDrawer.cashSettlementJournal', { number: index + 1 })}
+                  </Anchor>
+                ))}
+                {advance.settlementJournal && (
+                  <Anchor
+                    component={Link}
+                    to={routes.journalEntries.detail.replace(
+                      ':idTransaction',
+                      advance.settlementJournal
+                    )}
+                  >
+                    {t('advanceDrawer.settlementJournal')}
+                  </Anchor>
+                )}
+              </Stack>
+            </DetailSection>
+          )}
 
           {advance.attachments.length > 0 && (
             <DetailSection title={t('advanceDrawer.attachments')}>

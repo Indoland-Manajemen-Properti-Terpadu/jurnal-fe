@@ -36,6 +36,8 @@ export const pettyCashKeys = {
     [...pettyCashKeys.reimbursements(scope), 'list', params] as const,
   reimbursement: (scope: string, id: string) =>
     [...pettyCashKeys.reimbursements(scope), 'detail', id] as const,
+  reimbursementDisbursementPreview: (scope: string, id: string, input: unknown) =>
+    [...pettyCashKeys.all(scope), 'reimbursement-disbursement-preview', id, input] as const,
   replenishmentPreview: (scope: string, input: ReplenishmentPreviewInput, date: string) =>
     // Outside the reimbursements key: a saved change refreshes those, not a throwaway preview.
     [...pettyCashKeys.all(scope), 'replenishment-preview', input, date] as const,

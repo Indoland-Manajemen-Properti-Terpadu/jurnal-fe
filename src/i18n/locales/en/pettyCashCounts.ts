@@ -137,6 +137,7 @@ export const pettyCashCounts = {
     journalPosted: 'The journal has been posted to the ledger.',
     fundingJournal: 'Funding journal',
     journals: 'Replenishment journals',
+    expenseJournals: 'Voucher expense journals',
     journalEntry: 'Journal {{number}}',
     loadFailed: 'Replenishment details could not be shown',
   },
@@ -190,6 +191,7 @@ export const pettyCashCounts = {
     expenseBreakdown: 'Expenses to be posted',
     taxBreakdown: 'Input tax',
     journalToggle: 'See the journal that will be posted',
+    journalKind: { voucher: 'Voucher', funding: 'Cash funding' },
     account: 'Account',
     debit: 'Debit',
     credit: 'Credit',
@@ -234,6 +236,12 @@ export const pettyCashCounts = {
     disburseBody: 'The journal is posted to the ledger and the petty cash fund is refilled.',
     disburseDate: 'Payout date',
     disburseDateHint: 'This becomes the journal date in the ledger.',
+    disbursePreviewLoading: 'Loading the latest payout amount and journal…',
+    disbursePreviewFailed: 'The payout preview could not be loaded. Try again shortly.',
+    disbursePreviewRetry: 'Reload preview',
+    disburseAmountChanged:
+      'The payout amount changed after submission. Review the latest preview before confirming again.',
+    disburseReviewPrompt: 'Amount to confirm: {{amount}}.',
   },
 };
 

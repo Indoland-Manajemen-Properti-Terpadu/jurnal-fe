@@ -56,7 +56,7 @@ export const pettyCashReports = {
       times: '{{count}} kali',
     },
     reconciliation: {
-      hint: 'Mencocokkan pagu, saldo buku besar, dan buku kas setiap dana.',
+      hint: 'Mencocokkan saldo buku besar yang diharapkan, saldo aktual, dan buku kas. Saldo buku besar dapat berbeda dari pagu karena uang muka dan biaya sudah dijurnal.',
       columns: {
         fund: 'Dana',
         pagu: 'Pagu',
@@ -66,6 +66,9 @@ export const pettyCashReports = {
       },
       ok: 'Cocok',
       notOk: 'Ada selisih',
+      expectedGlBalance: 'Seharusnya {{amount}}',
+      postedAdvanceAmount: 'Uang muka sudah dijurnal {{amount}}',
+      postedVoucherAmount: 'Voucher sudah dijurnal {{amount}}',
       glDifference: 'Selisih buku besar {{amount}}',
       cashBookDifference: 'Selisih buku kas {{amount}}',
       notBalanced: 'Kas, voucher menunggu, dan uang muka belum sama dengan pagu.',
