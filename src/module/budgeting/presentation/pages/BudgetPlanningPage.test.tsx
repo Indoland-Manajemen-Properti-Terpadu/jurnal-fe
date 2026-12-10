@@ -1,4 +1,5 @@
 import { act } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -17,6 +18,9 @@ const testState = vi.hoisted(() => ({
 
 vi.mock('@/components/AppShellLayout', () => ({
   AppShellLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+vi.mock('@/module/approval-badges', () => ({
+  useApprovalBadgeCounts: () => ({ data: { budget: 0 } }),
 }));
 vi.mock('@/module/user-management', () => ({
   useMyGrants: () => ({
@@ -49,9 +53,13 @@ vi.mock('../hooks/useBudgets', () => ({
 
 const renderPage = () =>
   render(
-    <MemoryRouter>
-      <BudgetPlanningPage />
-    </MemoryRouter>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <MemoryRouter>
+        <BudgetPlanningPage />
+      </MemoryRouter>
+    </QueryClientProvider>
   );
 
 describe('<BudgetPlanningPage />', () => {

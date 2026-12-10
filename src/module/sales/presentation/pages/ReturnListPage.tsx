@@ -27,6 +27,7 @@ import { AppShellLayout } from '@/components/AppShellLayout';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
+import { SalesNeedActionsDialog } from '../components/SalesNeedActionsDialog';
 import { formatCount } from '../../domain/saleFormat';
 import { RETURN_TABS, type ReturnTab } from '../../domain/saleReturn';
 import { ReturnSummaryStrip } from '../components/returns/ReturnSummaryStrip';
@@ -79,6 +80,7 @@ export function ReturnListPage() {
             description={t('page.description')}
             actions={
               <Group gap="xs">
+                <SalesNeedActionsDialog kind="returns" />
                 <Tooltip label={t('page.refreshTooltip')} withArrow>
                   <ActionIcon
                     variant="default"

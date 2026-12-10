@@ -41,6 +41,7 @@ import { userManagement } from './userManagement';
 import { authentication } from './authentication';
 import { costs } from './costs';
 import { budgeting } from './budgeting';
+import { needActions } from './needActions';
 
 export const en = {
   common,
@@ -83,6 +84,7 @@ export const en = {
   authentication,
   costs,
   budgeting,
+  needActions,
 };
 
 export default en;

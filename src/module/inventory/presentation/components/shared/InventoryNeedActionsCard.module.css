@@ -1,32 +1,36 @@
 .list {
-  max-height: 28rem;
+  max-height: min(70vh, 560px);
   overflow-y: auto;
 }
 
 .row {
+  min-height: 80px;
+  padding: var(--mantine-spacing-md);
   border: 1px solid var(--jurnal-color-border-subtle);
   border-left: 3px solid transparent;
   border-radius: var(--mantine-radius-md);
-  background: var(--jurnal-color-surface);
+  background: var(--mantine-color-gray-0);
 }
 
-.row[data-severity='longRunning'] {
-  border-left-color: var(--jurnal-color-warning);
-  background: var(--jurnal-color-warning-subtle);
+.row[data-severity='stale'] {
+  background: var(--mantine-color-orange-0);
+  border-color: var(--mantine-color-orange-2);
+  border-left-color: var(--mantine-color-orange-5);
 }
 
 .row[data-severity='overdue'] {
-  border-left-color: var(--jurnal-color-danger);
-  background: var(--jurnal-color-danger-subtle);
-}
-
-.row + .row {
-  margin-top: var(--jurnal-space-2);
+  background: var(--mantine-color-red-0);
+  border-color: var(--mantine-color-red-2);
+  border-left-color: var(--mantine-color-red-5);
 }
 
 .text {
   min-width: 0;
   flex: 1;
+}
+
+.action {
+  flex: 0 0 auto;
 }
 
 .reference {
@@ -39,6 +43,14 @@
 }
 
 @media (max-width: $mantine-breakpoint-sm) {
+  .row > div {
+    flex-wrap: wrap;
+  }
+
+  .text {
+    flex-basis: 100%;
+  }
+
   .action {
     width: 100%;
   }

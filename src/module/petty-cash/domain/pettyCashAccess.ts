@@ -18,6 +18,8 @@ export type PettyCashMenu =
   | 'JP-PC-APR-CNT'
   | 'JP-PC-APR-RMB'
   | 'JP-PC-APR-VCH'
+  | 'JP-PC-APR-ADV'
+  | 'JP-PC-APR-AVF'
   | 'JP-PC-VFV'
   | 'JP-PC-APR-BM'
   | 'JP-PC-APR-CF'

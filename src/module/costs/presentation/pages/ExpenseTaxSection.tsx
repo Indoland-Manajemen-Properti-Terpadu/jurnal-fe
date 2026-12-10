@@ -24,12 +24,10 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
-import type {
-  ExpenseDraftInput,
-  ExpenseDraftPreview,
-  ExpensePphType,
-} from '@/module/costs/domain/expense';
+import type { ExpenseDraftInput, ExpenseDraftPreview } from '@/module/costs/domain/expense';
 import { formatExpenseAmount } from '@/module/costs/presentation/format';
+import { routes } from '@/router/routes';
+import { Link } from 'react-router-dom';
 import ExpenseFormSectionCard from './ExpenseFormSectionCard';
 
 interface ExpenseTaxSectionProps {
@@ -38,7 +36,10 @@ interface ExpenseTaxSectionProps {
   accountLoading: boolean;
   accountError: boolean;
   hasAccountErrors: boolean;
-  pphType: ExpensePphType;
+  withholdingTaxId: string;
+  pphTaxOptions: Array<{ value: string; label: string }>;
+  taxSettingsLoading: boolean;
+  taxSettingsError: boolean;
   taxInvoiceNumber: string;
   taxInvoiceFiles: File[];
   setTaxInvoiceFiles: Dispatch<SetStateAction<File[]>>;
@@ -49,7 +50,7 @@ interface ExpenseTaxSectionProps {
   onPreviewRetry: () => void;
   currentLanguage: string;
   onLineChange: (index: number, patch: Partial<ExpenseDraftInput['lines'][number]>) => void;
-  onPphChange: (value: ExpensePphType) => void;
+  onPphChange: (value: string) => void;
   onTaxInvoiceChange: (value: string) => void;
 }
 
@@ -66,7 +67,10 @@ export default function ExpenseTaxSection({
   accountLoading,
   accountError,
   hasAccountErrors,
-  pphType,
+  withholdingTaxId,
+  pphTaxOptions,
+  taxSettingsLoading,
+  taxSettingsError,
   taxInvoiceNumber,
   taxInvoiceFiles,
   setTaxInvoiceFiles,
@@ -91,6 +95,14 @@ export default function ExpenseTaxSection({
     >
       <Stack gap="md">
         {accountError && <Alert color="red">{t('form.accountLoadFailed')}</Alert>}
+        {!taxSettingsLoading && !taxSettingsError && pphTaxOptions.length === 0 && (
+          <Alert color="yellow" title={t('form.pphNotConfiguredTitle')}>
+            {t('form.pphNotConfigured')}{' '}
+            <Button component={Link} to={routes.settings.taxes} variant="subtle" size="xs" px={0}>
+              {t('form.openTaxSettings')}
+            </Button>
+          </Alert>
+        )}
         <Grid gutter="md" align="end">
           {lines.map((line, index) => (
             <Grid.Col key={index} span={{ base: 12, md: lines.length === 1 ? 4 : 12 }}>
@@ -117,13 +129,12 @@ export default function ExpenseTaxSection({
           <Grid.Col span={{ base: 12, md: lines.length === 1 ? 4 : 6 }}>
             <Select
               label={t('form.pphType')}
-              data={[
-                { value: 'none', label: t('form.pphNone') },
-                { value: 'pph23', label: t('form.pph23') },
-                { value: 'pph21', label: t('form.pph21') },
-              ]}
-              value={pphType}
-              onChange={(value) => onPphChange((value as ExpensePphType) || 'none')}
+              data={[{ value: 'none', label: t('form.pphNone') }, ...pphTaxOptions]}
+              value={withholdingTaxId || 'none'}
+              disabled={taxSettingsLoading || taxSettingsError}
+              rightSection={taxSettingsLoading ? <Loader size="xs" /> : undefined}
+              rightSectionPointerEvents="none"
+              onChange={(value) => onPphChange(value === 'none' ? '' : value || '')}
             />
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: lines.length === 1 ? 4 : 6 }}>

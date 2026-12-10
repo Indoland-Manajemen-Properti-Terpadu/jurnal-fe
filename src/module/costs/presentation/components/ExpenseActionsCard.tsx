@@ -73,40 +73,43 @@ const ExpenseActionRow = ({
             : t('actions.cta.createPaymentRequest');
 
   return (
-    <Link to={destination} className={classes.row} data-severity={severity} onClick={onOpen}>
-      <Stack gap={4} className={classes.details}>
-        <Text size="xs" fw={600} lh={1.3}>
+    <Group className={classes.row} data-severity={severity} justify="space-between" wrap="nowrap">
+      <Stack gap={2} className={classes.details}>
+        <Text size="sm" fw={600}>
           {actionLabel}
         </Text>
         <Text size="xs" c="primary.7" fw={600}>
           {expense.transactionNumber}
         </Text>
-        <Group gap="xs" className={classes.meta}>
-          {expense.vendor?.name && (
-            <Text size="xs" c="dark.7">
-              {expense.vendor.name}
-            </Text>
-          )}
-          {paymentRequest && (
-            <Text size="xs" c="dimmed">
-              {paymentRequest.number}
-            </Text>
-          )}
-          {waitingDays !== null && (
-            <Text size="xs" c={isOverdue ? 'red.8' : isLongRunning ? 'orange.8' : 'dimmed'}>
-              {waitingDays === 0
-                ? t('actions.waitingToday')
-                : t('actions.waitingDays', { count: waitingDays })}
-            </Text>
-          )}
-        </Group>
+        {expense.vendor?.name && (
+          <Text size="xs" c="dimmed">
+            {expense.vendor.name}
+          </Text>
+        )}
+        {paymentRequest && (
+          <Text size="xs" c="dimmed">
+            {paymentRequest.number}
+          </Text>
+        )}
+        {waitingDays !== null && (
+          <Text size="xs" c={isOverdue ? 'red.8' : isLongRunning ? 'orange.8' : 'dimmed'}>
+            {waitingDays === 0
+              ? t('actions.waitingToday')
+              : t('actions.waitingDays', { count: waitingDays })}
+          </Text>
+        )}
       </Stack>
-      <Group className={classes.action} gap="md" wrap="nowrap">
-        <span className={classes.cta} data-severity={severity}>
-          {actionButtonLabel}
-        </span>
-      </Group>
-    </Link>
+      <Button
+        component={Link}
+        to={destination}
+        size="compact-xs"
+        color={isOverdue ? 'red' : isLongRunning ? 'orange' : 'primary'}
+        className={classes.action}
+        onClick={onOpen}
+      >
+        {actionButtonLabel}
+      </Button>
+    </Group>
   );
 };
 
@@ -140,19 +143,16 @@ export default function ExpenseActionsCard({
   }));
   const showingFrom = filteredItems.length === 0 ? 0 : (currentPage - 1) * VISIBLE_ACTIONS + 1;
   const showingTo = (currentPage - 1) * VISIBLE_ACTIONS + visible.length;
+  const actionColor = items.length > 0 ? 'red' : 'primary';
 
   if (!query.isLoading && !query.isError && items.length === 0) return null;
 
   return (
     <>
       <Button
-        variant="default"
-        leftSection={<IconBell size={16} />}
-        rightSection={
-          <Badge size="sm" color={items.length > 0 ? 'primary' : 'gray'}>
-            {items.length}
-          </Badge>
-        }
+        variant="light"
+        color={actionColor}
+        leftSection={<IconBell size={18} />}
         loading={query.isLoading}
         onClick={() => {
           setFilter('all');
@@ -161,13 +161,18 @@ export default function ExpenseActionsCard({
         }}
       >
         {t('actions.trigger')}
+        {items.length > 0 && (
+          <Badge ml="xs" size="sm" color={actionColor} variant="filled">
+            {items.length}
+          </Badge>
+        )}
       </Button>
 
       <Modal
         opened={opened}
         onClose={() => setOpened(false)}
         centered
-        size={640}
+        size="lg"
         title={
           <Group gap="sm" wrap="nowrap">
             <ThemeIcon size={32} radius="md" color="primary" variant="light">
@@ -204,9 +209,9 @@ export default function ExpenseActionsCard({
 
         <div className={classes.list} id="expense-action-list">
           {query.isLoading && (
-            <Stack gap={0}>
+            <Stack gap="xs">
               <Skeleton height={72} />
-              <Skeleton height={72} mt={1} />
+              <Skeleton height={72} />
             </Stack>
           )}
           {query.isError && (
@@ -234,7 +239,7 @@ export default function ExpenseActionsCard({
             </Box>
           )}
           {!query.isLoading && !query.isError && visible.length > 0 && (
-            <Stack gap={0}>
+            <Stack gap="xs">
               {visible.map((item) => (
                 <ExpenseActionRow key={item.key} item={item} onOpen={() => setOpened(false)} />
               ))}

@@ -156,6 +156,8 @@ export const costs = {
     previewRetry: 'Try again',
     pphType: 'Withholding tax type',
     pphNone: 'No withholding tax',
+    pphNotConfiguredTitle: 'No withholding tax has been added',
+    pphNotConfigured: 'Add a PPh tax and its rate in Settings > Taxes.',
     pph23: 'PPh 23 (2%)',
     pph21: 'PPh 21 (2.5%)',
     amountPositive: 'Amount must be greater than 0.',

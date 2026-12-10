@@ -366,6 +366,7 @@ export interface AdvanceHistoryEntry {
 export interface AdvanceRecord {
   id: string;
   advanceNumber: string;
+  canDecide: boolean;
   fund: { id: string; code: string; name: string; custodianId: string };
   /** Pocket the cash was handed out from; the leftover returns there by default. */
   disbursePocket: string | null;
