@@ -12,6 +12,7 @@ export const accountLedger = {
       'Akun yang punya sub-akun tidak bisa dihapus. Arsipkan akun ini agar tidak dipakai lagi.',
     deleteBlockedBalance:
       'Akun yang masih punya saldo tidak bisa dihapus. Arsipkan akun ini agar tidak dipakai lagi.',
+    deleteBlockedInUse: 'Akun ini masih digunakan oleh pengaturan atau data aktif.',
     cancel: 'Batal',
     archivedBadge: 'Diarsipkan',
     archiveOkTitle: 'Berhasil',

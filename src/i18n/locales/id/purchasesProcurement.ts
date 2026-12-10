@@ -343,7 +343,7 @@ export const purchasesProcurement = {
     maintenanceUnit: 'Satuan masa pemeliharaan',
     maintenanceUnits: { day: 'Hari', month: 'Bulan', year: 'Tahun' },
     maintenanceZeroHint:
-      'Nilai 0 diterima. Status dan tanggal pelepasan retensi tetap mengikuti server.',
+      'Nilai 0 diperbolehkan. Status dan tanggal pelepasan retensi ditentukan saat dokumen diproses.',
     percentsTitle: 'Persen tiap termin',
     customPercents: 'Atur persen sendiri',
     percentTotal: 'Total {total}% dari 100%',

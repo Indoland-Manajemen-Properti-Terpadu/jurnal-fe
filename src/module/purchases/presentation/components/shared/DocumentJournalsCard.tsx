@@ -1,5 +1,5 @@
-import { Anchor, Badge, Box, Group, Table, Text } from '@mantine/core';
-import { IconBook2 } from '@tabler/icons-react';
+import { ActionIcon, Anchor, Badge, Box, Group, Table, Text, Tooltip } from '@mantine/core';
+import { IconBook2, IconEye } from '@tabler/icons-react';
 import { generatePath, Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import type { DocumentJournal } from '@/module/purchases/domain/documentJournal';
@@ -21,33 +21,60 @@ const Amount = ({ value }: Readonly<{ value: number }>) =>
     </Text>
   );
 
-/** One journal: what posted it, its number as a link to the entry, its status, and its lines. */
-const JournalTable = ({ journal }: Readonly<{ journal: DocumentJournal }>) => {
+/** One journal: its source document, entry number, date, status when relevant, and lines. */
+const JournalTable = ({
+  journal,
+  billNumber,
+}: Readonly<{ journal: DocumentJournal; billNumber?: string }>) => {
   const { t, currentLanguage } = useTranslation('purchases');
+  const label =
+    journal.role === 'BILL' && billNumber
+      ? t('journals.onBill', { number: billNumber })
+      : journal.label;
+  const journalDate = journal.date ? formatDay(journal.date, currentLanguage) : undefined;
+  const dateLabel =
+    journalDate && journal.role === 'BILL' && billNumber
+      ? t('journals.recordedOn', { date: journalDate })
+      : journalDate;
+  const detailPath = generatePath(routes.journalEntries.detail, { idTransaction: journal.id });
   return (
-    <Box component="section" aria-label={journal.label}>
-      <Group justify="space-between" wrap="wrap" gap="xs" px="lg" py="sm">
-        <Group gap="sm" wrap="wrap">
+    <Box component="section" aria-label={label}>
+      <Group justify="space-between" wrap="wrap" gap="xs" px="lg" py="md">
+        <Group gap="sm" wrap="wrap" align="center">
           <Text size="sm" fw={700}>
-            {journal.label}
+            {label}
           </Text>
-          <Anchor
-            component={Link}
-            to={generatePath(routes.journalEntries.detail, { idTransaction: journal.id })}
-            size="sm"
-            fw={600}
-          >
-            {journal.number ? `#${journal.number}` : t('journals.open')}
-          </Anchor>
-          {journal.date && (
-            <Text size="xs" c="dimmed">
-              {formatDay(journal.date, currentLanguage)}
+          {!billNumber && (
+            <Anchor component={Link} to={detailPath} size="sm" fw={600}>
+              {journal.number ? `#${journal.number}` : t('journals.open')}
+            </Anchor>
+          )}
+          {dateLabel && (
+            <Text size="sm" c="dimmed">
+              {dateLabel}
             </Text>
           )}
         </Group>
-        <Badge variant="light" radius="sm" color={STATUS_COLOR[journal.status] ?? 'gray'}>
-          {journal.statusLabel || journal.status}
-        </Badge>
+        <Group gap="xs" wrap="nowrap">
+          {journal.status !== 'ACTIVE' && (
+            <Badge variant="light" radius="sm" color={STATUS_COLOR[journal.status] ?? 'gray'}>
+              {journal.statusLabel || journal.status}
+            </Badge>
+          )}
+          <Tooltip label={t('journals.viewDetails')}>
+            <ActionIcon
+              component={Link}
+              to={detailPath}
+              variant="subtle"
+              color="primary"
+              size="md"
+              radius="md"
+              aria-label={t('journals.viewDetails')}
+            >
+              <IconEye size={18} />
+            </ActionIcon>
+          </Tooltip>
+        </Group>
       </Group>
       <Table.ScrollContainer type="native" minWidth={560}>
         <Table className={tableClasses.table} verticalSpacing="xs" horizontalSpacing="lg">
@@ -116,7 +143,10 @@ const JournalTable = ({ journal }: Readonly<{ journal: DocumentJournal }>) => {
 };
 
 /** The journals a document posted, one table each, so the books can be checked from the document. */
-export const DocumentJournalsCard = ({ journals }: Readonly<{ journals: DocumentJournal[] }>) => {
+export const DocumentJournalsCard = ({
+  journals,
+  billNumber,
+}: Readonly<{ journals: DocumentJournal[]; billNumber?: string }>) => {
   const { t } = useTranslation('purchases');
   return (
     <SectionCard
@@ -140,7 +170,7 @@ export const DocumentJournalsCard = ({ journals }: Readonly<{ journals: Document
               index > 0 ? { borderTop: '1px solid var(--jurnal-color-border-subtle)' } : undefined
             }
           >
-            <JournalTable journal={journal} />
+            <JournalTable journal={journal} billNumber={billNumber} />
           </Box>
         ))
       )}

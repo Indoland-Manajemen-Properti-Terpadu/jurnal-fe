@@ -9,6 +9,7 @@ import {
   deleteProduct,
   deleteUnit,
   fetchAccountOptions,
+  fetchProductAccountCategories,
   type AccountListType,
   fetchAllProducts,
   fetchCategories,
@@ -38,6 +39,7 @@ export const productKeys = {
   units: ['product-units'] as const,
   taxes: ['taxes'] as const,
   accounts: ['product-account-options'] as const,
+  accountCategories: ['product-account-categories'] as const,
 };
 
 const tp = (key: string, params?: Record<string, string | number>) => t(key, params, 'products');
@@ -85,6 +87,13 @@ export const useAccountOptions = (type?: AccountListType) =>
   useQuery({
     queryKey: [...productKeys.accounts, type ?? 'all'],
     queryFn: () => fetchAccountOptions(type),
+    staleTime: 5 * 60_000,
+  });
+
+export const useProductAccountCategories = () =>
+  useQuery({
+    queryKey: productKeys.accountCategories,
+    queryFn: fetchProductAccountCategories,
     staleTime: 5 * 60_000,
   });
 

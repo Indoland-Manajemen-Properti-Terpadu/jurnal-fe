@@ -1,16 +1,14 @@
-import { Stack, Table, Text } from '@mantine/core';
+import { Box, Group, Stack, Table, Text } from '@mantine/core';
 import { IconHistory } from '@tabler/icons-react';
 import type { PriceChangeRequest } from '@/module/purchases/domain/purchasePriceChanges';
-import type { PurchaseStatus } from '@/module/purchases/domain/purchaseStatus';
 import { useTranslation } from '@/i18n';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
-import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
+import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
 import {
   formatAmount,
   formatDay,
   formatQuantity,
 } from '@/module/purchases/presentation/components/shared/format';
-import { dateFormatV1 } from '@/utils/formatDate';
 
 export const PriceChangeHistoryCard = ({
   history,
@@ -23,43 +21,34 @@ export const PriceChangeHistoryCard = ({
   return (
     <SectionCard
       icon={IconHistory}
+      flush
       title={t('orders.detail.priceChangeHistoryTitle')}
       subtitle={t('orders.detail.priceChangeHistorySubtitle')}
       count={t('bills.detail.docsCount', { count: visibleHistory.length })}
     >
-      {visibleHistory.map((request) => (
-        <Stack key={request.id} gap="sm">
-          <Stack gap={4}>
-            <StatusBadge status={request.status as PurchaseStatus} />
-            {(request.submittedAt ?? request.createdAt) && (
-              <Text size="xs" c="dimmed">
-                {formatDay(
-                  (request.submittedAt ?? request.createdAt)?.slice(0, 10),
-                  currentLanguage
-                )}
+      {visibleHistory.map((request, index) => (
+        <Box
+          key={request.id}
+          style={
+            index > 0 ? { borderTop: '1px solid var(--jurnal-color-border-subtle)' } : undefined
+          }
+        >
+          <Stack gap="xs" px="lg" py="md">
+            <Group justify="space-between" gap="sm" wrap="wrap">
+              <Text size="sm" fw={700}>
+                {request.reason || t('orders.detail.priceChangeStage')}
               </Text>
-            )}
-            {request.reason && <Text size="sm">{request.reason}</Text>}
-            {request.status === 'REJECTED' && request.rejectionReason && (
-              <Stack gap={2}>
-                <Text size="xs" fw={600}>
-                  {t('orders.detail.priceChangeRejectionReason')}
-                </Text>
-                <Text size="sm">{request.rejectionReason}</Text>
-              </Stack>
-            )}
-            {request.status === 'REJECTED' && request.rejectedAt && (
-              <Stack gap={2}>
-                <Text size="xs" fw={600}>
-                  {t('orders.detail.priceChangeRejectedAt')}
-                </Text>
+              {(request.submittedAt ?? request.createdAt) && (
                 <Text size="xs" c="dimmed">
-                  {dateFormatV1(request.rejectedAt, 'D MMM YYYY, HH:mm')}
+                  {formatDay(
+                    (request.submittedAt ?? request.createdAt)?.slice(0, 10),
+                    currentLanguage
+                  )}
                 </Text>
-              </Stack>
-            )}
+              )}
+            </Group>
             {(request.vendorInvoiceNumber || request.vendorInvoiceTotal !== null) && (
-              <Text size="sm" c="dimmed">
+              <Text size="xs" c="dimmed">
                 {t('orders.detail.priceChangeInvoice', {
                   number: request.vendorInvoiceNumber || '—',
                   total:
@@ -70,8 +59,8 @@ export const PriceChangeHistoryCard = ({
               </Text>
             )}
           </Stack>
-          <Table.ScrollContainer minWidth={760} type="native">
-            <Table verticalSpacing="xs">
+          <Table.ScrollContainer minWidth={840} type="native">
+            <Table className={tableClasses.table} verticalSpacing="sm" horizontalSpacing="lg">
               <Table.Thead bg="var(--jurnal-color-table-header)">
                 <Table.Tr>
                   <Table.Th>{t('bills.priceChange.item')}</Table.Th>
@@ -110,27 +99,7 @@ export const PriceChangeHistoryCard = ({
               </Table.Tbody>
             </Table>
           </Table.ScrollContainer>
-          {request.entries.length > 0 && (
-            <Stack gap={4}>
-              {request.entries.map((entry, index) => (
-                <Stack key={`${entry.level}-${entry.at}-${index}`} gap={2}>
-                  <Text size="xs" fw={600}>
-                    {t('orders.detail.priceChangeApprovalApproved')}
-                    {entry.roleName && ` · ${entry.roleName}`}
-                  </Text>
-                  <Text size="xs" c="dimmed">
-                    {dateFormatV1(entry.at, 'D MMM YYYY, HH:mm')}
-                  </Text>
-                  {entry.note && (
-                    <Text size="xs" c="dimmed">
-                      {entry.note}
-                    </Text>
-                  )}
-                </Stack>
-              ))}
-            </Stack>
-          )}
-        </Stack>
+        </Box>
       ))}
     </SectionCard>
   );

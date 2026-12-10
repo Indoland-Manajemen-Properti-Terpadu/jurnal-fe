@@ -78,7 +78,7 @@ export const toPaymentRequest = (dto: PaymentRequestDto): PaymentRequest => ({
                 accountNumber: dto.funding.account.accountNumber ?? '',
               }
             : null,
-        balance: dto.funding.balance ?? 0,
+        balance: dto.funding.balance ?? null,
         needed: dto.funding.needed ?? dto.amount,
         shortage: dto.funding.shortage ?? 0,
         sufficient: dto.funding.sufficient === true,
@@ -91,7 +91,10 @@ export const toPaymentRequest = (dto: PaymentRequestDto): PaymentRequest => ({
           {
             journalId,
             transactionNumber: transfer.transactionNumber ?? '',
-            transactionDate: toDateOrNull(transfer.transactionDate),
+            transactionDate: transfer.transactionDate ?? null,
+            createdAt:
+              transfer.createdAt ??
+              (typeof transfer.journal === 'object' ? (transfer.journal.createdAt ?? null) : null),
             status: transfer.status ?? '',
             amount: transfer.amount ?? 0,
           },

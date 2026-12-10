@@ -92,6 +92,7 @@ export const purchasesCommon = {
     cardTitle: 'Ringkasan biaya',
     estimateBadge: 'Perkiraan',
     subtotal: 'Subtotal',
+    taxBase: 'DPP',
     discount: 'Diskon',
     tax: 'Pajak',
     retention: 'Retensi ditahan',
@@ -104,9 +105,12 @@ export const purchasesCommon = {
   journals: {
     title: 'Jurnal',
     subtitle: 'Jurnal yang diposting dokumen ini',
+    onBill: 'Atas faktur {number}',
+    recordedOn: 'Tercatat pada {date}',
     count: '{count} jurnal',
     empty: 'Belum ada jurnal',
     open: 'Buka jurnal',
+    viewDetails: 'Lihat detail jurnal',
     account: 'Akun',
     debit: 'Debit',
     credit: 'Kredit',
@@ -229,6 +233,8 @@ export const purchasesCommon = {
 
   attachments: {
     title: 'Lampiran',
+    billTitle: 'Berkas',
+    billSubtitle: 'Invoice vendor dan faktur pajak',
     limit: 'Maksimal 5 berkas, masing-masing 5 MB',
     count: '{count} berkas',
     preview: 'Lihat berkas',

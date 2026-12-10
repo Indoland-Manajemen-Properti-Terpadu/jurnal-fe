@@ -92,6 +92,7 @@ export const purchasesCommon = {
     cardTitle: 'Cost summary',
     estimateBadge: 'Estimate',
     subtotal: 'Subtotal',
+    taxBase: 'Tax base',
     discount: 'Discount',
     tax: 'Tax',
     retention: 'Retention withheld',
@@ -104,9 +105,12 @@ export const purchasesCommon = {
   journals: {
     title: 'Journals',
     subtitle: 'The journals this document posted',
+    onBill: 'For bill {number}',
+    recordedOn: 'Recorded on {date}',
     count: '{count} journals',
     empty: 'No journal yet',
     open: 'Open journal',
+    viewDetails: 'View journal details',
     account: 'Account',
     debit: 'Debit',
     credit: 'Credit',
@@ -229,6 +233,8 @@ export const purchasesCommon = {
 
   attachments: {
     title: 'Attachments',
+    billTitle: 'Files',
+    billSubtitle: 'Vendor invoice and tax invoice',
     limit: 'Up to 5 files, 5 MB each',
     count: '{count} files',
     preview: 'View file',

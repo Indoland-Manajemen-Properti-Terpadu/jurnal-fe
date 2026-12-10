@@ -4,7 +4,6 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { useSimpleAccounts } from '@/module/chart-of-accounts';
 import {
-  hasVendorBankAccount,
   paymentRequestActions,
   paymentRequestDetailAmountsVisible,
 } from '@/module/purchases/domain/paymentRequest';
@@ -15,7 +14,9 @@ import { PaymentRequestReadinessNotice } from '@/module/purchases/presentation/c
 import {
   PaymentRequestInfoCard,
   PaymentRequestFundingTransfersCard,
+  PaymentRequestFundingSourceCard,
   PaymentRequestItemsCard,
+  PaymentRequestPayeesCard,
   PaymentRequestSummaryCard,
   PaymentRequestVoucherCard,
 } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestDetailCards';
@@ -64,8 +65,7 @@ export default function PaymentRequestDetailPage() {
     : false;
   const readiness = usePaymentRequestReadiness(
     request.data,
-    Boolean(request.data && paymentRequestActions(request.data).submit && canUpdateRequest),
-    Boolean(request.data && visibleValues && !request.data.isMultiVendor)
+    Boolean(request.data && paymentRequestActions(request.data).submit && canUpdateRequest)
   );
   const journey = useDocumentChain('paymentRequest', id);
   const approve = useApprovePaymentRequest();
@@ -108,20 +108,6 @@ export default function PaymentRequestDetailPage() {
   const voucherDepositAccountLabel = depositAccount
     ? `${depositAccount.accountNumber} · ${depositAccount.name}`
     : fundingAccountLabel;
-  const detailBankAccounts =
-    (doc.vendorBankAccounts ?? [])
-      .find((vendor) => vendor.vendorId === doc.vendor?.id)
-      ?.bankAccounts.filter((account) => hasVendorBankAccount([account])) ?? [];
-  const vendorBankLabel = detailBankAccounts.length
-    ? detailBankAccounts
-        .map((account) => {
-          const details = [account.bankName, account.branch, account.accountNumber]
-            .filter(Boolean)
-            .join(' · ');
-          return `${details} ${t('paymentRequests.form.accountHolder', { name: account.accountHolder })}`;
-        })
-        .join('; ')
-    : readiness.vendorBankLabel;
   const { paymentTermName } = order.data ?? {};
   const relatedOrders = (journey.chain?.purchaseOrders ?? [])
     .filter((purchaseOrder) => !isClosedStatus(purchaseOrder.status))
@@ -234,13 +220,41 @@ export default function PaymentRequestDetailPage() {
             <Stack gap="lg">
               <PaymentRequestInfoCard
                 doc={doc}
-                vendorBankLabel={vendorBankLabel}
-                depositAccountLabel={fundingAccountLabel}
                 relatedOrders={relatedOrders}
                 paymentTermName={paymentTermName ?? undefined}
               />
               <PaymentRequestFundingTransfersCard doc={doc} />
               {doc.order?.isService && <PaymentStagesCard stages={doc.paymentStages} />}
+              <PaymentRequestVendorsCard doc={doc} />
+              <PaymentRequestItemsCard doc={doc} paymentTermName={paymentTermName ?? undefined} />
+              <PaymentRequestFundingSourceCard
+                accountLabel={fundingAccountLabel}
+                balance={doc.funding?.balance}
+                showBalance={visibleValues}
+              />
+              <PaymentRequestPayeesCard doc={doc} />
+              {!doc.isMultiVendor && (
+                <PaymentRequestVoucherCard
+                  doc={doc}
+                  depositAccountLabel={voucherDepositAccountLabel}
+                />
+              )}
+            </Stack>
+          </Grid.Col>
+          <Grid.Col span={{ base: 12, lg: 4 }}>
+            <Stack gap="lg">
+              <PaymentRequestSummaryCard doc={doc} />
+              <ApprovalCard
+                kind="paymentRequest"
+                id={doc.id}
+                approval={doc.approval}
+                status={doc.status}
+                canApprove={can(PURCHASE_MENU.approvePayment, 'update')}
+                busy={approve.isPending || reject.isPending}
+                onApprove={(note) => approve.mutate({ id: doc.id, note })}
+                onReject={(reason) => reject.mutate({ id: doc.id, reason })}
+              />
+              <DocumentJourney steps={journey.steps} flowDriven={journey.flowDriven} />
               {(doc.attachments.length > 0 || doc.status === 'DRAFT') && (
                 <AttachmentsCard
                   target="paymentRequest"
@@ -252,14 +266,6 @@ export default function PaymentRequestDetailPage() {
                       ? 'paymentRequests.detail.proformaTitle'
                       : 'paymentRequests.detail.supportingFilesTitle'
                   }
-                />
-              )}
-              <PaymentRequestVendorsCard doc={doc} />
-              <PaymentRequestItemsCard doc={doc} paymentTermName={paymentTermName ?? undefined} />
-              {!doc.isMultiVendor && (
-                <PaymentRequestVoucherCard
-                  doc={doc}
-                  depositAccountLabel={voucherDepositAccountLabel}
                 />
               )}
               {!doc.isMultiVendor &&
@@ -277,22 +283,6 @@ export default function PaymentRequestDetailPage() {
                     showFileActions
                   />
                 )}
-            </Stack>
-          </Grid.Col>
-          <Grid.Col span={{ base: 12, lg: 4 }}>
-            <Stack gap="lg">
-              <PaymentRequestSummaryCard doc={doc} vendorBankLabel={vendorBankLabel} />
-              <ApprovalCard
-                kind="paymentRequest"
-                id={doc.id}
-                approval={doc.approval}
-                status={doc.status}
-                canApprove={can(PURCHASE_MENU.approvePayment, 'update')}
-                busy={approve.isPending || reject.isPending}
-                onApprove={(note) => approve.mutate({ id: doc.id, note })}
-                onReject={(reason) => reject.mutate({ id: doc.id, reason })}
-              />
-              <DocumentJourney steps={journey.steps} flowDriven={journey.flowDriven} />
             </Stack>
           </Grid.Col>
         </Grid>

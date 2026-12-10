@@ -42,9 +42,10 @@ export interface PaymentRequestDto extends DocumentDto, ApprovalFieldsDto {
   } | null;
   fundingTransferRefs?:
     | {
-        journal: IdOr<{ id: string }>;
+        journal: IdOr<{ id: string; createdAt?: string | null }>;
         transactionNumber?: string | null;
         transactionDate?: string | null;
+        createdAt?: string | null;
         status?: string | null;
         amount?: number | null;
       }[]

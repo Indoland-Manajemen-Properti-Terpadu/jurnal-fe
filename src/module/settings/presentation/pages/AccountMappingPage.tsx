@@ -52,7 +52,7 @@ export default function AccountMappingPage() {
 
   const [activeTab, setActiveTab] = useState<string>('all');
   const [search, setSearch] = useState<string>('');
-  const [draftChanges, setDraftChanges] = useState<Record<string, string>>({});
+  const [draftChanges, setDraftChanges] = useState<Record<string, string | null>>({});
 
   const { accounts, isAccountsLoading } = useAccountOptions(
     (account) => ` (${account.type || account.category?.name || st('mapping.account')})`
@@ -74,6 +74,7 @@ export default function AccountMappingPage() {
         map.set(acc.id, {
           value: acc.id,
           label: `${acc.accountNumber ? `${acc.accountNumber} - ` : ''}${acc.name}`,
+          disabled: true,
         });
       }
     }
@@ -105,7 +106,7 @@ export default function AccountMappingPage() {
   const draftCount = Object.keys(draftChanges).length;
   const hasDraftChanges = draftCount > 0;
 
-  const handleAccountChange = (mappingId: string, newAccountId: string) => {
+  const handleAccountChange = (mappingId: string, newAccountId: string | null) => {
     setDraftChanges((prev) => ({ ...prev, [mappingId]: newAccountId }));
   };
 
@@ -283,9 +284,14 @@ export default function AccountMappingPage() {
                             </Table.Tr>
 
                             {items.map((item) => {
-                              const currentAccountId =
-                                draftChanges[item.id] ?? item.account?.id ?? '';
-                              const isModified = Boolean(draftChanges[item.id]);
+                              const hasDraft = Object.prototype.hasOwnProperty.call(
+                                draftChanges,
+                                item.id
+                              );
+                              const currentAccountId = hasDraft
+                                ? draftChanges[item.id]
+                                : (item.account?.id ?? null);
+                              const isModified = hasDraft;
 
                               return (
                                 <Table.Tr key={item.id} bg={isModified ? 'orange.0' : undefined}>
@@ -301,9 +307,9 @@ export default function AccountMappingPage() {
                                     <Select
                                       data={accountOptions}
                                       value={currentAccountId}
-                                      onChange={(val) => val && handleAccountChange(item.id, val)}
+                                      onChange={(val) => handleAccountChange(item.id, val)}
                                       searchable
-                                      clearable={false}
+                                      clearable
                                       disabled={isAccountsLoading}
                                       placeholder={st('mapping.selectAccount')}
                                       size="xs"

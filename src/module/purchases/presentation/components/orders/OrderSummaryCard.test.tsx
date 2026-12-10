@@ -1,4 +1,5 @@
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@test-utils';
 import type {
   OrderAdvanceState,
@@ -73,14 +74,19 @@ const bill = (id: string, amount: number, discountAmount: number, taxAmount: num
   }) as unknown as PurchaseBill;
 
 describe('OrderSummaryCard', () => {
-  it('shows the effective payment term returned after DP cancellation', () => {
+  const renderCard = (element: React.ReactNode) =>
     render(
-      <MemoryRouter>
-        <OrderSummaryCard
-          order={{ ...order, effectivePaymentTermLabel: 'Pembayaran di akhir' }}
-          orderBills={[]}
-        />
-      </MemoryRouter>
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>{element}</MemoryRouter>
+      </QueryClientProvider>
+    );
+
+  it('shows the effective payment term returned after DP cancellation', () => {
+    renderCard(
+      <OrderSummaryCard
+        order={{ ...order, effectivePaymentTermLabel: 'Pembayaran di akhir' }}
+        orderBills={[]}
+      />
     );
 
     expect(screen.getByText('Termin Pembayaran').parentElement).toHaveTextContent(
@@ -89,16 +95,14 @@ describe('OrderSummaryCard', () => {
   });
 
   it('uses matching advance bill lines for the breakdown and keeps paid and held amounts', () => {
-    render(
-      <MemoryRouter>
-        <OrderSummaryCard
-          order={order}
-          orderBills={[
-            bill('advance-bill', 3240000, 100000, 345400),
-            bill('term-bill', 90000000, 0, 9900000),
-          ]}
-        />
-      </MemoryRouter>
+    renderCard(
+      <OrderSummaryCard
+        order={order}
+        orderBills={[
+          bill('advance-bill', 3240000, 100000, 345400),
+          bill('term-bill', 90000000, 0, 9900000),
+        ]}
+      />
     );
 
     expect(screen.getByText('Harga DP sebelum diskon').parentElement).toHaveTextContent(

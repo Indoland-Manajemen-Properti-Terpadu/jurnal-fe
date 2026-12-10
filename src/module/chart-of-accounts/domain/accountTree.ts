@@ -101,7 +101,9 @@ export const collectParentIds = (nodes: AccountNode[]): string[] =>
 
 /** Selectable accounts of a node and all its descendants, collapsed or not. */
 export const selectableInSubtree = (node: AccountNode): JournalAccounts[] => [
-  ...(node.matched && isAccountSelectable(node.account) ? [node.account] : []),
+  ...(node.matched && node.children.length === 0 && isAccountSelectable(node.account)
+    ? [node.account]
+    : []),
   ...node.children.flatMap(selectableInSubtree),
 ];
 

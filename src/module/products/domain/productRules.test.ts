@@ -3,7 +3,7 @@ import {
   accountChoices,
   buildAccountLabelMap,
   buildTaxLabelMap,
-  filterAccountsByNormalBalance,
+  enrichAccountOptions,
   priceError,
   requiredWhen,
   resolveAccountLabel,
@@ -12,7 +12,7 @@ import {
   toInitialValues,
 } from './productRules';
 
-const accounts = buildAccountLabelMap([{ id: 'a1', label: '1-100 · Kas', isDebit: true }]);
+const accounts = buildAccountLabelMap([{ id: 'a1', label: '1-100 · Kas' }]);
 const taxes = buildTaxLabelMap([{ id: 't1', name: 'PPN', rate: 11 }]);
 
 describe('toInitialValues', () => {
@@ -109,44 +109,67 @@ describe('resolveTaxLabel', () => {
   });
 });
 
-describe('filterAccountsByNormalBalance', () => {
-  const list: AccountOption[] = [
-    { id: 'rev', label: 'Pendapatan', isDebit: false },
-    { id: 'ar', label: 'Piutang', isDebit: true },
-    { id: 'x', label: 'Tanpa kategori', isDebit: null },
+describe('accountChoices', () => {
+  const typed: AccountOption[] = [
+    { id: 'rev', label: 'Pendapatan', categoryID: 'PDP' },
+    { id: 'disc', label: 'Diskon Penjualan', categoryID: 'PLN' },
   ];
+  const all: AccountOption[] = [...typed, { id: 'old', label: 'Akun lama', categoryID: 'AR' }];
 
-  it('offers credit accounts for sales and debit accounts for receivables', () => {
-    expect(filterAccountsByNormalBalance(list, 'credit').map((a) => a.id)).toEqual(['rev']);
-    expect(filterAccountsByNormalBalance(list, 'debit').map((a) => a.id)).toEqual(['ar']);
+  it('offers only accounts in the allowed categories, including contra revenue', () => {
+    expect(accountChoices(typed, all, undefined, ['PDP', 'PLN']).map((a) => a.id)).toEqual([
+      'rev',
+      'disc',
+    ]);
   });
 
-  it('keeps the account a product already uses selectable', () => {
-    expect(filterAccountsByNormalBalance(list, 'credit', 'ar').map((a) => a.id)).toEqual([
-      'rev',
-      'ar',
+  it('keeps a legacy selection visible but disabled when its category is no longer allowed', () => {
+    expect(accountChoices(typed, all, 'old', ['PDP', 'PLN'])).toEqual([
+      ...typed,
+      { id: 'old', label: 'Akun lama', categoryID: 'AR', disabled: true },
     ]);
+  });
+
+  it('rejects an unknown category for inventory accounts', () => {
+    expect(accountChoices(typed, all, undefined, ['PSD'], true)).toEqual([]);
+  });
+
+  it('keeps the current account visible as disabled when it is no longer in the eligible list', () => {
+    expect(accountChoices(typed, [], 'legacy-id', ['PDP', 'PLN'], true)).toEqual([
+      ...typed,
+      { id: 'legacy-id', label: 'legacy-id', disabled: true },
+    ]);
+  });
+
+  it('does not offer an option already marked disabled by its source', () => {
+    expect(
+      accountChoices(
+        [{ id: 'locked', label: 'Locked', categoryID: 'PDP', disabled: true }],
+        [],
+        undefined,
+        ['PDP']
+      )
+    ).toEqual([]);
   });
 });
 
-describe('accountChoices', () => {
-  const typed: AccountOption[] = [
-    { id: 'rev', label: 'Pendapatan', isDebit: false },
-    { id: 'disc', label: 'Diskon Penjualan', isDebit: true },
-  ];
-  const all: AccountOption[] = [...typed, { id: 'old', label: 'Akun lama', isDebit: false }];
-
-  it('offers the typed accounts of the wanted side', () => {
-    expect(accountChoices(typed, all, 'credit').map((a) => a.id)).toEqual(['rev']);
-  });
-
-  it('keeps an account the product uses even when the typed list lacks it', () => {
-    expect(accountChoices(typed, all, 'credit', 'old').map((a) => a.id)).toEqual(['rev', 'old']);
-    expect(accountChoices(typed, all, 'credit', 'disc').map((a) => a.id)).toEqual(['rev', 'disc']);
-  });
-
-  it('ignores a kept id that no list knows', () => {
-    expect(accountChoices(typed, all, 'credit', 'gone').map((a) => a.id)).toEqual(['rev']);
+describe('enrichAccountOptions', () => {
+  it('joins category metadata without replacing a category returned by the filtered endpoint', () => {
+    expect(
+      enrichAccountOptions(
+        [
+          { id: 'a', label: 'A' },
+          { id: 'b', label: 'B', categoryID: 'PLN' },
+        ],
+        [
+          { id: 'a', label: 'A', categoryID: 'PSD' },
+          { id: 'b', label: 'B', categoryID: 'PDP' },
+        ]
+      )
+    ).toEqual([
+      { id: 'a', label: 'A', categoryID: 'PSD' },
+      { id: 'b', label: 'B', categoryID: 'PLN' },
+    ]);
   });
 });
 

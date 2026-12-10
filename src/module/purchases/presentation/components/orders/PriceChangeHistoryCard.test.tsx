@@ -51,10 +51,11 @@ const history: PriceChangeRequest = {
 };
 
 describe('PriceChangeHistoryCard', () => {
-  it('shows the server delta, unbilled quantity and every approval decision with its timestamp', () => {
+  it('shows the price change and leaves approval decisions to the decision log', () => {
     render(<PriceChangeHistoryCard history={[history]} />);
 
     expect(screen.getByText('Riwayat perubahan harga')).toBeInTheDocument();
+    expect(screen.getByText('Perubahan harga pada item pesanan ini')).toBeInTheDocument();
     expect(screen.getByText('Perubahan harga vendor')).toBeInTheDocument();
     expect(screen.getByText('Perangkat')).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Perubahan harga/unit' })).toBeInTheDocument();
@@ -64,11 +65,9 @@ describe('PriceChangeHistoryCard', () => {
     expect(screen.getAllByRole('cell', { name: 'Rp 250.000' })).toHaveLength(2);
     expect(screen.getByRole('cell', { name: '3' })).toBeInTheDocument();
     expect(screen.queryByRole('cell', { name: '9' })).not.toBeInTheDocument();
-    expect(screen.getByText(/Chief Finance/)).toBeInTheDocument();
-    expect(screen.getByText(/Building Manager/)).toBeInTheDocument();
-    expect(screen.getAllByText(/Keputusan: Disetujui/)).toHaveLength(2);
-    expect(screen.getAllByText(/, \d{1,2}:\d{2}$/)).toHaveLength(2);
-    expect(screen.getByText('Harga disesuaikan')).toBeInTheDocument();
+    expect(screen.queryByText(/Chief Finance/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Building Manager/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Harga disesuaikan')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Setujui' })).not.toBeInTheDocument();
   });
 
@@ -93,7 +92,7 @@ describe('PriceChangeHistoryCard', () => {
     expect(screen.getAllByRole('row')).toHaveLength(2);
   });
 
-  it('shows the rejection reason and rejection timestamp for a rejected request', () => {
+  it('leaves rejection decisions to the decision log', () => {
     render(
       <PriceChangeHistoryCard
         history={[
@@ -108,9 +107,7 @@ describe('PriceChangeHistoryCard', () => {
       />
     );
 
-    expect(screen.getByText('Alasan penolakan')).toBeInTheDocument();
-    expect(screen.getByText('Harga belum disetujui')).toBeInTheDocument();
-    expect(screen.getByText('Waktu penolakan')).toBeInTheDocument();
-    expect(screen.getByText(/\d{1,2} \w{3} 2026, \d{1,2}:\d{2}/)).toBeInTheDocument();
+    expect(screen.queryByText('Harga belum disetujui')).not.toBeInTheDocument();
+    expect(screen.queryByText('Alasan penolakan')).not.toBeInTheDocument();
   });
 });

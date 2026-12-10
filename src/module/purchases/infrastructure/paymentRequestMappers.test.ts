@@ -122,6 +122,7 @@ describe('toPaymentRequest, funding', () => {
             journal: { id: 'journal-1' },
             transactionNumber: 'JRN/2026/12/0012',
             transactionDate: '2026-12-08T00:00:00.000Z',
+            createdAt: '2026-12-08T16:25:00.000Z',
             status: 'ACTIVE',
             amount: 1_000_000,
           },
@@ -143,11 +144,20 @@ describe('toPaymentRequest, funding', () => {
         {
           journalId: 'journal-1',
           transactionNumber: 'JRN/2026/12/0012',
-          transactionDate: '2026-12-08',
+          transactionDate: '2026-12-08T00:00:00.000Z',
+          createdAt: '2026-12-08T16:25:00.000Z',
           status: 'ACTIVE',
           amount: 1_000_000,
         },
       ],
     });
+  });
+
+  it('preserves an unavailable funding balance instead of mapping it to zero', () => {
+    const doc = toPaymentRequest(
+      dto({ funding: { balance: null } } as unknown as Partial<PaymentRequestDto>)
+    );
+
+    expect(doc.funding?.balance).toBeNull();
   });
 });

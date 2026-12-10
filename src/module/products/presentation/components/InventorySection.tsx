@@ -80,7 +80,13 @@ export function InventorySection({
 }: Readonly<InventorySectionProps>) {
   const { t } = useTranslation('products');
   const tracked = form.values.inventoryInfo.isTracked;
-  const setTracked = (value: boolean) => form.setFieldValue('inventoryInfo.isTracked', value);
+  const setTracked = (value: boolean) => {
+    form.setFieldValue('inventoryInfo.isTracked', value);
+    if (!value) {
+      form.setFieldValue('inventoryInfo.inventoryAccount', null);
+      form.setFieldValue('inventoryInfo.minStock', 0);
+    }
+  };
 
   return (
     <FormSection
