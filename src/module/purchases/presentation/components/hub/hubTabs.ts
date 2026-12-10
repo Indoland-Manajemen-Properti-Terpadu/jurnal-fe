@@ -41,7 +41,7 @@ const TAB_MENUS: Record<ListTab, PurchaseMenu[]> = {
   orders: [M.documents, M.approveProcurement, M.approvePriceChange],
   receipts: [M.receipts, M.approveReceipt],
   bills: [M.documents],
-  payments: [M.payments, M.paymentRequests, M.approvePayment],
+  payments: [M.payments, M.paymentRequests, M.approvePayment, M.approveVoucher],
   returns: [M.returns],
 };
 

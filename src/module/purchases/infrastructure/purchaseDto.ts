@@ -299,11 +299,12 @@ export interface PurchaseBillDto extends DocumentDto, AmountsDto {
   verifiedAt?: string | null;
 }
 
-export interface PaymentVoucherDto extends DocumentDto {
+export interface PaymentVoucherDto extends DocumentDto, ApprovalFieldsDto {
   journals?: DocumentJournalDto[] | null;
   statusLabel?: string | null;
   vendor: PartyDto;
   status: string;
+  approvalRequired?: boolean | null;
   totalAmount: number;
   paymentMethod?: PaymentMethodDto | string | null;
   depositAccount?: IdOr<{ id: string; name?: string | null; accountNumber?: string | null }> | null;

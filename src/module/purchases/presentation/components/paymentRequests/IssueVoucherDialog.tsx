@@ -33,9 +33,8 @@ interface IssueVoucherDialogProps {
 }
 
 /**
- * "Terbitkan Payment Voucher" from an approved Payment Request, as in the reference web: the amount,
- * who is paid, the voucher date, the account it is paid from. Issuing it only orders the payment; the
- * money moves when the voucher is paid.
+ * Create a Payment Voucher from an approved request. The site approval rule determines whether
+ * the new voucher starts as a draft or is issued immediately; payment still happens separately.
  */
 export const IssueVoucherDialog = ({
   request,

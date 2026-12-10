@@ -13,6 +13,25 @@ import type {
 } from '@/module/purchases/domain/purchaseCommon';
 import type { PriceChangeRequest } from '@/module/purchases/domain/purchasePriceChanges';
 import type { ActivityEntry } from '@/module/purchases/domain/activityLog';
+import type {
+  BillDisplayStatus,
+  PaymentVoucherStatus,
+  PurchaseReturnStatus,
+} from '@/module/purchases/domain/purchaseDocumentStatuses';
+
+export type {
+  BillDisplayStatus,
+  PaymentVoucherStatus,
+  PurchaseReturnStatus,
+} from '@/module/purchases/domain/purchaseDocumentStatuses';
+
+export type {
+  VendorCreditLine,
+  VendorCredits,
+  PayablesAgingRow,
+  PayablesAging,
+  PayableInvoice,
+} from '@/module/purchases/domain/purchasePayables';
 
 export type DiscountType = 'percentage' | 'nominal';
 export type WithholdingType = 'percentage' | 'nominal';
@@ -65,12 +84,6 @@ export type PurchaseBillStatus = 'DRAFT' | 'VERIFIED' | 'PARTIAL_PAID' | 'PAID' 
 
 /** Where a bill comes from: receipts (FPB / BAPP), an order that takes no receipt, or typed in. */
 export type BillSource = 'RECEIPT' | 'ORDER' | 'MANUAL';
-
-/** The tabs of the list: not yet verified, owed, owed and late, paid, voided. */
-export type BillDisplayStatus = 'DRAFT' | 'UNPAID' | 'OVERDUE' | 'PAID' | 'VOID';
-/** A voucher has no approval of its own: the Payment Request it pays was approved already. */
-export type PaymentVoucherStatus = 'DRAFT' | 'PAID' | 'VOID';
-export type PurchaseReturnStatus = 'DRAFT' | 'POSTED' | 'VOID';
 
 /** The money block shared by orders and bills; amounts come from the server. */
 export interface DocumentAmounts {
@@ -379,6 +392,8 @@ export interface PaymentVoucher extends DocumentBase {
   statusLabel: string;
   vendor: PartyRef;
   status: PaymentVoucherStatus;
+  approvalRequired: boolean;
+  approval: ApprovalState;
   items: PaymentVoucherItem[];
   totalAmount: number;
   paymentMethod: PaymentMethodRef | null;
@@ -431,50 +446,4 @@ export interface PurchaseReturn extends DocumentBase {
   /** Paid back in cash so far (settlement REFUND). */
   refundAmount: number;
   journalId: string | null;
-}
-
-export interface VendorCreditLine {
-  id: string;
-  source: 'ADVANCE' | 'RETURN';
-  number: string;
-  date: string;
-  amount: number;
-  available: number;
-}
-
-export interface VendorCredits {
-  lines: VendorCreditLine[];
-  total: number;
-}
-
-export interface PayablesAgingRow {
-  vendorId: string;
-  vendorName: string;
-  billCount: number;
-  totalRemaining: number;
-  current: number;
-  days1to30: number;
-  days31to60: number;
-  days61to90: number;
-  over90: number;
-}
-
-export interface PayablesAging {
-  asOf: string;
-  precision?: number;
-  rows: PayablesAgingRow[];
-  totals: Omit<PayablesAgingRow, 'vendorId' | 'vendorName'>;
-  invoices?: PayableInvoice[];
-}
-
-export interface PayableInvoice {
-  id: string;
-  vendorId?: string;
-  transactionNumber: string;
-  vendorInvoiceNumber: string;
-  vendorName: string;
-  dueDate: string;
-  daysOverdue: number;
-  agingBucket: string;
-  remainingAmount: number;
 }

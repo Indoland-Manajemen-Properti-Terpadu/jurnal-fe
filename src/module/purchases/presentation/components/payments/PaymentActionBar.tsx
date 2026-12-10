@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Menu } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconCash, IconDots, IconPrinter, IconX } from '@tabler/icons-react';
+import { IconCash, IconDots, IconPrinter, IconSend, IconCheck, IconX } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { voucherActions } from '@/module/purchases/domain/purchaseActions';
@@ -11,19 +11,27 @@ import { saveBlob } from '@/module/purchases/presentation/components/shared/save
 import { PayDialog } from '@/module/purchases/presentation/components/payments/PayDialog';
 import { ReasonModal } from '@/module/purchases/presentation/components/shared/ReasonModal';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
-import { useVoidPayment } from '@/module/purchases/presentation/hooks/usePurchaseMutations';
+import {
+  useIssuePayment,
+  useSubmitPayment,
+  useVoidPayment,
+} from '@/module/purchases/presentation/hooks/usePurchaseMutations';
 
-/** Pay a draft voucher; print or void from the menu. Paying asks for the account and the date. */
+/** Submit, issue, or pay a voucher according to its current status and the site approval rule. */
 export const PaymentActionBar = ({ doc }: Readonly<{ doc: PaymentVoucher }>) => {
   const { t } = useTranslation('purchases');
   const { can } = usePurchaseAccess();
   const voidVoucher = useVoidPayment();
+  const submitVoucher = useSubmitPayment();
+  const issueVoucher = useIssuePayment();
   const [paying, setPaying] = useState(false);
   const [voiding, setVoiding] = useState(false);
   const [printing, setPrinting] = useState(false);
 
   const actions = voucherActions(doc);
   const showPay = actions.pay && can(PURCHASE_MENU.payments, 'update');
+  const showSubmit = actions.submit && can(PURCHASE_MENU.payments, 'update');
+  const showIssue = actions.issue && can(PURCHASE_MENU.payments, 'update');
   const showVoid = actions.void && can(PURCHASE_MENU.payments, 'delete');
   const showPrint = can(PURCHASE_MENU.payments, 'read');
 
@@ -40,6 +48,26 @@ export const PaymentActionBar = ({ doc }: Readonly<{ doc: PaymentVoucher }>) => 
 
   return (
     <>
+      {showSubmit && (
+        <Button
+          radius="md"
+          leftSection={<IconSend size={16} />}
+          loading={submitVoucher.isPending}
+          onClick={() => submitVoucher.mutate({ id: doc.id })}
+        >
+          {t('payments.detail.submit')}
+        </Button>
+      )}
+      {showIssue && (
+        <Button
+          radius="md"
+          leftSection={<IconCheck size={16} />}
+          loading={issueVoucher.isPending}
+          onClick={() => issueVoucher.mutate({ id: doc.id })}
+        >
+          {t('payments.detail.issue')}
+        </Button>
+      )}
       {showPay && (
         <Button radius="md" leftSection={<IconCash size={16} />} onClick={() => setPaying(true)}>
           {t('payments.detail.pay')}

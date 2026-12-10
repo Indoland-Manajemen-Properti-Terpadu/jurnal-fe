@@ -53,6 +53,7 @@ const TONES: Record<PurchaseStatus, StatusTone> = {
   VERIFIED: 'warning',
   PARTIAL_PAID: 'warning',
   PAID: 'success',
+  ISSUED: 'info',
   PROCESSED: 'warning',
   BILLED: 'success',
   UNBILLED: 'cyan',
@@ -169,5 +170,13 @@ export const BILL_STATUSES: PurchaseBillStatus[] = [
   'PAID',
   'VOID',
 ];
-export const VOUCHER_STATUSES: PaymentVoucherStatus[] = ['DRAFT', 'PAID', 'VOID'];
+export const VOUCHER_STATUSES: PaymentVoucherStatus[] = [
+  'DRAFT',
+  'PENDING_APPROVAL',
+  'APPROVED',
+  'REJECTED',
+  'ISSUED',
+  'PAID',
+  'VOID',
+];
 export const RETURN_STATUSES: PurchaseReturnStatus[] = ['DRAFT', 'POSTED', 'VOID'];
