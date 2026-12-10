@@ -1,14 +1,17 @@
 export const purchasesPayments = {
   list: {
+    requestsTab: 'Payment Request',
+    vouchersTab: 'Payment Voucher',
+    noun: 'voucher',
+    col: { voucher: 'Payment Voucher', requests: 'Payment Request', paidAt: 'Dibayar' },
     search: 'Cari nomor voucher, referensi, atau vendor',
     emptyTitle: 'Belum ada Payment Voucher',
     emptyDescription:
       'Voucher diterbitkan dari Payment Request yang sudah disetujui. Pilih satu atau beberapa pengajuan vendor yang sama.',
-    create: 'Terbitkan Payment Voucher',
-    col: { requests: 'Payment Request', paidAt: 'Dibayar' },
+    create: 'Buat Payment Voucher',
   },
   form: {
-    title: 'Terbitkan Payment Voucher',
+    title: 'Buat Payment Voucher',
     subtitle:
       'Gabungkan Payment Request yang sudah disetujui dari vendor yang sama. Uang baru keluar setelah voucher dibayar.',
     requestsTitle: 'Payment Request Siap Dibayar',
@@ -40,8 +43,9 @@ export const purchasesPayments = {
     summaryCount: '{count} Payment Request dipilih',
     summaryNone: 'Belum ada yang dipilih',
     total: 'Total voucher',
-    draftNote: 'Disimpan sebagai draf. Uang keluar setelah voucher dibayar.',
-    save: 'Terbitkan Voucher',
+    draftNote:
+      'Jika approval site aktif, voucher menunggu persetujuan sebelum diterbitkan. Uang keluar setelah voucher dibayar.',
+    save: 'Buat Voucher',
     fixErrors: 'Lengkapi isian yang ditandai sebelum menyimpan.',
   },
   detail: {
@@ -79,6 +83,10 @@ export const purchasesPayments = {
       VOID: 'Voucher ini dibatalkan. Payment Request di dalamnya kembali siap dibayar.',
     },
     pay: 'Bayar Sekarang',
+    submit: 'Ajukan Persetujuan',
+    issue: 'Terbitkan Voucher',
+    approvalTitle: 'Persetujuan Voucher',
+    approvalSubtitle: 'Persetujuan sesuai alur yang diatur untuk site ini.',
     payTitle: 'Bayar voucher ini',
     payDescription: 'Jurnal pembayaran dibuat dan uang keluar sebesar {amount}.',
     paidAt2: 'Tanggal Bayar',

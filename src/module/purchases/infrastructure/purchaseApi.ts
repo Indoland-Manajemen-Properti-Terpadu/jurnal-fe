@@ -280,6 +280,11 @@ export const cancelPaymentRequest = (id: string, reason: string) =>
 export const listPayments = payments.list;
 export const getPayment = payments.get;
 export const createPayment = (input: PaymentVoucherInput) => payments.create(input);
+export const submitPayment = (id: string) => payments.act(id, 'submit');
+export const approvePayment = (id: string, note?: string) =>
+  payments.act(id, 'approve', note ? { note } : undefined);
+export const rejectPayment = (id: string, reason: string) => payments.act(id, 'reject', { reason });
+export const issuePayment = (id: string) => payments.act(id, 'issue');
 /** One voucher for every vendor of a request, all issued together or none (`{ payments: [...] }`). */
 export const createPaymentsByVendor = async (
   input: PaymentVoucherInput

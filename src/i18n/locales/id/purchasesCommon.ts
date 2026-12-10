@@ -34,6 +34,7 @@ export const purchasesCommon = {
     DRAFT: 'Draf',
     PENDING_APPROVAL: 'Menunggu approval',
     APPROVED: 'Disetujui',
+    ISSUED: 'Diterbitkan',
     REJECTED: 'Ditolak',
     SUBMITTED: 'Menunggu verifikasi',
     RETURNED: 'Dikembalikan',

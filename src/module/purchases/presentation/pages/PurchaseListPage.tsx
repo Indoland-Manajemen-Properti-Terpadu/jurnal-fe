@@ -22,7 +22,7 @@ import { canReadTab, type ListTab } from '@/module/purchases/presentation/compon
 import { BillList } from '@/module/purchases/presentation/components/lists/BillList';
 import { ListActionsDialog } from '@/module/purchases/presentation/components/hub/ListActionsDialog';
 import { OrderList } from '@/module/purchases/presentation/components/lists/OrderList';
-import { PaymentRequestList } from '@/module/purchases/presentation/components/lists/PaymentRequestList';
+import { PaymentsList } from '@/module/purchases/presentation/components/lists/PaymentsList';
 import { ReceiptList } from '@/module/purchases/presentation/components/lists/ReceiptList';
 import { RequestList } from '@/module/purchases/presentation/components/lists/RequestList';
 import { ReturnList } from '@/module/purchases/presentation/components/lists/ReturnList';
@@ -66,7 +66,7 @@ const PAGES: Record<ListTab, ListPageConfig> = {
   },
   payments: {
     icon: IconWallet,
-    list: () => <PaymentRequestList />,
+    list: () => <PaymentsList />,
     create: {
       labelKey: 'paymentRequests.list.create',
       path: routes.purchases.paymentRequestAdd,

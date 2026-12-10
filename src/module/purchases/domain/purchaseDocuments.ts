@@ -69,7 +69,14 @@ export type BillSource = 'RECEIPT' | 'ORDER' | 'MANUAL';
 /** The tabs of the list: not yet verified, owed, owed and late, paid, voided. */
 export type BillDisplayStatus = 'DRAFT' | 'UNPAID' | 'OVERDUE' | 'PAID' | 'VOID';
 /** A voucher has no approval of its own: the Payment Request it pays was approved already. */
-export type PaymentVoucherStatus = 'DRAFT' | 'PAID' | 'VOID';
+export type PaymentVoucherStatus =
+  | 'DRAFT'
+  | 'PENDING_APPROVAL'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'ISSUED'
+  | 'PAID'
+  | 'VOID';
 export type PurchaseReturnStatus = 'DRAFT' | 'POSTED' | 'VOID';
 
 /** The money block shared by orders and bills; amounts come from the server. */
@@ -379,6 +386,8 @@ export interface PaymentVoucher extends DocumentBase {
   statusLabel: string;
   vendor: PartyRef;
   status: PaymentVoucherStatus;
+  approvalRequired: boolean;
+  approval: ApprovalState;
   items: PaymentVoucherItem[];
   totalAmount: number;
   paymentMethod: PaymentMethodRef | null;

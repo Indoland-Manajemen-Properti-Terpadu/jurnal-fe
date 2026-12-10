@@ -1,14 +1,17 @@
 export const purchasesPayments = {
   list: {
+    requestsTab: 'Payment Requests',
+    vouchersTab: 'Payment Vouchers',
+    noun: 'voucher',
+    col: { voucher: 'Payment Voucher', requests: 'Payment Request', paidAt: 'Paid' },
     search: 'Search voucher number, reference or vendor',
     emptyTitle: 'No Payment Vouchers yet',
     emptyDescription:
       'Vouchers are issued from approved Payment Requests. Pick one or more requests of the same vendor.',
-    create: 'Issue Payment Voucher',
-    col: { requests: 'Payment Request', paidAt: 'Paid' },
+    create: 'Create Payment Voucher',
   },
   form: {
-    title: 'Issue Payment Voucher',
+    title: 'Create Payment Voucher',
     subtitle:
       'Combine approved Payment Requests of the same vendor. Money leaves the bank only once the voucher is paid.',
     requestsTitle: 'Payment Requests Ready to Pay',
@@ -40,8 +43,9 @@ export const purchasesPayments = {
     summaryCount: '{count} Payment Requests selected',
     summaryNone: 'Nothing selected yet',
     total: 'Voucher total',
-    draftNote: 'Saved as a draft. Money leaves once the voucher is paid.',
-    save: 'Issue Voucher',
+    draftNote:
+      'When site approval is enabled, the voucher needs approval before issue. Money leaves once it is paid.',
+    save: 'Create Voucher',
     fixErrors: 'Complete the marked fields before saving.',
   },
   detail: {
@@ -79,6 +83,10 @@ export const purchasesPayments = {
       VOID: 'This voucher was cancelled. Its Payment Requests are ready to pay again.',
     },
     pay: 'Pay Now',
+    submit: 'Submit for Approval',
+    issue: 'Issue Voucher',
+    approvalTitle: 'Voucher Approval',
+    approvalSubtitle: 'Approval follows this site’s configured flow.',
     payTitle: 'Pay this voucher',
     payDescription: 'The payment journal is created and {amount} leaves the account.',
     paidAt2: 'Payment Date',
