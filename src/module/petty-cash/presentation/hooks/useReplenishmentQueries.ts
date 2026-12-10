@@ -1,14 +1,19 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type {
   Page,
+  ReplenishmentDisbursementPreview,
   ReimbursementRecord,
   ReplenishmentPreview,
 } from '@/module/petty-cash/domain/pettyCashEntities';
-import type { ReplenishmentPreviewInput } from '@/module/petty-cash/domain/replenishment';
+import type {
+  ReplenishmentDisbursementPreviewInput,
+  ReplenishmentPreviewInput,
+} from '@/module/petty-cash/domain/replenishment';
 import type { PettyCashError } from '@/module/petty-cash/infrastructure/pettyCashErrors';
 import {
   getReimbursement,
   listReimbursements,
+  previewReplenishmentDisbursement,
   previewReplenishment,
   type ReimbursementListParams,
 } from '@/module/petty-cash/infrastructure/pettyCashReplenishmentApi';
@@ -54,5 +59,24 @@ export const useReplenishmentPreview = (
     enabled: input !== null,
     retry: false,
     gcTime: 30_000,
+  });
+};
+
+export const useReplenishmentDisbursementPreview = (
+  reimbursementId: string,
+  input: ReplenishmentDisbursementPreviewInput | null
+) => {
+  const scope = usePettyCashScope();
+  return useQuery<ReplenishmentDisbursementPreview, PettyCashError>({
+    queryKey: pettyCashKeys.reimbursementDisbursementPreview(scope, reimbursementId, input),
+    queryFn: () =>
+      previewReplenishmentDisbursement(
+        reimbursementId,
+        input as ReplenishmentDisbursementPreviewInput
+      ),
+    enabled: input !== null,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
   });
 };

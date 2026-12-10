@@ -56,7 +56,7 @@ export const pettyCashReports = {
       times: '{{count}} times',
     },
     reconciliation: {
-      hint: 'Matches the ceiling, ledger balance and cash book of every fund.',
+      hint: 'Matches the expected ledger balance with the actual ledger and cash book. The ledger may differ from the ceiling when advances and expenses have already been posted.',
       columns: {
         fund: 'Fund',
         pagu: 'Ceiling',
@@ -66,6 +66,9 @@ export const pettyCashReports = {
       },
       ok: 'Matches',
       notOk: 'Has a difference',
+      expectedGlBalance: 'Expected {{amount}}',
+      postedAdvanceAmount: 'Advance posted {{amount}}',
+      postedVoucherAmount: 'Voucher posted {{amount}}',
       glDifference: 'Ledger difference {{amount}}',
       cashBookDifference: 'Cash book difference {{amount}}',
       notBalanced: 'Cash, pending vouchers and advances do not add up to the ceiling.',

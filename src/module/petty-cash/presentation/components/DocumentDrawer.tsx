@@ -16,7 +16,7 @@ interface Props {
   error: unknown;
   loadFailed: string;
   onRetry: () => void;
-  /** Rendered in a sticky footer; the footer hides itself when the actions render nothing. */
+  /** Rendered in a fixed footer; the footer is omitted when no actions are available. */
   actions?: ReactNode;
   children?: ReactNode;
 }
@@ -40,37 +40,45 @@ export function DocumentDrawer({
 }: Readonly<Props>) {
   const { t } = useTranslation('pettyCash');
   return (
-    <Drawer
+    <Drawer.Root
       opened={opened}
       onClose={onClose}
       position="right"
       size="lg"
       padding="lg"
-      title={
-        <Stack gap={0}>
-          <Text size="xs" c="dimmed">
-            {kindLabel}
-          </Text>
-          <Group gap="sm">
-            <Text fw={700} fz={17}>
-              {number ?? ''}
-            </Text>
-            {status}
-          </Group>
-        </Stack>
-      }
-      closeButtonProps={{ 'aria-label': t('common.close') }}
+      classNames={{ content: classes.content, header: classes.header, body: classes.body }}
     >
-      {loading && (
-        <Stack gap="sm">
-          <Skeleton height={88} radius="md" />
-          <Skeleton height={140} radius="md" />
-        </Stack>
-      )}
-      {Boolean(error) && <QueryErrorState title={loadFailed} error={error} onRetry={onRetry} />}
-      {children && <Stack gap="md">{children}</Stack>}
-      {children && actions && <div className={classes.footer}>{actions}</div>}
-    </Drawer>
+      <Drawer.Overlay />
+      <Drawer.Content>
+        <Drawer.Header>
+          <Drawer.Title>
+            <Stack gap={0}>
+              <Text size="xs" c="dimmed">
+                {kindLabel}
+              </Text>
+              <Group gap="sm">
+                <Text fw={700} fz={17}>
+                  {number ?? ''}
+                </Text>
+                {status}
+              </Group>
+            </Stack>
+          </Drawer.Title>
+          <Drawer.CloseButton aria-label={t('common.close')} />
+        </Drawer.Header>
+        <Drawer.Body>
+          {loading && (
+            <Stack gap="sm">
+              <Skeleton height={88} radius="md" />
+              <Skeleton height={140} radius="md" />
+            </Stack>
+          )}
+          {Boolean(error) && <QueryErrorState title={loadFailed} error={error} onRetry={onRetry} />}
+          {children && <Stack gap="md">{children}</Stack>}
+        </Drawer.Body>
+        {children && actions && <div className={classes.footer}>{actions}</div>}
+      </Drawer.Content>
+    </Drawer.Root>
   );
 }
 
