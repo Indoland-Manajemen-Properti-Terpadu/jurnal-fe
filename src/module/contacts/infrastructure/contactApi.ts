@@ -2,6 +2,7 @@ import axios from 'axios';
 import apiClient from '@/lib/http/apiClient';
 import { t } from '@/i18n';
 import { getJournalAccounts } from '@/module/chart-of-accounts';
+import { flattenContactAccountOptions } from '@/module/contacts/domain/contactAccountOptions';
 import type {
   AccountOption,
   Contact,
@@ -125,14 +126,7 @@ export const unarchiveContact = async (id: string): Promise<Contact> => {
 export const fetchAccountOptions = async (): Promise<AccountOption[]> => {
   const accounts = await getJournalAccounts();
   const list = Array.isArray(accounts) ? accounts : [];
-  return list.map((acc) => ({
-    id: acc.id,
-    label: acc.accountNumber ? `${acc.accountNumber} · ${acc.name}` : acc.name,
-    category:
-      acc.category?.name ?? acc.type ?? t('form.options.otherAccounts', undefined, 'contacts'),
-    accountNumber: acc.accountNumber,
-    name: acc.name,
-  }));
+  return flattenContactAccountOptions(list, t('form.options.otherAccounts', undefined, 'contacts'));
 };
 
 const netDaysName = (count: number) => t('paymentTerm.netDays', { count }, 'contacts');

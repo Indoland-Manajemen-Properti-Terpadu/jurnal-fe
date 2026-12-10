@@ -44,13 +44,17 @@ import {
   DEFAULT_TAX_RATE,
   validateTaxName,
   validateTaxRate,
+  type TaxFormValues,
   type SettingValidationKey,
 } from '@/module/settings/domain/settingRules';
 import { useTranslation } from '@/i18n';
 
 import { useSimpleAccounts } from '@/module/chart-of-accounts';
 import { useAccountOptions } from '@/module/settings/presentation/hooks/useAccountOptions';
-import { buildAccountOptions } from '@/module/settings/domain/accountOptions';
+import {
+  buildAccountOptions,
+  filterTaxAccountOptions,
+} from '@/module/settings/domain/accountOptions';
 import { DeleteConfirmModal } from '@/module/settings/presentation/components/DeleteConfirmModal';
 
 export default function TaxSettingPage() {
@@ -73,16 +77,36 @@ export default function TaxSettingPage() {
 
   const { accounts: salesAccountList } = useSimpleAccounts({ type: 'tax_sales' });
   const { accounts: purchaseAccountList } = useSimpleAccounts({ type: 'tax_purchase' });
-  const salesAccounts = useMemo(() => buildAccountOptions(salesAccountList), [salesAccountList]);
-  const purchaseAccounts = useMemo(
-    () => buildAccountOptions(purchaseAccountList),
-    [purchaseAccountList]
-  );
-  /** Every account, only to turn a saved id into a name: a tax can point at an account outside the filtered lists. */
+  /** The full chart resolves saved ids when a typed tax list omits a legacy selection. */
   const { accounts } = useAccountOptions();
-
+  const currentSalesAccountId =
+    typeof editingTax?.salesAccount === 'object'
+      ? editingTax.salesAccount?.id
+      : editingTax?.salesAccount;
+  const currentPurchaseAccountId =
+    typeof editingTax?.purchaseAccount === 'object'
+      ? editingTax.purchaseAccount?.id
+      : editingTax?.purchaseAccount;
+  const salesAccounts = useMemo(
+    () =>
+      filterTaxAccountOptions(
+        buildAccountOptions(salesAccountList),
+        currentSalesAccountId,
+        accounts
+      ),
+    [salesAccountList, currentSalesAccountId, accounts]
+  );
+  const purchaseAccounts = useMemo(
+    () =>
+      filterTaxAccountOptions(
+        buildAccountOptions(purchaseAccountList),
+        currentPurchaseAccountId,
+        accounts
+      ),
+    [purchaseAccountList, currentPurchaseAccountId, accounts]
+  );
   const msg = (key: SettingValidationKey | null) => (key ? st(key) : null);
-  const form = useForm({
+  const form = useForm<TaxFormValues>({
     initialValues: {
       name: '',
       rate: DEFAULT_TAX_RATE,
@@ -335,6 +359,7 @@ export default function TaxSettingPage() {
               searchable
               clearable
               {...form.getInputProps('salesAccount')}
+              onChange={(value) => form.setFieldValue('salesAccount', value)}
             />
 
             <Select
@@ -345,6 +370,7 @@ export default function TaxSettingPage() {
               searchable
               clearable
               {...form.getInputProps('purchaseAccount')}
+              onChange={(value) => form.setFieldValue('purchaseAccount', value)}
             />
 
             <Divider />

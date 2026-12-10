@@ -166,6 +166,19 @@ describe('I7 locked account predicates', () => {
     expect(canEditAccount({ isLocked: true })).toBe(false);
   });
 
+  it('does not select or archive account heads, referenced accounts, or accounts with balances', () => {
+    expect(isAccountSelectable({ isHead: true })).toBe(false);
+    expect(isAccountSelectable({ isInUse: true })).toBe(false);
+    expect(deleteBlockReason({ isInUse: true })).toBe('inUse');
+    expect(canArchiveAccount({ isInUse: true })).toBe(false);
+    expect(canArchiveAccount({ amount: 1 })).toBe(false);
+    expect(canArchiveAccount({ amount: 0.001 })).toBe(false);
+    expect(deleteBlockReason({ amount: 0.001 })).toBe('hasBalance');
+    expect(isAccountSelectable({ amount: 0.001 })).toBe(false);
+    expect(canArchiveAccount({ amount: 0 })).toBe(true);
+    expect(canArchiveAccount({ isLocked: 'false' })).toBe(true);
+  });
+
   it('an open account can', () => {
     expect(isAccountSelectable({ isLocked: false })).toBe(true);
     expect(isAccountSelectable({})).toBe(true);

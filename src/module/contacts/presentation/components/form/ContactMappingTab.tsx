@@ -36,13 +36,27 @@ export function ContactMappingTab({ form }: Readonly<Props>) {
   );
 
   const receivableData = useMemo(
-    () => buildAccountSelectData(arFilteredQuery.data ?? [], generalAccounts, receivableLabel),
-    [arFilteredQuery.data, generalAccounts, receivableLabel]
+    () =>
+      buildAccountSelectData(
+        arFilteredQuery.data ?? [],
+        generalAccounts,
+        receivableLabel,
+        'AR',
+        form.values.mappingAccount.arAccount
+      ),
+    [arFilteredQuery.data, generalAccounts, receivableLabel, form.values.mappingAccount.arAccount]
   );
 
   const payableData = useMemo(
-    () => buildAccountSelectData(apFilteredQuery.data ?? [], generalAccounts, payableLabel),
-    [apFilteredQuery.data, generalAccounts, payableLabel]
+    () =>
+      buildAccountSelectData(
+        apFilteredQuery.data ?? [],
+        generalAccounts,
+        payableLabel,
+        'AP',
+        form.values.mappingAccount.apAccount
+      ),
+    [apFilteredQuery.data, generalAccounts, payableLabel, form.values.mappingAccount.apAccount]
   );
 
   const paymentTermOptions = useMemo(
@@ -77,6 +91,7 @@ export function ContactMappingTab({ form }: Readonly<Props>) {
               clearable
               nothingFoundMessage={t('form.mapping.accountNotFound')}
               {...form.getInputProps('mappingAccount.arAccount')}
+              onChange={(value) => form.setFieldValue('mappingAccount.arAccount', value)}
             />
           </Grid.Col>
 
@@ -90,6 +105,7 @@ export function ContactMappingTab({ form }: Readonly<Props>) {
               clearable
               nothingFoundMessage={t('form.mapping.accountNotFound')}
               {...form.getInputProps('mappingAccount.apAccount')}
+              onChange={(value) => form.setFieldValue('mappingAccount.apAccount', value)}
             />
           </Grid.Col>
         </Grid>

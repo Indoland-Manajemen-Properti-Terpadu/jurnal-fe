@@ -13,10 +13,12 @@ interface AmountsCardProps {
   taxAmount: number;
   withholdingAmount: number;
   retentionAmount?: number;
+  subtotalLabel?: string;
+  taxLabel?: string;
   /** Rows between the figures above and the closing band: what was returned, what was paid. */
   extra?: SummaryRow[];
   /** The band at the bottom: the total of an order, what a bill still owes. */
-  closing: { label: string; value: number };
+  closing: { label: string; value: number; tone?: 'default' | 'success' };
   subtitle: string;
 }
 
@@ -27,17 +29,21 @@ export const AmountsCard = ({
   taxAmount,
   withholdingAmount,
   retentionAmount = 0,
+  subtotalLabel,
+  taxLabel,
   extra = [],
   closing,
   subtitle,
 }: Readonly<AmountsCardProps>) => {
   const { t } = useTranslation('purchases');
   const rows: SummaryRow[] = [
-    { label: t('amounts.subtotal'), value: formatAmount(subtotal) },
+    { label: subtotalLabel ?? t('amounts.subtotal'), value: formatAmount(subtotal) },
     ...(discountAmount > 0
       ? [{ label: t('amounts.discount'), value: `-${formatAmount(discountAmount)}` }]
       : []),
-    ...(taxAmount > 0 ? [{ label: t('amounts.tax'), value: formatAmount(taxAmount) }] : []),
+    ...(taxAmount > 0
+      ? [{ label: taxLabel ?? t('amounts.tax'), value: formatAmount(taxAmount) }]
+      : []),
     ...(retentionAmount > 0
       ? [{ label: t('amounts.retention'), value: `-${formatAmount(retentionAmount)}` }]
       : []),
@@ -56,7 +62,7 @@ export const AmountsCard = ({
     >
       <SummaryRows
         rows={rows}
-        total={{ label: closing.label, value: formatAmount(closing.value) }}
+        total={{ label: closing.label, value: formatAmount(closing.value), tone: closing.tone }}
       />
     </SectionCard>
   );

@@ -34,10 +34,10 @@ const journal = (overrides: Partial<DocumentJournal> = {}): DocumentJournal => (
   ...overrides,
 });
 
-const renderCard = (journals: DocumentJournal[]) =>
+const renderCard = (journals: DocumentJournal[], billNumber?: string) =>
   render(
     <MemoryRouter>
-      <DocumentJournalsCard journals={journals} />
+      <DocumentJournalsCard journals={journals} billNumber={billNumber} />
     </MemoryRouter>
   );
 
@@ -56,6 +56,20 @@ describe('DocumentJournalsCard', () => {
     expect(screen.getByText(/5-10001/)).toBeInTheDocument();
     expect(screen.getByText(/Hutang Lainnya/)).toBeInTheDocument();
     expect(screen.getAllByText(/420\.000/).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('shows the bill reference, hides the posted badge, and provides a view-journal action', () => {
+    renderCard([journal()], 'FKT/TEST/0001');
+
+    expect(screen.getByText('Atas faktur FKT/TEST/0001')).toHaveAttribute('data-size', 'sm');
+    expect(screen.getByText('Tercatat pada 25 Nov 2026')).toHaveAttribute('data-size', 'sm');
+    expect(screen.queryByText('Verifikasi faktur')).not.toBeInTheDocument();
+    expect(screen.queryByText('#25039')).not.toBeInTheDocument();
+    expect(screen.queryByText('Terposting')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Lihat detail jurnal' })).toHaveAttribute(
+      'href',
+      '/general-journal/detail-transaction-journal/j1'
+    );
   });
 
   it('links the journal number to the journal entry', () => {

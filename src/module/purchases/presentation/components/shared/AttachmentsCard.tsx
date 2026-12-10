@@ -31,6 +31,8 @@ import { useUploadAttachments } from '@/module/purchases/presentation/hooks/useP
 
 const MAX_FILES = 5;
 const MAX_BYTES = 5 * 1024 * 1024;
+const fileTitle = (file: Attachment) =>
+  file.kind !== 'OTHER' && file.kindLabel ? `${file.name} — ${file.kindLabel}` : file.name;
 
 interface AttachmentsCardProps {
   target: AttachmentTarget;
@@ -105,7 +107,7 @@ export const AttachmentsCard = ({
           {t('attachments.empty')}
         </Text>
       ) : (
-        <Stack gap={6}>
+        <Stack gap="md">
           {attachments.map((file) =>
             showFileActions ? (
               <Paper key={file.id} withBorder radius="md" p="sm">
@@ -115,19 +117,14 @@ export const AttachmentsCard = ({
                       <IconFile size={20} />
                     </ThemeIcon>
                     <div style={{ minWidth: 0 }}>
-                      <Text size="sm" fw={600} truncate>
-                        {file.name}
+                      <Text size="sm" fw={600} truncate title={fileTitle(file)}>
+                        {fileTitle(file)}
                       </Text>
                       <Text size="xs" c="dimmed">
                         {file.mimeType === 'application/pdf'
                           ? 'PDF'
                           : (file.mimeType.split('/').at(-1) ?? '').toUpperCase()}
                       </Text>
-                      {file.kind !== 'OTHER' && file.kindLabel && (
-                        <Badge variant="light" radius="sm" size="sm" mt={4}>
-                          {file.kindLabel}
-                        </Badge>
-                      )}
                     </div>
                   </Group>
                   <Group gap={4} wrap="nowrap">

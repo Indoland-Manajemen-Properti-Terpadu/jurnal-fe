@@ -339,7 +339,7 @@ export const purchasesProcurement = {
     maintenanceUnit: 'Maintenance period unit',
     maintenanceUnits: { day: 'Day', month: 'Month', year: 'Year' },
     maintenanceZeroHint:
-      'A value of 0 is accepted. Retention status and release date still come from the server.',
+      'A value of 0 is allowed. The retention status and release date are determined when the document is processed.',
     percentsTitle: 'Percent of each installment',
     customPercents: 'Set the percents myself',
     percentTotal: 'Total {total}% of 100%',

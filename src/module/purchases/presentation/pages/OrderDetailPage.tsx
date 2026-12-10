@@ -1,5 +1,5 @@
 import { Grid, Stack } from '@mantine/core';
-import { IconShoppingCart, IconTruckDelivery, IconWallet } from '@tabler/icons-react';
+import { IconShoppingCart } from '@tabler/icons-react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
@@ -7,6 +7,9 @@ import { OrderActionBar } from '@/module/purchases/presentation/components/order
 import { AdvanceCancellationApprovalCard } from '@/module/purchases/presentation/components/orders/AdvanceCancellationApprovalCard';
 import { OrderRetentionCard } from '@/module/purchases/presentation/components/orders/OrderRetentionCard';
 import { OrderReorderApprovalCard } from '@/module/purchases/presentation/components/orders/OrderReorderApprovalCard';
+import { OrderPaymentRequestsCard } from '@/module/purchases/presentation/components/orders/OrderPaymentRequestsCard';
+import { OrderReceiptsCard } from '@/module/purchases/presentation/components/orders/OrderReceiptsCard';
+import { orderPriceChangeDecisionLog } from '@/module/purchases/presentation/components/orders/orderPriceChangeDecisionLog';
 import { PriceChangeApprovalCard } from '@/module/purchases/presentation/components/orders/PriceChangeApprovalCard';
 import { PriceChangeHistoryCard } from '@/module/purchases/presentation/components/orders/PriceChangeHistoryCard';
 import { PaymentStagesCard } from '@/module/purchases/presentation/components/shared/PaymentStagesCard';
@@ -19,7 +22,6 @@ import { DocumentJourney } from '@/module/purchases/presentation/components/shar
 import { DocumentFrame } from '@/module/purchases/presentation/components/shared/DocumentFrame';
 import { formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { BillsTableCard } from '@/module/purchases/presentation/components/shared/BillsTableCard';
-import { RelatedDocsCard } from '@/module/purchases/presentation/components/shared/RelatedDocsCard';
 import { ApprovalLogCard } from '@/module/purchases/presentation/components/shared/ApprovalLogCard';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
@@ -78,23 +80,20 @@ export default function OrderDetailPage() {
     return <StateFrame kind="loading" />;
   }
 
-  const { chain } = journey;
-  const docsOf = (
-    list: { id: string; number: string; status: string }[] | undefined,
-    route: string
-  ) => (list ?? []).map((ref) => ({ ...ref, to: route.replace(':id', ref.id) }));
-  const receiptById = new Map(
-    (orderReceipts.data?.items ?? []).map((receipt) => [receipt.id, receipt])
-  );
-  const receiptDocs = (chain?.goodsReceipts ?? []).map((ref) => {
-    const receipt = receiptById.get(ref.id);
-    return {
-      ...ref,
-      status: receipt?.displayStatus ?? ref.status,
-      statusLabel: receipt?.statusLabel,
-      to: routes.purchases.receiptDetail.replace(':id', ref.id),
-    };
+  const priceChangeRequests = [
+    ...doc.priceChangeHistory,
+    ...(doc.pendingPriceChange &&
+    !doc.priceChangeHistory.some((request) => request.id === doc.pendingPriceChange?.id)
+      ? [doc.pendingPriceChange]
+      : []),
+  ];
+  const decisionLog = orderPriceChangeDecisionLog(doc.activityLog, priceChangeRequests, {
+    approved: t('orders.detail.priceChangeApprovalApproved'),
+    rejected: t('orders.detail.priceChangeApprovalRejected'),
+    stage: t('orders.detail.priceChangeStage'),
   });
+
+  const { chain } = journey;
 
   return (
     <DocumentFrame
@@ -134,7 +133,6 @@ export default function OrderDetailPage() {
               onApprove={(note) => approveAdvanceCancellation.mutate({ orderId: doc.id, note })}
               onReject={(reason) => rejectAdvanceCancellation.mutate({ orderId: doc.id, reason })}
             />
-            {doc.activityLog.length > 0 && <ApprovalLogCard entries={doc.activityLog} />}
             {doc.isService && <PaymentStagesCard stages={doc.paymentStages} />}
             <PriceChangeApprovalCard
               request={doc.pendingPriceChange}
@@ -166,15 +164,9 @@ export default function OrderDetailPage() {
               activeRequestId={doc.pendingPriceChange?.id}
             />
             <OrderReorderApprovalCard order={doc} />
-            <RelatedDocsCard
-              icon={IconTruckDelivery}
-              title={t('orders.detail.receiptsTitle')}
-              subtitle={t('orders.detail.receiptsSubtitle')}
-              count={t('bills.detail.docsCount', {
-                count: orderReceipts.data?.totalResults ?? chain?.goodsReceipts.length ?? 0,
-              })}
-              emptyText={t('orders.detail.receiptsEmpty')}
-              docs={receiptDocs}
+            <OrderReceiptsCard
+              receipts={orderReceipts.data?.items ?? []}
+              refs={chain?.goodsReceipts ?? []}
             />
             {doc.retention && (
               <OrderRetentionCard
@@ -193,19 +185,9 @@ export default function OrderDetailPage() {
               )}
               emptyText={t('orders.detail.billsEmpty')}
             />
-            <RelatedDocsCard
-              icon={IconWallet}
-              title={t('orders.detail.requestsTitle')}
-              subtitle={t('orders.detail.requestsSubtitle')}
-              count={t('bills.detail.docsCount', { count: chain?.paymentRequests.length ?? 0 })}
-              emptyText={t('orders.detail.requestsEmpty')}
-              docs={docsOf(chain?.paymentRequests, routes.purchases.paymentRequestDetail)}
-            />
-            <AttachmentsCard
-              target="order"
-              documentId={doc.id}
-              attachments={doc.attachments}
-              canUpload={can(PURCHASE_MENU.documents, 'update') && doc.status !== 'VOID'}
+            <OrderPaymentRequestsCard
+              references={chain?.paymentRequests ?? []}
+              canRead={can(PURCHASE_MENU.paymentRequests, 'read')}
             />
           </Stack>
         </Grid.Col>
@@ -219,7 +201,14 @@ export default function OrderDetailPage() {
               closing={{ label: t('orders.detail.total'), value: doc.finalAmount }}
               subtitle={t('orders.detail.amountsSubtitle')}
             />
+            {decisionLog.length > 0 && <ApprovalLogCard entries={decisionLog} />}
             <DocumentJourney steps={journey.steps} flowDriven={journey.flowDriven} />
+            <AttachmentsCard
+              target="order"
+              documentId={doc.id}
+              attachments={doc.attachments}
+              canUpload={can(PURCHASE_MENU.documents, 'update') && doc.status !== 'VOID'}
+            />
           </Stack>
         </Grid.Col>
       </Grid>

@@ -19,18 +19,18 @@ export {
   PaymentRequestFundingTransfersCard,
   PaymentRequestSummaryCard,
 } from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestFundingCards';
+export {
+  PaymentRequestFundingSourceCard,
+  PaymentRequestPayeesCard,
+} from '@/module/purchases/presentation/components/paymentRequests/PaymentRequestFundingDetails';
 
-/** Who is paid, for what, and where the request stands. */
+/** Payment type, schedule, order, and request dates. */
 export const PaymentRequestInfoCard = ({
   doc,
-  vendorBankLabel,
-  depositAccountLabel,
   relatedOrders = [],
   paymentTermName,
 }: Readonly<{
   doc: PaymentRequest;
-  vendorBankLabel?: string;
-  depositAccountLabel?: string;
   relatedOrders?: { id: string; number: string }[];
   paymentTermName?: string;
 }>) => {
@@ -53,7 +53,6 @@ export const PaymentRequestInfoCard = ({
     >
       <InfoGrid
         items={[
-          { label: t('paymentRequests.detail.vendor'), value: vendorLabel(doc) },
           {
             label: t('paymentRequests.detail.paymentKind'),
             value:
@@ -83,13 +82,6 @@ export const PaymentRequestInfoCard = ({
                 },
               ]
             : []),
-          ...(!doc.isMultiVendor
-            ? [{ label: t('paymentRequests.detail.targetBank'), value: vendorBankLabel ?? '—' }]
-            : []),
-          {
-            label: t('paymentRequests.detail.fundingAccount'),
-            value: depositAccountLabel ?? '—',
-          },
           {
             label: t('paymentRequests.detail.paymentSchedule'),
             value: doc.paymentSchedule ? formatDay(doc.paymentSchedule, currentLanguage) : '—',

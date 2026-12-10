@@ -86,21 +86,17 @@ export const resolveTaxLabel = (tax: unknown, taxLabels: Map<string, string>): s
   return null;
 };
 
-/**
- * Accounts that fit a role by normal balance: sales accounts are credit-side,
- * receivable accounts are debit-side. Accounts of unknown side are kept out, but the
- * account a product already uses stays selectable so editing never blanks the field.
- */
-export const filterAccountsByNormalBalance = (
+/** Adds category metadata from the chart of accounts to a server-filtered option list. */
+export const enrichAccountOptions = (
   accounts: AccountOption[],
-  normalBalance: 'debit' | 'credit',
-  keepId?: string | null
-): AccountOption[] =>
-  accounts.filter(
-    (account) =>
-      account.id === keepId ||
-      (normalBalance === 'debit' ? account.isDebit === true : account.isDebit === false)
-  );
+  categoryAccounts: AccountOption[]
+): AccountOption[] => {
+  const categories = new Map(categoryAccounts.map((account) => [account.id, account.categoryID]));
+  return accounts.map((account) => ({
+    ...account,
+    categoryID: account.categoryID ?? categories.get(account.id),
+  }));
+};
 
 /**
  * The accounts a field offers: those of the wanted side from `typed`, plus the account the product
@@ -109,13 +105,20 @@ export const filterAccountsByNormalBalance = (
 export const accountChoices = (
   typed: AccountOption[],
   all: AccountOption[],
-  normalBalance: 'debit' | 'credit',
-  keepId?: string | null
+  keepId?: string | null,
+  allowedCategoryIDs?: readonly string[],
+  requireCategoryID = false
 ): AccountOption[] => {
-  const choices = filterAccountsByNormalBalance(typed, normalBalance, keepId);
+  const isCategoryAllowed = (account: AccountOption) => {
+    if (!allowedCategoryIDs) return true;
+    if (!account.categoryID) return !requireCategoryID;
+    return allowedCategoryIDs.includes(account.categoryID);
+  };
+  const choices = typed.filter((account) => !account.disabled && isCategoryAllowed(account));
   if (!keepId || choices.some((account) => account.id === keepId)) return choices;
-  const kept = all.find((account) => account.id === keepId);
-  return kept ? [...choices, kept] : choices;
+  const current =
+    typed.find((account) => account.id === keepId) ?? all.find((account) => account.id === keepId);
+  return [...choices, { ...(current ?? { id: keepId, label: keepId }), disabled: true }];
 };
 
 export type ProductSummary = {

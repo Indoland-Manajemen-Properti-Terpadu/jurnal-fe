@@ -86,24 +86,44 @@ export const isHierarchyAndAccessValid = ({
 };
 
 /** I7: locked accounts cannot be selected for bulk actions. */
-export const isAccountSelectable = (account: { isLocked?: boolean | string }): boolean =>
-  !account.isLocked;
+const isFlagEnabled = (value: boolean | string | undefined): boolean =>
+  value === true || value === 'true';
 
-export type DeleteBlockReason = 'locked' | 'hasSubAccounts' | 'hasBalance';
+/** Archive and delete checks must see any non-zero raw balance, including sub-cent values. */
+export const hasNonZeroAccountBalance = (amount?: number): boolean =>
+  Math.abs(Number(amount) || 0) > 0;
+
+export const isAccountSelectable = (account: {
+  isLocked?: boolean | string;
+  isHead?: boolean;
+  isInUse?: boolean;
+  subAccount?: unknown[];
+  amount?: number;
+}): boolean =>
+  !isFlagEnabled(account.isLocked) &&
+  !account.isHead &&
+  !account.subAccount?.length &&
+  !account.isInUse &&
+  !hasNonZeroAccountBalance(account.amount);
 
 /**
  * I7: why an account cannot be deleted, or null when it can. A locked account, an account with
  * sub accounts and an account carrying a balance are kept (archive them instead): the backend
  * deletes them without a word, together with their sub accounts.
  */
+export type AccountBlockReason = 'locked' | 'hasSubAccounts' | 'hasBalance' | 'inUse';
+
 export const deleteBlockReason = (account: {
   isLocked?: boolean | string;
+  isHead?: boolean;
+  isInUse?: boolean;
   subAccount?: unknown[];
   amount?: number;
-}): DeleteBlockReason | null => {
-  if (account.isLocked) return 'locked';
-  if ((account.subAccount?.length ?? 0) > 0) return 'hasSubAccounts';
-  if (Math.abs(Number(account.amount) || 0) >= 0.005) return 'hasBalance';
+}): AccountBlockReason | null => {
+  if (isFlagEnabled(account.isLocked)) return 'locked';
+  if (account.isHead || (account.subAccount?.length ?? 0) > 0) return 'hasSubAccounts';
+  if (account.isInUse) return 'inUse';
+  if (hasNonZeroAccountBalance(account.amount)) return 'hasBalance';
   return null;
 };
 
@@ -111,9 +131,21 @@ export const canDeleteAccount = (account: Parameters<typeof deleteBlockReason>[0
   deleteBlockReason(account) === null;
 
 /** I7: locked accounts cannot be archived. */
-export const canArchiveAccount = (account: { isLocked?: boolean | string }): boolean =>
-  !account.isLocked;
+export const canArchiveAccount = (account: {
+  isLocked?: boolean | string;
+  isHead?: boolean;
+  isInUse?: boolean;
+  subAccount?: unknown[];
+  amount?: number;
+  isArchived?: boolean;
+}): boolean =>
+  !isFlagEnabled(account.isLocked) &&
+  (account.isArchived === true ||
+    (!account.isHead &&
+      !account.subAccount?.length &&
+      !account.isInUse &&
+      !hasNonZeroAccountBalance(account.amount)));
 
 /** I7: a locked account cannot be edited at all. */
 export const canEditAccount = (account: { isLocked?: boolean | string }): boolean =>
-  !account.isLocked;
+  !isFlagEnabled(account.isLocked);

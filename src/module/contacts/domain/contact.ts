@@ -193,6 +193,7 @@ export type AccountOption = {
   id: string;
   label: string;
   category: string;
+  categoryID?: string;
   accountNumber?: string;
   name?: string;
 };

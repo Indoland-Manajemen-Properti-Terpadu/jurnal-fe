@@ -2,6 +2,10 @@ export interface DetailAccountModel {
   id?: string;
   isLocked?: boolean;
   isArchived?: boolean;
+  isHead?: boolean;
+  isInUse?: boolean;
+  isPostable?: boolean;
+  referenceDescription?: string | null;
   name?: string;
   type?: string;
   isContra?: boolean;
@@ -46,6 +50,10 @@ export const accountDetailData = (data?: Partial<DetailAccountModel>): DetailAcc
   id: data?.id || '',
   isLocked: data?.isLocked || false,
   isArchived: data?.isArchived || false,
+  isHead: data?.isHead,
+  isInUse: data?.isInUse,
+  isPostable: data?.isPostable,
+  referenceDescription: data?.referenceDescription ?? null,
   name: data?.name || 'N/A',
   type: data?.type || 'N/A',
   isContra: data?.isContra,

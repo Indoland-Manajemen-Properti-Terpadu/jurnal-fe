@@ -1,5 +1,5 @@
-import { Group, Stack, Text } from '@mantine/core';
-import { IconChecklist } from '@tabler/icons-react';
+import { Stack, Text } from '@mantine/core';
+import { IconHistory } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import {
   type ActivityEntry,
@@ -7,20 +7,12 @@ import {
   activityTone,
 } from '@/module/purchases/domain/activityLog';
 import { ApprovalPanel } from '@/module/purchases/presentation/components/shared/ApprovalPanel';
-import {
-  ApprovalTrail,
-  trailSteps,
-} from '@/module/purchases/presentation/components/shared/ApprovalTrail';
+import { DecisionLogTimeline } from '@/module/purchases/presentation/components/shared/DecisionLogTimeline';
+import { trailSteps } from '@/module/purchases/presentation/components/shared/ApprovalTrail';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
-import {
-  Timeline,
-  type TimelineItem,
-} from '@/module/purchases/presentation/components/shared/Timeline';
+import type { TimelineItem } from '@/module/purchases/presentation/components/shared/Timeline';
 import { useActivity } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
-import { dateFormatV1 } from '@/utils/formatDate';
-
-/** Approving reads green; refusing, sending back or cancelling reads red; the rest stays neutral. */
-const LABEL_COLOR = { positive: 'green.8', warning: 'orange.8', negative: 'red.8' } as const;
+import { formatDay } from '@/module/purchases/presentation/components/shared/format';
 
 type PanelProps = Omit<Parameters<typeof ApprovalPanel>[0], 'bare' | 'actionsOnly'>;
 
@@ -33,7 +25,7 @@ export const ApprovalCard = ({
   id,
   ...panel
 }: Readonly<PanelProps & { kind: ActivityKind; id: string }>) => {
-  const { t } = useTranslation('purchases');
+  const { t, currentLanguage } = useTranslation('purchases');
   const activity = useActivity(kind, id);
   const serviceEntries = activity.data ?? [];
   const approvalEntries: ActivityEntry[] = panel.approval.entries.map((entry, index) => {
@@ -87,37 +79,6 @@ export const ApprovalCard = ({
       )
     : [];
 
-  const done: TimelineItem[] = entries.map((entry, index) => {
-    const tone = activityTone(entry.action);
-    return {
-      id: entry.id,
-      state: index === entries.length - 1 && ahead.length === 0 ? 'latest' : 'done',
-      tone,
-      children: (
-        <>
-          <Group gap="xs" wrap="wrap">
-            <Text size="sm" fw={700} c={tone ? LABEL_COLOR[tone] : undefined}>
-              {entry.label}
-            </Text>
-            {entry.step !== null && entry.totalSteps !== null && (
-              <Text size="xs" c="dimmed">
-                {t('approval.log.step', { step: entry.step, total: entry.totalSteps })}
-              </Text>
-            )}
-          </Group>
-          <Text size="xs" c="dimmed">
-            {[entry.byName, entry.roleName, entry.stageLabel].filter(Boolean).join(' · ')}
-            {entry.at ? ` · ${dateFormatV1(entry.at, 'D MMM YYYY, HH:mm')}` : ''}
-          </Text>
-          {entry.note && (
-            <Text size="sm" mt={2}>
-              {entry.note}
-            </Text>
-          )}
-        </>
-      ),
-    };
-  });
   const next: TimelineItem[] = ahead.map((step, index) => ({
     id: `ahead-${index}-${step.name}`,
     state: step.state === 'waiting' ? 'waiting' : 'upcoming',
@@ -132,33 +93,59 @@ export const ApprovalCard = ({
       </>
     ),
   }));
-
-  const list = () => {
-    // The approval plan still makes the current stage clear when no decisions have been recorded.
-    if (activity.isError && entries.length === 0) {
-      return <ApprovalTrail approval={panel.approval} status={panel.status} />;
-    }
-    if (activity.isLoading && entries.length === 0) {
-      return null;
-    }
-    if (done.length + next.length === 0) {
-      return (
-        <Text size="sm" c="dimmed">
-          {t('approval.log.empty')}
-        </Text>
-      );
-    }
-    return <Timeline items={[...done, ...next]} />;
-  };
+  const trailFallback: TimelineItem[] =
+    activity.isError && entries.length === 0
+      ? trailSteps(panel.approval, panel.status).map((step, index, steps) => {
+          const state =
+            step.state === 'waiting'
+              ? 'waiting'
+              : step.state === 'upcoming'
+                ? 'upcoming'
+                : index === steps.length - 1
+                  ? 'latest'
+                  : 'done';
+          const tone =
+            step.state === 'approved'
+              ? 'positive'
+              : step.state === 'rejected'
+                ? 'negative'
+                : undefined;
+          return {
+            id: `plan-${index}-${step.name}`,
+            state,
+            tone,
+            children: (
+              <>
+                <Text size="sm" fw={700} c={step.state === 'rejected' ? 'red.8' : undefined}>
+                  {step.name}
+                </Text>
+                <Text size="xs" c={step.state === 'rejected' ? 'red.7' : 'dimmed'}>
+                  {t(`approval.trail.${step.state}`, {
+                    date: step.date ? formatDay(step.date.slice(0, 10), currentLanguage) : '',
+                  })}
+                </Text>
+                {step.state === 'rejected' && panel.approval.rejectionReason && (
+                  <Text size="sm" mt={2} c="red.7">
+                    {panel.approval.rejectionReason}
+                  </Text>
+                )}
+              </>
+            ),
+          };
+        })
+      : [];
+  const followingItems = trailFallback.length > 0 ? trailFallback : next;
 
   return (
     <SectionCard
-      icon={IconChecklist}
+      icon={IconHistory}
       title={t('approval.log.title')}
       subtitle={t('approval.log.subtitle')}
     >
       <Stack gap="md">
-        {list()}
+        {!activity.isLoading || entries.length > 0 ? (
+          <DecisionLogTimeline entries={entries} followingItems={followingItems} />
+        ) : null}
         <ApprovalPanel {...panel} bare actionsOnly />
       </Stack>
     </SectionCard>

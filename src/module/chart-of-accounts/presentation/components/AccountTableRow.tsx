@@ -5,6 +5,7 @@ import { useTranslation } from '@/i18n';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { routes } from '@/router/routes';
 import type { AccountNode } from '../../domain/accountTree';
+import { hasNonZeroAccountBalance, isAccountSelectable } from '../../domain/accountRules';
 import { AccountAccessBadge, AccountStatusBadge, NormalBalanceBadge } from './AccountBadges';
 import classes from './AccountTable.module.css';
 
@@ -39,10 +40,25 @@ export const AccountTableRow = ({
   const { t } = useTranslation('chartOfAccounts');
   const { account, children, matched } = node;
   const isParent = children.length > 0;
+  const isLocked = account.isLocked === true || account.isLocked === 'true';
+  const hasBalance = hasNonZeroAccountBalance(account.amount);
+  const checkboxDisabled =
+    isParent || !matched || selection.selectable === 0 || !isAccountSelectable(account);
   const allSelected = selection.selectable > 0 && selection.selected === selection.selectable;
   const partlySelected = selection.selected > 0 && !allSelected;
   const taxName = account.defaultTax?.name;
-  const disabledReason = account.isLocked ? t('table.lockedNotSelectable') : t('table.contextRow');
+  const disabledReason =
+    account.isInUse && account.referenceDescription
+      ? `${t('table.inUse')}: ${account.referenceDescription}`
+      : account.isInUse
+        ? t('table.inUse')
+        : isLocked
+          ? t('table.lockedNotSelectable')
+          : isParent || account.isHead
+            ? t('table.headerNotSelectable')
+            : hasBalance
+              ? t('table.hasBalanceNotSelectable')
+              : t('table.contextRow');
   const ledgerPath = (
     account.isBankAndCash ? routes.accountLedger.cashBank : routes.accountLedger.nonCashBank
   ).replace(':idAccount', account.id);
@@ -56,13 +72,13 @@ export const AccountTableRow = ({
       title={matched ? undefined : t('table.contextRow')}
     >
       <Table.Td className={classes.cell}>
-        <Tooltip label={disabledReason} disabled={selection.selectable > 0} openDelay={300}>
+        <Tooltip label={disabledReason} disabled={!checkboxDisabled} openDelay={300}>
           <span>
             <Checkbox
               aria-label={t('table.selectRow', { name: account.name })}
               checked={allSelected}
               indeterminate={partlySelected}
-              disabled={selection.selectable === 0}
+              disabled={checkboxDisabled}
               onChange={(event) => onToggleSelect(node, event.currentTarget.checked)}
             />
           </span>
@@ -126,7 +142,7 @@ export const AccountTableRow = ({
       </Table.Td>
 
       <Table.Td className={classes.cell}>
-        <AccountStatusBadge locked={Boolean(account.isLocked)} />
+        <AccountStatusBadge locked={isLocked} />
       </Table.Td>
 
       <Table.Td className={classes.cell}>

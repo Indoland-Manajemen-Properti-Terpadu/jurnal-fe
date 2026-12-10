@@ -12,6 +12,7 @@ export const accountLedger = {
       'An account with sub accounts cannot be deleted. Archive it to stop using it.',
     deleteBlockedBalance:
       'An account with a balance cannot be deleted. Archive it to stop using it.',
+    deleteBlockedInUse: 'This account is still used by active settings or records.',
     cancel: 'Cancel',
     archivedBadge: 'Archived',
     archiveOkTitle: 'Success',

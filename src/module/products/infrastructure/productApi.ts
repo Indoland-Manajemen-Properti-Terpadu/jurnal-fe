@@ -232,14 +232,26 @@ type SimpleAccountDto = {
   id: string;
   name: string;
   accountNumber?: string;
-  normalBalance?: string;
   isPostable?: boolean;
+  isArchived?: boolean;
+  deleted?: boolean;
+  isHead?: boolean;
+  categoryID?: string;
 };
 
-/** `sales`, `purchase`, and `receivable` list only accounts valid for that product field. */
-export type AccountListType = 'sales' | 'purchase' | 'receivable';
+type ProductAccountTreeDto = {
+  id?: string;
+  name?: string;
+  accountNumber?: string;
+  categoryID?: string;
+  category?: { categoryID?: string };
+  subAccount?: ProductAccountTreeDto[];
+};
 
-/** Postable accounts from the simple list; `normalBalance` already accounts for contra accounts. */
+/** The server supplies category-filtered lists for the sales and purchase account fields. */
+export type AccountListType = 'sales' | 'purchase';
+
+/** Accounts the current user can select from the simple list, optionally server-filtered by type. */
 export const fetchAccountOptions = async (type?: AccountListType): Promise<AccountOption[]> => {
   const response = type
     ? await apiClient.get<{ data?: SimpleAccountDto[] }>(API_ACCOUNT.GET_SIMPLE_ACCOUNTS, {
@@ -251,15 +263,51 @@ export const fetchAccountOptions = async (type?: AccountListType): Promise<Accou
     throw new Error('Invalid simple accounts response.');
   }
   return accounts
-    .filter((account) => account.isPostable !== false)
+    .filter(
+      (account) =>
+        account.isPostable !== false && !account.isArchived && !account.deleted && !account.isHead
+    )
     .map((account) => ({
       id: account.id,
       label: account.accountNumber ? `${account.accountNumber} · ${account.name}` : account.name,
-      isDebit:
-        account.normalBalance === 'debit'
-          ? true
-          : account.normalBalance === 'credit'
-            ? false
-            : null,
+      categoryID: account.categoryID,
     }));
+};
+
+/**
+ * Category metadata is carried by the chart-of-accounts list, not the default simple-account
+ * response. Keep this as a label/category source; selectable IDs still come from the simple list.
+ */
+export const fetchProductAccountCategories = async (): Promise<AccountOption[]> => {
+  const response = await apiClient.get<{ results?: ProductAccountTreeDto[] }>(
+    API_ACCOUNT.GET_ALL_ACCOUNT,
+    { params: { showArchived: 1 } }
+  );
+  const accounts = response.data?.results;
+  if (!Array.isArray(accounts)) {
+    throw new Error('Invalid chart of accounts response.');
+  }
+
+  const options: AccountOption[] = [];
+  const seen = new Set<string>();
+  const visit = (
+    entries: ProductAccountTreeDto[],
+    inherited?: ProductAccountTreeDto['category']
+  ) => {
+    entries.forEach((account) => {
+      const category = account.category ?? inherited;
+      if (account.id && !seen.has(account.id)) {
+        seen.add(account.id);
+        options.push({
+          id: account.id,
+          label: `${account.accountNumber ? `${account.accountNumber} · ` : ''}${account.name ?? account.id}`,
+          categoryID: account.categoryID ?? category?.categoryID,
+        });
+      }
+      if (account.subAccount?.length) visit(account.subAccount, category);
+    });
+  };
+
+  visit(accounts);
+  return options;
 };

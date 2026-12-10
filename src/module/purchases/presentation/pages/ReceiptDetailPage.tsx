@@ -161,12 +161,6 @@ export default function ReceiptDetailPage() {
             <Stack gap="lg">
               <ReceiptSummaryCard receipt={doc} section="info" />
               {doc.kind === 'SERVICE' && <PaymentStagesCard stages={doc.paymentStages} />}
-              <AttachmentsCard
-                target="receipt"
-                documentId={doc.id}
-                attachments={doc.attachments}
-                canUpload={can(PURCHASE_MENU.receipts, 'update') && doc.status !== 'VOID'}
-              />
               <ReceiptSummaryCard receipt={doc} section="lines" orderSchedules={orderSchedules} />
               <BillsTableCard
                 title={t('receipts.detail.billsTitle')}
@@ -228,6 +222,12 @@ export default function ReceiptDetailPage() {
                 onReject={(reason) => reject.mutate({ id: doc.id, reason })}
               />
               <DocumentJourney steps={journey.steps} flowDriven={journey.flowDriven} />
+              <AttachmentsCard
+                target="receipt"
+                documentId={doc.id}
+                attachments={doc.attachments}
+                canUpload={can(PURCHASE_MENU.receipts, 'update') && doc.status !== 'VOID'}
+              />
             </Stack>
           </Grid.Col>
         </Grid>

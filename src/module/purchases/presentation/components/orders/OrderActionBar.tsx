@@ -71,6 +71,8 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
   const advanceBillActive = order.advanceState !== null && hasActiveAdvanceBill(order.advanceState);
   const cancellationApprovalPending =
     order.advanceCancellationApproval?.status === 'PENDING_APPROVAL';
+  const showMenu =
+    (order.canReorder && canCreate) || showAdvance || showCancelAdvance || showClose || showVoid;
   const closeDialog = () => setDialog(null);
 
   const print = async () => {
@@ -96,8 +98,24 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
           {t('common.edit')}
         </Button>
       )}
+      {!approvalLocked && (
+        <Button
+          variant="default"
+          radius="md"
+          leftSection={<IconPrinter size={16} />}
+          loading={printing}
+          onClick={print}
+        >
+          {t('orders.detail.print')}
+        </Button>
+      )}
       {showSend && (
-        <Button radius="md" leftSection={<IconSend size={16} />} onClick={() => setDialog('send')}>
+        <Button
+          variant={order.status === 'DRAFT' ? 'filled' : 'default'}
+          radius="md"
+          leftSection={<IconSend size={16} />}
+          onClick={() => setDialog('send')}
+        >
           {order.status === 'DRAFT'
             ? t('orders.detail.send', { label: order.documentLabel })
             : t('orders.detail.resend')}
@@ -135,30 +153,14 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
           </span>
         </Tooltip>
       )}
-      {(!approvalLocked || (order.canReorder && canCreate) || showCancelAdvance) && (
+      {showMenu && (
         <Menu position="bottom-end" withinPortal>
           <Menu.Target>
-            <Button
-              variant="default"
-              radius="md"
-              px="xs"
-              aria-label={t('common.more')}
-              loading={printing}
-            >
+            <Button variant="default" radius="md" px="xs" aria-label={t('common.more')}>
               <IconDots size={18} />
             </Button>
           </Menu.Target>
           <Menu.Dropdown>
-            {!approvalLocked && (
-              <Menu.Item
-                leftSection={<IconPrinter size={14} />}
-                onClick={() => {
-                  print();
-                }}
-              >
-                {t('orders.detail.print')}
-              </Menu.Item>
-            )}
             {order.canReorder && canCreate && (
               <Menu.Item leftSection={<IconRepeat size={14} />} onClick={() => setReordering(true)}>
                 {t('orders.reorder.menuLabel')}

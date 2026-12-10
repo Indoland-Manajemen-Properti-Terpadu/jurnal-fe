@@ -45,7 +45,7 @@ export const useUpdateAccountMapping = () => {
   const { t: st } = useTranslation('settings');
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, accountId }: { id: string; accountId: string }) =>
+    mutationFn: ({ id, accountId }: { id: string; accountId: string | null }) =>
       updateAccountMapping(id, accountId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: settingKeys.accountMappings() });
@@ -69,7 +69,7 @@ export const useUpdateAccountMappingBatch = () => {
   const { t: st, currentLanguage } = useTranslation('settings');
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (mappings: Array<{ id: string; account: string }>) =>
+    mutationFn: (mappings: Array<{ id: string; account: string | null }>) =>
       updateAccountMappingBatch(mappings),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: settingKeys.accountMappings() });

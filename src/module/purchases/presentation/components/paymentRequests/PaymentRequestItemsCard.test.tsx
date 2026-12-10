@@ -1,6 +1,7 @@
 import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@test-utils';
 import type { PaymentRequest } from '@/module/purchases/domain/paymentRequest';
+import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
 import {
   PaymentRequestInfoCard,
   PaymentRequestItemsCard,
@@ -160,23 +161,10 @@ describe('PaymentRequestItemsCard', () => {
     expect(screen.queryByText(/30%/)).not.toBeInTheDocument();
     expect(screen.getAllByText('—')).toHaveLength(3);
   });
-
-  it('hides the summary total while approval is pending', () => {
-    render(
-      <MemoryRouter>
-        <PaymentRequestSummaryCard doc={doc({ status: 'PENDING_APPROVAL' })} />
-      </MemoryRouter>
-    );
-
-    expect(screen.getByText('Rekening sumber dana')).toBeInTheDocument();
-    expect(screen.getByText('Jadwal transfer')).toBeInTheDocument();
-    expect(screen.getAllByText('—')).toHaveLength(4);
-    expect(screen.queryByText(/300,00/)).not.toBeInTheDocument();
-  });
 });
 
 describe('PaymentRequestInfoCard', () => {
-  it('shows the vendor bank and linked PO without repeating the voucher number', () => {
+  it('shows payment details and linked PO without repeating the voucher number', () => {
     render(
       <MemoryRouter>
         <PaymentRequestInfoCard
@@ -186,15 +174,16 @@ describe('PaymentRequestInfoCard', () => {
             status: 'APPROVED',
             vendor: { id: 'v1', name: 'CV Mitra Teknik Lift', paymentTermDays: 30, npwp: null },
           })}
-          vendorBankLabel="BNI 0456-7890-12 a.n. CV Mitra Teknik Lift"
           relatedOrders={[{ id: 'po1', number: 'PO/1' }]}
           paymentTermName="DP + pelunasan 30% · jatuh tempo saat penerimaan"
         />
       </MemoryRouter>
     );
 
-    expect(screen.getByText('BNI 0456-7890-12 a.n. CV Mitra Teknik Lift')).toBeInTheDocument();
-    expect(screen.getByText('Vendor, jenis, dan rekening tujuan')).toBeInTheDocument();
+    expect(screen.getByText('Jenis pembayaran, jadwal, dan pesanan')).toBeInTheDocument();
+    expect(
+      screen.queryByText('BNI 0456-7890-12 a.n. CV Mitra Teknik Lift')
+    ).not.toBeInTheDocument();
     expect(screen.getByText(/Di muka · DP \+ pelunasan 30%/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'PO/1' })).toHaveAttribute(
       'href',
@@ -206,29 +195,89 @@ describe('PaymentRequestInfoCard', () => {
 });
 
 describe('PaymentRequestSummaryCard', () => {
-  it('shows the vendor destination account after the request is approved', () => {
+  const getFormattedAmount = (amount: number) => {
+    const expected = formatAmount(amount)
+      .replace(/\u00a0/g, ' ')
+      .trim();
+    return screen.getByText(
+      (_content, element) =>
+        element?.tagName === 'P' && element.textContent?.replace(/\u00a0/g, ' ').trim() === expected
+    );
+  };
+
+  it('leaves source and destination accounts to their dedicated sections', () => {
+    render(
+      <MemoryRouter>
+        <PaymentRequestSummaryCard doc={doc({ status: 'APPROVED' })} />
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByText('Rekening tujuan')).not.toBeInTheDocument();
+    expect(screen.queryByText('Rekening sumber dana')).not.toBeInTheDocument();
+  });
+
+  it('summarizes the PR amount and current invoice position', () => {
     render(
       <MemoryRouter>
         <PaymentRequestSummaryCard
-          doc={doc({ status: 'APPROVED' })}
-          vendorBankLabel="BNI 0456-7890-12 a.n. CV Mitra Teknik Lift"
+          doc={doc({
+            status: 'PAID',
+            amount: 700,
+            items: [
+              {
+                bill: { ...bill('b1'), finalAmount: 1000, remainingAmount: 400 },
+                amount: 300,
+                vendorId: 'v1',
+                paymentStages: [],
+              },
+              {
+                bill: { ...bill('b2'), finalAmount: 2000, remainingAmount: 0 },
+                amount: 400,
+                vendorId: 'v2',
+                paymentStages: [],
+              },
+            ],
+          })}
         />
       </MemoryRouter>
     );
 
-    expect(screen.getByText('Rekening tujuan')).toBeInTheDocument();
-    expect(screen.getByText('BNI 0456-7890-12 a.n. CV Mitra Teknik Lift')).toBeInTheDocument();
+    expect(screen.getByText('Ringkasan pembayaran')).toBeInTheDocument();
+    expect(screen.getByText('Nominal PR dan posisi tagihan')).toBeInTheDocument();
+    expect(screen.getByText('Dibayar lewat PR ini')).toBeInTheDocument();
+    expect(screen.getByText('2 faktur · 2 vendor')).toBeInTheDocument();
+    expect(screen.getByText('Posisi faktur saat ini')).toBeInTheDocument();
+    expect(screen.getByText('Nilai faktur terpilih')).toBeInTheDocument();
+    expect(screen.getByText('Sudah dibayar')).toBeInTheDocument();
+    expect(screen.getByText('Sisa hutang')).toBeInTheDocument();
+    expect(getFormattedAmount(700)).toBeInTheDocument();
+    expect(getFormattedAmount(3000)).toBeInTheDocument();
+    expect(getFormattedAmount(2600)).toBeInTheDocument();
+    expect(getFormattedAmount(400)).toBeInTheDocument();
   });
 
-  it('marks the total as paid with the success treatment after payment', () => {
+  it('uses a request label before payment and hides invoice amounts while approval is pending', () => {
     render(
       <MemoryRouter>
-        <PaymentRequestSummaryCard doc={doc({ status: 'PAID' })} />
+        <PaymentRequestSummaryCard doc={doc({ status: 'PENDING_APPROVAL' })} />
       </MemoryRouter>
     );
 
-    expect(screen.queryByText('Nominal diajukan')).not.toBeInTheDocument();
-    expect(screen.getByText('Dibayar')).toHaveStyle({ color: 'var(--mantine-color-green-8)' });
+    expect(screen.getByText('Nominal PR')).toBeInTheDocument();
+    expect(screen.getByText('Posisi faktur saat ini')).toBeInTheDocument();
+    expect(screen.getAllByText('—')).toHaveLength(4);
+    expect(screen.queryByText(formatAmount(300))).not.toBeInTheDocument();
+  });
+
+  it('does not show an empty invoice breakdown for an advance request', () => {
+    render(
+      <MemoryRouter>
+        <PaymentRequestSummaryCard doc={doc({ kind: 'DP', status: 'APPROVED', items: [] })} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Belum ada faktur terkait')).toBeInTheDocument();
+    expect(screen.queryByText('Nilai faktur terpilih')).not.toBeInTheDocument();
   });
 });
 

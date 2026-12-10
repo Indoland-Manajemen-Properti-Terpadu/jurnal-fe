@@ -1,9 +1,10 @@
 import { OrderAdvanceCard } from '@/module/purchases/presentation/components/orders/OrderAdvanceCard';
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { Anchor, Progress, Stack, Table, Text } from '@mantine/core';
+import { Anchor, Group, Paper, Progress, Stack, Table, Text } from '@mantine/core';
 import { IconClipboardText, IconListDetails, IconSend, IconWallet } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
+import { useWarehouse } from '@/module/inventory';
 import type { PurchaseBill, PurchaseOrder } from '@/module/purchases/domain/purchaseDocuments';
 import { InfoGrid } from '@/module/purchases/presentation/components/shared/InfoGrid';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
@@ -72,6 +73,18 @@ export const OrderSummaryCard = ({
           ...item,
           taxName: item.tax?.name ?? '',
         }));
+  const isFullUpfront =
+    order.finalAmount > 0 &&
+    (order.advanceState?.amount ?? order.advance.amount) >= order.finalAmount;
+  const warehouse = useWarehouse(order.deliveryAddress ? undefined : order.warehouse?.id);
+  const warehouseAddress = [
+    warehouse.data?.address,
+    warehouse.data?.city,
+    warehouse.data?.postalCode,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const shippingAddress = order.deliveryAddress.trim() || warehouseAddress;
 
   return (
     <Stack gap="lg">
@@ -105,20 +118,47 @@ export const OrderSummaryCard = ({
             },
             {
               label: t('orders.form.paymentTerm'),
-              value: order.effectivePaymentTermLabel || order.paymentTermName || '',
+              value: (
+                <Stack gap="sm">
+                  <Text fw={700}>
+                    {order.effectivePaymentTermLabel || order.paymentTermName || ''}
+                  </Text>
+                  {isFullUpfront && (
+                    <Paper withBorder radius="md" p="sm">
+                      <Group justify="space-between" gap="xs" wrap="wrap">
+                        <Text size="sm" fw={700}>
+                          {t('orders.detail.fullUpfront')}{' '}
+                          <Text span c="primary" fw={700}>
+                            100%
+                          </Text>
+                        </Text>
+                        <Text size="sm" fw={700}>
+                          {formatAmount(order.finalAmount)}
+                        </Text>
+                      </Group>
+                      <Text size="xs" c="dimmed">
+                        {t(
+                          order.isService
+                            ? 'orders.detail.fullUpfrontDueService'
+                            : 'orders.detail.fullUpfrontDueGoods'
+                        )}
+                      </Text>
+                    </Paper>
+                  )}
+                </Stack>
+              ),
             },
-            { label: t('orders.detail.warranty'), value: order.warranty },
-            { label: t('orders.draft.warehouse'), value: order.warehouse?.name ?? '' },
-            { label: t('orders.form.deliveryAddress'), value: order.deliveryAddress },
             {
-              label: t('orders.detail.receiptRule'),
-              value: t(order.withReceipt ? 'orders.detail.withReceipt' : 'orders.detail.noReceipt'),
-            },
-            {
-              label: t('orders.detail.pricing'),
-              value: order.isPriceIncludeTax
-                ? t('orders.detail.taxIncluded')
-                : t('orders.detail.taxExcluded'),
+              label: t('orders.form.deliveryAddress'),
+              value: order.warehouse?.name || order.deliveryAddress,
+              sub: order.warehouse?.name
+                ? shippingAddress ||
+                  t(
+                    warehouse.isLoading
+                      ? 'orders.detail.addressLoading'
+                      : 'orders.detail.addressUnavailable'
+                  )
+                : undefined,
             },
             { label: t('common.memo'), value: order.memo, span: 2 },
           ]}
@@ -145,7 +185,7 @@ export const OrderSummaryCard = ({
         </SectionCard>
       )}
 
-      {order.advanceState && (
+      {order.advanceState && !isFullUpfront && (
         <OrderAdvanceCard
           advance={order.advanceState}
           advanceLines={advanceLines}
@@ -156,7 +196,7 @@ export const OrderSummaryCard = ({
         />
       )}
 
-      {order.advance.amount > 0 && !order.advanceState && (
+      {order.advance.amount > 0 && !order.advanceState && !isFullUpfront && (
         <SectionCard
           icon={IconWallet}
           label
