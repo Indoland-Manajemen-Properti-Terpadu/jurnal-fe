@@ -4,6 +4,11 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { PaymentActionBar } from '@/module/purchases/presentation/components/payments/PaymentActionBar';
+import { ApprovalPanel } from '@/module/purchases/presentation/components/shared/ApprovalPanel';
+import {
+  useApprovePayment,
+  useRejectPayment,
+} from '@/module/purchases/presentation/hooks/usePurchaseMutations';
 import {
   PaymentAmountsCard,
   PaymentInfoCard,
@@ -29,11 +34,13 @@ export default function PaymentDetailPage() {
   const { can, isLoading: accessLoading } = usePurchaseAccess();
   const voucher = usePayment(id);
   const journey = useDocumentChain('purchasePayment', id);
+  const approveVoucher = useApprovePayment();
+  const rejectVoucher = useRejectPayment();
 
   if (accessLoading || voucher.isLoading) {
     return <StateFrame kind="loading" />;
   }
-  if (!can(PURCHASE_MENU.payments, 'read')) {
+  if (!can(PURCHASE_MENU.payments, 'read') && !can(PURCHASE_MENU.approveVoucher, 'read')) {
     return <StateFrame kind="noAccess" backTo={BACK} />;
   }
   if (voucher.isError) {
@@ -67,6 +74,16 @@ export default function PaymentDetailPage() {
       <Grid gutter="lg" align="flex-start">
         <Grid.Col span={{ base: 12, lg: 8 }}>
           <Stack gap="lg">
+            {doc.approvalRequired && (
+              <ApprovalPanel
+                approval={doc.approval}
+                status={doc.status}
+                canApprove={can(PURCHASE_MENU.approveVoucher, 'update')}
+                busy={approveVoucher.isPending || rejectVoucher.isPending}
+                onApprove={(note) => approveVoucher.mutate({ id: doc.id, note })}
+                onReject={(reason) => rejectVoucher.mutate({ id: doc.id, reason })}
+              />
+            )}
             <PaymentInfoCard doc={doc} />
             <PaymentItemsCard doc={doc} />
             <DocumentJournalsCard journals={doc.journals} />
