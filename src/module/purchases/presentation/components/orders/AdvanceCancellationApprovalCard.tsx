@@ -21,7 +21,7 @@ export const AdvanceCancellationApprovalCard = ({
   onReject,
 }: Readonly<AdvanceCancellationApprovalCardProps>) => {
   const { t, currentLanguage } = useTranslation('purchases');
-  if (!cancellation) return null;
+  if (!cancellation || cancellation.status !== 'PENDING_APPROVAL') return null;
 
   const statusLabel =
     cancellation.status === 'PENDING_APPROVAL'

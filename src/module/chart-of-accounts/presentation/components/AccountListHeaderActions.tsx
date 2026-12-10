@@ -18,8 +18,7 @@ interface AccountListHeaderActionsProps {
 }
 
 /**
- * Refresh button, "more actions" menu and the add-account button of the list header. Opening balances,
- * period closing and adding a journal have their own sidebar entries, so they are not repeated here.
+ * Refresh, configuration and creation actions for the account list header.
  */
 export const AccountListHeaderActions: React.FC<AccountListHeaderActionsProps> = ({
   isLoading,
@@ -64,15 +63,27 @@ export const AccountListHeaderActions: React.FC<AccountListHeaderActionsProps> =
         </Menu.Dropdown>
       </Menu>
 
-      <Button
-        color="primary"
-        size="md"
-        radius="md"
-        leftSection={<IconPlus size={18} />}
-        onClick={() => navigate(routes.chartOfAccounts.add)}
-      >
-        {t('list.addAccount')}
-      </Button>
+      <Menu width={220} position="bottom-end" shadow="md" radius="md" withinPortal>
+        <Menu.Target>
+          <Button
+            color="primary"
+            size="md"
+            radius="md"
+            leftSection={<IconPlus size={18} />}
+            rightSection={<IconChevronDown size={14} />}
+          >
+            {t('list.add')}
+          </Button>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item onClick={() => navigate(routes.chartOfAccounts.add)}>
+            {t('list.addAccount')}
+          </Menu.Item>
+          <Menu.Item onClick={() => navigate(routes.journalEntries.add)}>
+            {t('list.addTransaction')}
+          </Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
     </Group>
   );
 };

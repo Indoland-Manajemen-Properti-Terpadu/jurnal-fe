@@ -171,7 +171,7 @@ export const AddAccountJournalPage: React.FC = () => {
   // Handle Submit
   const handleAddAccount = () => {
     const validation = form.validate();
-    if (validation.hasErrors) return;
+    if (validation.hasErrors || !isHierarchyAndAccessOk) return;
 
     if (selectedAccountType === 'SubAccount' && !headAccountId) {
       return;

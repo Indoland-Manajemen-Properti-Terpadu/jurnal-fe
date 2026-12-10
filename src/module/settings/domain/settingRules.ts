@@ -50,14 +50,14 @@ export const previewNumber = (prefix: string, num: number, suffix: string): stri
 export interface TaxFormValues {
   name: string;
   rate: number;
-  salesAccount: string;
-  purchaseAccount: string;
+  salesAccount: string | null;
+  purchaseAccount: string | null;
 }
 
-/** A tax payload: an unchosen account is sent as undefined, never as an empty string. */
+/** Optional tax account mappings use null when cleared so edits remove the stored reference. */
 export const buildTaxPayload = (values: TaxFormValues): CreateTaxPayload => ({
   name: values.name,
   rate: values.rate,
-  salesAccount: values.salesAccount || undefined,
-  purchaseAccount: values.purchaseAccount || undefined,
+  salesAccount: values.salesAccount || null,
+  purchaseAccount: values.purchaseAccount || null,
 });

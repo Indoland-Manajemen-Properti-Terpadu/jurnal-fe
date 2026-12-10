@@ -17,14 +17,17 @@ export interface PaymentRequestFundingOptions {
   accounts: PaymentRequestFundingOption[];
 }
 
-export type PaymentRequestFunding = Omit<PaymentRequestFundingOption, 'account'> & {
+export type PaymentRequestFunding = Omit<PaymentRequestFundingOption, 'account' | 'balance'> & {
   account: PaymentRequestFundingAccount | null;
+  /** Older or partial detail responses may not include the balance. */
+  balance: number | null;
 };
 
 export interface PaymentRequestFundingTransfer {
   journalId: string;
   transactionNumber: string;
   transactionDate: string | null;
+  createdAt?: string | null;
   status: string;
   amount: number;
 }

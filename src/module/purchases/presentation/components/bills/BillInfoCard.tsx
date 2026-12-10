@@ -7,11 +7,7 @@ import type { PurchaseBill } from '@/module/purchases/domain/purchaseDocuments';
 import { InfoGrid } from '@/module/purchases/presentation/components/shared/InfoGrid';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import { useTagOptions } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
-import {
-  formatAmount,
-  formatDay,
-  todayIso,
-} from '@/module/purchases/presentation/components/shared/format';
+import { formatDay, todayIso } from '@/module/purchases/presentation/components/shared/format';
 import { routes } from '@/router/routes';
 
 interface BillInfoCardProps {
@@ -88,10 +84,6 @@ const OrdinaryBillInfoCard = ({ bill }: Readonly<BillInfoCardProps>) => {
         items={[
           { label: t('common.vendor'), value: bill.vendor.name },
           {
-            label: t('bills.detail.source'),
-            value: t(`bills.form.source.${bill.source}`),
-          },
-          {
             label: t('bills.detail.documents'),
             value: (
               <Group gap={8}>
@@ -136,10 +128,6 @@ const OrdinaryBillInfoCard = ({ bill }: Readonly<BillInfoCardProps>) => {
                 },
               ]
             : []),
-          {
-            label: t('bills.detail.invoiceTotal'),
-            value: bill.vendorInvoiceTotal !== null ? formatAmount(bill.vendorInvoiceTotal) : '',
-          },
           { label: t('bills.detail.billDate'), value: formatDay(bill.date, currentLanguage) },
           {
             label: t('bills.detail.dueDate'),
@@ -150,9 +138,6 @@ const OrdinaryBillInfoCard = ({ bill }: Readonly<BillInfoCardProps>) => {
               </Text>
             ),
           },
-          ...(bill.journalId
-            ? [{ label: t('bills.detail.journalLabel'), value: t('bills.detail.journalNote') }]
-            : []),
           ...(bill.memo ? [{ label: t('common.memo'), value: bill.memo, span: 2 as const }] : []),
         ]}
       />

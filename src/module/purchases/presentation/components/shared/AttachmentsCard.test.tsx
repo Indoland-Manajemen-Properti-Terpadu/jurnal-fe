@@ -15,6 +15,14 @@ const file: Attachment = {
   kindLabel: '',
 };
 
+const invoiceFile: Attachment = {
+  ...file,
+  id: 'attachment-invoice',
+  name: 'invoice-vendor-001.pdf',
+  kind: 'VENDOR_INVOICE',
+  kindLabel: 'Invoice vendor',
+};
+
 describe('AttachmentsCard reference file actions', () => {
   it('shows the file count and accessible preview, download, and share actions', () => {
     render(
@@ -37,6 +45,7 @@ describe('AttachmentsCard reference file actions', () => {
       file.name
     );
     expect(screen.getByRole('button', { name: 'Bagikan berkas' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tambah Lampiran' })).not.toBeInTheDocument();
   });
 
   it('shows only the empty attachment message in a read-only inline section', () => {
@@ -54,5 +63,20 @@ describe('AttachmentsCard reference file actions', () => {
     expect(screen.getByText('Bukti negosiasi')).toBeInTheDocument();
     expect(screen.getByText('Belum ada lampiran.')).toBeInTheDocument();
     expect(screen.queryByText(/Maksimal 5 berkas/)).not.toBeInTheDocument();
+  });
+
+  it('shows the bill file kind inline after the filename without a badge', () => {
+    render(
+      <AttachmentsCard
+        target="bill"
+        documentId="bill-1"
+        attachments={[invoiceFile]}
+        canUpload={false}
+        showFileActions
+      />
+    );
+
+    expect(screen.getByText('invoice-vendor-001.pdf — Invoice vendor')).toBeInTheDocument();
+    expect(screen.queryByText('Invoice vendor')).not.toBeInTheDocument();
   });
 });

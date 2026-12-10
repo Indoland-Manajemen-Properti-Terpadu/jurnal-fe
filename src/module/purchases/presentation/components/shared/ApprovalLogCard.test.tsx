@@ -30,10 +30,9 @@ describe('ApprovalLogCard', () => {
       <ApprovalLogCard entries={[entry({ stageLabel: 'Permintaan', note: 'sesuai anggaran' })]} />
     );
 
-    expect(screen.getByText('Disetujui')).toBeInTheDocument();
+    expect(screen.getByText('Disetujui langkah 1 dari 2')).toBeInTheDocument();
     expect(screen.getByText('Budi (Chief Finance) dari Permintaan')).toBeInTheDocument();
     expect(screen.getByText(/25 Nov 2026/)).toBeInTheDocument();
-    expect(screen.queryByText(/langkah 1 dari 2/)).not.toBeInTheDocument();
     expect(screen.getByText('sesuai anggaran')).toBeInTheDocument();
   });
 

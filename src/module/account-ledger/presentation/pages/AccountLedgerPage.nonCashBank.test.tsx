@@ -176,6 +176,7 @@ describe('non cash/bank ledger page (characterization)', () => {
   });
 
   it('archives an account, refetches the detail and toasts', async () => {
+    ledgerState.detail = { ...baseDetail, amount: 0 };
     fns.archiveAccount.mockResolvedValue({});
     const { client } = renderNonCash();
     const user = userEvent.setup();
@@ -208,6 +209,7 @@ describe('non cash/bank ledger page (characterization)', () => {
   });
 
   it('toasts the server message when archiving fails', async () => {
+    ledgerState.detail = { ...baseDetail, amount: 0 };
     fns.archiveAccount.mockRejectedValue({ response: { data: { message: 'Tidak bisa' } } });
     renderNonCash();
     const user = userEvent.setup();
@@ -222,6 +224,7 @@ describe('non cash/bank ledger page (characterization)', () => {
   });
 
   it('toasts a fallback message when archiving fails without a server message', async () => {
+    ledgerState.detail = { ...baseDetail, amount: 0 };
     fns.archiveAccount.mockRejectedValue(new Error('network'));
     renderNonCash();
     const user = userEvent.setup();

@@ -98,6 +98,7 @@ export const billActions = (doc: PurchaseBill, isAdvanceBill = false) => {
   const open = doc.status === 'VERIFIED' || doc.status === 'PARTIAL_PAID';
   return {
     edit: doc.status === 'DRAFT',
+    attach: doc.status === 'DRAFT',
     verify: doc.status === 'DRAFT',
     void: (doc.status === 'DRAFT' || doc.status === 'VERIFIED') && !settled,
     requestPayment: open && doc.requestableAmount > 0,

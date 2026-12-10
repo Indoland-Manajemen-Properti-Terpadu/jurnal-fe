@@ -3,6 +3,7 @@ import {
   buildAccountSelectData,
   buildGroupOptions,
   buildPaymentTermOptions,
+  flattenContactAccountOptions,
   groupAccountOptions,
   resolveContactGroupIds,
 } from './contactAccountOptions';
@@ -10,20 +11,20 @@ import {
 describe('contactAccountOptions', () => {
   const general = groupAccountOptions(
     [
-      { id: 'a1', label: '1 · Kas', category: 'Aset' },
-      { id: 'a1', label: 'dup', category: 'Aset' },
-      { id: 'a2', label: 'Hutang', category: 'Liabilitas' },
-      { id: 'a3', label: 'Lain', category: '' },
-      { id: '', label: 'no id', category: 'Aset' },
+      { id: 'a1', label: '1 · Kas', category: 'Aset', categoryID: 'KB' },
+      { id: 'a1', label: 'dup', category: 'Aset', categoryID: 'AR' },
+      { id: 'a2', label: 'Hutang', category: 'Liabilitas', categoryID: 'AP' },
+      { id: 'a3', label: 'Lain', category: '', categoryID: 'AR' },
+      { id: '', label: 'no id', category: 'Aset', categoryID: 'AR' },
     ],
     'Akun Lainnya'
   );
 
   it('groups the general chart by category without duplicate ids', () => {
     expect(general).toEqual([
-      { group: 'Aset', items: [{ value: 'a1', label: '1 · Kas' }] },
-      { group: 'Liabilitas', items: [{ value: 'a2', label: 'Hutang' }] },
-      { group: 'Akun Lainnya', items: [{ value: 'a3', label: 'Lain' }] },
+      { group: 'Aset', items: [{ value: 'a1', label: '1 · Kas', categoryID: 'KB' }] },
+      { group: 'Liabilitas', items: [{ value: 'a2', label: 'Hutang', categoryID: 'AP' }] },
+      { group: 'Akun Lainnya', items: [{ value: 'a3', label: 'Lain', categoryID: 'AR' }] },
     ]);
   });
 
@@ -31,14 +32,56 @@ describe('contactAccountOptions', () => {
     const data = buildAccountSelectData(
       [{ id: 'a1', accountNumber: '1', name: 'Kas', category: 'AR' }],
       general,
-      'Rekomendasi'
+      'Rekomendasi',
+      'AR'
     );
-    expect(data.map((g) => g.group)).toEqual(['Rekomendasi', 'Liabilitas', 'Akun Lainnya']);
+    expect(data.map((g) => g.group)).toEqual(['Rekomendasi', 'Akun Lainnya']);
     expect(data[0].items).toEqual([{ value: 'a1', label: '1 - Kas' }]);
   });
 
   it('falls back to the general chart when nothing is recommended', () => {
-    expect(buildAccountSelectData([], general, 'Rekomendasi')).toEqual(general);
+    expect(buildAccountSelectData([], general, 'Rekomendasi', 'AR')).toEqual([
+      { group: 'Akun Lainnya', items: [{ value: 'a3', label: 'Lain', categoryID: 'AR' }] },
+    ]);
+  });
+
+  it('keeps an ineligible saved mapping visible but disabled', () => {
+    const data = buildAccountSelectData([], general, 'Rekomendasi', 'AR', 'a2');
+    expect(data.flatMap((group) => group.items)).toContainEqual({
+      value: 'a2',
+      label: 'Hutang',
+      categoryID: 'AP',
+      disabled: true,
+    });
+  });
+
+  it('flattens postable child accounts and inherits parent category IDs', () => {
+    expect(
+      flattenContactAccountOptions(
+        [
+          {
+            id: 'parent',
+            name: 'Kas & Bank',
+            category: { name: 'Kas & Bank', categoryID: 'KB' },
+            isHead: true,
+            subAccount: [
+              { id: 'child', accountNumber: '1-1001', name: 'Kas Kecil', isPostable: true },
+              { id: 'archived', name: 'Akun Arsip', isArchived: true },
+            ],
+          },
+        ],
+        'Lainnya'
+      )
+    ).toEqual([
+      {
+        id: 'child',
+        accountNumber: '1-1001',
+        name: 'Kas Kecil',
+        label: '1-1001 · Kas Kecil',
+        category: 'Kas & Bank',
+        categoryID: 'KB',
+      },
+    ]);
   });
 
   it('deduplicates group names and payment term days', () => {

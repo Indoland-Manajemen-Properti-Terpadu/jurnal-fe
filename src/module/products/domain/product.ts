@@ -35,8 +35,8 @@ export type Tax = {
 export type AccountOption = {
   id: string;
   label: string;
-  /** Normal balance of the account's category: true = debit, false = credit, null = unknown. */
-  isDebit: boolean | null;
+  categoryID?: string;
+  disabled?: boolean;
 };
 
 export type MasterDataItem = {

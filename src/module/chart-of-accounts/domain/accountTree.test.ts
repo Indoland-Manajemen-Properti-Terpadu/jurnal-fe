@@ -136,7 +136,7 @@ describe('flattenVisibleRows', () => {
 describe('selection helpers', () => {
   it('select all reaches open sub accounts of collapsed and locked parents', () => {
     const tree = buildAccountTree(accounts, all);
-    expect(selectableInTree(tree).map((a) => a.id)).toEqual(['midtrans', 'aset', 'gedung']);
+    expect(selectableInTree(tree).map((a) => a.id)).toEqual(['midtrans', 'gedung']);
   });
 
   it('never offers unmatched context rows or locked rows', () => {

@@ -1,6 +1,6 @@
 export type JournalAccounts = {
   id: string;
-  isLocked?: string;
+  isLocked?: boolean | string;
   name: string;
   type?: string;
   accountNumber?: string;
@@ -15,6 +15,9 @@ export type JournalAccounts = {
   defaultTax?: DefaultTax | null;
   isAllUser?: boolean;
   isArchived?: boolean;
+  isInUse?: boolean;
+  referenceDescription?: string | null;
+  deleted?: boolean;
   /** Set by the backend when the account is linked to a bank (docs/prd/bank-connection.md, 7.5). */
   bankConnection?: AccountBankConnection | null;
   level?: string;

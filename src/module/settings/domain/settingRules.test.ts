@@ -71,7 +71,7 @@ describe('previewNumber', () => {
 });
 
 describe('buildTaxPayload', () => {
-  it('sends empty accounts as undefined and keeps the rate', () => {
+  it('sends null for cleared optional accounts and keeps the rate', () => {
     expect(
       buildTaxPayload({
         name: 'PPN',
@@ -79,7 +79,7 @@ describe('buildTaxPayload', () => {
         salesAccount: '',
         purchaseAccount: '',
       })
-    ).toEqual({ name: 'PPN', rate: 11, salesAccount: undefined, purchaseAccount: undefined });
+    ).toEqual({ name: 'PPN', rate: 11, salesAccount: null, purchaseAccount: null });
   });
 
   it('keeps chosen accounts', () => {

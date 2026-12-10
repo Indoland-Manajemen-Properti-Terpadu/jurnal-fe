@@ -3,6 +3,73 @@ import type { SelectOption } from './contactRegion';
 
 export type OptionGroup = { group: string; items: SelectOption[] };
 
+export type ContactAccountRecord = {
+  id?: string;
+  accountNumber?: string;
+  name?: string;
+  type?: string;
+  category?: { name?: string; categoryID?: string };
+  categoryID?: string;
+  isPostable?: boolean;
+  isHead?: boolean;
+  isArchived?: boolean;
+  deleted?: boolean;
+  subAccount?: ContactAccountRecord[];
+};
+
+/** Flattens active, postable leaf accounts while carrying the parent category onto children. */
+export const flattenContactAccountOptions = (
+  accounts: ContactAccountRecord[],
+  fallbackCategory: string
+): AccountOption[] => {
+  const result: AccountOption[] = [];
+  const seen = new Set<string>();
+
+  const visit = (
+    entries: ContactAccountRecord[],
+    inherited?: Pick<ContactAccountRecord, 'type' | 'category' | 'categoryID'>
+  ) => {
+    entries.forEach((raw) => {
+      const account = {
+        ...raw,
+        type: raw.type ?? inherited?.type,
+        category: raw.category ?? inherited?.category,
+        categoryID: raw.categoryID ?? inherited?.categoryID,
+      };
+      const hasChildren = (raw.subAccount?.length ?? 0) > 0;
+      if (
+        account.id &&
+        !seen.has(account.id) &&
+        !account.deleted &&
+        !account.isArchived &&
+        account.isPostable !== false &&
+        !account.isHead &&
+        !hasChildren
+      ) {
+        seen.add(account.id);
+        result.push({
+          id: account.id,
+          label: `${account.accountNumber ? `${account.accountNumber} · ` : ''}${account.name ?? ''}`,
+          category: account.category?.name ?? account.type ?? fallbackCategory,
+          categoryID: account.categoryID ?? account.category?.categoryID,
+          accountNumber: account.accountNumber,
+          name: account.name,
+        });
+      }
+      if (hasChildren) {
+        visit(raw.subAccount ?? [], {
+          type: account.type,
+          category: account.category,
+          categoryID: account.categoryID,
+        });
+      }
+    });
+  };
+
+  visit(accounts);
+  return result;
+};
+
 /** General chart of accounts grouped by category, first occurrence of an id wins. */
 export const groupAccountOptions = (
   accounts: AccountOption[],
@@ -16,7 +83,11 @@ export const groupAccountOptions = (
       seenIds.add(account.id);
       const category = account.category || fallbackCategory;
       if (!groups.has(category)) groups.set(category, []);
-      groups.get(category)!.push({ value: account.id, label: account.label });
+      groups.get(category)!.push({
+        value: account.id,
+        label: account.label,
+        categoryID: account.categoryID,
+      });
     }
   });
 
@@ -30,7 +101,9 @@ export const groupAccountOptions = (
 export const buildAccountSelectData = (
   recommended: FilteredAccount[],
   general: OptionGroup[],
-  recommendedLabel: string
+  recommendedLabel: string,
+  allowedCategory: string,
+  currentId?: string | null
 ): OptionGroup[] => {
   const seenIds = new Set<string>();
   const result: OptionGroup[] = [];
@@ -51,12 +124,22 @@ export const buildAccountSelectData = (
 
   general.forEach((group) => {
     const items = group.items.filter((item) => {
-      if (!item.value || seenIds.has(item.value)) return false;
+      if (!item.value || seenIds.has(item.value) || item.categoryID !== allowedCategory) {
+        return false;
+      }
       seenIds.add(item.value);
       return true;
     });
     if (items.length > 0) result.push({ group: group.group, items });
   });
+
+  if (currentId && !seenIds.has(currentId)) {
+    const legacy = general.flatMap((group) => group.items).find((item) => item.value === currentId);
+    result.push({
+      group: recommendedLabel,
+      items: [{ ...(legacy ?? { value: currentId, label: currentId }), disabled: true }],
+    });
+  }
 
   return result;
 };

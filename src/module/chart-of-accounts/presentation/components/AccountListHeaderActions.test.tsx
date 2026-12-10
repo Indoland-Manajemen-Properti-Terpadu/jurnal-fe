@@ -24,8 +24,30 @@ const renderActions = () =>
   );
 
 describe('AccountListHeaderActions navigation', () => {
-  // Adding a journal lives in the General Journal; it is not repeated in this menu.
-  it('does not repeat the add journal entry', async () => {
+  it('navigates to the account form from the add menu', async () => {
+    renderActions();
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Tambah' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Tambah Akun' }));
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/general-journal/add-account');
+  });
+
+  it('navigates to the journal form from the add menu', async () => {
+    renderActions();
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Tambah' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Tambah Transaksi' }));
+
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      '/general-journal/add-transaction-journal'
+    );
+  });
+
+  // The journal entry is in the primary add menu, not the secondary actions menu.
+  it('does not repeat the add journal entry in secondary actions', async () => {
     renderActions();
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Aksi Lainnya' }));

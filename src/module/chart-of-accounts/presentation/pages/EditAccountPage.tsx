@@ -164,7 +164,18 @@ export const EditAccountJournalPage: React.FC = () => {
   const handleUpdateAccount = () => {
     if (!editable) return;
     const validation = form.validate();
-    if (validation.hasErrors) return;
+    if (
+      validation.hasErrors ||
+      !isHierarchyAndAccessValid({
+        accountType: selectedAccountType,
+        headAccountId: parentAccountId,
+        accessScope,
+        specialUsersCount: specialUsers.length,
+        certainRolesCount: certainRoles.length,
+      })
+    ) {
+      return;
+    }
 
     if (selectedAccountType === 'SubAccount' && !parentAccountId) {
       return;
