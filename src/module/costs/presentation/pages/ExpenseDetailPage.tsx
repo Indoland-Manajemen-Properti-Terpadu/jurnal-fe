@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Alert, Box, Button, Grid, Group, Stack, Text } from '@mantine/core';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Alert, Box, Button, Grid, Stack, Text } from '@mantine/core';
+import { useNavigate, useParams } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
-import { IconAlertTriangle } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { describeApiError, toApiError } from '@/lib/http/apiError';
 import { latestRejectedPaymentRequest } from '@/module/costs/domain/expense';
+import { activePaymentRequest } from '@/module/costs/domain/expenseActions';
 import {
   useApproveExpense,
   useCancelExpense,
@@ -16,12 +16,13 @@ import {
   useVerifyExpense,
 } from '@/module/costs/presentation/hooks/useCostQueries';
 import { useMyGrants } from '@/module/user-management';
-import { formatExpenseDateTime } from '@/module/costs/presentation/format';
 import { routes } from '@/router/routes';
 import { useApprovalRules } from '@/module/settings';
 import ExpenseDetailHeader from './ExpenseDetailHeader';
 import ExpenseInformationPanel from './ExpenseInformationPanel';
 import ExpenseVerificationPanel from './ExpenseVerificationPanel';
+import ExpenseActivePaymentRequestAlert from './ExpenseActivePaymentRequestAlert';
+import ExpenseRejectedPaymentRequestAlert from './ExpenseRejectedPaymentRequestAlert';
 import ExpenseApprovalPanel from './ExpenseApprovalPanel';
 import ExpensePayoutPanel from './ExpensePayoutPanel';
 import ExpensePaymentRequestsPanel from './ExpensePaymentRequestsPanel';
@@ -162,12 +163,16 @@ export default function ExpenseDetailPage() {
   const hasPaymentRequestRight = can(PAYMENT_REQUEST_MENU, 'create');
   const approvalLevels =
     approvalRulesQuery.data?.find((rule) => rule.step.key === 'EXPENSE')?.rule.levels ?? [];
+  const existingPaymentRequest = activePaymentRequest(expense);
   const rejectedPaymentRequest = latestRejectedPaymentRequest(expense.paymentRequestRefs);
   const paidPaymentRequests = expense.paymentRequestRefs.filter(
     (request) => request.status.trim().toUpperCase() === 'PAID'
   );
   const canCreatePaymentRequest =
-    expense.expenseStage === 'POSTED' && expense.remainingAmount > 0 && hasPaymentRequestRight;
+    expense.expenseStage === 'POSTED' &&
+    expense.remainingAmount > 0 &&
+    hasPaymentRequestRight &&
+    !existingPaymentRequest;
   const canShareApproval =
     ['PENDING_VERIFICATION', 'PENDING_APPROVAL'].includes(expense.expenseStage) &&
     expense.pendingApprovers.length > 0;
@@ -280,70 +285,16 @@ export default function ExpenseDetailPage() {
           onCancel={() => setDialogAction('cancel')}
         />
 
+        {existingPaymentRequest && (
+          <ExpenseActivePaymentRequestAlert request={existingPaymentRequest} />
+        )}
+
         {rejectedPaymentRequest && (
-          <Alert
-            color="orange"
-            icon={<IconAlertTriangle size={18} />}
-            title={t('detail.paymentRejectedTitle')}
-          >
-            <Stack gap={4}>
-              <Text size="sm">
-                <Text
-                  component={Link}
-                  to={routes.purchases.paymentRequestDetail.replace(
-                    ':id',
-                    rejectedPaymentRequest.id
-                  )}
-                  fw={700}
-                  c="primary"
-                >
-                  {rejectedPaymentRequest.number || t('detail.paymentRequest')}
-                </Text>{' '}
-                {t('detail.paymentRejectedBy', {
-                  name: rejectedPaymentRequest.rejectedByName || t('detail.unknownReviewer'),
-                  date: formatExpenseDateTime(rejectedPaymentRequest.rejectedAt, currentLanguage),
-                })}
-                {rejectedPaymentRequest.rejectionReason && (
-                  <>
-                    {' '}
-                    {t('detail.paymentRejectedReason', {
-                      reason: rejectedPaymentRequest.rejectionReason,
-                    })}
-                  </>
-                )}
-              </Text>
-              {expense.remainingAmount > 0 ? (
-                <Text size="sm">{t('detail.paymentRejectedGuidance')}</Text>
-              ) : (
-                <Stack gap={4}>
-                  <Text size="sm">{t('detail.paymentRejectedPaidGuidance')}</Text>
-                  {paidPaymentRequests.length > 0 && (
-                    <Group gap="xs" wrap="wrap">
-                      <Text size="sm">{t('detail.paymentPaidVia')}</Text>
-                      {paidPaymentRequests.map((paymentRequest) => (
-                        <Text
-                          key={paymentRequest.id}
-                          component={Link}
-                          to={routes.purchases.paymentRequestDetail.replace(
-                            ':id',
-                            paymentRequest.id
-                          )}
-                          size="sm"
-                          fw={700}
-                          c="primary"
-                        >
-                          {paymentRequest.number || t('detail.paymentRequest')}
-                        </Text>
-                      ))}
-                    </Group>
-                  )}
-                  <Text size="sm" fw={600}>
-                    {t('detail.paymentNoFurtherRequest')}
-                  </Text>
-                </Stack>
-              )}
-            </Stack>
-          </Alert>
+          <ExpenseRejectedPaymentRequestAlert
+            request={rejectedPaymentRequest}
+            remainingAmount={expense.remainingAmount}
+            paidPaymentRequests={paidPaymentRequests}
+          />
         )}
 
         {expense.expenseStage === 'RETURNED' && expense.expenseReturnNote && (
