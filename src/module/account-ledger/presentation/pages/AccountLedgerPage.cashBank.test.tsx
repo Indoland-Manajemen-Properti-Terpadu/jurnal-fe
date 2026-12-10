@@ -195,6 +195,7 @@ describe('cash/bank ledger page (characterization)', () => {
   });
 
   it('archives with the cash/bank wording', async () => {
+    ledgerState.detail = { ...baseDetail, amount: 0 };
     fns.archiveAccount.mockResolvedValue({});
     renderCashBank();
     const user = userEvent.setup();

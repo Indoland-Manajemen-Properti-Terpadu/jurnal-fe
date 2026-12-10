@@ -39,7 +39,9 @@ describe('bill cost summary with retention', () => {
 
     expect(screen.getByText('DPP').parentElement).toHaveTextContent(/8\.520\.000/);
     expect(screen.getByText('PPN 11%').parentElement).toHaveTextContent(/937\.200/);
-    expect(screen.getByText('Total yang harus dibayar').parentElement).toHaveTextContent(/9\.457\.200/);
+    expect(screen.getByText('Total yang harus dibayar').parentElement).toHaveTextContent(
+      /9\.457\.200/
+    );
     expect(screen.getByText('Sudah dibayar').parentElement).toHaveTextContent(/9\.457\.200/);
     expect(screen.getByText('Sisa hutang').parentElement).toHaveTextContent(/0/);
     expect(screen.getByText('Sisa hutang')).toHaveStyle({ color: 'var(--mantine-color-green-8)' });
