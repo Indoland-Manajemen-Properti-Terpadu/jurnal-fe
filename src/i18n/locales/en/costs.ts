@@ -233,6 +233,10 @@ export const costs = {
     payment: 'Payment',
     paymentDescription: 'Payment Requests that settle this expense.',
     paymentRequestRef: 'Payment request',
+    paymentRequestActiveTitle: 'This expense already has a Payment Request',
+    paymentRequestActiveDescription:
+      'Payment Request {number} is still {status}. Continue the process from that request.',
+    paymentRequestActiveLink: 'View Payment Request',
     paymentColumnNumber: 'Number',
     paymentColumnStatus: 'Status',
     paymentColumnAmount: 'Amount',
