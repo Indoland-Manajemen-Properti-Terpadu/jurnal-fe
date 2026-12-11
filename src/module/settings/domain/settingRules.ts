@@ -25,7 +25,9 @@ const atLeast = (
 
 export const validateTaxName = (value: string) => required(value, 'validation.taxNameRequired');
 export const validateTaxRate = (value: number | undefined) =>
-  atLeast(value, 0, 'validation.taxRateMin');
+  value === undefined || !Number.isFinite(value)
+    ? 'validation.taxRateMin'
+    : atLeast(value, 0, 'validation.taxRateMin');
 export const validatePaymentMethodName = (value: string) =>
   required(value, 'validation.paymentMethodNameRequired');
 export const validateAdminFee = (value: number | undefined) =>

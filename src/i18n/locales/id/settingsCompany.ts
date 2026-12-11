@@ -1,28 +1,24 @@
 export const settingsCompany = {
   company: {
     title: 'Profil Perusahaan',
-    description:
-      'Identitas perusahaan yang tercetak di kepala dokumen pembelian: logo, nama, alamat, NPWP, dan telepon.',
+    description: 'Kelola identitas dan kontak perusahaan yang digunakan di seluruh dokumen.',
     loadError: 'Profil perusahaan belum bisa dimuat.',
     retry: 'Coba lagi',
     readOnly:
       'Anda hanya dapat melihat profil perusahaan. Hubungi administrator untuk mengubahnya.',
     identity: {
-      title: 'Identitas perusahaan',
-      subtitle: 'Nama dan data resmi yang dipakai pada dokumen.',
+      title: 'Identitas pada dokumen',
+      subtitle: 'Identitas perusahaan yang digunakan di seluruh dokumen.',
     },
-    address: {
-      title: 'Alamat',
-      subtitle: 'Dicetak di bawah nama perusahaan.',
-    },
+    contactsTitle: 'Kontak tambahan',
     logo: {
-      title: 'Logo',
+      title: 'Logo Perusahaan',
       subtitle: 'Tampil di pojok kiri kepala dokumen.',
       upload: 'Unggah logo',
       replace: 'Ganti logo',
       remove: 'Hapus logo',
       uploading: 'Mengunggah logo...',
-      hint: 'PNG, JPG, atau WEBP, maksimal 1 MB. Logo mendatar dengan rasio sekitar 2:1 paling pas.',
+      hint: 'PNG, JPG, atau WEBP hingga 1 MB. Rasio mendatar 2:1 disarankan.',
       none: 'Belum ada logo. Dokumen mencetak kotak berisi inisial nama perusahaan.',
       alt: 'Logo {name}',
       problem: {
@@ -39,14 +35,14 @@ export const settingsCompany = {
       namePlaceholder: 'Contoh: PT Maju Bersama',
       nameHelp: 'Dipakai di kepala dokumen dan pada kalimat faktur pajak.',
       npwp: 'NPWP',
-      npwpPlaceholder: '00.000.000.0-000.000',
+      npwpPlaceholder: '16 digit NPWP',
       phone: 'Telepon',
       phonePlaceholder: 'Contoh: (021) 5150000',
       email: 'Email',
       emailPlaceholder: 'Contoh: keuangan@perusahaan.co.id',
       website: 'Situs web',
-      websitePlaceholder: 'Contoh: www.perusahaan.co.id',
-      notPrinted: 'Disimpan sebagai data perusahaan, belum tampil di cetakan dokumen.',
+      websitePlaceholder: 'perusahaan.co.id',
+      notPrinted: 'Email dan situs web disimpan di profil dan belum dicetak di dokumen.',
       address: 'Alamat',
       addressPlaceholder: 'Nama jalan, nomor, dan kawasan',
       city: 'Kota',
@@ -61,12 +57,10 @@ export const settingsCompany = {
     },
     preview: {
       title: 'Pratinjau kepala dokumen',
-      subtitle:
-        'Begini identitas perusahaan tercetak di PO/SPK, permintaan pembelian, penerimaan, dan faktur pembelian.',
+      subtitle: 'Tampilan logo dan identitas perusahaan pada dokumen.',
       npwp: 'NPWP',
       phone: 'Telp',
       internal: 'Dokumen internal',
-      sample: 'Contoh dokumen',
     },
     actions: {
       save: 'Simpan perubahan',

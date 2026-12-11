@@ -13,8 +13,9 @@ export const settingsDepartments = {
     colDescription: 'Keterangan',
     colStatus: 'Status',
     none: '-',
-    total: '{count} departemen',
-    switchStatus: 'Aktifkan atau nonaktifkan {name}',
+    paginationShowing: 'Menampilkan',
+    paginationOf: 'dari',
+    paginationUnits: 'departemen',
     edit: 'Ubah {name}',
     delete: 'Hapus {name}',
     emptyTitle: 'Belum ada departemen',
@@ -40,8 +41,8 @@ export const settingsDepartments = {
     deleteConfirm: 'Apakah Anda yakin ingin menghapus departemen',
     inUseTitle: 'Departemen tidak bisa dihapus',
     inUseBody: 'Departemen ini sudah dipakai di permintaan pembelian, jadi tidak bisa dihapus.',
-    inUseHint: 'Nonaktifkan departemen ini agar tidak muncul lagi di pilihan baru.',
-    deactivate: 'Nonaktifkan',
+    inUseHint:
+      'Untuk menghentikan pemakaian di permintaan baru, buka Ubah Departemen lalu pilih status Nonaktif.',
     validation: {
       nameRequired: 'Nama departemen wajib diisi',
       nameTooLong: 'Nama departemen maksimal 100 karakter',
