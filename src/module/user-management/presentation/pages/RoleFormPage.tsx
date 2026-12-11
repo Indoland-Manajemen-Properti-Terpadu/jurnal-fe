@@ -1,15 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Grid,
-  Group,
-  Skeleton,
-  Stack,
-  Textarea,
-  TextInput,
-} from '@mantine/core';
+import { Alert, Box, Button, Group, Skeleton, Stack, Textarea, TextInput } from '@mantine/core';
 import {
   IconArrowLeft,
   IconEdit,
@@ -31,7 +21,7 @@ import {
 } from '@/module/user-management/domain/rolePermissions';
 import { FormCard } from '@/module/user-management/presentation/components/FormCard';
 import { PermissionMatrix } from '@/module/user-management/presentation/components/PermissionMatrix';
-import { RoleSummaryCard } from '@/module/user-management/presentation/components/RoleSummaryCard';
+import { ReadOnlyField } from '@/module/user-management/presentation/components/ReadOnlyField';
 import { UnsavedChangesGuard } from '@/components/UnsavedChangesGuard';
 import { useMyGrants } from '@/module/user-management/presentation/hooks/useMyGrants';
 import { useRoleMenus } from '@/module/user-management/presentation/hooks/useRoleMenus';
@@ -85,7 +75,7 @@ export default function RoleFormPage({ mode }: Readonly<{ mode: RoleFormMode }>)
 
   const goBack = () => {
     leaving.current = true;
-    navigate(routes.userManagement.main);
+    navigate(routes.userManagement.roles);
   };
   const create = useCreateRole(goBack);
   const update = useUpdateRole(id ?? '', goBack);
@@ -113,16 +103,12 @@ export default function RoleFormPage({ mode }: Readonly<{ mode: RoleFormMode }>)
       title={t(`roleForm.${mode}Title`)}
       description={t(`roleForm.${mode}Description`)}
       breadcrumbs={[
-        { label: t('roleForm.crumbRoot'), to: routes.userManagement.main },
+        { label: t('roleForm.crumbRoot'), to: routes.userManagement.roles },
         { label: role?.name ?? t(`roleForm.${mode}Title`) },
       ]}
       actions={
         <>
-          <Button
-            variant="default"
-            leftSection={<IconArrowLeft size={16} />}
-            onClick={() => navigate(routes.userManagement.main)}
-          >
+          <Button variant="default" leftSection={<IconArrowLeft size={16} />} onClick={goBack}>
             {t('common.back')}
           </Button>
           {mode === 'view' && role && !role.isDefault && canRoles('update') && (
@@ -145,7 +131,7 @@ export default function RoleFormPage({ mode }: Readonly<{ mode: RoleFormMode }>)
         title={t('roleForm.notFoundTitle')}
         description={t('roleForm.notFoundDescription')}
         actionLabel={t('common.back')}
-        onAction={() => navigate(routes.userManagement.main)}
+        onAction={goBack}
       />
     );
   } else if (menusQuery.isError) {
@@ -158,95 +144,96 @@ export default function RoleFormPage({ mode }: Readonly<{ mode: RoleFormMode }>)
     body = <Skeleton height={320} radius="md" />;
   } else {
     body = (
-      <Grid gutter="lg" align="flex-start">
-        <Grid.Col span={{ base: 12, lg: 8 }}>
-          <Stack gap="lg">
-            {role?.isDefault && (
-              <Alert color="blue" variant="light" icon={<IconInfoCircle size={18} />}>
-                {t('roleForm.defaultBanner')}
-              </Alert>
-            )}
-            <FormCard
-              icon={IconKey}
-              title={t('roleForm.infoTitle')}
-              subtitle={t('roleForm.infoSubtitle')}
-            >
+      <Stack gap="lg">
+        {role?.isDefault && (
+          <Alert color="blue" variant="light" icon={<IconInfoCircle size={18} />}>
+            {t('roleForm.defaultBanner')}
+          </Alert>
+        )}
+        <FormCard
+          icon={IconKey}
+          title={t('roleForm.infoTitle')}
+          subtitle={t('roleForm.infoSubtitle')}
+        >
+          {readOnly ? (
+            <Stack gap="md">
+              <ReadOnlyField label={t('roleForm.name')} value={name} />
+              <ReadOnlyField label={t('roleForm.description')} value={description} />
+            </Stack>
+          ) : (
+            <>
               <TextInput
                 label={t('roleForm.name')}
                 placeholder={t('roleForm.namePlaceholder')}
-                withAsterisk={!readOnly}
-                readOnly={readOnly}
+                withAsterisk
                 value={name}
                 onChange={(event) => setName(event.currentTarget.value)}
+                onBlur={() => setTouched(true)}
                 error={touched && nameMissing ? t('roleForm.nameRequired') : undefined}
               />
               <Textarea
                 label={t('roleForm.description')}
                 placeholder={t('roleForm.descriptionPlaceholder')}
-                readOnly={readOnly}
                 autosize
                 minRows={2}
                 maxRows={5}
                 value={description}
                 onChange={(event) => setDescription(event.currentTarget.value)}
               />
-            </FormCard>
-            <FormCard
-              icon={IconShieldLock}
-              title={t('roleForm.matrixTitle')}
-              subtitle={readOnly ? undefined : t('roleForm.matrixSubtitle')}
-            >
-              <PermissionMatrix
-                menus={menus}
-                permissions={permissions}
-                original={initial.permissions}
-                grants={grants}
-                readOnly={readOnly}
-                onChange={setPermissions}
-              />
-            </FormCard>
-            {!readOnly && (
-              <Group justify="flex-end">
-                <Button
-                  variant="default"
-                  onClick={() => navigate(routes.userManagement.main)}
-                  disabled={saving}
-                >
-                  {t('common.cancel')}
-                </Button>
-                <Button onClick={save} loading={saving} disabled={!dirty && touched}>
-                  {saving
-                    ? t('roleForm.saving')
-                    : t(mode === 'edit' ? 'roleForm.update' : 'roleForm.create')}
-                </Button>
-              </Group>
-            )}
-          </Stack>
-        </Grid.Col>
-        <Grid.Col span={{ base: 12, lg: 4 }}>
-          <Box pos={{ lg: 'sticky' }} top={20}>
-            <RoleSummaryCard menus={menus} permissions={permissions} withGuidance={!readOnly} />
-          </Box>
-        </Grid.Col>
-      </Grid>
+            </>
+          )}
+        </FormCard>
+        <FormCard
+          icon={IconShieldLock}
+          title={t('roleForm.matrixTitle')}
+          subtitle={t(readOnly ? 'roleForm.matrixViewSubtitle' : 'roleForm.matrixSubtitle')}
+        >
+          <PermissionMatrix
+            menus={menus}
+            permissions={permissions}
+            original={initial.permissions}
+            grants={grants}
+            readOnly={readOnly}
+            onChange={setPermissions}
+          />
+        </FormCard>
+      </Stack>
     );
   }
 
-  return (
-    <AppShellLayout>
+  const actions = !readOnly && initial && (
+    <Group justify="flex-end" gap="xs">
+      <Button variant="default" onClick={goBack} disabled={saving}>
+        {t('common.cancel')}
+      </Button>
+      <Button onClick={save} loading={saving} disabled={nameMissing || !dirty || saving}>
+        {saving ? t('roleForm.saving') : t(mode === 'edit' ? 'roleForm.update' : 'roleForm.create')}
+      </Button>
+    </Group>
+  );
+
+  const guard = (
+    <UnsavedChangesGuard
+      when={() => dirty && !leaving.current && !readOnly}
+      title={t('roleForm.leaveTitle')}
+      body={t('roleForm.leaveBody')}
+      leaveLabel={t('roleForm.leaveConfirm')}
+      stayLabel={t('roleForm.leaveStay')}
+    />
+  );
+
+  const content = (
+    <>
       <Box p={{ base: 'md', sm: 'xl' }}>
         <Stack gap="lg">
           {header}
           {body}
+          {actions}
         </Stack>
       </Box>
-      <UnsavedChangesGuard
-        when={() => dirty && !leaving.current && !readOnly}
-        title={t('roleForm.leaveTitle')}
-        body={t('roleForm.leaveBody')}
-        leaveLabel={t('roleForm.leaveConfirm')}
-        stayLabel={t('roleForm.leaveStay')}
-      />
-    </AppShellLayout>
+      {guard}
+    </>
   );
+
+  return <AppShellLayout>{content}</AppShellLayout>;
 }

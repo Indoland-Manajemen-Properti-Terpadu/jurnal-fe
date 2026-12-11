@@ -1,7 +1,18 @@
-import { useState } from 'react';
-import { Alert, Button, Stack, Text, TextInput } from '@mantine/core';
-import { IconRefresh, IconSearch } from '@tabler/icons-react';
+import { useCallback, useState } from 'react';
+import { Alert, Box, Button, Group, Paper, Stack, Text, TextInput, Tabs } from '@mantine/core';
+import {
+  IconBooks,
+  IconBuilding,
+  IconChartBar,
+  IconCoins,
+  IconPackage,
+  IconReceipt,
+  IconRefresh,
+  IconSearch,
+  IconShoppingCart,
+} from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
+import { UnsavedChangesGuard } from '@/components/UnsavedChangesGuard';
 import { describeApiError } from '@/lib/http/apiError';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';
 import {
@@ -10,12 +21,36 @@ import {
   useApprovalRules,
 } from '@/module/settings/presentation/hooks/useApprovalFlow';
 import ApprovalRuleEditor from './ApprovalRuleEditor';
+import classes from './ApprovalFlowPage.module.css';
 
 const FEATURES = ['BUDGET', 'PURCHASE', 'ASSET', 'STOCK', 'EXPENSE', 'PETTY_CASH'];
+const categoryIcons = {
+  all: IconBooks,
+  BUDGET: IconChartBar,
+  PURCHASE: IconShoppingCart,
+  ASSET: IconBuilding,
+  STOCK: IconPackage,
+  EXPENSE: IconReceipt,
+  PETTY_CASH: IconCoins,
+} as const;
 
 export default function ApprovalFlowPage() {
   const { t, currentLanguage } = useTranslation('settings');
   const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('all');
+  const [dirtyKeys, setDirtyKeys] = useState<Set<string>>(() => new Set());
+  const onDirtyChange = useCallback((key: string, dirty: boolean) => {
+    setDirtyKeys((current) => {
+      if (current.has(key) === dirty) return current;
+      const next = new Set(current);
+      if (dirty) {
+        next.add(key);
+      } else {
+        next.delete(key);
+      }
+      return next;
+    });
+  }, []);
   const rightsQuery = useApprovalFlowRights();
   const canRead = rightsQuery.rights.read;
   const rules = useApprovalRules(canRead);
@@ -37,6 +72,7 @@ export default function ApprovalFlowPage() {
   const availableRules = rules.data ?? [];
   const query = search.trim().toLocaleLowerCase(currentLanguage === 'id' ? 'id-ID' : 'en-US');
   const visibleRules = availableRules.filter((item) => {
+    if (category !== 'all' && item.step.feature !== category) return false;
     if (!query) return true;
     const terms = [
       t(`approvalFlow.groups.${item.step.feature}`, { defaultValue: item.step.feature }),
@@ -63,6 +99,13 @@ export default function ApprovalFlowPage() {
         </Button>
       }
     >
+      <UnsavedChangesGuard
+        when={() => dirtyKeys.size > 0}
+        title={t('approvalFlow.leave.title')}
+        body={t('approvalFlow.leave.body')}
+        leaveLabel={t('approvalFlow.leave.confirm')}
+        stayLabel={t('approvalFlow.leave.stay')}
+      />
       {loading ? (
         <Text c="dimmed">{t('approvalFlow.loading')}</Text>
       ) : !canRead ? (
@@ -76,41 +119,86 @@ export default function ApprovalFlowPage() {
       ) : availableRules.length === 0 ? (
         <Alert color="orange" title={t('approvalFlow.missingRules')} />
       ) : (
-        <Stack gap="xl">
-          <TextInput
-            aria-label={t('approvalFlow.search')}
-            placeholder={t('approvalFlow.searchPlaceholder')}
-            leftSection={<IconSearch size={16} />}
-            value={search}
-            onChange={(event) => setSearch(event.currentTarget.value)}
-          />
-          {visibleRules.length === 0 && (
-            <Text c="dimmed" ta="center">
-              {t('approvalFlow.noSearchResults')}
-            </Text>
-          )}
-          {[...new Set([...FEATURES, ...availableRules.map((item) => item.step.feature)])].map(
-            (feature) => {
-              const featureRules = visibleRules.filter((item) => item.step.feature === feature);
-              if (featureRules.length === 0) return null;
-              return (
-                <Stack key={feature} gap="sm">
-                  <Text fw={700} size="sm" c="dimmed" tt="uppercase">
-                    {t(`approvalFlow.groups.${feature}`, { defaultValue: feature })}
-                  </Text>
-                  {featureRules.map((item) => (
-                    <ApprovalRuleEditor
-                      key={item.step.key}
-                      item={item}
-                      roles={roles.data ?? []}
-                      canUpdate={rightsQuery.rights.update}
-                    />
-                  ))}
-                </Stack>
-              );
-            }
-          )}
-        </Stack>
+        <Paper withBorder radius="lg" p={0} bg="white" className={classes.catalog}>
+          <Tabs
+            value={category}
+            onChange={(value) => setCategory(value ?? 'all')}
+            color="primary"
+            variant="pills"
+            radius="md"
+          >
+            <Tabs.List px="lg" py="sm" style={{ flexWrap: 'wrap' }}>
+              {['all', ...new Set(availableRules.map((item) => item.step.feature))].map(
+                (feature) => {
+                  const CategoryIcon =
+                    categoryIcons[feature as keyof typeof categoryIcons] ?? IconBooks;
+                  const count =
+                    feature === 'all'
+                      ? availableRules.length
+                      : availableRules.filter((item) => item.step.feature === feature).length;
+                  const label =
+                    feature === 'all'
+                      ? t('approvalFlow.allCategories')
+                      : t(`approvalFlow.groups.${feature}`, { defaultValue: feature });
+                  return (
+                    <Tabs.Tab
+                      key={feature}
+                      value={feature}
+                      leftSection={<CategoryIcon size={16} />}
+                    >
+                      {label} ({count})
+                    </Tabs.Tab>
+                  );
+                }
+              )}
+            </Tabs.List>
+          </Tabs>
+          <Box bg="var(--jurnal-color-table-header)" px="lg" py="sm" className={classes.searchRow}>
+            <TextInput
+              aria-label={t('approvalFlow.search')}
+              placeholder={t('approvalFlow.searchPlaceholder')}
+              leftSection={<IconSearch size={16} />}
+              value={search}
+              onChange={(event) => setSearch(event.currentTarget.value)}
+              className={classes.searchInput}
+            />
+          </Box>
+          <Stack gap="lg" className={classes.sections}>
+            {visibleRules.length === 0 && (
+              <Text c="dimmed" ta="center">
+                {t('approvalFlow.noSearchResults')}
+              </Text>
+            )}
+            {[...new Set([...FEATURES, ...availableRules.map((item) => item.step.feature)])].map(
+              (feature) => {
+                const featureRules = availableRules.filter((item) => item.step.feature === feature);
+                if (featureRules.length === 0) return null;
+                const shown = visibleRules.filter((item) => item.step.feature === feature);
+                return (
+                  <Stack key={feature} gap="sm" display={shown.length === 0 ? 'none' : undefined}>
+                    {category === 'all' && (
+                      <Group>
+                        <Text fw={700} size="sm" c="dimmed" tt="uppercase">
+                          {t(`approvalFlow.groups.${feature}`, { defaultValue: feature })}
+                        </Text>
+                      </Group>
+                    )}
+                    {featureRules.map((item) => (
+                      <Box key={item.step.key} display={shown.includes(item) ? undefined : 'none'}>
+                        <ApprovalRuleEditor
+                          item={item}
+                          roles={roles.data ?? []}
+                          canUpdate={rightsQuery.rights.update}
+                          onDirtyChange={onDirtyChange}
+                        />
+                      </Box>
+                    ))}
+                  </Stack>
+                );
+              }
+            )}
+          </Stack>
+        </Paper>
       )}
     </SettingsLayout>
   );

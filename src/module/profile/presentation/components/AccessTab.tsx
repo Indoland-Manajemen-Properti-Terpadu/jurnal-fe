@@ -1,8 +1,5 @@
 import {
-  Accordion,
   Alert,
-  Badge,
-  Group,
   Paper,
   SimpleGrid,
   Stack,
@@ -21,6 +18,7 @@ import {
   type RightType,
 } from '../../domain/access';
 import type { Profile } from '../../domain/profile';
+import classes from './AccessTab.module.css';
 import { SectionCard } from './SectionCard';
 
 type AccessTabProps = {
@@ -28,15 +26,9 @@ type AccessTabProps = {
   access: MyAccess;
 };
 
-const pill = {
-  tt: 'none',
-  radius: 'sm',
-  styles: { root: { maxWidth: 'none', overflow: 'visible' }, label: { overflow: 'visible' } },
-} as const;
-
 export function AccessTab({ user, access }: Readonly<AccessTabProps>) {
   const { t } = useTranslation('profile');
-  const { granted, none } = splitMenus(access);
+  const { granted } = splitMenus(access);
   const label = (type: RightType) => t(`access.right.${type}`);
 
   return (
@@ -53,24 +45,31 @@ export function AccessTab({ user, access }: Readonly<AccessTabProps>) {
           title={t('access.rolesTitle')}
           subtitle={t('access.rolesSubtitle')}
         >
-          <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
-            {user.roles.map((role) => (
-              <Paper key={role.id} withBorder shadow="none" radius="md" p="sm" bg="gray.0">
-                <Group gap="xs" mb={role.description ? 4 : 0}>
-                  <ThemeIcon size={22} radius="md" variant="light" color="primary">
-                    <IconShieldLock size={14} />
+          <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md" className={classes.roleGrid}>
+            {user.roles.map((role) => {
+              const description = role.description.split('\n')[0].trim();
+              return (
+                <Paper
+                  key={role.id}
+                  withBorder
+                  shadow="none"
+                  radius="md"
+                  p="lg"
+                  bg="white"
+                  className={classes.roleCard}
+                >
+                  <ThemeIcon size={44} radius="md" variant="light" color="primary">
+                    <IconShieldLock size={24} stroke={1.6} />
                   </ThemeIcon>
-                  <Text size="sm" fw={600} c="primary.9">
+                  <Text size="md" fw={700} c="dark.9" mt="md" lh={1.3}>
                     {role.name}
                   </Text>
-                </Group>
-                {role.description && (
-                  <Text size="xs" c="dimmed" lineClamp={2}>
-                    {role.description.split('\n')[0]}
+                  <Text size="sm" c="gray.7" mt="xs" lh={1.5}>
+                    {description || t('access.roleDescriptionEmpty')}
                   </Text>
-                )}
-              </Paper>
-            ))}
+                </Paper>
+              );
+            })}
           </SimpleGrid>
         </SectionCard>
       )}
@@ -130,7 +129,16 @@ export function AccessTab({ user, access }: Readonly<AccessTabProps>) {
                         {RIGHT_TYPES.map((type) => (
                           <Table.Td key={type} ta="center">
                             {access.isSuperAdmin || held.includes(type) ? (
-                              <ThemeIcon size={22} radius="xl" variant="light" color="teal">
+                              <ThemeIcon
+                                size={22}
+                                radius="xl"
+                                variant="filled"
+                                color="green"
+                                style={{
+                                  backgroundColor: 'var(--jurnal-color-success)',
+                                  color: 'var(--mantine-color-white)',
+                                }}
+                              >
                                 <IconCheck size={14} />
                                 <VisuallyHidden>
                                   {t('access.hasRight', { menu: menu.name, action: label(type) })}
@@ -155,27 +163,6 @@ export function AccessTab({ user, access }: Readonly<AccessTabProps>) {
               </Table>
             </Table.ScrollContainer>
           </Paper>
-        )}
-
-        {none.length > 0 && (
-          <Accordion variant="contained" radius="md" chevronPosition="right">
-            <Accordion.Item value="none">
-              <Accordion.Control>
-                <Text size="sm" fw={500} c="dimmed">
-                  {t('access.noneTitle', { count: none.length })}
-                </Text>
-              </Accordion.Control>
-              <Accordion.Panel>
-                <Group gap={6}>
-                  {none.map((menu) => (
-                    <Badge key={menu.menuId} variant="light" color="gray" {...pill}>
-                      {menu.name}
-                    </Badge>
-                  ))}
-                </Group>
-              </Accordion.Panel>
-            </Accordion.Item>
-          </Accordion>
         )}
       </SectionCard>
     </Stack>

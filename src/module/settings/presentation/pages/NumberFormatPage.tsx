@@ -2,10 +2,11 @@ import { useState } from 'react';
 import {
   ActionIcon,
   Badge,
+  Box,
   Button,
-  Card,
   Group,
   Paper,
+  Select,
   Skeleton,
   Stack,
   Table,
@@ -26,6 +27,8 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';
+import { SETTINGS_PAGE_SIZE } from '@/module/settings/presentation/components/SettingsPagination';
+import { SettingsPaginationSummary } from '@/module/settings/presentation/components/SettingsPaginationSummary';
 import {
   useCreateNumberFormat,
   useDeleteNumberFormat,
@@ -59,6 +62,8 @@ export default function NumberFormatPage() {
   const deleteMutation = useDeleteNumberFormat();
 
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [page, setPage] = useState(1);
 
   // Modal State
   const [modalOpened, { open: openModal, close: closeModal }] = useDisclosure(false);
@@ -132,10 +137,19 @@ export default function NumberFormatPage() {
 
   const filteredFormats = formats.filter(
     (f) =>
-      f.type.toLowerCase().includes(search.toLowerCase()) ||
-      labelOf(f.type).toLowerCase().includes(search.toLowerCase()) ||
-      f.prefix.toLowerCase().includes(search.toLowerCase()) ||
-      f.suffix.toLowerCase().includes(search.toLowerCase())
+      (statusFilter === 'all' || f.status === statusFilter) &&
+      (f.type.toLowerCase().includes(search.toLowerCase()) ||
+        labelOf(f.type).toLowerCase().includes(search.toLowerCase()) ||
+        f.prefix.toLowerCase().includes(search.toLowerCase()) ||
+        f.suffix.toLowerCase().includes(search.toLowerCase()))
+  );
+  const currentPage = Math.min(
+    page,
+    Math.max(1, Math.ceil(filteredFormats.length / SETTINGS_PAGE_SIZE))
+  );
+  const visibleFormats = filteredFormats.slice(
+    (currentPage - 1) * SETTINGS_PAGE_SIZE,
+    currentPage * SETTINGS_PAGE_SIZE
   );
 
   return (
@@ -157,142 +171,176 @@ export default function NumberFormatPage() {
         </Group>
       }
     >
-      <Stack gap="lg">
-        <Paper withBorder p="md" radius="md" bg="white">
-          <Group justify="space-between" wrap="wrap" gap="md">
-            <Group gap="xs">
-              <ThemeIcon size={28} radius="md" color="blue" variant="light">
-                <IconHash size={16} />
-              </ThemeIcon>
-              <Text fw={600} size="sm" c="dark.8">
-                {st('numberFormat.listPrefix')}
-                {formats.length})
-              </Text>
-            </Group>
+      <Paper withBorder radius="lg" p={0} bg="white" style={{ overflow: 'hidden' }}>
+        <Box
+          bg="var(--jurnal-color-table-header)"
+          px="lg"
+          py="sm"
+          style={{ borderBottom: '1px solid var(--mantine-color-gray-2)' }}
+        >
+          <Group gap="sm" wrap="wrap">
             <TextInput
               placeholder={st('numberFormat.search')}
               leftSection={<IconSearch size={16} />}
               value={search}
-              onChange={(e) => setSearch(e.currentTarget.value)}
+              onChange={(e) => {
+                setSearch(e.currentTarget.value);
+                setPage(1);
+              }}
               w={{ base: '100%', sm: 260 }}
               radius="md"
             />
+            <Select
+              aria-label={st('listFilter.status')}
+              data={[
+                { value: 'all', label: st('listFilter.all') },
+                { value: 'active', label: st('listFilter.active') },
+                { value: 'inactive', label: st('listFilter.inactive') },
+              ]}
+              value={statusFilter}
+              onChange={(value) => {
+                setStatusFilter(value ?? 'all');
+                setPage(1);
+              }}
+              w={{ base: '100%', sm: 180 }}
+              allowDeselect={false}
+            />
           </Group>
-        </Paper>
+        </Box>
 
-        {isLoading ? (
-          <Card withBorder radius="md" p="xl" bg="white">
-            <Stack gap="md">
-              <Skeleton height={40} radius="md" />
-              <Skeleton height={40} radius="md" />
+        <Stack p="md" gap="md">
+          {isLoading ? (
+            <Box p="xl">
+              <Stack gap="md">
+                <Skeleton height={40} radius="md" />
+                <Skeleton height={40} radius="md" />
+              </Stack>
+            </Box>
+          ) : filteredFormats.length === 0 ? (
+            <Paper withBorder radius="md" p="xl" bg="white" ta="center">
+              <ThemeIcon size={48} radius="xl" color="primary" variant="light" mx="auto" mb="sm">
+                <IconHash size={24} />
+              </ThemeIcon>
+              <Title order={4} c="dark.8">
+                {st('numberFormat.emptyTitle')}
+              </Title>
+              <Text size="sm" c="dimmed" mt={4} maw={420} mx="auto">
+                {st('numberFormat.emptyDescription')}
+              </Text>
+              <Button
+                mt="md"
+                color="primary"
+                leftSection={<IconPlus size={16} />}
+                onClick={handleOpenAdd}
+              >
+                {st('numberFormat.addFormat')}
+              </Button>
+            </Paper>
+          ) : (
+            <Stack gap="sm">
+              <Paper withBorder radius="md" p={0} bg="white" style={{ overflow: 'hidden' }}>
+                <Table.ScrollContainer minWidth={760}>
+                  <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
+                    <Table.Thead bg="gray.0">
+                      <Table.Tr>
+                        <Table.Th style={{ width: '18%' }}>{st('numberFormat.colType')}</Table.Th>
+                        <Table.Th style={{ width: '18%' }}>{st('numberFormat.colAffix')}</Table.Th>
+                        <Table.Th style={{ width: '28%' }}>
+                          {st('numberFormat.colPreview')}
+                        </Table.Th>
+                        <Table.Th style={{ width: '12%' }}>{st('numberFormat.colLast')}</Table.Th>
+                        <Table.Th style={{ width: '12%' }}>{st('numberFormat.colStatus')}</Table.Th>
+                        <Table.Th style={{ width: '12%', textAlign: 'right' }}>
+                          {st('common.actions')}
+                        </Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {visibleFormats.map((nf) => (
+                        <Table.Tr key={nf.id}>
+                          <Table.Td>
+                            <Badge color="primary" variant="light" size="sm">
+                              {labelOf(nf.type)}
+                            </Badge>
+                          </Table.Td>
+                          <Table.Td>
+                            <Text size="sm" fw={600} c="dark.8">
+                              {nf.prefix || '—'}
+                            </Text>
+                            {nf.suffix && (
+                              <Text size="xs" c="dimmed">
+                                {st('numberFormat.suffixLabel')} {nf.suffix}
+                              </Text>
+                            )}
+                          </Table.Td>
+                          <Table.Td>
+                            <Text size="sm" fw={700} ff="monospace" c="primary.9">
+                              {formatExample(
+                                nf.prefix,
+                                nf.currentNumber || nf.startNumber,
+                                nf.suffix
+                              )}
+                            </Text>
+                          </Table.Td>
+                          <Table.Td>
+                            <Text size="xs" fw={600} c="dark.7">
+                              {nf.currentNumber || nf.startNumber}
+                            </Text>
+                          </Table.Td>
+                          <Table.Td>
+                            <Badge
+                              color={nf.status === 'active' ? 'teal' : 'gray'}
+                              variant={nf.status === 'active' ? 'filled' : 'light'}
+                              size="xs"
+                            >
+                              {nf.status === 'active'
+                                ? st('numberFormat.statusActive')
+                                : st('numberFormat.statusInactive')}
+                            </Badge>
+                          </Table.Td>
+                          <Table.Td style={{ textAlign: 'right' }}>
+                            <Group gap={4} justify="flex-end" wrap="nowrap">
+                              <Tooltip label={st('numberFormat.edit')}>
+                                <ActionIcon
+                                  variant="subtle"
+                                  color="primary"
+                                  onClick={() => handleOpenEdit(nf)}
+                                >
+                                  <IconEdit size={16} />
+                                </ActionIcon>
+                              </Tooltip>
+                              <Tooltip label={st('numberFormat.delete')}>
+                                <ActionIcon
+                                  variant="subtle"
+                                  color="red"
+                                  onClick={() => {
+                                    setDeletingFormat(nf);
+                                    openDeleteModal();
+                                  }}
+                                >
+                                  <IconTrash size={16} />
+                                </ActionIcon>
+                              </Tooltip>
+                            </Group>
+                          </Table.Td>
+                        </Table.Tr>
+                      ))}
+                    </Table.Tbody>
+                  </Table>
+                </Table.ScrollContainer>
+              </Paper>
+              <SettingsPaginationSummary
+                total={filteredFormats.length}
+                page={currentPage}
+                onChange={setPage}
+                showing={st('numberFormat.paginationShowing')}
+                of={st('numberFormat.paginationOf')}
+                noun={st('numberFormat.paginationUnits')}
+              />
             </Stack>
-          </Card>
-        ) : filteredFormats.length === 0 ? (
-          <Paper withBorder p="xl" radius="md" ta="center" bg="white">
-            <ThemeIcon size={48} radius="xl" color="blue" variant="light" mx="auto" mb="sm">
-              <IconHash size={24} />
-            </ThemeIcon>
-            <Title order={4} c="dark.8">
-              {st('numberFormat.emptyTitle')}
-            </Title>
-            <Text size="sm" c="dimmed" mt={4} maw={420} mx="auto">
-              {st('numberFormat.emptyDescription')}
-            </Text>
-            <Button
-              mt="md"
-              color="primary"
-              leftSection={<IconPlus size={16} />}
-              onClick={handleOpenAdd}
-            >
-              {st('numberFormat.addFormat')}
-            </Button>
-          </Paper>
-        ) : (
-          <Paper withBorder radius="md" bg="white" style={{ overflow: 'hidden' }}>
-            <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
-              <Table.Thead bg="gray.0">
-                <Table.Tr>
-                  <Table.Th style={{ width: '18%' }}>{st('numberFormat.colType')}</Table.Th>
-                  <Table.Th style={{ width: '18%' }}>{st('numberFormat.colAffix')}</Table.Th>
-                  <Table.Th style={{ width: '28%' }}>{st('numberFormat.colPreview')}</Table.Th>
-                  <Table.Th style={{ width: '12%' }}>{st('numberFormat.colLast')}</Table.Th>
-                  <Table.Th style={{ width: '12%' }}>{st('numberFormat.colStatus')}</Table.Th>
-                  <Table.Th style={{ width: '12%', textAlign: 'center' }}>
-                    {st('common.actions')}
-                  </Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {filteredFormats.map((nf) => (
-                  <Table.Tr key={nf.id}>
-                    <Table.Td>
-                      <Badge color="blue" variant="light" size="sm">
-                        {labelOf(nf.type)}
-                      </Badge>
-                    </Table.Td>
-                    <Table.Td>
-                      <Text size="sm" fw={600} c="dark.8">
-                        {nf.prefix || '—'}
-                      </Text>
-                      {nf.suffix && (
-                        <Text size="xs" c="dimmed">
-                          {st('numberFormat.suffixLabel')} {nf.suffix}
-                        </Text>
-                      )}
-                    </Table.Td>
-                    <Table.Td>
-                      <Text size="sm" fw={700} ff="monospace" c="primary.9">
-                        {formatExample(nf.prefix, nf.currentNumber || nf.startNumber, nf.suffix)}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Text size="xs" fw={600} c="dark.7">
-                        {nf.currentNumber || nf.startNumber}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Badge
-                        color={nf.status === 'active' ? 'teal' : 'gray'}
-                        variant={nf.status === 'active' ? 'filled' : 'light'}
-                        size="xs"
-                      >
-                        {nf.status === 'active'
-                          ? st('numberFormat.statusActive')
-                          : st('numberFormat.statusInactive')}
-                      </Badge>
-                    </Table.Td>
-                    <Table.Td style={{ textAlign: 'center' }}>
-                      <Group gap={4} justify="center">
-                        <Tooltip label={st('numberFormat.edit')}>
-                          <ActionIcon
-                            variant="subtle"
-                            color="primary"
-                            onClick={() => handleOpenEdit(nf)}
-                          >
-                            <IconEdit size={16} />
-                          </ActionIcon>
-                        </Tooltip>
-                        <Tooltip label={st('numberFormat.delete')}>
-                          <ActionIcon
-                            variant="subtle"
-                            color="red"
-                            onClick={() => {
-                              setDeletingFormat(nf);
-                              openDeleteModal();
-                            }}
-                          >
-                            <IconTrash size={16} />
-                          </ActionIcon>
-                        </Tooltip>
-                      </Group>
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </Paper>
-        )}
-      </Stack>
+          )}
+        </Stack>
+      </Paper>
 
       {/* Form Modal */}
       <NumberFormatFormModal

@@ -1,8 +1,20 @@
 import { useEffect } from 'react';
-import { Alert, Button, Group, Modal, Stack, Switch, Textarea, TextInput } from '@mantine/core';
+import {
+  Alert,
+  Box,
+  Button,
+  Drawer,
+  Group,
+  Stack,
+  Switch,
+  Text,
+  Textarea,
+  TextInput,
+} from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
+import drawerStyles from '@/components/FixedDrawer/FixedDrawer.module.css';
 import {
   DEPARTMENT_LIMITS,
   emptyDepartmentInput,
@@ -45,6 +57,7 @@ export function DepartmentFormModal({ opened, department, onClose }: Readonly<Pr
       };
     },
   });
+  const canSubmit = Object.keys(validateDepartment(form.values)).length === 0;
 
   useEffect(() => {
     if (!opened) return;
@@ -62,57 +75,85 @@ export function DepartmentFormModal({ opened, department, onClose }: Readonly<Pr
   });
 
   return (
-    <Modal
+    <Drawer
+      position="right"
       opened={opened}
       onClose={onClose}
-      title={st(department ? 'department.modalEdit' : 'department.modalAdd')}
-      radius="lg"
+      title={
+        <Text fw={700} size="lg" c="dark.8">
+          {st(department ? 'department.modalEdit' : 'department.modalAdd')}
+        </Text>
+      }
       closeOnClickOutside={!saving}
+      size="lg"
+      classNames={{ header: drawerStyles.header }}
+      styles={{
+        content: { display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: 0 },
+        header: {
+          flexShrink: 0,
+          position: 'relative',
+          zIndex: 2,
+          background: 'var(--mantine-color-white)',
+        },
+        body: { flex: 1, minHeight: 0, overflow: 'visible', padding: 0 },
+      }}
     >
-      <form onSubmit={submit} noValidate>
-        <Stack gap="md">
-          {failure && (
-            <Alert color="red" variant="light" icon={<IconAlertCircle size={18} />}>
-              {describe(failure)}
-            </Alert>
-          )}
-          <TextInput
-            label={st('department.fieldName')}
-            placeholder={st('department.namePlaceholder')}
-            required
-            data-autofocus
-            maxLength={DEPARTMENT_LIMITS.name + 20}
-            {...form.getInputProps('name')}
-          />
-          <TextInput
-            label={st('department.fieldCode')}
-            description={st('department.codeHint')}
-            maxLength={DEPARTMENT_LIMITS.code + 10}
-            {...form.getInputProps('code')}
-          />
-          <Textarea
-            label={st('department.fieldDescription')}
-            autosize
-            minRows={2}
-            maxRows={5}
-            {...form.getInputProps('description')}
-          />
-          <Switch
-            label={st('department.fieldActive')}
-            description={st('department.activeHint')}
-            {...form.getInputProps('isActive', { type: 'checkbox' })}
-          />
-          <Group justify="flex-end" gap="xs">
-            <Button variant="default" onClick={onClose} disabled={saving}>
-              {st('common.cancel')}
-            </Button>
-            <Button type="submit" color="primary" loading={saving}>
-              {st(department ? 'common.saveChanges' : 'department.create')}
-            </Button>
-          </Group>
-        </Stack>
+      <form
+        onSubmit={submit}
+        noValidate
+        style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}
+      >
+        <Box p="lg" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+          <Stack gap="lg">
+            {failure && (
+              <Alert color="red" variant="light" icon={<IconAlertCircle size={18} />}>
+                {describe(failure)}
+              </Alert>
+            )}
+            <TextInput
+              label={st('department.fieldName')}
+              placeholder={st('department.namePlaceholder')}
+              required
+              data-autofocus
+              maxLength={DEPARTMENT_LIMITS.name + 20}
+              {...form.getInputProps('name')}
+            />
+            <TextInput
+              label={st('department.fieldCode')}
+              description={st('department.codeHint')}
+              maxLength={DEPARTMENT_LIMITS.code + 10}
+              {...form.getInputProps('code')}
+            />
+            <Textarea
+              label={st('department.fieldDescription')}
+              autosize
+              minRows={2}
+              maxRows={5}
+              {...form.getInputProps('description')}
+            />
+            <Switch
+              label={st('department.fieldActive')}
+              description={st('department.activeHint')}
+              {...form.getInputProps('isActive', { type: 'checkbox' })}
+            />
+          </Stack>
+        </Box>
+        <Group
+          justify="flex-end"
+          gap="xs"
+          p="md"
+          className={drawerStyles.footer}
+          style={{ flexShrink: 0, background: 'var(--mantine-color-white)' }}
+        >
+          <Button variant="default" onClick={onClose} disabled={saving}>
+            {st('common.cancel')}
+          </Button>
+          <Button type="submit" color="primary" loading={saving} disabled={!canSubmit || saving}>
+            {st(department ? 'common.saveChanges' : 'department.create')}
+          </Button>
+        </Group>
       </form>
-    </Modal>
+    </Drawer>
   );
 }
 
