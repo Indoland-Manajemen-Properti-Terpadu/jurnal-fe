@@ -1,5 +1,13 @@
 export const reportsCatalog = {
   catalog: {
+    receivableAgingTitle: 'Umur Piutang',
+    receivableAgingEnglish: 'Accounts Receivable Aging',
+    receivableAgingDescription:
+      'Sisa piutang per pelanggan dan faktur pada tanggal laporan, dikelompokkan menurut lama lewat jatuh tempo.',
+    payableAgingTitle: 'Umur Hutang',
+    payableAgingEnglish: 'Accounts Payable Aging',
+    payableAgingDescription:
+      'Sisa hutang per vendor dan faktur pada tanggal laporan, dikelompokkan menurut lama lewat jatuh tempo.',
     categoryAll: 'Semua Laporan',
     generalLedgerTitle: 'Buku Besar',
     generalLedgerEnglish: 'General Ledger',

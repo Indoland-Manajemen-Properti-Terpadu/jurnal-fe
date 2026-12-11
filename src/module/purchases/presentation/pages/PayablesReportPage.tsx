@@ -10,7 +10,7 @@ import {
   IconSearch,
   IconX,
 } from '@tabler/icons-react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import {
@@ -41,6 +41,8 @@ import { routes } from '@/router/routes';
 const PAGE_SIZE = 10;
 export default function PayablesReportPage() {
   const { t, currentLanguage } = useTranslation('purchases');
+  const { t: reportT } = useTranslation('reports');
+  const navigate = useNavigate();
   const { can, isLoading: accessLoading } = usePurchaseAccess();
   const [asOf] = useState(todayIso);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -201,17 +203,25 @@ export default function PayablesReportPage() {
       title={t('reports.title')}
       description={t('reports.subtitleAsOf', { date: formatDay(asOf, currentLanguage) })}
       actions={
-        <Tooltip label={t('reports.export')}>
+        <Group gap="xs">
           <Button
-            variant="default"
-            radius="md"
-            leftSection={<IconDownload size={16} />}
-            loading={exporting}
-            onClick={exportExcel}
+            variant="subtle"
+            onClick={() => navigate(`${routes.reports.payableAging}?asOf=${todayIso()}`)}
           >
-            {t('reports.export')}
+            {reportT('aging.payable.title')}
           </Button>
-        </Tooltip>
+          <Tooltip label={t('reports.export')}>
+            <Button
+              variant="default"
+              radius="md"
+              leftSection={<IconDownload size={16} />}
+              loading={exporting}
+              onClick={exportExcel}
+            >
+              {t('reports.export')}
+            </Button>
+          </Tooltip>
+        </Group>
       }
     >
       <Stack gap="lg">

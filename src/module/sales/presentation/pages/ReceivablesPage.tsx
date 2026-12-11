@@ -99,6 +99,7 @@ const toPaymentTarget = (row: ReceivableInvoiceRow | CustomerInvoiceAction): Pay
 const invoicePath = (id: string) => routes.sales.detail.replace(':id', id);
 
 export default function ReceivablesPage() {
+  const { t: reportT } = useTranslation('reports');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { t } = useTranslation('salesReceivables');
@@ -204,17 +205,25 @@ export default function ReceivablesPage() {
             title={t('page.title')}
             description={t('page.description', { date: formatDate(asOf) })}
             actions={
-              <Tooltip label={t('page.exportTooltip')} withArrow>
+              <Group gap="xs">
                 <Button
-                  variant="default"
-                  leftSection={<IconDownload size={16} />}
-                  onClick={exportCsv}
-                  loading={current.isFetching}
-                  disabled={!current.data || current.data.pagination.total === 0}
+                  variant="subtle"
+                  onClick={() => navigate(`${routes.reports.receivableAging}?asOf=${localToday()}`)}
                 >
-                  {t('page.export')}
+                  {reportT('aging.receivable.title')}
                 </Button>
-              </Tooltip>
+                <Tooltip label={t('page.exportTooltip')} withArrow>
+                  <Button
+                    variant="default"
+                    leftSection={<IconDownload size={16} />}
+                    onClick={exportCsv}
+                    loading={current.isFetching}
+                    disabled={!current.data || current.data.pagination.total === 0}
+                  >
+                    {t('page.export')}
+                  </Button>
+                </Tooltip>
+              </Group>
             }
           />
 

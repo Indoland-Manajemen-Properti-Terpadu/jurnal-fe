@@ -82,6 +82,8 @@ export const routes = {
 
   reports: {
     main: '/result-reports',
+    receivableAging: '/result-reports/business-overview/receivable-aging',
+    payableAging: '/result-reports/business-overview/payable-aging',
     balanceSheet: '/result-reports/business-overview/balance-sheet',
     trialBalance: '/result-reports/business-overview/trial-balance',
     incomeStatement: '/result-reports/business-overview/income-statement',
