@@ -2,24 +2,17 @@ import { useRef, useState } from 'react';
 import {
   Alert,
   Button,
+  Divider,
   Grid,
   Group,
   Paper,
-  SimpleGrid,
   Skeleton,
   Stack,
   Text,
   TextInput,
   Textarea,
 } from '@mantine/core';
-import {
-  IconBuildingStore,
-  IconInfoCircle,
-  IconLock,
-  IconMapPin,
-  IconPhoto,
-} from '@tabler/icons-react';
-import { DetailCardHeader } from '@/components/DetailCardHeader/DetailCardHeader';
+import { IconInfoCircle, IconLock } from '@tabler/icons-react';
 import { UnsavedChangesGuard } from '@/components/UnsavedChangesGuard/UnsavedChangesGuard';
 import { useTranslation } from '@/i18n';
 import {
@@ -41,8 +34,6 @@ import {
   useCompanyProfile,
   useCompanyRights,
 } from '@/module/settings/presentation/hooks/useCompanyProfile';
-
-const card = { withBorder: true, radius: 'lg', p: 'lg', bg: 'white' } as const;
 
 /** The company identity printed in the header of purchasing documents, edited beside a live preview of that header. */
 export default function CompanySettingPage() {
@@ -153,21 +144,26 @@ export default function CompanySettingPage() {
         }}
       >
         <Grid gutter="lg" align="flex-start">
-          <Grid.Col span={{ base: 12, lg: 7 }}>
-            <Stack gap="lg">
+          <Grid.Col span={{ base: 12, xl: 7 }}>
+            <Stack gap="md">
               {!canEdit && (
                 <Alert color="blue" variant="light" radius="md" icon={<IconLock size={18} />}>
                   {t('company.readOnly')}
                 </Alert>
               )}
 
-              <Paper {...card}>
-                <DetailCardHeader
-                  icon={<IconBuildingStore size={18} stroke={1.8} />}
-                  title={t('company.identity.title')}
-                  subtitle={t('company.identity.subtitle')}
-                />
-                <Stack gap="md">
+              <Paper withBorder radius="lg" p="lg" bg="white">
+                <Stack gap="md" maw={720}>
+                  <Text fw={600}>{t('company.printedTitle')}</Text>
+                  <CompanyLogoField
+                    logo={profile.logo}
+                    name={form.name}
+                    canEdit={canEdit}
+                    uploading={uploadLogo.isPending}
+                    removing={removeLogo.isPending}
+                    onPick={(file) => uploadLogo.mutate(file)}
+                    onRemove={() => removeLogo.mutate()}
+                  />
                   <TextInput
                     radius="md"
                     withAsterisk
@@ -176,7 +172,7 @@ export default function CompanySettingPage() {
                     placeholder={t('company.field.namePlaceholder')}
                     {...field('name')}
                   />
-                  <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+                  <Group grow align="flex-start" wrap="wrap">
                     <TextInput
                       radius="md"
                       label={t('company.field.npwp')}
@@ -189,34 +185,7 @@ export default function CompanySettingPage() {
                       placeholder={t('company.field.phonePlaceholder')}
                       {...field('phone')}
                     />
-                    <TextInput
-                      radius="md"
-                      type="email"
-                      label={t('company.field.email')}
-                      placeholder={t('company.field.emailPlaceholder')}
-                      {...field('email')}
-                    />
-                    <TextInput
-                      radius="md"
-                      label={t('company.field.website')}
-                      placeholder={t('company.field.websitePlaceholder')}
-                      {...field('website')}
-                    />
-                  </SimpleGrid>
-                  {/* One note for both fields: the documents do not print email and website yet. */}
-                  <Text size="xs" c="dimmed" mt={-6}>
-                    {t('company.field.notPrinted')}
-                  </Text>
-                </Stack>
-              </Paper>
-
-              <Paper {...card}>
-                <DetailCardHeader
-                  icon={<IconMapPin size={18} stroke={1.8} />}
-                  title={t('company.address.title')}
-                  subtitle={t('company.address.subtitle')}
-                />
-                <Stack gap="md">
+                  </Group>
                   <Textarea
                     radius="md"
                     autosize
@@ -225,11 +194,12 @@ export default function CompanySettingPage() {
                     placeholder={t('company.field.addressPlaceholder')}
                     {...field('address')}
                   />
-                  <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+                  <Group align="flex-start" wrap="wrap">
                     <TextInput
                       radius="md"
                       label={t('company.field.city')}
                       placeholder={t('company.field.cityPlaceholder')}
+                      style={{ flex: '1 1 220px' }}
                       {...field('city')}
                     />
                     <TextInput
@@ -237,63 +207,62 @@ export default function CompanySettingPage() {
                       label={t('company.field.postalCode')}
                       placeholder={t('company.field.postalCodePlaceholder')}
                       inputMode="numeric"
+                      w={{ base: '100%', sm: 140 }}
                       {...field('postalCode')}
                     />
-                  </SimpleGrid>
+                  </Group>
+                  <Divider />
+                  <Text fw={600}>{t('company.otherContactsTitle')}</Text>
+                  <Group grow align="flex-start" wrap="wrap">
+                    <TextInput
+                      type="email"
+                      label={t('company.field.email')}
+                      placeholder={t('company.field.emailPlaceholder')}
+                      {...field('email')}
+                    />
+                    <TextInput
+                      label={t('company.field.website')}
+                      placeholder={t('company.field.websitePlaceholder')}
+                      {...field('website')}
+                    />
+                  </Group>
                 </Stack>
-              </Paper>
-
-              <Paper {...card}>
-                <DetailCardHeader
-                  icon={<IconPhoto size={18} stroke={1.8} />}
-                  title={t('company.logo.title')}
-                  subtitle={t('company.logo.subtitle')}
-                />
-                <CompanyLogoField
-                  logo={profile.logo}
-                  name={form.name}
-                  canEdit={canEdit}
-                  uploading={uploadLogo.isPending}
-                  removing={removeLogo.isPending}
-                  onPick={(file) => uploadLogo.mutate(file)}
-                  onRemove={() => removeLogo.mutate()}
-                />
               </Paper>
             </Stack>
           </Grid.Col>
 
-          <Grid.Col span={{ base: 12, lg: 5 }} pos="sticky" top={20}>
-            <Stack gap="lg">
-              <Paper {...card}>
+          <Grid.Col span={{ base: 12, xl: 5 }}>
+            <Stack gap="lg" pos={{ base: 'static', xl: 'sticky' }} top={20}>
+              <Paper withBorder radius="lg" p="lg" bg="white">
                 <CompanyLetterhead
                   form={form}
                   logoUrl={resolveLogoUrl(profile.logo?.filePath ?? null)}
                 />
               </Paper>
-              {canEdit && (
-                <Paper {...card} py="md">
-                  <Stack gap="sm">
-                    <Text size="sm" c={changed ? 'dark.7' : 'dimmed'} aria-live="polite">
-                      {changed ? t('company.actions.unsaved') : t('company.actions.upToDate')}
-                    </Text>
-                    <Group gap="xs" grow>
-                      <Button
-                        variant="default"
-                        disabled={!changed || save.isPending}
-                        onClick={discard}
-                      >
-                        {t('company.actions.discard')}
-                      </Button>
-                      <Button type="submit" disabled={!changed} loading={save.isPending}>
-                        {t('company.actions.save')}
-                      </Button>
-                    </Group>
-                  </Stack>
-                </Paper>
-              )}
             </Stack>
           </Grid.Col>
         </Grid>
+        {canEdit && changed && (
+          <Paper
+            withBorder
+            radius="md"
+            p="sm"
+            bg="white"
+            pos="sticky"
+            bottom={0}
+            mt="md"
+            style={{ zIndex: 'var(--jurnal-z-sticky)' }}
+          >
+            <Group justify="flex-end" gap="xs">
+              <Button variant="default" disabled={save.isPending} onClick={discard}>
+                {t('company.actions.discard')}
+              </Button>
+              <Button type="submit" loading={save.isPending}>
+                {t('company.actions.save')}
+              </Button>
+            </Group>
+          </Paper>
+        )}
       </form>
     </SettingsLayout>
   );

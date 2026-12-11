@@ -1,21 +1,33 @@
 import { useState } from 'react';
 import {
   ActionIcon,
+  Badge,
+  Box,
+  Button,
+  Card,
+  Group,
   Menu,
+  Pagination,
   Paper,
-  SimpleGrid,
+  ScrollArea,
   Skeleton,
+  SimpleGrid,
   Stack,
+  Tabs,
   Text,
+  TextInput,
   ThemeIcon,
 } from '@mantine/core';
 import {
+  IconApps,
   IconDots,
   IconEdit,
   IconEye,
   IconLock,
+  IconSearch,
   IconShieldCheck,
   IconTrash,
+  IconUsers,
 } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
@@ -30,8 +42,8 @@ import { useUsers } from '@/module/user-management/presentation/hooks/useUsers';
 import { isForbidden } from '@/module/user-management/infrastructure/apiError';
 import { SITE_USERS_LIMIT } from './directory';
 import { DeleteRoleModal } from './DeleteRoleModal';
-import { InfoCard } from './InfoCard';
 
+const PAGE_SIZE = 10;
 const roleRoute = (path: string, id: string) => path.replace(':id', id);
 
 export default function RoleList() {
@@ -41,157 +53,263 @@ export default function RoleList() {
   const users = useUsers({ page: 1, limit: SITE_USERS_LIMIT });
   const { canRoles } = useMyGrants();
   const [pending, setPending] = useState<AccessRole | null>(null);
+  const [query, setQuery] = useState('');
+  const [kind, setKind] = useState('all');
+  const [page, setPage] = useState(1);
   const remove = useDeleteRole(() => setPending(null));
-
-  const all = roles.data ?? [];
-  const builtIn = all.filter((role) => role.isDefault);
-  const custom = all.filter((role) => !role.isDefault);
-
-  const renderCard = (role: AccessRole) => {
-    const count = grantedMenus(role.permissions).length;
-    const members = (users.data?.results ?? []).filter((user) =>
-      user.accessRoleIds.includes(role.id)
-    ).length;
-    return (
-      <InfoCard
-        key={role.id}
-        interactive
-        label={
-          count > 0
-            ? t('roles.summary', { menus: count, members })
-            : t('roles.summaryNone', { members })
-        }
-        value={role.name}
-        hint={role.description.split('\n')[0] || t('roles.noDescription')}
-        visual={
-          <ThemeIcon
-            size={44}
-            radius="md"
-            variant="light"
-            color={role.isDefault ? 'gray' : 'primary'}
-          >
-            {role.isDefault ? <IconLock size={22} /> : <IconShieldCheck size={22} />}
-          </ThemeIcon>
-        }
-        action={
-          <Menu position="bottom-end" shadow="md" width={200}>
-            <Menu.Target>
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="sm"
-                aria-label={t('roles.actionsLabel', { name: role.name })}
-              >
-                <IconDots size={16} />
-              </ActionIcon>
-            </Menu.Target>
-            <Menu.Dropdown>
-              <Menu.Item
-                leftSection={<IconEye size={16} />}
-                onClick={() => navigate(roleRoute(routes.userManagement.roleDetail, role.id))}
-              >
-                {t('roles.menu.view')}
-              </Menu.Item>
-              {!role.isDefault && canRoles('update') && (
-                <Menu.Item
-                  leftSection={<IconEdit size={16} />}
-                  onClick={() => navigate(roleRoute(routes.userManagement.editRole, role.id))}
-                >
-                  {t('roles.menu.edit')}
-                </Menu.Item>
-              )}
-              {!role.isDefault && canRoles('delete') && (
-                <Menu.Item
-                  color="red"
-                  leftSection={<IconTrash size={16} />}
-                  onClick={() => setPending(role)}
-                >
-                  {t('roles.menu.delete')}
-                </Menu.Item>
-              )}
-            </Menu.Dropdown>
-          </Menu>
-        }
-      />
-    );
-  };
-
-  const section = (label: string, hint: string | undefined, children: React.ReactNode) => (
-    <Stack gap="sm">
-      <div>
-        <Text size="xs" fw={700} tt="uppercase" lts="0.06em" c="dimmed">
-          {label}
-        </Text>
-        {hint && (
-          <Text size="xs" c="dimmed">
-            {hint}
-          </Text>
-        )}
-      </div>
-      {children}
-    </Stack>
-  );
-
-  const grid = (items: React.ReactNode) => (
-    <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
-      {items}
-    </SimpleGrid>
-  );
-
-  if (roles.isLoading) {
-    return grid([0, 1, 2].map((key) => <Skeleton key={key} height={104} radius="lg" />));
-  }
 
   if (roles.isError) {
     const denied = isForbidden(roles.error);
-    return denied ? (
-      <EmptyState
-        title={t('common.noAccess')}
-        description={t('common.noAccessHint')}
-        icon={<IconLock size={32} stroke={1.6} />}
-      />
-    ) : (
-      <EmptyState
-        title={t('common.loadFailed')}
-        description=""
-        actionLabel={t('common.retry')}
-        onAction={() => roles.refetch()}
-        color="red"
-      />
+    return (
+      <Paper withBorder radius="lg" p="xl" bg="white">
+        <EmptyState
+          title={t(denied ? 'common.noAccess' : 'common.loadFailed')}
+          description={denied ? t('common.noAccessHint') : ''}
+          actionLabel={denied ? undefined : t('common.retry')}
+          onAction={denied ? undefined : () => roles.refetch()}
+        />
+      </Paper>
     );
   }
 
+  const filtered = (roles.data ?? []).filter(
+    (role) =>
+      (kind === 'all' || (kind === 'default') === role.isDefault) &&
+      `${role.name} ${role.description}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+  );
+  const allCount = roles.data?.length ?? 0;
+  const defaultCount = roles.data?.filter((role) => role.isDefault).length ?? 0;
+  const customCount = allCount - defaultCount;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const reset = () => {
+    setQuery('');
+    setKind('all');
+    setPage(1);
+  };
+
+  const memberCount = (roleId: string) =>
+    (users.data?.results ?? []).filter((user) => user.accessRoleIds.includes(roleId)).length;
+
+  const renderRoleCard = (role: AccessRole) => {
+    const canManage = !role.isDefault && canRoles('update');
+    const openRole = (mode: 'view' | 'edit') => {
+      navigate(
+        roleRoute(
+          mode === 'view' ? routes.userManagement.roleDetail : routes.userManagement.editRole,
+          role.id
+        )
+      );
+    };
+
+    return (
+      <Card
+        key={role.id}
+        withBorder
+        radius="md"
+        padding="md"
+        bg="white"
+        style={{ display: 'flex', flexDirection: 'column', minHeight: 224 }}
+      >
+        <Stack gap="md" style={{ flex: 1 }}>
+          <Group justify="space-between" align="flex-start" wrap="nowrap">
+            <Group gap="sm" align="flex-start" wrap="nowrap" style={{ minWidth: 0 }}>
+              <ThemeIcon
+                size={40}
+                radius="md"
+                variant="light"
+                color={role.isDefault ? 'gray' : 'primary'}
+              >
+                {role.isDefault ? <IconLock size={20} /> : <IconShieldCheck size={20} />}
+              </ThemeIcon>
+              <Stack gap={4} style={{ minWidth: 0 }}>
+                <Text fw={650} size="sm" lineClamp={1}>
+                  {role.name}
+                </Text>
+                <Badge
+                  variant="light"
+                  color={role.isDefault ? 'gray' : 'primary'}
+                  size="xs"
+                  w="fit-content"
+                >
+                  {t(role.isDefault ? 'roles.sectionDefault' : 'roles.sectionCustom')}
+                </Badge>
+              </Stack>
+            </Group>
+            <Menu position="bottom-end" shadow="md" width={200}>
+              <Menu.Target>
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  aria-label={t('roles.actionsLabel', { name: role.name })}
+                >
+                  <IconDots size={18} />
+                </ActionIcon>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item leftSection={<IconEye size={16} />} onClick={() => openRole('view')}>
+                  {t('roles.menu.view')}
+                </Menu.Item>
+                {canManage && (
+                  <Menu.Item leftSection={<IconEdit size={16} />} onClick={() => openRole('edit')}>
+                    {t('roles.menu.edit')}
+                  </Menu.Item>
+                )}
+                {!role.isDefault && canRoles('delete') && (
+                  <Menu.Item
+                    color="red"
+                    leftSection={<IconTrash size={16} />}
+                    onClick={() => setPending(role)}
+                  >
+                    {t('roles.menu.delete')}
+                  </Menu.Item>
+                )}
+              </Menu.Dropdown>
+            </Menu>
+          </Group>
+
+          <Text size="sm" c="dimmed" lineClamp={2} mih={40}>
+            {role.description || t('roles.noDescription')}
+          </Text>
+
+          <Group gap="lg" wrap="wrap" mt="auto">
+            <Group gap={6} wrap="nowrap">
+              <IconApps size={16} color="var(--mantine-color-dimmed)" />
+              <Text size="xs" c="dimmed">
+                {t('roles.accessCount', { count: grantedMenus(role.permissions).length })}
+              </Text>
+            </Group>
+            <Group gap={6} wrap="nowrap">
+              <IconUsers size={16} color="var(--mantine-color-dimmed)" />
+              <Text size="xs" c="dimmed">
+                {t('roles.memberCount', { count: memberCount(role.id) })}
+              </Text>
+            </Group>
+          </Group>
+
+          <Button
+            variant={canManage ? 'light' : 'default'}
+            color="primary"
+            leftSection={canManage ? <IconEdit size={16} /> : <IconEye size={16} />}
+            onClick={() => openRole(canManage ? 'edit' : 'view')}
+          >
+            {canManage ? t('strip.manage') : t('roles.menu.view')}
+          </Button>
+        </Stack>
+      </Card>
+    );
+  };
+
   return (
-    <Stack gap="xl">
-      {section(
-        t('roles.sectionCustom'),
-        undefined,
-        custom.length === 0 ? (
-          <Paper withBorder radius="lg" p="xl" bg="gray.0" style={{ borderStyle: 'dashed' }}>
-            <Text size="sm" fw={600} ta="center">
-              {t('roles.customEmpty.title')}
-            </Text>
-            <Text size="sm" c="dimmed" ta="center">
-              {t('roles.customEmpty.description')}
-            </Text>
+    <Paper withBorder radius="lg" p={0} bg="white" style={{ overflow: 'hidden' }}>
+      <Box
+        px="md"
+        pt="sm"
+        pb={6}
+        bg="white"
+        style={{ borderBottom: '1px solid var(--mantine-color-gray-2)' }}
+      >
+        <Tabs
+          value={kind}
+          onChange={(value) => {
+            setKind(value ?? 'all');
+            setPage(1);
+          }}
+          color="primary"
+          variant="pills"
+          radius="md"
+          aria-label={t('roles.filter')}
+        >
+          <ScrollArea type="never">
+            <Tabs.List style={{ flexWrap: 'nowrap' }}>
+              <Tabs.Tab value="all">
+                <Group gap={7} wrap="nowrap">
+                  <IconApps size={16} />
+                  <span>{t('roles.tabAll', { count: allCount })}</span>
+                </Group>
+              </Tabs.Tab>
+              <Tabs.Tab value="default">
+                <Group gap={7} wrap="nowrap">
+                  <IconLock size={16} />
+                  <span>{t('roles.tabDefault', { count: defaultCount })}</span>
+                </Group>
+              </Tabs.Tab>
+              <Tabs.Tab value="custom">
+                <Group gap={7} wrap="nowrap">
+                  <IconShieldCheck size={16} />
+                  <span>{t('roles.tabCustom', { count: customCount })}</span>
+                </Group>
+              </Tabs.Tab>
+            </Tabs.List>
+          </ScrollArea>
+        </Tabs>
+      </Box>
+      <Box
+        bg="var(--jurnal-color-table-header)"
+        px="md"
+        py="sm"
+        style={{ borderBottom: '1px solid var(--mantine-color-gray-2)' }}
+      >
+        <Group gap="sm" wrap="wrap">
+          <TextInput
+            aria-label={t('roles.search')}
+            placeholder={t('roles.search')}
+            leftSection={<IconSearch size={16} />}
+            value={query}
+            onChange={(event) => {
+              setQuery(event.currentTarget.value);
+              setPage(1);
+            }}
+            w={{ base: '100%', sm: 320 }}
+          />
+        </Group>
+      </Box>
+      <Stack gap="md" p="md">
+        {filtered.length === 0 && !roles.isLoading ? (
+          <Paper withBorder radius="md" p="xl" bg="white">
+            <EmptyState
+              title={t('roles.noResults')}
+              description={t('roles.noResultsHint')}
+              actionLabel={t('users.noMatch.reset')}
+              onAction={reset}
+            />
           </Paper>
         ) : (
-          grid(custom.map(renderCard))
-        )
-      )}
-      {section(
-        t('roles.sectionDefault'),
-        t('roles.sectionDefaultHint'),
-        grid(builtIn.map(renderCard))
-      )}
-
-      <DeleteRoleModal
-        opened={pending !== null}
-        name={pending?.name ?? ''}
-        isPending={remove.isPending}
-        onClose={() => setPending(null)}
-        onConfirm={() => pending && remove.mutate(pending)}
-      />
-    </Stack>
+          <SimpleGrid cols={{ base: 1, sm: 2, xl: 3 }} spacing="md">
+            {roles.isLoading
+              ? [0, 1, 2, 3, 4, 5].map((item) => <Skeleton key={item} height={224} radius="md" />)
+              : visible.map(renderRoleCard)}
+          </SimpleGrid>
+        )}
+        {filtered.length > 0 && !roles.isLoading && (
+          <Group justify="space-between" wrap="wrap" gap="sm">
+            <Text size="xs" c="dimmed">
+              {t('roles.pagination', {
+                from: (safePage - 1) * PAGE_SIZE + 1,
+                to: Math.min(safePage * PAGE_SIZE, filtered.length),
+                total: filtered.length,
+              })}
+            </Text>
+            {filtered.length > PAGE_SIZE && (
+              <Pagination
+                total={totalPages}
+                value={safePage}
+                onChange={setPage}
+                size="sm"
+                color="primary"
+              />
+            )}
+          </Group>
+        )}
+        <DeleteRoleModal
+          opened={pending !== null}
+          name={pending?.name ?? ''}
+          isPending={remove.isPending}
+          onClose={() => setPending(null)}
+          onConfirm={() => pending && remove.mutate(pending)}
+        />
+      </Stack>
+    </Paper>
   );
 }

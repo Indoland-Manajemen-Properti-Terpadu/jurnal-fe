@@ -3,7 +3,6 @@ import { Alert, Button, Group, Paper, Select, Skeleton, Stack, Table, Text } fro
 import { notifications } from '@mantine/notifications';
 import { IconAlertCircle, IconDeviceFloppy } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
-import { SettingsLayout } from '@/module/settings';
 import { columnHeader } from '@/module/inventory/presentation/components/shared/columnHeader';
 import { DataTableFrame } from '@/module/inventory/presentation/components/shared/DataTableFrame';
 import {
@@ -13,7 +12,7 @@ import {
 } from '@/module/inventory/presentation/hooks/useOpnames';
 
 /** The account each reason of a count difference is booked to; one row per reason. */
-export default function OpnameAccountsPage() {
+export function OpnameAccountsSection() {
   const { t } = useTranslation('stockTake');
   const describe = useStockTakeErrorMessage();
   const query = useOpnameAccounts();
@@ -107,21 +106,11 @@ export default function OpnameAccountsPage() {
   };
 
   return (
-    <SettingsLayout
-      title={t('accounts.title')}
-      description={t('accounts.description')}
-      action={
-        <Button
-          color="primary"
-          leftSection={<IconDeviceFloppy size={16} />}
-          disabled={!changed || !complete}
-          loading={saveAccounts.isPending}
-          onClick={save}
-        >
-          {t('accounts.save')}
-        </Button>
-      }
-    >
+    <>
+      <Text fw={600}>{t('accounts.title')}</Text>
+      <Text size="sm" c="dimmed">
+        {t('accounts.description')}
+      </Text>
       <Paper withBorder radius="lg" p="md" bg="white">
         <Stack gap="md">
           {saveAccounts.isError && (
@@ -135,11 +124,38 @@ export default function OpnameAccountsPage() {
             </Alert>
           )}
           {renderBody()}
+          {changed && (
+            <Group justify="flex-end" pos="sticky" bottom={0} bg="white" py="sm">
+              <Button
+                variant="default"
+                onClick={() =>
+                  setChoice(
+                    Object.fromEntries(
+                      rules.flatMap((rule) =>
+                        rule.accountId ? [[rule.reason, rule.accountId]] : []
+                      )
+                    )
+                  )
+                }
+              >
+                {t('accounts.cancel')}
+              </Button>
+              <Button
+                color="primary"
+                leftSection={<IconDeviceFloppy size={16} />}
+                disabled={!complete}
+                loading={saveAccounts.isPending}
+                onClick={save}
+              >
+                {t('accounts.save')}
+              </Button>
+            </Group>
+          )}
           <Text size="xs" c="dimmed">
             {t('accounts.hint')}
           </Text>
         </Stack>
       </Paper>
-    </SettingsLayout>
+    </>
   );
 }

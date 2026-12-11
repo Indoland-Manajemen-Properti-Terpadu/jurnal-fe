@@ -143,6 +143,9 @@ export const settingsPages = {
       'Atur awalan, akhiran, dan nomor awal penomoran otomatis untuk setiap jenis dokumen, seperti faktur penjualan, pembelian, persediaan, dan jurnal.',
     addNew: 'Tambah Format Baru',
     listPrefix: 'Daftar Penomoran Dokumen (',
+    paginationShowing: 'Menampilkan',
+    paginationOf: 'dari',
+    paginationUnits: 'format',
     search: 'Cari tipe atau prefix...',
     emptyTitle: 'Belum Ada Format Penomoran',
     emptyDescription:
@@ -180,6 +183,9 @@ export const settingsPages = {
       'Konfigurasi opsi penerimaan dan pengeluaran dana seperti Transfer Bank, BCA Virtual Account, Midtrans, atau Tunai beserta akun kas penampung default dan akun beban biaya admin.',
     addNew: 'Tambah Metode Baru',
     listPrefix: 'Daftar Metode Pembayaran (',
+    paginationShowing: 'Menampilkan',
+    paginationOf: 'dari',
+    paginationUnits: 'metode pembayaran',
     search: 'Cari metode pembayaran...',
     emptyTitle: 'Belum Ada Metode Pembayaran',
     emptyDescription:
@@ -332,6 +338,9 @@ export const settingsPages = {
       'Kelola label dan penanda analitis untuk mengkategorikan transaksi lintas modul (Faktur Penjualan, Jurnal, Kontak, Biaya).',
     addNew: 'Tambah Tag Baru',
     listPrefix: 'Daftar Tag Transaksi (',
+    paginationShowing: 'Menampilkan',
+    paginationOf: 'dari',
+    paginationUnits: 'tag',
     search: 'Cari nama tag...',
     emptyTitle: 'Belum Ada Tag Transaksi',
     emptyDescription:
@@ -352,7 +361,7 @@ export const settingsPages = {
     deleteConfirm: 'Apakah Anda yakin ingin menghapus tag',
   },
   tax: {
-    title: 'Pengaturan Pajak (Taxes)',
+    title: 'Pengaturan Pajak',
     description:
       'Konfigurasi tarif pajak pertambahan nilai (PPN), pajak penghasilan (PPh), serta akun penampung pajak keluaran dan masukan.',
     addNew: 'Tambah Pajak Baru',
@@ -377,6 +386,9 @@ export const settingsPages = {
     purchaseAccountLabel: 'Akun Pajak Pembelian (Piutang Pajak / Masukan)',
     purchaseAccountPlaceholder: 'Pilih akun penampung PPN Masukan...',
     purchaseAccountHint: 'Digunakan otomatis saat mencatat tagihan pembelian',
+    paginationShowing: 'Menampilkan',
+    paginationOf: 'dari',
+    paginationUnits: 'tarif pajak',
     create: 'Buat Pajak',
     deleteTitle: 'Hapus Tarif Pajak',
     deleteConfirm: 'Apakah Anda yakin ingin menghapus tarif pajak',

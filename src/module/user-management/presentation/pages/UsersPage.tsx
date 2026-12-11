@@ -1,10 +1,9 @@
-import { Button, Stack } from '@mantine/core';
+import { Button } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import { SettingsLayout } from '@/module/settings';
-import RoleOverviewStrip from '@/module/user-management/presentation/components/RoleOverviewStrip';
 import UserDirectory from '@/module/user-management/presentation/components/UserDirectory';
 import { useMyGrants } from '@/module/user-management/presentation/hooks/useMyGrants';
 
@@ -30,10 +29,7 @@ export default function UsersPage() {
         ) : undefined
       }
     >
-      <Stack gap="lg">
-        <RoleOverviewStrip />
-        <UserDirectory />
-      </Stack>
+      <UserDirectory />
     </SettingsLayout>
   );
 }

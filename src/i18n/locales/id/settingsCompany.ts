@@ -3,6 +3,8 @@ export const settingsCompany = {
     title: 'Profil Perusahaan',
     description:
       'Identitas perusahaan yang tercetak di kepala dokumen pembelian: logo, nama, alamat, NPWP, dan telepon.',
+    printedTitle: 'Tampil di dokumen',
+    otherContactsTitle: 'Kontak lain (belum tercetak di dokumen)',
     loadError: 'Profil perusahaan belum bisa dimuat.',
     retry: 'Coba lagi',
     readOnly:
@@ -39,7 +41,7 @@ export const settingsCompany = {
       namePlaceholder: 'Contoh: PT Maju Bersama',
       nameHelp: 'Dipakai di kepala dokumen dan pada kalimat faktur pajak.',
       npwp: 'NPWP',
-      npwpPlaceholder: '00.000.000.0-000.000',
+      npwpPlaceholder: '16 digit NPWP',
       phone: 'Telepon',
       phonePlaceholder: 'Contoh: (021) 5150000',
       email: 'Email',

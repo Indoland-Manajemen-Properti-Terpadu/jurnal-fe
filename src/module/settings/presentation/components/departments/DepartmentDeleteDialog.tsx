@@ -6,30 +6,24 @@ import type { Department } from '@/module/settings/domain/department';
 import {
   useDeleteDepartment,
   useDepartmentErrorMessage,
-  useUpdateDepartment,
 } from '@/module/settings/presentation/hooks/useDepartments';
 
 type Props = {
   department: Department | null;
-  canDeactivate: boolean;
+  canEdit: boolean;
   onClose: () => void;
 };
 
-/**
- * Confirms a delete. A department a purchase request already uses cannot be deleted (the service
- * answers 400 in Indonesian); the dialog then shows that answer and offers to deactivate it.
- */
-export function DepartmentDeleteDialog({ department, canDeactivate, onClose }: Readonly<Props>) {
+/** Confirms a delete and directs used departments to the edit form for status changes. */
+export function DepartmentDeleteDialog({ department, canEdit, onClose }: Readonly<Props>) {
   const { t: st } = useTranslation('settings');
   const remove = useDeleteDepartment();
-  const deactivate = useUpdateDepartment();
   const describe = useDepartmentErrorMessage();
   const refused = remove.error ? toApiError(remove.error).kind === 'domain' : false;
   const failedOtherwise = remove.error !== null && !refused;
 
   const close = () => {
     remove.reset();
-    deactivate.reset();
     onClose();
   };
 
@@ -49,7 +43,7 @@ export function DepartmentDeleteDialog({ department, canDeactivate, onClose }: R
             <Alert color="orange" variant="light" icon={<IconInfoCircle size={18} />}>
               <Stack gap={4}>
                 <Text size="sm">{st('department.inUseBody')}</Text>
-                {canDeactivate && department.isActive && (
+                {department.isActive && canEdit && (
                   <Text size="sm">{st('department.inUseHint')}</Text>
                 )}
               </Stack>
@@ -66,25 +60,15 @@ export function DepartmentDeleteDialog({ department, canDeactivate, onClose }: R
             </Text>
           )}
           <Group justify="flex-end" gap="xs">
-            <Button variant="default" onClick={close}>
-              {st('common.cancel')}
-            </Button>
+            {!refused && (
+              <Button variant="default" onClick={close}>
+                {st('common.cancel')}
+              </Button>
+            )}
             {refused ? (
-              canDeactivate &&
-              department.isActive && (
-                <Button
-                  color="primary"
-                  loading={deactivate.isPending}
-                  onClick={() =>
-                    deactivate.mutate(
-                      { id: department.id, input: { isActive: false } },
-                      { onSuccess: close }
-                    )
-                  }
-                >
-                  {st('department.deactivate')}
-                </Button>
-              )
+              <Button variant="default" onClick={close}>
+                {st('common.close')}
+              </Button>
             ) : (
               <Button
                 color="red"
