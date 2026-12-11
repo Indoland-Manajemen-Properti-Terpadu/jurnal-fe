@@ -14,6 +14,8 @@ import { IconBooks, IconChartBar, IconNotebook, IconSearch, IconX } from '@table
 import { AppShellLayout } from '@/components/AppShellLayout';
 import { EmptyState } from '@/components/EmptyState';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
+import { useTranslation } from '@/i18n';
+import { useMyGrants } from '@/module/user-management';
 import { ReportCard } from '@/module/reports/presentation/components/catalog/ReportCard';
 import {
   reportCatalogData,
@@ -22,9 +24,6 @@ import {
   type ReportCategory,
 } from '@/module/reports/presentation/components/catalog/reportCatalogData';
 import classes from './ReportCatalogPage.module.css';
-
-import { useTranslation } from '@/i18n';
-import { useMyGrants } from '@/module/user-management';
 
 const categoryIcons = {
   all: IconBooks,
