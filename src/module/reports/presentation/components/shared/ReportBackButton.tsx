@@ -18,8 +18,8 @@ export const ReportBackButton: React.FC<{ label?: string; plain?: boolean }> = (
       to={routes.reports.main}
       variant={plain ? 'subtle' : 'default'}
       radius="md"
-      size={plain ? 'compact-sm' : 'sm'}
-      px={plain ? 0 : undefined}
+      size="sm"
+      px={plain ? 'sm' : undefined}
       color={plain ? 'gray.7' : undefined}
       leftSection={<IconArrowLeft size={16} />}
     >
