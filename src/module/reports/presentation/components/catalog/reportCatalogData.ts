@@ -8,6 +8,7 @@ import {
   IconFileAnalytics,
   IconReportMoney,
   IconScale,
+  IconReportAnalytics,
   type Icon,
 } from '@tabler/icons-react';
 import { routes } from '@/router/routes';
@@ -57,6 +58,28 @@ export const reportSections: Array<{
 ];
 
 export const reportCatalogData: ReportItem[] = [
+  {
+    id: 'receivable-aging',
+    titleKey: 'catalog.receivableAgingTitle',
+    englishTitleKey: 'catalog.receivableAgingEnglish',
+    descriptionKey: 'catalog.receivableAgingDescription',
+    route: routes.reports.receivableAging,
+    category: 'financial',
+    icon: IconReportAnalytics,
+    status: 'ready',
+    menuId: 'JP-GL-AR-AGING',
+  },
+  {
+    id: 'payable-aging',
+    titleKey: 'catalog.payableAgingTitle',
+    englishTitleKey: 'catalog.payableAgingEnglish',
+    descriptionKey: 'catalog.payableAgingDescription',
+    route: routes.reports.payableAging,
+    category: 'financial',
+    icon: IconReportAnalytics,
+    status: 'ready',
+    menuId: 'JP-GL-AP-AGING',
+  },
   {
     id: 'balance-sheet',
     titleKey: 'catalog.balanceSheetTitle',

@@ -1,5 +1,13 @@
 export const reportsCatalog = {
   catalog: {
+    receivableAgingTitle: 'Receivable Aging',
+    receivableAgingEnglish: 'Accounts Receivable Aging',
+    receivableAgingDescription:
+      'Customer and invoice balances as of a selected date, grouped by days past due.',
+    payableAgingTitle: 'Payable Aging',
+    payableAgingEnglish: 'Accounts Payable Aging',
+    payableAgingDescription:
+      'Vendor and bill balances as of a selected date, grouped by days past due.',
     categoryAll: 'All Reports',
     generalLedgerTitle: 'General Ledger',
     generalLedgerEnglish: 'General Ledger',
