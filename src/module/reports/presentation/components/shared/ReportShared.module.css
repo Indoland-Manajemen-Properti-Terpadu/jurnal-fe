@@ -44,31 +44,26 @@
   flex-direction: column;
   height: 100%;
   text-decoration: none;
-  transition:
-    transform var(--jurnal-duration-normal) var(--jurnal-ease-standard),
-    box-shadow var(--jurnal-duration-normal) var(--jurnal-ease-standard),
-    border-color var(--jurnal-duration-normal) var(--jurnal-ease-standard);
+  transition: border-color var(--jurnal-duration-normal) var(--jurnal-ease-standard);
 }
 
 .card:hover,
 .card:focus-visible {
   border-color: var(--mantine-color-primary-4);
-  box-shadow: var(--mantine-shadow-md);
-  transform: translateY(-2px);
 }
 
-.card[data-soon='true'] .cardIcon {
-  filter: grayscale(1);
-  opacity: 0.7;
+.cardBody {
+  flex: 1;
+}
+
+.cardFooter {
+  min-height: 56px;
+  padding: var(--jurnal-space-3) var(--jurnal-space-5);
+  border-top: 1px solid var(--mantine-color-gray-2);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card {
     transition: none;
-  }
-
-  .card:hover,
-  .card:focus-visible {
-    transform: none;
   }
 }

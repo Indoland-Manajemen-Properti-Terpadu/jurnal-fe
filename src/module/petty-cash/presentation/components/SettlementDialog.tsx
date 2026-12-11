@@ -151,12 +151,13 @@ export function SettlementDialog({ advance, opened, onClose, onSubmitted }: Read
         </Group>
         <Checkbox
           checked={draft.pphDeclaration === 'NOT_REQUIRED'}
-          onChange={(event) =>
+          onChange={(event) => {
+            const { checked } = event.currentTarget;
             setDraft((current) => ({
               ...current,
-              pphDeclaration: event.currentTarget.checked ? 'NOT_REQUIRED' : null,
-            }))
-          }
+              pphDeclaration: checked ? 'NOT_REQUIRED' : null,
+            }));
+          }}
           label={t('settlementForm.pphDeclaration')}
           description={t('settlementForm.pphDeclarationHint')}
           error={issueOf('pphDeclaration')}

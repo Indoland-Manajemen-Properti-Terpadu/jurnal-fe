@@ -290,7 +290,11 @@ export const purchasesPaymentRequests = {
     transferProofTitle: 'Transfer proof',
     transferProofSubtitle: 'Files uploaded when the payment was recorded',
     voucherStatus: {
-      DRAFT: 'Draft',
+      DRAFT: 'Not paid yet',
+      PENDING_APPROVAL: 'Pending approval',
+      APPROVED: 'Approved',
+      REJECTED: 'Rejected',
+      ISSUED: 'Not paid yet',
       PAID: 'Paid',
       VOID: 'Voided',
     },
