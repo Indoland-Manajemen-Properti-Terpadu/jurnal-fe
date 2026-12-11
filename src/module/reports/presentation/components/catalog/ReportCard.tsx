@@ -28,12 +28,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({ report }) => {
       data-soon={soon}
     >
       <Box p="lg" className={classes.cardBody}>
-        <ThemeIcon
-          size={44}
-          radius="md"
-          variant="light"
-          color="secondary"
-        >
+        <ThemeIcon size={44} radius="md" variant="light" color="secondary">
           <IconComponent size={24} stroke={1.6} />
         </ThemeIcon>
         <Text fw={700} fz="md" c="dark.9" mt="md" lh={1.3}>
