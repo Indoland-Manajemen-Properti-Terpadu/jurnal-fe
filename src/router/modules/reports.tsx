@@ -1,6 +1,7 @@
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { BudgetIncomeStatementPage } from '@/module/budgeting';
 import {
+  AgingReportPage,
   BalanceSheetPage,
   BusinessSummaryPage,
   CashFlowPage,
@@ -14,6 +15,8 @@ import { routes } from '../routes';
 
 export const reportsRoutes: RouteObject[] = [
   { path: routes.reports.main, element: <ReportCatalogPage /> },
+  { path: routes.reports.receivableAging, element: <AgingReportPage kind="receivable" /> },
+  { path: routes.reports.payableAging, element: <AgingReportPage kind="payable" /> },
   { path: routes.reports.balanceSheet, element: <BalanceSheetPage /> },
   { path: routes.reports.trialBalance, element: <TrialBalancePage /> },
   { path: routes.reports.incomeStatement, element: <IncomeStatementPage /> },
