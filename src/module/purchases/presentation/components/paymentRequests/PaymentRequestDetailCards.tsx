@@ -118,6 +118,11 @@ export const PaymentRequestVoucherCard = ({
   const { t } = useTranslation('purchases');
   const showAmounts = paymentRequestDetailAmountsVisible(doc.status, doc.approval);
   const { voucher } = doc;
+  const voucherStatusLabel = voucher?.status
+    ? t(`paymentRequests.detail.voucherStatus.${voucher.status}`, {
+        defaultValue: voucher.status,
+      })
+    : '';
 
   return (
     <SectionCard
@@ -165,8 +170,8 @@ export const PaymentRequestVoucherCard = ({
                   {voucher.status ? (
                     <StatusBadge
                       status={voucher.status as PurchaseStatus}
-                      label={t(`paymentRequests.detail.voucherStatus.${voucher.status}`)}
-                      englishLabel={t(`paymentRequests.detail.voucherStatus.${voucher.status}`)}
+                      label={voucherStatusLabel}
+                      englishLabel={voucherStatusLabel}
                     />
                   ) : (
                     <Text size="sm" c="dimmed">
