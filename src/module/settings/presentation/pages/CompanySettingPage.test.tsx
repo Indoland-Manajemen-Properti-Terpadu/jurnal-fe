@@ -77,13 +77,12 @@ describe('<CompanySettingPage />', () => {
     expect(screen.getAllByText('DS')).toHaveLength(2);
   });
 
-  it('keeps Save off until something changes', async () => {
+  it('shows Save only after something changes', async () => {
     answer(true);
     renderPage();
     await nameField();
 
-    expect(screen.getByRole('button', { name: 'Simpan perubahan' })).toBeDisabled();
-    expect(screen.getByText('Semua perubahan sudah tersimpan.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Simpan perubahan' })).toBeNull();
   });
 
   it('follows what is typed in the preview, and saves the trimmed text', async () => {
@@ -97,7 +96,7 @@ describe('<CompanySettingPage />', () => {
     await user.type(name, '  PT Maju Bersama ');
 
     expect(screen.getAllByText('PM')).toHaveLength(2);
-    expect(screen.getByText('Ada perubahan yang belum disimpan.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Simpan perubahan' })).toBeEnabled();
 
     await user.click(screen.getByRole('button', { name: 'Simpan perubahan' }));
 
@@ -107,7 +106,9 @@ describe('<CompanySettingPage />', () => {
         expect.objectContaining({ name: 'PT Maju Bersama', city: 'Jakarta', website: '' })
       )
     );
-    expect(await screen.findByText('Semua perubahan sudah tersimpan.')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Simpan perubahan' })).toBeNull()
+    );
   });
 
   it('will not save without a company name, and says why next to the field', async () => {
@@ -147,7 +148,7 @@ describe('<CompanySettingPage />', () => {
     await user.click(screen.getByRole('button', { name: 'Batalkan perubahan' }));
 
     expect(name).toHaveValue('Demo Site');
-    expect(screen.getByRole('button', { name: 'Simpan perubahan' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Simpan perubahan' })).toBeNull();
   });
 
   it('only shows the profile to someone who may not change it', async () => {

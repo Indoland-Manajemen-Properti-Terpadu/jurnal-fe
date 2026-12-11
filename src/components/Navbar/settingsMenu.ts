@@ -3,7 +3,6 @@ import {
   IconBuildingStore,
   IconClock,
   IconCreditCard,
-  IconClipboardCheck,
   IconHash,
   IconHistory,
   IconPercentage,
@@ -46,16 +45,22 @@ export const settingsGroups: SettingsGroup[] = [
         menus: NAV_MENU.company,
       },
       {
-        key: 'general',
-        path: routes.settings.general,
-        icon: IconSettings,
-        menus: NAV_MENU.settings,
-      },
-      {
         key: 'sites',
         path: routes.settings.sites,
         icon: IconBuildingSkyscraper,
         menus: NAV_MENU.sites,
+      },
+      {
+        key: 'departments',
+        path: routes.settings.departments,
+        icon: IconUsersGroup,
+        menus: NAV_MENU.departments,
+      },
+      {
+        key: 'general',
+        path: routes.settings.general,
+        icon: IconSettings,
+        menus: NAV_MENU.settings,
       },
     ],
   },
@@ -69,17 +74,17 @@ export const settingsGroups: SettingsGroup[] = [
         menus: NAV_MENU.settings,
       },
       { key: 'taxes', path: routes.settings.taxes, icon: IconPercentage, menus: NAV_MENU.settings },
-      {
-        key: 'opnameAccounts',
-        path: routes.settings.opnameAccounts,
-        icon: IconClipboardCheck,
-        menus: NAV_MENU.settings,
-      },
     ],
   },
   {
     key: 'transactions',
     items: [
+      {
+        key: 'numberFormats',
+        path: routes.settings.numberFormats,
+        icon: IconHash,
+        menus: NAV_MENU.settings,
+      },
       {
         key: 'paymentTerms',
         path: routes.settings.paymentTerms,
@@ -92,19 +97,7 @@ export const settingsGroups: SettingsGroup[] = [
         icon: IconCreditCard,
         menus: NAV_MENU.settings,
       },
-      {
-        key: 'numberFormats',
-        path: routes.settings.numberFormats,
-        icon: IconHash,
-        menus: NAV_MENU.settings,
-      },
       { key: 'tags', path: routes.settings.tags, icon: IconTag, menus: NAV_MENU.settings },
-      {
-        key: 'departments',
-        path: routes.settings.departments,
-        icon: IconUsersGroup,
-        menus: NAV_MENU.departments,
-      },
     ],
   },
   {

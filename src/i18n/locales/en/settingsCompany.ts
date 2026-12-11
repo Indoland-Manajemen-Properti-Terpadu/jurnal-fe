@@ -1,5 +1,7 @@
 export const settingsCompany = {
   company: {
+    printedTitle: 'Shown on documents',
+    otherContactsTitle: 'Other contacts (not yet printed on documents)',
     title: 'Company Profile',
     description:
       'The company identity printed in the header of purchasing documents: logo, name, address, tax number and phone.',
@@ -38,7 +40,7 @@ export const settingsCompany = {
       namePlaceholder: 'Example: PT Maju Bersama',
       nameHelp: 'Used in the document header and in the tax invoice sentence.',
       npwp: 'Tax number (NPWP)',
-      npwpPlaceholder: '00.000.000.0-000.000',
+      npwpPlaceholder: '16-digit tax ID',
       phone: 'Phone',
       phonePlaceholder: 'Example: (021) 5150000',
       email: 'Email',

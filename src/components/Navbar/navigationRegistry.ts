@@ -11,7 +11,6 @@ import {
   Coins,
   Factory,
   FileText,
-  GearSix,
   Handshake,
   HouseLine,
   ListBullets,
@@ -35,18 +34,9 @@ import {
 import type { ElementType } from 'react';
 import { NAV_MENU } from '@/components/Navbar/navigationMenus';
 import { routes } from '@/router/routes';
+import { settingsNavigationItems } from './settingsNavigationItems';
 
-/**
- * Single source of truth for the app sidebar and the header breadcrumb.
- * Add a screen here once; the sidebar, the active state, the breadcrumb and the access filter follow.
- *
- * `menus` are server menu ids (`GET /v1/menus`). An item is shown when the signed-in person can read
- * at least one of them; an item without `menus` is always shown. The server stays the judge, this
- * only keeps people from seeing menus they cannot use.
- *
- * Every entry opens a page. A module that is not built yet still has its page (the shared
- * `PlannedModulePage`), so the whole menu can be seen and each module starts from a real route.
- */
+/** Sidebar entries and breadcrumb titles; menu ids control visibility, while the API enforces rights. */
 /** Need-action counts a sidebar entry can show for the signed-in user. */
 export type NavBadge =
   | 'pendingChanges'
@@ -323,16 +313,7 @@ export const navigationSections: NavSection[] = [
   {
     id: 'settings',
     groupKey: 'groupSettings',
-    items: [
-      {
-        id: 'settings',
-        labelKey: 'settings',
-        icon: GearSix,
-        link: routes.settings.main,
-        match: routes.settings.main,
-        menus: [...NAV_MENU.settings, ...NAV_MENU.users, ...NAV_MENU.approvalFlow],
-      },
-    ],
+    items: settingsNavigationItems,
   },
 ];
 
@@ -392,8 +373,11 @@ const extraTitles: TitleEntry[] = [
   { prefix: '/general-journal/add-account', titleKey: 'addAccount', groupKey: 'groupAccounting' },
   { prefix: '/general-journal/edit-account', titleKey: 'editAccount', groupKey: 'groupAccounting' },
   { prefix: '/setting-budget', titleKey: 'budgetPlanning', groupKey: 'groupAccounting' },
-  { prefix: '/settings/company-setting', titleKey: 'companySettings', groupKey: 'groupSettings' },
-  { prefix: '/settings/user-management', titleKey: 'userManagement', groupKey: 'groupSettings' },
+  {
+    prefix: routes.userManagement.addRole,
+    titleKey: 'settingsItemRoles',
+    groupKey: 'groupSettings',
+  },
   // Payment Requests are made and read on the Pembayaran page.
   {
     prefix: '/purchases/payment-requests',
@@ -426,8 +410,6 @@ export function resolveSectionTitle(pathname: string): SectionTitle | undefined 
     matchesPrefix(pathname, entry.prefix)
   );
   if (candidates.length === 0) return undefined;
-  // On a tie the later entry wins, and children are listed after their parent: the page is named by
-  // the most specific entry.
   const best = candidates.reduce((a, b) => (b.prefix.length >= a.prefix.length ? b : a));
   return { titleKey: best.titleKey, groupKey: best.groupKey };
 }

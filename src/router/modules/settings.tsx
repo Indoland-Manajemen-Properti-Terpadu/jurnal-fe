@@ -15,6 +15,7 @@ import {
   TaxSettingPage,
 } from '@/module/settings';
 import { AppShellLayout } from '@/components/AppShellLayout';
+import { OpnameAccountsSection } from '@/module/inventory';
 import { defaultSettingsPath } from '@/components/Navbar/settingsMenu';
 import { routes } from '../routes';
 
@@ -25,7 +26,10 @@ export const settingsRoutes: RouteObject[] = [
   { path: routes.settings.company, element: <CompanySettingPage /> },
   { path: routes.settings.sites, element: <SitesPage /> },
   { path: routes.settings.approvalFlow, element: <ApprovalFlowPage /> },
-  { path: routes.settings.accountMapping, element: <AccountMappingPage /> },
+  {
+    path: routes.settings.accountMapping,
+    element: <AccountMappingPage opnameSection={<OpnameAccountsSection />} />,
+  },
   { path: routes.settings.taxes, element: <TaxSettingPage /> },
   { path: routes.settings.paymentTerms, element: <PaymentTermPage /> },
   // Forms use the full width, so they sit in the app shell without the settings side menu.

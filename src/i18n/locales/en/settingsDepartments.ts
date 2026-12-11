@@ -13,8 +13,9 @@ export const settingsDepartments = {
     colDescription: 'Description',
     colStatus: 'Status',
     none: '-',
-    total: '{count} departments',
-    switchStatus: 'Activate or deactivate {name}',
+    paginationShowing: 'Showing',
+    paginationOf: 'of',
+    paginationUnits: 'departments',
     edit: 'Edit {name}',
     delete: 'Delete {name}',
     emptyTitle: 'No departments yet',
@@ -40,8 +41,8 @@ export const settingsDepartments = {
     deleteConfirm: 'Are you sure you want to delete the department',
     inUseTitle: 'Department cannot be deleted',
     inUseBody: 'This department is already used on a purchase request, so it cannot be deleted.',
-    inUseHint: 'Deactivate this department so it no longer appears in new choices.',
-    deactivate: 'Deactivate',
+    inUseHint:
+      'To stop using this department on new requests, open Edit Department and choose Inactive.',
     validation: {
       nameRequired: 'Department name is required',
       nameTooLong: 'Department name can be at most 100 characters',

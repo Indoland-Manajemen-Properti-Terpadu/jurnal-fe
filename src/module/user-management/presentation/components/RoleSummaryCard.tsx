@@ -1,4 +1,4 @@
-import { Accordion, Alert, Badge, Group, Paper, Stack, Text } from '@mantine/core';
+import { Accordion, Alert, Badge, Box, Group, Paper, Stack, Text } from '@mantine/core';
 import { IconAlertTriangle, IconInfoCircle } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { ROLE_MENU_ID, USER_MENU_ID } from '@/module/user-management/domain/grantRules';
@@ -41,17 +41,17 @@ export function RoleSummaryCard({
   );
 
   return (
-    <Paper withBorder radius="md" p="lg" bg="white" shadow="xs">
-      <Stack gap="md">
-        <div>
-          <Text fw={600} fz={15}>
-            {title ?? t('roleForm.summaryTitle')}
-          </Text>
-          <Text fz={12} c="dimmed">
-            {subtitle ?? t('roleForm.summaryCount', { count: granted.length })}
-          </Text>
-        </div>
+    <Paper withBorder radius="md" p={0} bg="white" shadow="xs" style={{ overflow: 'hidden' }}>
+      <Box p="lg" style={{ borderBottom: '1px solid var(--mantine-color-gray-3)' }}>
+        <Text fw={600} fz={15}>
+          {title ?? t('roleForm.summaryTitle')}
+        </Text>
+        <Text fz={12} c="dimmed">
+          {subtitle ?? t('roleForm.summaryCount', { count: granted.length })}
+        </Text>
+      </Box>
 
+      <Stack gap="md" p="lg">
         {granted.length === 0 ? (
           <Text size="sm" c="dimmed">
             {emptyText ?? t('roleForm.summaryEmpty')}

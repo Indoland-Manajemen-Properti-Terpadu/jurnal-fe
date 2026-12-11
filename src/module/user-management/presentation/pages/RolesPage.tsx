@@ -2,8 +2,8 @@ import { Button } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
-import { routes } from '@/router/routes';
 import { SettingsLayout } from '@/module/settings';
+import { routes } from '@/router/routes';
 import RoleList from '@/module/user-management/presentation/components/RoleList';
 import { useMyGrants } from '@/module/user-management/presentation/hooks/useMyGrants';
 

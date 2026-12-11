@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import {
   Alert,
+  Box,
   Button,
   Group,
   Paper,
@@ -45,7 +46,9 @@ const GROUP_LABELS: Record<string, string> = {
 
 const COLUMNS = 2;
 
-export default function AccountMappingPage() {
+export default function AccountMappingPage({
+  opnameSection,
+}: Readonly<{ opnameSection?: React.ReactNode }>) {
   const { t: st } = useTranslation('settings');
   const { data: mappingsData, isLoading, refetch } = useAccountMappings();
   const seedMutation = useSeedAccountMappings();
@@ -185,45 +188,42 @@ export default function AccountMappingPage() {
           </Alert>
         )}
 
-        <Paper withBorder p="md" radius="lg" bg="white">
-          <Stack gap="md">
-            <Group
-              justify="space-between"
-              wrap="wrap"
-              gap="md"
-              pb={12}
-              style={{ borderBottom: '1px solid var(--mantine-color-gray-2)' }}
-            >
-              <Tabs
-                value={activeTab}
-                onChange={(val) => setActiveTab(val || 'all')}
-                color="primary"
-                variant="pills"
-                radius="md"
-              >
-                <Tabs.List style={{ gap: 4 }}>
-                  <Tabs.Tab value="all">
-                    {st('mapping.tabAll')}
-                    {allItems.length})
-                  </Tabs.Tab>
-                  <Tabs.Tab value="ar_ap">{st('mapping.tabArAp')}</Tabs.Tab>
-                  <Tabs.Tab value="sales">{st('mapping.tabSales')}</Tabs.Tab>
-                  <Tabs.Tab value="purchase">{st('mapping.tabPurchase')}</Tabs.Tab>
-                  <Tabs.Tab value="inventory">{st('mapping.tabInventory')}</Tabs.Tab>
-                  <Tabs.Tab value="other">{st('mapping.tabOther')}</Tabs.Tab>
-                </Tabs.List>
-              </Tabs>
-
-              <TextInput
-                placeholder={st('mapping.search')}
-                leftSection={<IconSearch size={16} />}
-                value={search}
-                onChange={(e) => setSearch(e.currentTarget.value)}
-                w={{ base: '100%', sm: 260 }}
-                radius="md"
-              />
-            </Group>
-
+        <Paper withBorder p={0} radius="lg" bg="white" style={{ overflow: 'hidden' }}>
+          <Tabs
+            value={activeTab}
+            onChange={(val) => setActiveTab(val || 'all')}
+            color="primary"
+            variant="pills"
+            radius="md"
+          >
+            <Tabs.List px="lg" py="sm" style={{ flexWrap: 'wrap' }}>
+              <Tabs.Tab value="all">
+                {st('mapping.tabAll')}
+                {allItems.length})
+              </Tabs.Tab>
+              <Tabs.Tab value="ar_ap">{st('mapping.tabArAp')}</Tabs.Tab>
+              <Tabs.Tab value="sales">{st('mapping.tabSales')}</Tabs.Tab>
+              <Tabs.Tab value="purchase">{st('mapping.tabPurchase')}</Tabs.Tab>
+              <Tabs.Tab value="inventory">{st('mapping.tabInventory')}</Tabs.Tab>
+              <Tabs.Tab value="other">{st('mapping.tabOther')}</Tabs.Tab>
+            </Tabs.List>
+          </Tabs>
+          <Box
+            bg="var(--jurnal-color-table-header)"
+            px="lg"
+            py="sm"
+            style={{ borderBlock: '1px solid var(--mantine-color-gray-2)' }}
+          >
+            <TextInput
+              placeholder={st('mapping.search')}
+              leftSection={<IconSearch size={16} />}
+              value={search}
+              onChange={(e) => setSearch(e.currentTarget.value)}
+              w={{ base: '100%', sm: 260 }}
+              radius="md"
+            />
+          </Box>
+          <Stack gap="md" p="md">
             {isLoading ? (
               <Stack gap="md" py="md">
                 <Skeleton height={40} radius="md" />
@@ -231,7 +231,7 @@ export default function AccountMappingPage() {
                 <Skeleton height={40} radius="md" />
               </Stack>
             ) : groupedItems.length === 0 ? (
-              <Paper withBorder p="xl" radius="md" ta="center" bg="white">
+              <Box p="xl" ta="center">
                 <ThemeIcon size={48} radius="xl" color="indigo" variant="light" mx="auto" mb="sm">
                   <IconSitemap size={24} />
                 </ThemeIcon>
@@ -250,9 +250,9 @@ export default function AccountMappingPage() {
                 >
                   {st('mapping.generateBuiltIn')}
                 </Button>
-              </Paper>
+              </Box>
             ) : (
-              <Paper withBorder radius="md" bg="white" p={0} style={{ overflow: 'hidden' }}>
+              <Box>
                 <Table.ScrollContainer minWidth={600}>
                   <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
                     <Table.Thead bg="gray.0">
@@ -333,10 +333,11 @@ export default function AccountMappingPage() {
                     </Table.Tbody>
                   </Table>
                 </Table.ScrollContainer>
-              </Paper>
+              </Box>
             )}
           </Stack>
         </Paper>
+        {opnameSection}
       </Stack>
     </SettingsLayout>
   );
