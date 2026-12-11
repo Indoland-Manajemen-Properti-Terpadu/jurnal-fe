@@ -1,5 +1,5 @@
 import React from 'react';
-import { Group, Paper, Text, ThemeIcon } from '@mantine/core';
+import { Box, Group, Paper, Text, ThemeIcon } from '@mantine/core';
 import { IconArrowRight, IconClock } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import type { ReportItem } from '@/module/reports/presentation/components/catalog/reportCatalogData';
@@ -21,43 +21,41 @@ export const ReportCard: React.FC<ReportCardProps> = ({ report }) => {
       component={Link}
       to={report.route}
       withBorder
-      radius="lg"
-      p="lg"
+      radius="md"
+      p={0}
       bg="white"
       className={classes.card}
       data-soon={soon}
     >
-      <Group justify="space-between" align="flex-start" wrap="nowrap">
+      <Box p="lg" className={classes.cardBody}>
         <ThemeIcon
           size={44}
           radius="md"
           variant="light"
-          color="primary"
-          className={classes.cardIcon}
+          color="secondary"
         >
           <IconComponent size={24} stroke={1.6} />
         </ThemeIcon>
-      </Group>
-
-      <Text fw={700} fz="md" c="dark.9" mt="md" lh={1.3}>
-        {t(report.titleKey)}
-      </Text>
-      <Text fz="xs" c="dimmed" fw={500}>
-        {t(report.englishTitleKey)}
-      </Text>
-      <Text fz="sm" c="gray.7" mt="xs" lh={1.5} lineClamp={3} style={{ flex: 1 }}>
-        {t(report.descriptionKey)}
-      </Text>
+        <Text fw={700} fz="md" c="dark.9" mt="md" lh={1.3}>
+          {t(report.titleKey)}
+        </Text>
+        <Text fz="xs" c="dimmed" fw={500}>
+          {t(report.englishTitleKey)}
+        </Text>
+        <Text fz="sm" c="gray.7" mt="xs" lh={1.5} lineClamp={3}>
+          {t(report.descriptionKey)}
+        </Text>
+      </Box>
 
       {soon ? (
-        <Group gap={6} mt="md">
+        <Group gap={6} className={classes.cardFooter}>
           <IconClock size={16} color="var(--mantine-color-gray-6)" aria-hidden="true" />
           <Text fz="sm" fw={500} c="dimmed">
             {t('catalog.statusSoon')}
           </Text>
         </Group>
       ) : (
-        <Group gap={4} mt="md">
+        <Group justify="space-between" gap={4} className={classes.cardFooter}>
           <Text fz="sm" fw={600} c="primary.7">
             {t('catalog.openReport')}
           </Text>

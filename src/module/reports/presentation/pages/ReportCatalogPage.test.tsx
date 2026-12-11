@@ -55,11 +55,29 @@ describe('ReportCatalogPage', () => {
     expect(screen.getAllByText('Segera hadir').length).toBe(3);
   });
 
-  it('lists the reports with real data first in their section', () => {
+  it('keeps the reference order within the report sections', () => {
     renderPage();
     const titles = screen.getAllByRole('link').map((link) => link.textContent ?? '');
+    const balanceIndex = titles.findIndex(
+      (text) => text.includes('Neraca') && !text.includes('Saldo')
+    );
+    const incomeIndex = titles.findIndex(
+      (text) => text.includes('Laba Rugi') && !text.includes('Anggaran')
+    );
+    const equityIndex = titles.findIndex((text) => text.includes('Perubahan Ekuitas'));
+    const cashIndex = titles.findIndex((text) => text.includes('Arus Kas'));
+    const trialIndex = titles.findIndex((text) => text.includes('Neraca Saldo'));
+    const receivableIndex = titles.findIndex((text) => text.includes('Umur Piutang'));
+    const payableIndex = titles.findIndex((text) => text.includes('Umur Hutang'));
     const ledgerIndex = titles.findIndex((text) => text.includes('Buku Besar'));
     const journalIndex = titles.findIndex((text) => text.includes('Jurnal Umum'));
+    expect(balanceIndex).toBeLessThan(incomeIndex);
+    expect(incomeIndex).toBeLessThan(equityIndex);
+    expect(equityIndex).toBeLessThan(cashIndex);
+    expect(cashIndex).toBeLessThan(trialIndex);
+    expect(trialIndex).toBeLessThan(receivableIndex);
+    expect(receivableIndex).toBeLessThan(payableIndex);
+    expect(payableIndex).toBeLessThan(ledgerIndex);
     expect(ledgerIndex).toBeLessThan(journalIndex);
   });
 
