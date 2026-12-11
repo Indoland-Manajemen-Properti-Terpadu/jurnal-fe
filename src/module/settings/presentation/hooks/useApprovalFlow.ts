@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
 import { useTranslation } from '@/i18n';
-import type { ApprovalLevelInput } from '@/module/settings/infrastructure/approvalFlowApi';
+import type { UpdateApprovalRuleInput } from '@/module/settings/infrastructure/approvalFlowApi';
 import {
   fetchApprovalRoles,
   fetchApprovalRules,
@@ -40,8 +40,10 @@ export const useSaveApprovalRule = () => {
   const { t } = useTranslation('settings');
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { key: string; levels: ApprovalLevelInput[] }) =>
-      updateApprovalRule(input.key, input.levels),
+    mutationFn: (input: { key: string } & UpdateApprovalRuleInput) => {
+      const { key, ...rule } = input;
+      return updateApprovalRule(key, rule);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: settingKeys.approvalFlow() });
       notifications.show({
