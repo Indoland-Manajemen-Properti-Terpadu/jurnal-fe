@@ -2,6 +2,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { render, screen, userEvent } from '@test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useI18nStore } from '@/i18n/store';
+import { routes } from '@/router/routes';
 import { UserMenu } from '@/components/UserMenu/UserMenu';
 
 const m = vi.hoisted(() => ({
@@ -20,7 +21,7 @@ const renderMenu = () =>
       <Routes>
         <Route path="/x" element={<UserMenu />} />
         <Route path="/settings" element={<div>halaman pengaturan</div>} />
-        <Route path="/profile" element={<div>halaman profil</div>} />
+        <Route path={routes.profile} element={<div>halaman profil</div>} />
         <Route path="/login" element={<div>halaman masuk</div>} />
       </Routes>
     </MemoryRouter>

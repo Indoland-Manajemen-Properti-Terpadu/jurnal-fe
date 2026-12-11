@@ -1,7 +1,8 @@
-import { List, Paper, Text, ThemeIcon } from '@mantine/core';
+import { Box, List, Text, ThemeIcon } from '@mantine/core';
 import { IconCheck, IconX } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { PasswordChecks } from '../../domain/profile';
+import classes from './PasswordChecklist.module.css';
 
 interface PasswordChecklistProps {
   checks: PasswordChecks;
@@ -18,7 +19,7 @@ export function PasswordChecklist({ checks }: Readonly<PasswordChecklistProps>) 
   ];
 
   return (
-    <Paper withBorder shadow="none" radius="md" p="md" bg="gray.0">
+    <Box className={classes.root}>
       <Text size="xs" fw={700} mb="xs" c="dimmed" tt="uppercase" lts={0.5}>
         {t('security.checklistTitle')}
       </Text>
@@ -30,19 +31,25 @@ export function PasswordChecklist({ checks }: Readonly<PasswordChecklistProps>) 
               <ThemeIcon
                 size={20}
                 radius="xl"
-                variant="light"
-                color={item.passed ? 'teal' : 'gray'}
+                variant={item.passed ? 'filled' : 'light'}
+                color="gray"
+                className={item.passed ? classes.passedIcon : undefined}
               >
                 {item.passed ? <IconCheck size={12} /> : <IconX size={12} />}
               </ThemeIcon>
             }
           >
-            <Text span size="sm" fw={item.passed ? 500 : 400} c={item.passed ? 'teal.8' : 'dimmed'}>
+            <Text
+              span
+              size="sm"
+              fw={item.passed ? 500 : 400}
+              c={item.passed ? 'var(--jurnal-color-success-strong)' : 'dimmed'}
+            >
               {item.label}
             </Text>
           </List.Item>
         ))}
       </List>
-    </Paper>
+    </Box>
   );
 }

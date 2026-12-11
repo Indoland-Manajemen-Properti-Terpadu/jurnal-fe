@@ -15,7 +15,10 @@ export const routes = {
   forgotPassword: '/forgot-password',
   oauthCallback: '/callback',
   dashboard: '/dashboard',
-  profile: '/profile',
+  profile: '/settings/my-profile',
+  profileAccount: '/settings/my-profile/account',
+  profileSecurity: '/settings/my-profile/security',
+  profileAccess: '/settings/my-profile/access',
   notFound: '*',
 
   bankCash: {
@@ -218,13 +221,13 @@ export const routes = {
     numberFormats: '/settings/number-formats',
     tags: '/settings/tags',
     departments: '/settings/departments',
-    opnameAccounts: '/settings/opname-accounts',
   },
 
   userManagement: {
     main: '/settings/user-management',
     roles: '/settings/user-management/roles',
     history: '/settings/user-management/history',
+    userDetail: '/settings/user-management/users/:userId',
     addUser: '/settings/user-management/add-user-form',
     editUser: '/settings/user-management/edit-user/:userId',
     addRole: '/settings/user-management/add-role-form',
@@ -234,6 +237,8 @@ export const routes = {
 
   // Old URLs that still work: each one redirects to its current page (see router/legacy.tsx).
   legacyPaths: {
+    profile: '/profile',
+    opnameAccounts: '/settings/opname-accounts',
     contacts: '/kontak',
     purchases: '/pembelian',
     assets: '/asset',

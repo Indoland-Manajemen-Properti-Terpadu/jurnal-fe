@@ -8,7 +8,6 @@ import {
   Paper,
   Skeleton,
   Stack,
-  Switch,
   Table,
   Text,
   Tooltip,
@@ -25,6 +24,7 @@ import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { useTranslation } from '@/i18n';
 import type { Department } from '@/module/settings/domain/department';
 import type { DepartmentPage } from '@/module/settings/infrastructure/departmentApi';
+import { SETTINGS_PAGE_SIZE } from '@/module/settings/presentation/components/SettingsPagination';
 
 type Props = {
   data?: DepartmentPage;
@@ -34,14 +34,11 @@ type Props = {
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
-  /** Id of the department whose status is being changed. */
-  statusPendingId?: string;
   onRetry: () => void;
   onResetFilters: () => void;
   onAddNew: () => void;
   onPageChange: (page: number) => void;
   onEdit: (department: Department) => void;
-  onToggleStatus: (department: Department) => void;
   onDelete: (department: Department) => void;
 };
 
@@ -64,18 +61,20 @@ export function DepartmentTable({
   canCreate,
   canUpdate,
   canDelete,
-  statusPendingId,
   onRetry,
   onResetFilters,
   onAddNew,
   onPageChange,
   onEdit,
-  onToggleStatus,
   onDelete,
 }: Readonly<Props>) {
   const { t: st } = useTranslation('settings');
   const items = data?.items ?? [];
   const columnCount = 5;
+  const totalResults = data?.totalResults ?? 0;
+  const currentPage = data?.page ?? 1;
+  const from = totalResults === 0 ? 0 : (currentPage - 1) * SETTINGS_PAGE_SIZE + 1;
+  const to = Math.min(currentPage * SETTINGS_PAGE_SIZE, totalResults);
 
   const renderBody = () => {
     if (loading) {
@@ -148,21 +147,10 @@ export function DepartmentTable({
             {department.description || st('department.none')}
           </Text>
         </Table.Td>
-        <Table.Td>
-          <Stack gap={4} align="flex-start">
-            <Switch
-              size="sm"
-              checked={department.isActive}
-              disabled={!canUpdate || statusPendingId === department.id}
-              aria-label={st('department.switchStatus', { name: department.name })}
-              onChange={() => onToggleStatus(department)}
-            />
-            {!department.isActive && (
-              <Badge variant="light" color="gray" size="sm">
-                {st('department.status.inactive')}
-              </Badge>
-            )}
-          </Stack>
+        <Table.Td ta="center">
+          <Badge variant="light" color={department.isActive ? 'green' : 'gray'} size="sm">
+            {st(`department.status.${department.isActive ? 'active' : 'inactive'}`)}
+          </Badge>
         </Table.Td>
         <Table.Td>
           <Group gap={4} justify="center" wrap="nowrap">
@@ -208,7 +196,7 @@ export function DepartmentTable({
                 {header(st('department.colName'))}
                 {header(st('department.colCode'))}
                 {header(st('department.colDescription'))}
-                {header(st('department.colStatus'))}
+                {header(st('department.colStatus'), true)}
                 {header(st('common.actions'), true)}
               </Table.Tr>
             </Table.Thead>
@@ -216,18 +204,32 @@ export function DepartmentTable({
           </Table>
         </Table.ScrollContainer>
       </Paper>
-      {totalPages > 1 && (
-        <Group justify="space-between" wrap="wrap" gap="sm">
-          <Text size="sm" c="dimmed">
-            {st('department.total', { count: data?.totalResults ?? 0 })}
+      {!loading && items.length > 0 && (
+        <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+          <Text size="xs" c="dimmed">
+            {st('department.paginationShowing')}{' '}
+            <Text span fw={600} c="dark.7">
+              {from}
+            </Text>{' '}
+            -{' '}
+            <Text span fw={600} c="dark.7">
+              {to}
+            </Text>{' '}
+            {st('department.paginationOf')}{' '}
+            <Text span fw={600} c="dark.7">
+              {totalResults}
+            </Text>{' '}
+            {st('department.paginationUnits')}
           </Text>
-          <Pagination
-            total={totalPages}
-            value={data?.page ?? 1}
-            onChange={onPageChange}
-            size="sm"
-            radius="md"
-          />
+          {totalPages > 1 && (
+            <Pagination
+              total={totalPages}
+              value={currentPage}
+              onChange={onPageChange}
+              size="sm"
+              radius="md"
+            />
+          )}
         </Group>
       )}
     </Stack>

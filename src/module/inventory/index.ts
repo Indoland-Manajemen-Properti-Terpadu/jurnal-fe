@@ -10,4 +10,4 @@ export { default as TransferDetailPage } from './presentation/pages/TransferDeta
 export { default as StockTakePage } from './presentation/pages/StockTakePage';
 export { default as StockTakeFormPage } from './presentation/pages/StockTakeFormPage';
 export { default as StockTakeDetailPage } from './presentation/pages/StockTakeDetailPage';
-export { default as OpnameAccountsPage } from './presentation/pages/OpnameAccountsPage';
+export { OpnameAccountsSection } from './presentation/pages/OpnameAccountsSection';

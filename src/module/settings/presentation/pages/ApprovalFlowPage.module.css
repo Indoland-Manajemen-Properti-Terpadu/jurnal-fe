@@ -1,0 +1,21 @@
+.catalog {
+  overflow: hidden;
+}
+
+.searchRow {
+  border-block: 1px solid var(--mantine-color-gray-2);
+}
+
+.searchInput {
+  width: min(100%, 360px);
+}
+
+.sections {
+  padding: var(--jurnal-space-5);
+}
+
+@media (max-width: 48em) {
+  .sections {
+    padding: var(--jurnal-space-4);
+  }
+}

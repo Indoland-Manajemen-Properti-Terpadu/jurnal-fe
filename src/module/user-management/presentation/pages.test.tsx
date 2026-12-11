@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { render } from '@test-utils';
 import type { AccessRole } from '@/module/user-management/domain/accessRole';
 import type { PermissionMenu } from '@/module/user-management/domain/rolePermissions';
@@ -15,6 +15,9 @@ import AccessHistoryPage from './pages/AccessHistoryPage';
 
 vi.mock('@/components/AppShellLayout', () => ({
   AppShellLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+vi.mock('@/components/UnsavedChangesGuard', () => ({
+  UnsavedChangesGuard: () => null,
 }));
 vi.mock('@/module/settings', () => ({
   SettingsLayout: ({
@@ -65,19 +68,15 @@ const person: ManagedUser = {
 };
 
 const mountAt = (path: string, element: React.ReactElement, route = path) => {
-  const router = createMemoryRouter(
-    [
-      { path: route, element },
-      { path: '*', element: <div /> },
-    ],
-    {
-      initialEntries: [path],
-    }
-  );
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path={route} element={element} />
+          <Route path="*" element={<div />} />
+        </Routes>
+      </MemoryRouter>
     </QueryClientProvider>
   );
 };
@@ -107,21 +106,19 @@ describe('UsersPage', () => {
     expect(screen.getByRole('button', { name: 'Tambah Pengguna' })).toBeInTheDocument();
   });
 
-  it('shows the roles in use with their members and a way to manage them', async () => {
+  it('keeps role management on the roles page', async () => {
     mountAt('/um', <UsersPage />);
-
-    expect(await screen.findByText('Peran yang dipakai')).toBeInTheDocument();
-    expect(screen.getByText('1 pengguna')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Kelola' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Lihat semua peran' })).toBeInTheDocument();
+    await screen.findAllByText('Sari');
+    expect(screen.queryByText('Peran yang dipakai')).toBeNull();
+    expect(screen.getByRole('tab', { name: /Kasir \(1\)/ })).toBeInTheDocument();
   });
 
-  it('has a tab with the count of every role that has members', async () => {
+  it('has role and status filters beside search', async () => {
     mountAt('/um', <UsersPage />);
-
-    expect(await screen.findByRole('tab', { name: 'Semua (1)' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Kasir (1)' })).toBeInTheDocument();
-    expect(screen.queryByRole('tab', { name: /Super Admin/ })).toBeNull();
+    await screen.findAllByText('Sari');
+    expect(screen.getByRole('textbox', { name: 'Cari nama atau email' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Kasir \(1\)/ })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Filter status' })).toBeInTheDocument();
   });
 
   it('narrows the table by search and offers a reset when nothing matches', async () => {
@@ -135,13 +132,13 @@ describe('UsersPage', () => {
     expect(within(screen.getByRole('table')).getByText('Sari')).toBeInTheDocument();
   });
 
-  it('keeps the table to the people of the chosen role', async () => {
-    mountAt('/um', <UsersPage />);
+  it('shows user details as read-only values on their own page', async () => {
+    mountAt('/users/u1', <UserFormPage mode="view" />, '/users/:userId');
 
-    fireEvent.click(await screen.findByRole('tab', { name: 'Kasir (1)' }));
-    const table = screen.getByRole('table');
-
-    expect(within(table).getByText('Sari')).toBeInTheDocument();
+    expect(await screen.findByText('sari@x.id')).toBeInTheDocument();
+    expect(screen.getByText('Nama lengkap')).toBeInTheDocument();
+    expect(screen.getByText('Sari')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).toBeNull();
   });
 
   it('tells a person without access that they have none, with no retry', async () => {
@@ -158,20 +155,24 @@ describe('UsersPage', () => {
 });
 
 describe('RolesPage', () => {
-  it('separates built-in roles from the roles the person made', async () => {
+  it('lists built-in and custom roles in tabs and cards', async () => {
     mountAt('/roles', <RolesPage />);
 
-    expect(await screen.findByText('Peran bawaan')).toBeInTheDocument();
-    expect(screen.getByText('Peran buatan Anda')).toBeInTheDocument();
-    expect(screen.getByText('Super Admin')).toBeInTheDocument();
+    expect(await screen.findByText('Super Admin')).toBeInTheDocument();
+    expect(screen.getAllByText('Peran bawaan').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Peran buatan Anda').length).toBeGreaterThan(0);
+    expect(screen.getByRole('tab', { name: /Peran bawaan \(1\)/ })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Peran custom \(1\)/ })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Cari peran' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Buat Peran' })).toBeInTheDocument();
   });
 
   it('tells how many people hold each role', async () => {
     mountAt('/roles', <RolesPage />);
 
-    expect(await screen.findByText('Belum ada akses menu · 1 pengguna')).toBeInTheDocument();
-    expect(screen.getByText('Belum ada akses menu · 0 pengguna')).toBeInTheDocument();
+    await screen.findByText('Kasir');
+    expect(screen.getByText('1 pengguna')).toBeInTheDocument();
+    expect(screen.getByText('0 pengguna')).toBeInTheDocument();
   });
 });
 
@@ -206,9 +207,8 @@ describe('RoleFormPage', () => {
   it('does not save a role without a name', async () => {
     mountAt('/roles/new', <RoleFormPage mode="add" />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Simpan Peran' }));
+    expect(await screen.findByRole('button', { name: 'Simpan Peran' })).toBeDisabled();
 
-    expect(await screen.findByText('Nama peran wajib diisi.')).toBeInTheDocument();
     expect(roleApi.createRole).not.toHaveBeenCalled();
   });
 
@@ -219,7 +219,10 @@ describe('RoleFormPage', () => {
     mountAt('/roles/r2', <RoleFormPage mode="view" />, '/roles/:id');
 
     expect(await screen.findByText(/Peran bawaan tidak dapat diubah/)).toBeInTheDocument();
-    expect(screen.getByLabelText('Sales: Lihat')).toBeDisabled();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.getAllByText('Tidak diberikan').length).toBeGreaterThan(0);
+    expect(screen.getByText('Mengelola penjualan')).toBeInTheDocument();
+    expect(screen.queryByText('Ringkasan peran')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Simpan Peran' })).toBeNull();
   });
 });
@@ -256,17 +259,15 @@ describe('UserFormPage', () => {
 
   it('opens an existing user and sends only what changed', async () => {
     vi.mocked(userApi.updateUser).mockResolvedValue(person);
-    const router = createMemoryRouter(
-      [
-        { path: '/users/:userId/edit', element: <UserFormPage mode="edit" /> },
-        { path: '*', element: <div /> },
-      ],
-      { initialEntries: [{ pathname: '/users/u1/edit', state: { user: person } }] }
-    );
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={client}>
-        <RouterProvider router={router} />
+        <MemoryRouter initialEntries={[{ pathname: '/users/u1/edit', state: { user: person } }]}>
+          <Routes>
+            <Route path="/users/:userId/edit" element={<UserFormPage mode="edit" />} />
+            <Route path="*" element={<div />} />
+          </Routes>
+        </MemoryRouter>
       </QueryClientProvider>
     );
 

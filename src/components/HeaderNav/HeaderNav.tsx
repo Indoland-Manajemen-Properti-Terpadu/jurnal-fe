@@ -31,6 +31,8 @@ const HeaderNav = ({ toggleMobile, mobileOpened }: HeaderNavProps) => {
     }
     return { title: 'Jurnal', group: 'ProApps' };
   }, [pathname, t]);
+  const isSettings =
+    pathname === routes.settings.main || pathname.startsWith(`${routes.settings.main}/`);
 
   return (
     <Group justify="space-between" w="100%" h="100%" wrap="nowrap" gap="md">
@@ -44,12 +46,20 @@ const HeaderNav = ({ toggleMobile, mobileOpened }: HeaderNavProps) => {
           aria-label={t('openMenu')}
         />
         <Box style={{ minWidth: 0 }}>
-          <Text size="xs" c="dimmed" fw={600} tt="uppercase" lts={0.8} visibleFrom="xs">
-            {section.group}
-          </Text>
-          <Text fw={700} fz={{ base: 'sm', sm: 'lg' }} c="dark.8" lh={1.2} truncate>
-            {section.title}
-          </Text>
+          {isSettings ? (
+            <Text fw={600} fz={{ base: 'sm', sm: 'md' }} truncate>
+              {t('groupSettings')} / {section.title}
+            </Text>
+          ) : (
+            <>
+              <Text size="xs" c="dimmed" fw={600} tt="uppercase" lts={0.8} visibleFrom="xs">
+                {section.group}
+              </Text>
+              <Text fw={700} fz={{ base: 'sm', sm: 'lg' }} c="dark.8" lh={1.2} truncate>
+                {section.title}
+              </Text>
+            </>
+          )}
         </Box>
       </Group>
 

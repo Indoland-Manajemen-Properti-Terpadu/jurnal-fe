@@ -23,7 +23,7 @@ export function CopyIdField({ label, value }: Readonly<CopyIdFieldProps>) {
               <Tooltip label={copied ? t('copyField.copied') : t('copyField.copy')} withArrow>
                 <ActionIcon
                   variant="subtle"
-                  color={copied ? 'teal' : 'gray'}
+                  color={copied ? 'green' : 'gray'}
                   size="sm"
                   onClick={copy}
                   aria-label={copied ? t('copyField.copied') : t('copyField.copy')}
