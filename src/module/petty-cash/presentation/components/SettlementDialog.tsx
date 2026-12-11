@@ -152,7 +152,7 @@ export function SettlementDialog({ advance, opened, onClose, onSubmitted }: Read
         <Checkbox
           checked={draft.pphDeclaration === 'NOT_REQUIRED'}
           onChange={(event) => {
-            const checked = event.currentTarget.checked;
+            const { checked } = event.currentTarget;
             setDraft((current) => ({
               ...current,
               pphDeclaration: checked ? 'NOT_REQUIRED' : null,
