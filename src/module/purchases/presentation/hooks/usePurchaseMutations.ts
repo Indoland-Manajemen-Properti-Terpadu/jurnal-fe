@@ -322,6 +322,13 @@ export const usePayVoucher = () =>
   useAction('paid', ({ id, input, proofFiles }: WithId & { input: PayInput; proofFiles: File[] }) =>
     api.payVoucher(id, input, proofFiles)
   );
+export const useSubmitPayment = () =>
+  useAction('submitted', ({ id }: WithId) => api.submitPayment(id));
+export const useApprovePayment = () =>
+  useAction('approved', ({ id, note }: WithId & { note?: string }) => api.approvePayment(id, note));
+export const useRejectPayment = () =>
+  useAction('rejected', ({ id, reason }: WithReason) => api.rejectPayment(id, reason));
+export const useIssuePayment = () => useAction('issued', ({ id }: WithId) => api.issuePayment(id));
 export const useVoidPayment = () =>
   useAction('voided', ({ id, reason }: WithReason) => api.voidPayment(id, reason));
 

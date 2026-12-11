@@ -107,11 +107,15 @@ export const billActions = (doc: PurchaseBill, isAdvanceBill = false) => {
   };
 };
 
-/** A voucher is paid straight from its draft; a paid one can still be voided, which reverses the journal. */
+/** A site may require approval before Finance issues a voucher; legacy drafts remain payable. */
 export const voucherActions = (doc: PaymentVoucher) => ({
-  pay: doc.status === 'DRAFT',
+  submit: doc.status === 'DRAFT' && doc.approvalRequired,
+  decide: doc.status === 'PENDING_APPROVAL' && doc.approval.canDecide,
+  issue: doc.status === 'APPROVED',
+  pay: doc.status === 'ISSUED' || (doc.status === 'DRAFT' && !doc.approvalRequired),
   void:
     doc.status !== 'VOID' &&
+    doc.status !== 'REJECTED' &&
     !(doc.status === 'PAID' && doc.items.some((item) => item.kind === 'DP')),
 });
 

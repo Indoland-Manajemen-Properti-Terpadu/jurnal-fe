@@ -34,6 +34,7 @@ export const purchasesCommon = {
     DRAFT: 'Draft',
     PENDING_APPROVAL: 'Waiting for approval',
     APPROVED: 'Approved',
+    ISSUED: 'Issued',
     REJECTED: 'Rejected',
     SUBMITTED: 'Awaiting verification',
     RETURNED: 'Sent Back',
