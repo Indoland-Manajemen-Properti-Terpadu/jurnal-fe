@@ -19,7 +19,7 @@ import {
   IconInfoCircle,
   IconLock,
 } from '@tabler/icons-react';
-import DetailCardHeader from '@/components/DetailCardHeader/DetailCardHeader';
+import { DetailCardHeader } from '@/components/DetailCardHeader/DetailCardHeader';
 import { UnsavedChangesGuard } from '@/components/UnsavedChangesGuard';
 import { formatSignedMoneyAt } from '@/utils/formatMoney';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';

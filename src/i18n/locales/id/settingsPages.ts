@@ -1,3 +1,5 @@
+import { taxSettings } from './taxSettings';
+
 export const settingsPages = {
   common: {
     refresh: 'Segarkan',
@@ -364,38 +366,5 @@ export const settingsPages = {
     deleteTitle: 'Hapus Tag Transaksi',
     deleteConfirm: 'Apakah Anda yakin ingin menghapus tag',
   },
-  tax: {
-    title: 'Pengaturan Pajak',
-    description:
-      'Konfigurasi tarif pajak pertambahan nilai (PPN), pajak penghasilan (PPh), serta akun penampung pajak keluaran dan masukan.',
-    addNew: 'Tambah Pajak Baru',
-    listPrefix: 'Daftar Master Tarif Pajak (',
-    search: 'Cari nama atau tarif pajak...',
-    emptyTitle: 'Belum Ada Tarif Pajak',
-    emptyDescription:
-      'Tambahkan tarif pajak seperti PPN 11% atau PPh untuk digunakan saat membuat faktur penjualan dan pembelian.',
-    addTax: 'Tambah Pajak',
-    colName: 'Nama Pajak',
-    colRate: 'Tarif (%)',
-    colSalesAccount: 'Akun Pajak Penjualan (Keluaran)',
-    colPurchaseAccount: 'Akun Pajak Pembelian (Masukan)',
-    edit: 'Edit Pajak',
-    delete: 'Hapus Pajak',
-    modalEdit: 'Edit Tarif Pajak',
-    modalAdd: 'Tambah Tarif Pajak Baru',
-    namePlaceholder: 'Contoh: PPN 11%, PPh 23...',
-    salesAccountLabel: 'Akun Pajak Penjualan (Hutang Pajak / Keluaran)',
-    salesAccountPlaceholder: 'Pilih akun penampung PPN Keluaran...',
-    salesAccountHint: 'Digunakan otomatis saat menerbitkan faktur penjualan',
-    purchaseAccountLabel: 'Akun Pajak Pembelian (Piutang Pajak / Masukan)',
-    purchaseAccountPlaceholder: 'Pilih akun penampung PPN Masukan...',
-    purchaseAccountHint: 'Digunakan otomatis saat mencatat tagihan pembelian',
-    paginationShowing: 'Menampilkan',
-    paginationOf: 'dari',
-    paginationUnits: 'tarif pajak',
-    create: 'Buat Pajak',
-    deleteTitle: 'Hapus Tarif Pajak',
-    deleteConfirm: 'Apakah Anda yakin ingin menghapus tarif pajak',
-    deleteNote: '? Transaksi yang sudah menggunakan pajak ini sebelumnya tidak akan terpengaruh.',
-  },
+  tax: taxSettings,
 };

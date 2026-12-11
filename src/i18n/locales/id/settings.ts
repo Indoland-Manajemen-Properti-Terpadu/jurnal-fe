@@ -82,8 +82,7 @@ export const settings = {
   precisionLockedReason:
     'Presisi belum dapat diubah sampai layanan mendukung status pembukuan, persetujuan, dan jejak audit.',
   negativeFormatTitle: 'Format angka negatif',
-  negativeFormatDescription:
-    'Pilih tampilan angka negatif pada laporan dan ekspor.',
+  negativeFormatDescription: 'Pilih tampilan angka negatif pada laporan dan ekspor.',
   negativeFormatParentheses: 'Dalam kurung (1.000,00)',
   negativeFormatMinus: 'Dengan minus -1.000,00',
   saveNegativeFormat: 'Simpan format',

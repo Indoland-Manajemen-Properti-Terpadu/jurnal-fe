@@ -82,8 +82,7 @@ export const settings = {
   precisionLockedReason:
     'Precision cannot be changed until the service supports posting status, approvals, and audit history.',
   negativeFormatTitle: 'Negative number format',
-  negativeFormatDescription:
-    'Choose how negative amounts appear in reports and exports.',
+  negativeFormatDescription: 'Choose how negative amounts appear in reports and exports.',
   negativeFormatParentheses: 'Parentheses (1,000.00)',
   negativeFormatMinus: 'Minus sign -1,000.00',
   saveNegativeFormat: 'Save format',

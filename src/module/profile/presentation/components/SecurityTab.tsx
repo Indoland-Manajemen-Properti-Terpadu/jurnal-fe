@@ -36,7 +36,7 @@ export function SecurityTab() {
       {
         onSuccess: () => {
           notifications.show({
-            color: 'teal',
+            color: 'green',
             title: t('notifications.successTitle'),
             message: t('security.changed'),
           });
