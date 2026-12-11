@@ -85,6 +85,11 @@ export const settings = {
     amountHint:
       'Documents pass through each level in order. The next level applies when the document reaches its minimum amount.',
     sequenceHint: 'Documents pass through each approval level in order.',
+    pvApprovalTitle: 'Payment Voucher approval',
+    pvApprovalDescription: 'Set whether Payment Vouchers require approval before payment.',
+    pvApprovalEnabled: 'Active',
+    pvApprovalDisabled: 'Inactive',
+    pvToggleSaveChangesFirst: 'Save or discard level changes before changing this setting.',
     groups: {
       BUDGET: 'Budget',
       PURCHASE: 'Purchasing',

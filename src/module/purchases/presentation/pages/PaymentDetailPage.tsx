@@ -60,12 +60,15 @@ export default function PaymentDetailPage() {
   if (!doc) {
     return <StateFrame kind="loading" />;
   }
+  const statusLabel = t(`paymentRequests.detail.voucherStatus.${doc.status}`, {
+    defaultValue: doc.statusLabel || doc.status,
+  });
 
   return (
     <DocumentFrame
       icon={IconWallet}
       number={doc.number}
-      badges={<StatusBadge status={doc.status} label={doc.statusLabel} />}
+      badges={<StatusBadge status={doc.status} label={statusLabel} englishLabel={statusLabel} />}
       date={formatDay(doc.date, currentLanguage)}
       backTo={BACK}
       backLabel={t('payments.detail.backToList')}

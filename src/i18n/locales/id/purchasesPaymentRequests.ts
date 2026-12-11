@@ -293,7 +293,11 @@ export const purchasesPaymentRequests = {
     transferProofTitle: 'Bukti transfer',
     transferProofSubtitle: 'Berkas yang diunggah saat pembayaran dicatat',
     voucherStatus: {
-      DRAFT: 'Draf',
+      DRAFT: 'Belum dibayar',
+      PENDING_APPROVAL: 'Menunggu persetujuan',
+      APPROVED: 'Disetujui',
+      REJECTED: 'Ditolak',
+      ISSUED: 'Belum dibayar',
       PAID: 'Dibayar',
       VOID: 'Dibatalkan',
     },

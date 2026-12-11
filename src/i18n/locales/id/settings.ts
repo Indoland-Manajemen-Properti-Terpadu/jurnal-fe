@@ -86,6 +86,12 @@ export const settings = {
     amountHint:
       'Dokumen melewati tingkat secara berurutan. Tingkat berikutnya dipakai jika nominal mencapai batas minimalnya.',
     sequenceHint: 'Dokumen melewati tingkat persetujuan secara berurutan.',
+    pvApprovalTitle: 'Persetujuan Payment Voucher',
+    pvApprovalDescription:
+      'Atur apakah Payment Voucher memerlukan persetujuan sebelum pembayaran.',
+    pvApprovalEnabled: 'Aktif',
+    pvApprovalDisabled: 'Nonaktif',
+    pvToggleSaveChangesFirst: 'Simpan atau batalkan perubahan tingkat sebelum mengubah status ini.',
     groups: {
       BUDGET: 'Anggaran',
       PURCHASE: 'Pembelian',
