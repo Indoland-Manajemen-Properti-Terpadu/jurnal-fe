@@ -21,13 +21,7 @@ const advance = {
 
 describe('SettlementDialog', () => {
   it('can clear the PPh declaration after checking it', async () => {
-    render(
-      <SettlementDialog
-        advance={advance}
-        opened
-        onClose={vi.fn()}
-      />
-    );
+    render(<SettlementDialog advance={advance} opened onClose={vi.fn()} />);
 
     const declaration = screen.getByRole('checkbox');
 
