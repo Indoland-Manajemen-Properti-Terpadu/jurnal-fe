@@ -42,6 +42,11 @@ export interface ApprovalLevelInput {
   roles: string[];
 }
 
+export interface UpdateApprovalRuleInput {
+  levels: ApprovalLevelInput[];
+  enabled?: boolean;
+}
+
 const APPROVAL_RULES = '/v1/approval-rules';
 
 const call = async <T>(request: () => Promise<{ data: ApiEnvelope<T> }>): Promise<T> => {
@@ -58,5 +63,5 @@ export const fetchApprovalRules = () =>
 export const fetchApprovalRoles = () =>
   call(() => apiClient.get<ApiEnvelope<ApprovalRoleOption[]>>(`${APPROVAL_RULES}/roles`));
 
-export const updateApprovalRule = (key: string, levels: ApprovalLevelInput[]) =>
-  call(() => apiClient.put<ApiEnvelope<ApprovalRule>>(`${APPROVAL_RULES}/${key}`, { levels }));
+export const updateApprovalRule = (key: string, input: UpdateApprovalRuleInput) =>
+  call(() => apiClient.put<ApiEnvelope<ApprovalRule>>(`${APPROVAL_RULES}/${key}`, input));

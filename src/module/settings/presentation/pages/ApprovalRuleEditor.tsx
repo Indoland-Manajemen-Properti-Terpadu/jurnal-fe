@@ -11,6 +11,7 @@ import {
   Select,
   SimpleGrid,
   Stack,
+  Switch,
   Text,
   TextInput,
   Tooltip,
@@ -88,7 +89,7 @@ export default function ApprovalRuleEditor({
     };
   }, [item.step.supportsAmount, levels]);
   const hasChanges = draft !== null && JSON.stringify(draft) !== JSON.stringify(savedLevels);
-  const stepLabel = t(`approvalFlow.steps.${item.step.key}`, { defaultValue: item.step.label });
+  const stepLabel = item.step.label.trim() || item.step.key;
   const errorMessage = (error: unknown) =>
     describeApiError(error, currentLanguage, {
       rejected: t('approvalFlow.errors.rejected'),
@@ -167,6 +168,29 @@ export default function ApprovalRuleEditor({
     );
   };
 
+  const toggleApproval = (enabled: boolean) => {
+    if (
+      item.step.key !== 'PURCHASE_PAYMENT_VOUCHER' ||
+      typeof item.step.enabled !== 'boolean' ||
+      !canUpdate ||
+      hasChanges
+    ) {
+      return;
+    }
+
+    saveRule.mutate(
+      { key: item.step.key, levels: savedLevels, enabled },
+      {
+        onError: (error) =>
+          notifications.show({
+            color: 'red',
+            title: t('notify.failure'),
+            message: errorMessage(error),
+          }),
+      }
+    );
+  };
+
   return (
     <Paper withBorder radius="md" bg="white">
       <Stack gap={0}>
@@ -185,6 +209,34 @@ export default function ApprovalRuleEditor({
         </Group>
         <Divider />
         <Stack p="md" gap="md">
+          {item.step.key === 'PURCHASE_PAYMENT_VOUCHER' &&
+            typeof item.step.enabled === 'boolean' && (
+              <Paper withBorder radius="md" p="sm">
+                <Group justify="space-between" align="center" wrap="wrap">
+                  <Stack gap={2}>
+                    <Text fw={600} size="sm">
+                      {t('approvalFlow.pvApprovalTitle')}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {hasChanges
+                        ? t('approvalFlow.pvToggleSaveChangesFirst')
+                        : t('approvalFlow.pvApprovalDescription')}
+                    </Text>
+                  </Stack>
+                  <Switch
+                    checked={item.step.enabled}
+                    aria-label={t('approvalFlow.pvApprovalTitle')}
+                    label={
+                      item.step.enabled
+                        ? t('approvalFlow.pvApprovalEnabled')
+                        : t('approvalFlow.pvApprovalDisabled')
+                    }
+                    disabled={!canUpdate || hasChanges || saveRule.isPending}
+                    onChange={(event) => toggleApproval(event.currentTarget.checked)}
+                  />
+                </Group>
+              </Paper>
+            )}
           {!canUpdate && <Alert color="blue" title={t('approvalFlow.readOnly')} />}
 
           {levels.map((level, index) => (

@@ -39,8 +39,7 @@ export default function ApprovalFlowPage() {
   const visibleRules = availableRules.filter((item) => {
     if (!query) return true;
     const terms = [
-      t(`approvalFlow.groups.${item.step.feature}`),
-      t(`approvalFlow.steps.${item.step.key}`),
+      t(`approvalFlow.groups.${item.step.feature}`, { defaultValue: item.step.feature }),
       item.step.label,
       ...item.rule.levels.flatMap((level) => [level.name, ...level.roles.map((role) => role.name)]),
     ];
