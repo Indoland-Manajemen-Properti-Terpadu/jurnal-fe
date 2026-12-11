@@ -262,6 +262,8 @@ export const toPaymentVoucher = (dto: PaymentVoucherDto): PaymentVoucher => ({
   statusLabel: dto.statusLabel ?? '',
   vendor: toParty(dto.vendor),
   status: dto.status as PaymentVoucher['status'],
+  approvalRequired: dto.approvalRequired === true,
+  approval: toApproval(dto),
   items: (dto.itemRefs ?? []).map((line) => ({
     requestId: line.paymentRequest.id,
     requestNumber: line.paymentRequest.transactionNumber ?? '',
