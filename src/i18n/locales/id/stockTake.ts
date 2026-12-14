@@ -324,6 +324,7 @@ export const stockTake = {
     description: 'Akun yang dipakai saat selisih opname dijurnal. Setiap alasan memakai satu akun.',
     reason: 'Alasan',
     direction: 'Dipakai untuk',
+    noSearchResults: 'Alasan atau akun tidak ditemukan.',
     account: 'Akun',
     loss: 'Selisih kurang',
     gain: 'Selisih lebih',

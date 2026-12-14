@@ -1,4 +1,4 @@
-import { Buildings, Receipt, Scales, ShieldCheck } from '@phosphor-icons/react';
+import { Buildings, Receipt, Scales, ShieldCheck, UserCircle } from '@phosphor-icons/react';
 import { settingsGroups } from './settingsMenu';
 
 const groupIcons = {
@@ -6,6 +6,7 @@ const groupIcons = {
   accounting: Scales,
   transactions: Receipt,
   access: ShieldCheck,
+  account: UserCircle,
 } as const;
 
 /** Keep sidebar grouping and role visibility aligned with the settings route catalog. */

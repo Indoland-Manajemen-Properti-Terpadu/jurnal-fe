@@ -141,13 +141,14 @@ describe('navigation registry', () => {
     expect(navigationSections.some((section) => section.id === 'masterData')).toBe(false);
   });
 
-  it('places four settings groups directly in the main sidebar', () => {
+  it('places five settings groups directly in the main sidebar', () => {
     const settings = navigationSections.find((section) => section.id === 'settings');
     expect(settings?.items.map((item) => item.id)).toEqual([
       'settings-general',
       'settings-accounting',
       'settings-transactions',
       'settings-access',
+      'settings-account',
     ]);
     expect(settings?.items[0].children?.map((item) => item.link)).toEqual([
       routes.settings.company,

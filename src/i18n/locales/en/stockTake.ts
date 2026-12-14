@@ -325,6 +325,7 @@ export const stockTake = {
       'The accounts used when stock count differences are journaled. Each reason uses one account.',
     reason: 'Reason',
     direction: 'Used for',
+    noSearchResults: 'No matching reasons or accounts.',
     account: 'Account',
     loss: 'Shortage',
     gain: 'Surplus',

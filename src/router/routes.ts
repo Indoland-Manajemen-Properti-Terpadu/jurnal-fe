@@ -15,7 +15,10 @@ export const routes = {
   forgotPassword: '/forgot-password',
   oauthCallback: '/callback',
   dashboard: '/dashboard',
-  profile: '/profile',
+  profile: '/settings/my-profile',
+  profileAccount: '/settings/my-profile/account',
+  profileSecurity: '/settings/my-profile/security',
+  profileAccess: '/settings/my-profile/access',
   notFound: '*',
 
   bankCash: {
@@ -234,6 +237,7 @@ export const routes = {
 
   // Old URLs that still work: each one redirects to its current page (see router/legacy.tsx).
   legacyPaths: {
+    profile: '/profile',
     opnameAccounts: '/settings/opname-accounts',
     contacts: '/kontak',
     purchases: '/pembelian',

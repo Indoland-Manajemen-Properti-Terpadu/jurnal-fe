@@ -12,7 +12,9 @@ import { CommitImportPayload, AccountImportParsedData } from '../../domain/setti
 
 const NS = 'chartOfAccounts';
 
-type ApiError = Error & { response?: { data?: { message?: string } } };
+type ApiError = Error & {
+  response?: { status?: number; data?: { message?: string; data?: { errorCode?: string } } };
+};
 
 /** Server message when the API sent one, otherwise the error's own message. */
 const apiMessage = (error: Error) => (error as ApiError).response?.data?.message || error.message;
@@ -67,9 +69,19 @@ export const useAccountSettings = () => {
       });
     },
     onError: (error) => {
+      const failure = error as ApiError;
+      if (failure.response?.status === 409) invalidateAccounts();
+      if (!failure.response) invalidateAccounts();
+      const message =
+        failure.response?.status === 409 &&
+        failure.response.data?.data?.errorCode === 'IMPORT_ALREADY_COMPLETED'
+          ? t('settings.import.alreadyImported', undefined, NS)
+          : !failure.response
+            ? t('settings.import.uncertain', undefined, NS)
+            : apiMessage(error);
       notifications.show({
         title: t('settings.toast.commitFailTitle', undefined, NS),
-        message: apiMessage(error) || t('settings.toast.commitFailMsg', undefined, NS),
+        message: message || t('settings.toast.commitFailMsg', undefined, NS),
         color: 'red',
       });
     },

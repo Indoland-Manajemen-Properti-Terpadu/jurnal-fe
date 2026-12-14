@@ -1,9 +1,9 @@
 # profile
 
-Account page of the signed-in user: an identity card, personal details, a password change and a read-only view of the user's roles and menu rights. It is a protected page rendered inside `AppShellLayout`.
+Account page of the signed-in user: an identity card, personal details, a password change and a read-only view of the user's roles and menu rights. It is a protected page rendered inside the Settings area.
 
-- **Route:** `routes.profile` (`/profile`, see `src/router/routes.ts`); the page is exported from `index.ts` as `ProfilePage`.
-- **Layout:** Horizontal `IdentityCard` summary banner (initials avatar, name, role and status badges, joined/updated timestamps) stacked above a unified `Paper` pill-tab container (`AccountTab`, `SecurityTab`, and `AccessTab`). Inner sections use the flat bordered `SectionCard`.
+- **Routes:** `routes.profile` (`/settings/my-profile`) lists the account sections. `routes.profileAccount`, `routes.profileSecurity`, and `routes.profileAccess` open their own pages. The old `/profile` URL redirects to the overview.
+- **Layout:** The overview places a compact identity card beside three section links. Each destination shows its own content in a bordered section card. Company information is managed in Company Settings.
 
 ## Endpoints (`infrastructure/profileApi.ts`)
 

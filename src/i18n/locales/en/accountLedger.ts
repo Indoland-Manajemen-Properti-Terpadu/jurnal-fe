@@ -3,6 +3,7 @@ export const accountLedger = {
     breadcrumbRoot: 'General Ledger & Journal',
     back: 'Back',
     editAccount: 'Edit Account',
+    importedBy: 'Imported by {name}',
     actionMenu: 'Actions Menu',
     manageAccount: 'Account Management',
     archiveAction: 'Archive Account',

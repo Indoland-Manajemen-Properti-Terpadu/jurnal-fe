@@ -166,13 +166,17 @@ export default function TaxSettingPage() {
   const isPpnTax = (tax: Tax) => tax.taxType === 'ppn' || (!tax.taxType && !/pph/i.test(tax.name));
 
   const handleSubmit = async (values: typeof form.values) => {
+    const rate = Number(values.rate);
+    if (values.rate === '' || !Number.isFinite(rate)) return;
+    const payload = buildTaxPayload({ ...values, rate });
+
     if (editingTax) {
       await updateMutation.mutateAsync({
         id: editingTax.id,
-        payload: buildTaxPayload(values),
+        payload,
       });
     } else {
-      await createMutation.mutateAsync(buildTaxPayload(values));
+      await createMutation.mutateAsync(payload);
     }
     closeModal();
   };
@@ -225,7 +229,6 @@ export default function TaxSettingPage() {
 
   return (
     <SettingsLayout
-      fullWidth
       title={st('tax.title')}
       description={st('tax.description')}
       action={

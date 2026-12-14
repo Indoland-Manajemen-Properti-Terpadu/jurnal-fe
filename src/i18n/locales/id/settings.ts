@@ -80,20 +80,17 @@ export const settings = {
   loadGeneralError: 'Presisi belum dapat dimuat. Coba buka halaman ini kembali.',
   precisionValue: '{count} digit',
   precisionLockedReason:
-    'Perubahan presisi ditahan sampai status transaksi yang sudah dibukukan, persetujuan, dan jejak audit tersedia dari layanan. Pratinjau di bawah tidak disimpan.',
+    'Presisi belum dapat diubah sampai layanan mendukung status pembukuan, persetujuan, dan jejak audit.',
   negativeFormatTitle: 'Format angka negatif',
-  negativeFormatDescription:
-    'Pilih cara angka negatif ditampilkan di laporan keuangan dan file ekspor.',
+  negativeFormatDescription: 'Pilih tampilan angka negatif pada laporan dan ekspor.',
   negativeFormatParentheses: 'Dalam kurung (1.000,00)',
   negativeFormatMinus: 'Dengan minus -1.000,00',
   saveNegativeFormat: 'Simpan format',
-  previewTitle: 'Coba format angka',
-  previewDescription:
-    'Bandingkan tampilan desimal dengan angka contoh. Hasil ini hanya pratinjau lokal.',
-  previewPrecision: 'Presisi pratinjau',
+  previewTitle: 'Pratinjau format angka',
+  previewDescription: 'Lihat hasil dari pilihan format saat ini.',
   sampleAmount: 'Angka contoh',
-  formattedResult: 'Hasil format',
-  previewOnly: 'Pratinjau saja. Tidak mengubah perhitungan atau data transaksi.',
+  formattedResult: 'Hasil',
+  previewOnly: 'Simulasi ini tidak mengubah data transaksi.',
   companyTitle: 'Profil Perusahaan',
   approvalFlow: {
     allCategories: 'Semua',

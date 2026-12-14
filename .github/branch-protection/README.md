@@ -1,14 +1,15 @@
 # Branch protection as code
 
-These files are the exact payloads applied to the three protected branches on 2026-10-29 (classic branch protection; the repository is public, which makes the feature available on the Free plan).
+These files define classic branch protection for the release flow. Protection for `dev` was added on 2026-12-14 during the migration from `develop-frontend`.
 
 | File | Branch | Approvals | Notes |
 |---|---|---|---|
 | `main-frontend.json` | `main-frontend` (production) | 1 | A push here deploys to production |
 | `staging.json` | `staging` | 0 | Pre-production soak |
 | `develop-frontend.json` | `develop-frontend` | 0 | Integration branch |
+| `dev.json` | `dev` | 0 | Integration branch and development deployment |
 
-All three: pull request required, admins included, no force pushes, no deletions, conversations must be resolved.
+All four: pull request required, admins included, no force pushes, no deletions, conversations must be resolved.
 
 ## Apply or re-apply
 
@@ -19,13 +20,13 @@ gh api -X PUT repos/Indoland-Manajemen-Properti-Terpadu/jurnal-fe/branches/<bran
 
 ## Required status check
 
-Add this block to each file, then re-apply, once the `Quality Gate & Build Check` workflow has run at least once on a PR into that branch (the check does not exist before that, and requiring it earlier would block every PR):
+The active branches use this block after the `Quality Gate & Build Check` workflow has run at least once on a PR into each branch:
 
 ```json
 "required_status_checks": { "strict": true, "contexts": ["test-and-build"] }
 ```
 
-Replace the current `"required_status_checks": null`. Promotion order (develop-frontend, staging, main-frontend) is enforced separately by the `guard` job in `.github/workflows/deploy.yml`.
+The `dev` branch was initially protected without a required check so its first PR could establish the check, then the check was applied. Promotion order (dev, staging, main-frontend) is enforced separately by the `guard` job in `.github/workflows/deploy.yml`.
 
 ## What `test-and-build` is
 

@@ -19,7 +19,7 @@ env:
 
 jobs:
   # Enforces the promotion order that branch protection cannot express:
-  # develop-frontend -> staging -> main-frontend, hotfix/* into either, and the
+  # dev -> staging -> main-frontend, hotfix/* into either, and the
   # main-frontend -> staging hotfix back-merge. Logic and tests: scripts/lib/deployGuard.mjs.
   guard:
     runs-on: ubuntu-latest
@@ -31,7 +31,6 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Require a merged PR from an allowed source branch
-        if: github.ref_name != 'dev'
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/deployGuard.mjs "${{ github.ref_name }}" "${{ github.sha }}" "${{ github.repository }}"
@@ -63,7 +62,7 @@ jobs:
             echo "TAG=staging" >> $GITHUB_ENV
             echo "DEPLOY_DIR=/opt/jurnal-nonprod/staging" >> $GITHUB_ENV
             echo "COMPOSE_FILE=compose.json" >> $GITHUB_ENV
-            echo "VITE_API_BASE_URL=https://rgvpn-api.proapps.id" >> $GITHUB_ENV
+            echo "VITE_API_BASE_URL=https://amnvn-api.proapps.id" >> $GITHUB_ENV
           fi
           echo "COMPOSE_SERVICES=frontend" >> $GITHUB_ENV
 

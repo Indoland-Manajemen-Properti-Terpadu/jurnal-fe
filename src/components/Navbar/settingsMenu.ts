@@ -13,6 +13,7 @@ import {
   IconTag,
   IconUsers,
   IconUsersGroup,
+  IconUserCircle,
 } from '@tabler/icons-react';
 import type { Icon } from '@tabler/icons-react';
 import { routes } from '@/router/routes';
@@ -128,6 +129,17 @@ export const settingsGroups: SettingsGroup[] = [
         path: routes.userManagement.history,
         icon: IconHistory,
         menus: NAV_MENU.users,
+      },
+    ],
+  },
+  {
+    key: 'account',
+    items: [
+      {
+        key: 'myProfile',
+        path: routes.profile,
+        icon: IconUserCircle,
+        menus: [],
       },
     ],
   },
