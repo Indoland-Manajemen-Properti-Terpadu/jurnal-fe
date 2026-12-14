@@ -7,7 +7,6 @@ import {
   IconPlus,
   IconRefresh,
   IconSettings,
-  IconUpload,
 } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { routes } from '@/router/routes';
@@ -17,7 +16,6 @@ interface AccountListHeaderActionsProps {
   isLoading: boolean;
   onRefresh: () => void;
   onOpenSettings: () => void;
-  onOpenImport?: () => void;
   onOpenJournalImport?: () => void;
   canImport?: boolean;
 }
@@ -29,7 +27,6 @@ export const AccountListHeaderActions: React.FC<AccountListHeaderActionsProps> =
   isLoading,
   onRefresh,
   onOpenSettings,
-  onOpenImport,
   onOpenJournalImport,
   canImport = false,
 }) => {
@@ -50,18 +47,6 @@ export const AccountListHeaderActions: React.FC<AccountListHeaderActionsProps> =
           <IconRefresh size={18} />
         </ActionIcon>
       </Tooltip>
-
-      {canImport && onOpenImport && (
-        <Button
-          variant="default"
-          size="md"
-          radius="md"
-          leftSection={<IconUpload size={16} />}
-          onClick={onOpenImport}
-        >
-          {t('list.importExcel')}
-        </Button>
-      )}
 
       <Menu width={240} position="bottom-end" shadow="md" radius="md" withinPortal>
         <Menu.Target>
