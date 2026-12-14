@@ -78,7 +78,7 @@ export default function TaxSettingPage() {
   const form = useForm<TaxFormValues>({
     initialValues: {
       name: '',
-      taxType: '',
+      taxType: 'ppn',
       rate: '',
       dppMode: 'full',
       dppNumerator: 11,

@@ -91,6 +91,11 @@ export default function TaxFormModal({
                 max={100}
                 decimalScale={2}
                 required
+                rightSection={
+                  <Text size="sm" c="dimmed">
+                    %
+                  </Text>
+                }
                 {...form.getInputProps('rate')}
                 placeholder={st('tax.ratePlaceholder')}
               />
@@ -98,14 +103,16 @@ export default function TaxFormModal({
           </Grid>
 
           <Radio.Group
-            label={st('tax.colType')}
-            value={form.values.taxType}
-            onChange={(value) => form.setFieldValue('taxType', value as TaxFormValues['taxType'])}
+            label={st('tax.impactLabel')}
+            value={form.values.taxType === 'other' ? 'deduct' : 'add'}
+            onChange={(value) =>
+              form.setFieldValue('taxType', value === 'deduct' ? 'other' : 'ppn')
+            }
             error={form.errors.taxType}
           >
             <Group mt="xs">
-              <Radio value="ppn" label={st('tax.typePpn')} />
-              <Radio value="other" label={st('tax.typeOther')} />
+              <Radio value="add" label={st('tax.impactAdd')} />
+              <Radio value="deduct" label={st('tax.impactDeduct')} />
             </Group>
           </Radio.Group>
 

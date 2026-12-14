@@ -32,7 +32,7 @@ export const settingsTax = {
   typePlaceholder: 'Choose a tax type',
   typePpn: 'VAT (PPN)',
   typeOther: 'Other',
-  colRate: 'Rate (%)',
+  colRate: 'Rate',
   ratePlaceholder: 'Enter tax rate',
   colSalesAccount: 'Sales Tax Account (Output)',
   colPurchaseAccount: 'Purchase Tax / Tax Payable Account',
