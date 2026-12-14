@@ -1,7 +1,6 @@
 export const settingsTax = {
   title: 'Tax Settings',
-  description:
-    'Configure value-added tax (VAT), income tax, and output and input tax accounts.',
+  description: 'Configure value-added tax (VAT), income tax, and output and input tax accounts.',
   addNew: 'Add New Tax',
   listPrefix: 'Tax list',
   search: 'Search tax name or rate...',
