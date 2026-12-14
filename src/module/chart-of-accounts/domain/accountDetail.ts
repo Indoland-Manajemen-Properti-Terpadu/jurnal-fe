@@ -26,6 +26,7 @@ export interface DetailAccountModel {
   deleted?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
+  importInfo?: { performedBy: string; performedByName?: string; importedAt: string } | null;
 }
 
 export interface Category {
@@ -73,4 +74,5 @@ export const accountDetailData = (data?: Partial<DetailAccountModel>): DetailAcc
   deleted: data?.deleted || false,
   createdAt: data?.createdAt || new Date(),
   updatedAt: data?.updatedAt || new Date(),
+  importInfo: data?.importInfo ?? null,
 });

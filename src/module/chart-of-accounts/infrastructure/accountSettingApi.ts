@@ -5,6 +5,7 @@ import {
   AccountImportApiResponse,
   AccountImportParsedData,
   CommitImportPayload,
+  AccountImportResult,
 } from '../domain/settingAccount';
 
 /**
@@ -27,24 +28,29 @@ const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
  * Fetch a file as a blob. The default client throws on an HTTP error, so an error body is never
  * saved as a spreadsheet (R7); the status check covers a client that resolves anyway.
  */
-const fetchFile = async (url: string, emptyMessage: string): Promise<Blob> => {
+const fetchFile = async (
+  url: string,
+  emptyMessage: string
+): Promise<{ blob: Blob; name?: string }> => {
   const response = await apiClient.get<Blob>(url, { responseType: 'blob' });
   if (!response?.data || response.status >= 400) {
     throw new Error(emptyMessage);
   }
   const contentType = (response.headers?.['content-type'] as string) || XLSX_TYPE;
-  return new Blob([response.data], { type: contentType });
+  const disposition = response.headers?.['content-disposition'] as string | undefined;
+  const name = disposition?.match(/filename\*?=(?:UTF-8''|"?)([^";]+)/i)?.[1];
+  return { blob: new Blob([response.data], { type: contentType }), name };
 };
 
 /**
  * Download official Account Import Template (Excel / CSV)
  */
 export const downloadAccountImportTemplate = async (): Promise<void> => {
-  const blob = await fetchFile(
+  const { blob, name } = await fetchFile(
     API_ACCOUNT.GET_IMPORT_TEMPLATE_ACCOUNT,
     t('settings.error.templateDownload', undefined, 'chartOfAccounts')
   );
-  triggerBrowserDownload(blob, 'template_impor_akun.xlsx');
+  triggerBrowserDownload(blob, name || 'account-import-template.xlsx');
 };
 
 /**
@@ -56,47 +62,50 @@ export const uploadAccountImportFile = async (file: File): Promise<AccountImport
 
   const response = await apiClient.post<AccountImportApiResponse>(
     API_ACCOUNT.POST_IMPORT_ACCOUNT,
-    formData,
-    {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    }
+    formData
   );
 
   const rawData = response.data?.data;
-
-  // Normalized structure whether backend returns array of objects or single object
-  if (Array.isArray(rawData)) {
-    return {
-      totalData: rawData[0]?.totalData || [],
-      correctData: rawData[1]?.correctData || [],
-      wrongData: rawData[2]?.wrongData || [],
-      wrongMessages: rawData[3]?.wrongMessages || [],
-    };
-  }
-
+  const parts: Record<string, unknown> = Array.isArray(rawData)
+    ? Object.assign({}, ...rawData)
+    : rawData || {};
+  const summary = parts.summary as AccountImportParsedData['summary'] | undefined;
   return {
-    totalData: rawData?.totalData || [],
-    correctData: rawData?.correctData || [],
-    wrongData: rawData?.wrongData || [],
-    wrongMessages: rawData?.wrongMessages || [],
+    totalData: (parts.totalData as AccountImportParsedData['totalData']) || [],
+    correctData: (parts.correctData as AccountImportParsedData['correctData']) || [],
+    wrongData: (parts.wrongData as AccountImportParsedData['wrongData']) || [],
+    wrongMessages: (parts.wrongMessages as AccountImportParsedData['wrongMessages']) || [],
+    summary: {
+      totalRows: summary?.totalRows ?? 0,
+      validRows: summary?.validRows ?? 0,
+      invalidRows: summary?.invalidRows ?? 0,
+      canImport: summary?.canImport === true,
+      previewToken: summary?.previewToken || null,
+    },
   };
 };
 
 /**
  * Commit the validated accounts data to persist into the system
  */
-export const commitAccountImport = async (payload: CommitImportPayload): Promise<unknown> => {
-  const response = await apiClient.post(API_ACCOUNT.POST_COMMIT_IMPORT_ACCOUNT, payload);
-  return response.data;
+export const commitAccountImport = async (
+  payload: CommitImportPayload
+): Promise<AccountImportResult> => {
+  const formData = new FormData();
+  formData.append('attachments', payload.file);
+  formData.append('previewToken', payload.previewToken);
+  const response = await apiClient.post<{ data: AccountImportResult }>(
+    API_ACCOUNT.POST_COMMIT_IMPORT_ACCOUNT,
+    formData
+  );
+  return response.data.data;
 };
 
 /**
  * Export all Chart of Accounts into Excel / file
  */
 export const downloadAccountExport = async (): Promise<void> => {
-  const blob = await fetchFile(
+  const { blob } = await fetchFile(
     API_ACCOUNT.GET_EXPORT_ACCOUNT,
     t('settings.error.exportDownload', undefined, 'chartOfAccounts')
   );

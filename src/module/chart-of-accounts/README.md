@@ -2,6 +2,10 @@
 
 Chart of accounts: account list, add/edit account forms, account detail query, settings (import, export, restore) and the cash mapping tab. Task 6 PR (a) moved everything here from `GeneralJournal`; PR (b) extracted the account rules and split the add/edit forms; PR (c) made the account mutations throw, fixed the file download, split the last large files and moved every string to i18n.
 
+## PRO-151 Excel import
+
+The account list exposes Import Excel to users with `JP-GL:create`; Aksi Lainnya also opens the shared journal transaction importer with the same permission. The existing settings wizard remains available. The server template supports `.xlsx` and `.xls`, up to 5 MB and 5000 data rows. Preview returns array parts including `summary`; the client locates each part by key, shows Excel row numbers and all validation messages, and blocks save unless every row is valid and a preview token exists. Commit posts the original File plus `previewToken` as multipart, then refreshes the account list. A failed or stale commit clears the preview so the user must preview again. Imported account details may carry `importInfo` with the actor and timestamp.
+
 - **Public API (`index.ts`):** `useJournalAccounts`, `getJournalAccounts`, `JournalAccounts`, `useDeleteAccount` (was `useDeleteJurnalAccount`), `useDetailAccount`, `archiveAccount`, `accountDetailData`, `DetailAccountModel`, `useAccountStore`, `CashMapping`, `canArchiveAccount` and `canDeleteAccount` (used by the account ledger menu). The three route pages are imported by the router from `presentation/pages/*` directly (exporting them from the index creates a cycle with `beginning-balances`).
 - **Layout:** `domain/` (types), `infrastructure/` (`accountApi`, `accountDetailApi`, `accountSettingApi`), `presentation/{pages,components,hooks}`.
 - **Routes:** unchanged; the router imports the three pages from the index.

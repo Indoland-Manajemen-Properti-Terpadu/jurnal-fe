@@ -33,10 +33,8 @@ describe('import wizard steps (i18n)', () => {
     expect(screen.getByText('Siap Diimpor')).toBeInTheDocument();
     expect(screen.getByText('Perlu Koreksi')).toBeInTheDocument();
     expect(screen.getByText('Nomor akun duplikat')).toBeInTheDocument();
-    expect(
-      screen.getByText(/Terdapat 1 baris akun yang tidak memenuhi validasi/)
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Simpan & Impor \(2 Akun\)/ })).toBeEnabled();
+    expect(screen.getByText(/Ada 1 baris yang perlu diperbaiki/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Simpan & Impor \(2 Akun\)/ })).toBeDisabled();
   });
 
   it('renders the same screen in English', () => {
@@ -44,7 +42,7 @@ describe('import wizard steps (i18n)', () => {
     render(<ImportPreviewStep {...previewProps} />);
     expect(screen.getByText('Total Rows')).toBeInTheDocument();
     expect(screen.getByText('Ready to Import')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Save & Import \(2 Accounts\)/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Save & Import \(2 Accounts\)/ })).toBeDisabled();
   });
 
   it('disables the commit button when no row is valid', () => {
