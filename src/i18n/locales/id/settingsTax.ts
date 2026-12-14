@@ -1,10 +1,10 @@
 export const settingsTax = {
-  title: 'Parameter Pajak',
+  title: 'Pengaturan Pajak',
   description:
-    'Atur tarif, pengaruh pajak pada total tagihan, dan akun untuk penjualan serta pembelian.',
-  addNew: 'Tambah pajak',
+    'Konfigurasi tarif pajak pertambahan nilai (PPN), pajak penghasilan (PPh), serta akun penampung pajak keluaran dan masukan.',
+  addNew: 'Tambah Pajak Baru',
   listPrefix: 'Daftar pajak',
-  search: 'Cari nama atau tarif',
+  search: 'Cari nama atau tarif pajak...',
   modalDescription: 'Tarif, pengaruh pada tagihan, dan akun pajak',
   impactLabel: 'Dampak ke tagihan',
   impactColumn: 'Dampak ke tagihan',
@@ -27,7 +27,7 @@ export const settingsTax = {
   salesAccountGenericPlaceholder: 'Pilih akun penjualan',
   emptyTitle: 'Belum Ada Tarif Pajak',
   emptyDescription:
-    'Tambahkan tarif seperti PPN 11% atau jenis pajak lainnya untuk digunakan pada transaksi.',
+    'Tambahkan tarif pajak seperti PPN 11% atau PPh untuk digunakan saat membuat faktur penjualan dan pembelian.',
   addTax: 'Tambah Pajak',
   colName: 'Nama pajak',
   colType: 'Jenis Pajak',
