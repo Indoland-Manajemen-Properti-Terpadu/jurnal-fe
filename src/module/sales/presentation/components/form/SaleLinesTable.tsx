@@ -1,9 +1,18 @@
-import { ActionIcon, NumberInput, Select, Table, Text, TextInput } from '@mantine/core';
+import {
+  ActionIcon,
+  MultiSelect,
+  NumberInput,
+  Select,
+  Table,
+  Text,
+  TextInput,
+} from '@mantine/core';
 import { IconTrash } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { formatIDR } from '@/module/sales/domain/saleFormat';
 import { lineAmount } from '@/module/sales/domain/saleTotals';
 import type { CreateSaleItemForm } from '@/module/sales/domain/sale';
+import type { SaleTaxChoice } from '@/module/sales/domain/saleTax';
 
 const money = {
   thousandSeparator: '.',
@@ -23,7 +32,7 @@ interface SaleLinesTableProps {
   /** Messages by field path (`items.0.quantity`), already translated. */
   errors: Record<string, React.ReactNode>;
   productOptions: Option[];
-  taxOptions: Option[];
+  taxOptions: SaleTaxChoice[];
   /** Picking a product also fills the price, unit, description and tax, so it is its own handler. */
   onProductChange: (index: number, productId: string | null) => void;
   onChange: (index: number, patch: Partial<CreateSaleItemForm>) => void;
@@ -125,13 +134,22 @@ export function SaleLinesTable({
                 />
               </Table.Td>
               <Table.Td w={170}>
-                <Select
+                <MultiSelect
                   aria-label={t('form.lines.colTax')}
                   placeholder={t('form.lines.taxPlaceholder')}
-                  data={taxOptions}
-                  clearable
-                  value={item.taxId || null}
-                  onChange={(value) => onChange(index, { taxId: value || '' })}
+                  data={[
+                    {
+                      group: 'Menambah tagihan',
+                      items: taxOptions.filter((tax) => tax.effect === 'add'),
+                    },
+                    {
+                      group: 'Memotong pembayaran',
+                      items: taxOptions.filter((tax) => tax.effect === 'deduct'),
+                    },
+                  ]}
+                  searchable
+                  value={item.taxIds ?? (item.taxId ? [item.taxId] : [])}
+                  onChange={(taxIds) => onChange(index, { taxIds, taxId: '' })}
                 />
               </Table.Td>
               <Table.Td ta="right" w={140}>

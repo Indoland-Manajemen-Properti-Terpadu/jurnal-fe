@@ -1,7 +1,10 @@
 export const settingsCompany = {
   company: {
     title: 'Profil Perusahaan',
-    description: 'Kelola identitas dan kontak perusahaan yang digunakan di seluruh dokumen.',
+    description:
+      'Identitas perusahaan yang tercetak di kepala dokumen pembelian: logo, nama, alamat, NPWP, dan telepon.',
+    printedTitle: 'Tampil di dokumen',
+    otherContactsTitle: 'Kontak lain (belum tercetak di dokumen)',
     loadError: 'Profil perusahaan belum bisa dimuat.',
     retry: 'Coba lagi',
     readOnly:

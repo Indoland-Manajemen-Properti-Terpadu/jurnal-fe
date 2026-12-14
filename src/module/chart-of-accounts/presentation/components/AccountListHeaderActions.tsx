@@ -3,9 +3,11 @@ import { ActionIcon, Button, Group, Menu, Tooltip } from '@mantine/core';
 import {
   IconChevronDown,
   IconDotsVertical,
+  IconFileSpreadsheet,
   IconPlus,
   IconRefresh,
   IconSettings,
+  IconUpload,
 } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { routes } from '@/router/routes';
@@ -15,6 +17,9 @@ interface AccountListHeaderActionsProps {
   isLoading: boolean;
   onRefresh: () => void;
   onOpenSettings: () => void;
+  onOpenImport?: () => void;
+  onOpenJournalImport?: () => void;
+  canImport?: boolean;
 }
 
 /**
@@ -24,6 +29,9 @@ export const AccountListHeaderActions: React.FC<AccountListHeaderActionsProps> =
   isLoading,
   onRefresh,
   onOpenSettings,
+  onOpenImport,
+  onOpenJournalImport,
+  canImport = false,
 }) => {
   const navigate = useNavigate();
   const { t } = useTranslation('chartOfAccounts');
@@ -43,6 +51,18 @@ export const AccountListHeaderActions: React.FC<AccountListHeaderActionsProps> =
         </ActionIcon>
       </Tooltip>
 
+      {canImport && onOpenImport && (
+        <Button
+          variant="default"
+          size="md"
+          radius="md"
+          leftSection={<IconUpload size={16} />}
+          onClick={onOpenImport}
+        >
+          {t('list.importExcel')}
+        </Button>
+      )}
+
       <Menu width={240} position="bottom-end" shadow="md" radius="md" withinPortal>
         <Menu.Target>
           <Button
@@ -60,6 +80,17 @@ export const AccountListHeaderActions: React.FC<AccountListHeaderActionsProps> =
           <Menu.Item leftSection={<IconSettings size={16} />} onClick={onOpenSettings}>
             {t('list.standardAccounts')}
           </Menu.Item>
+          {canImport && onOpenJournalImport && (
+            <>
+              <Menu.Divider />
+              <Menu.Item
+                leftSection={<IconFileSpreadsheet size={16} />}
+                onClick={onOpenJournalImport}
+              >
+                {t('list.importJournalTransactions')}
+              </Menu.Item>
+            </>
+          )}
         </Menu.Dropdown>
       </Menu>
 

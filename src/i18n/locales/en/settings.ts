@@ -74,9 +74,9 @@ export const settings = {
     confirm: 'Leave',
     stay: 'Stay on this page',
   },
-  generalDescription: 'Set negative number display and view the decimal precision in use.',
-  decimalPrecision: 'Decimal precision',
-  decimalPrecisionDescription: 'Decimal places used to display amounts.',
+  generalDescription: 'Choose how negative amounts appear and view the saved decimal precision.',
+  currentPrecision: 'Saved precision',
+  currentPrecisionDescription: 'Value returned by the general settings service.',
   loadGeneralError: 'Precision could not be loaded. Try opening this page again.',
   precisionValue: '{count} places',
   precisionLockedReason:

@@ -1,5 +1,7 @@
 export const settingsCompany = {
   company: {
+    printedTitle: 'Shown on documents',
+    otherContactsTitle: 'Other contacts (not yet printed on documents)',
     title: 'Company Profile',
     description: 'Manage the company identity and contact details used across documents.',
     loadError: 'The company profile could not be loaded.',

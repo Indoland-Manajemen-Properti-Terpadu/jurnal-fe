@@ -102,6 +102,7 @@ export const quoteToFormValues = (quote: SaleQuote): QuoteFormValues => ({
     quantity: item.quantity,
     unitPrice: item.unitPrice,
     taxId: item.tax?.id ?? '',
+    taxIds: item.taxes?.length ? item.taxes : item.tax ? [item.tax.id] : [],
   })),
   discountType: quote.discountType ?? 'percentage',
   discountValue: quote.discountValue,

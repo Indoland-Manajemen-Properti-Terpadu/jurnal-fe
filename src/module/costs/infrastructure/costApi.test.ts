@@ -19,9 +19,15 @@ const draft = (tags: string[]): ExpenseDraftInput => ({
   dueDate: '2026-12-23',
   paidDirect: null,
   lines: [
-    { category: 'Listrik', description: 'Tagihan', gross: 111, account: 'account-1', ppn: true },
+    {
+      category: 'Listrik',
+      description: 'Tagihan',
+      gross: 111,
+      account: 'account-1',
+      ppnTax: 'vat-11',
+      pphTax: '',
+    },
   ],
-  withholdingTaxId: '',
   taxInvoiceNumber: '',
   memo: 'Lantai 3',
   tags,

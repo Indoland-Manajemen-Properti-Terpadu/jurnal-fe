@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Box, Button, Paper, Stack } from '@mantine/core';
-import { IconNotebook, IconPlus } from '@tabler/icons-react';
+import { Box, Button, Group, Paper, Stack } from '@mantine/core';
+import { IconNotebook, IconPlus, IconUpload } from '@tabler/icons-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppShellLayout } from '@/components/AppShellLayout';
 import { ErrorAlert } from '@/components/ErrorAlert';
@@ -24,6 +24,7 @@ import { useJournalHistory } from '../hooks/useJournalHistory';
 import { useExportJournals } from '../hooks/useExportJournals';
 import { useJournalPeriod, withDefaultPeriod } from '../hooks/useJournalPeriod';
 import { useVoidJournalEntry } from '../hooks/useVoidJournalEntry';
+import { JournalImportModal } from '../components/JournalImportModal';
 
 /**
  * Every posted journal across all accounts. The filters live in the address, so a view can be
@@ -40,9 +41,11 @@ export default function JournalHistoryPage() {
   const query = useJournalHistory(filters);
   const voidMutation = useVoidJournalEntry();
   const [voidTarget, setVoidTarget] = useState<JournalHistoryEntry | null>(null);
+  const [importOpened, setImportOpened] = useState(false);
 
   const canRead = !isReady || can(LEDGER_MENU_ID, 'read');
   const canVoid = can(LEDGER_MENU_ID, 'delete');
+  const canCreate = isReady && can(LEDGER_MENU_ID, 'create');
 
   const update = useCallback(
     (patch: Partial<JournalHistoryFilters>) => {
@@ -81,13 +84,24 @@ export default function JournalHistoryPage() {
             title={t('history.title')}
             description={t('history.description')}
             actions={
-              <Button
-                color="primary"
-                leftSection={<IconPlus size={18} />}
-                onClick={() => navigate(routes.journalEntries.add)}
-              >
-                {t('history.add')}
-              </Button>
+              <Group gap="xs">
+                {canCreate && (
+                  <Button
+                    variant="default"
+                    leftSection={<IconUpload size={18} />}
+                    onClick={() => setImportOpened(true)}
+                  >
+                    {t('import.open')}
+                  </Button>
+                )}
+                <Button
+                  color="primary"
+                  leftSection={<IconPlus size={18} />}
+                  onClick={() => navigate(routes.journalEntries.add)}
+                >
+                  {t('history.add')}
+                </Button>
+              </Group>
             }
           />
 
@@ -153,6 +167,9 @@ export default function JournalHistoryPage() {
         confirmLoading={voidMutation.isPending}
         onConfirm={confirmVoid}
       />
+      {importOpened && (
+        <JournalImportModal opened={importOpened} onClose={() => setImportOpened(false)} />
+      )}
     </AppShellLayout>
   );
 }

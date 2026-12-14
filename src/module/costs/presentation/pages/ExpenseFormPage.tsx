@@ -34,10 +34,8 @@ import { useSimpleAccounts } from '@/module/chart-of-accounts';
 import { useTaxes } from '@/module/settings';
 import { expenseAccountOptions } from '@/module/costs/domain/expenseAccountEligibility';
 import {
-  configuredExpensePphLabel,
-  configuredExpensePpnLabel,
-  findConfiguredExpensePph,
-  findConfiguredExpensePpn,
+  buildExpenseTaxSelectors,
+  restoreLegacyExpenseTaxSelections,
 } from '@/module/costs/domain/expenseTax';
 import { routes } from '@/router/routes';
 import ExpenseFormSections from './ExpenseFormSections';
@@ -84,13 +82,12 @@ export default function ExpenseFormPage() {
   useEffect(() => {
     if (current) {
       const draft = expenseDraftFrom(current);
-      if (!draft.withholdingTaxId && current.withholdingTaxCode) {
-        const taxCode = current.withholdingTaxCode.trim().toLocaleLowerCase();
-        const legacyTax = findConfiguredExpensePph(taxes.data ?? []).find((tax) =>
-          tax.name.trim().toLocaleLowerCase().startsWith(taxCode)
-        );
-        if (legacyTax?.id) draft.withholdingTaxId = legacyTax.id;
-      }
+      draft.lines = restoreLegacyExpenseTaxSelections(
+        draft.lines,
+        current.items.map((item) => item.expensePpn),
+        current.withholdingTaxCode,
+        taxes.data ?? []
+      );
       setValues(draft);
       setPriceIncludesTax(true);
       setContactSearch(current.vendor?.name ?? '');
@@ -125,12 +122,16 @@ export default function ExpenseFormPage() {
     () =>
       toExpenseDraftPreviewApiInput(
         {
-          lines: values.lines.map((line) => ({ gross: Number(line.gross || 0), ppn: line.ppn })),
-          withholdingTaxId: values.withholdingTaxId,
+          lines: values.lines.map((line) => ({
+            gross: Number(line.gross || 0),
+            ppnTax: line.ppnTax,
+            pphTax: line.pphTax,
+          })),
         },
-        priceIncludesTax
+        priceIncludesTax,
+        taxes.data ?? []
       ),
-    [values.lines, values.withholdingTaxId, priceIncludesTax]
+    [values.lines, priceIncludesTax, taxes.data]
   );
   const [debouncedPreviewInput] = useDebouncedValue(previewInput, 250);
   const needsPreview = values.lines.some((line) => Number(line.gross) > 0);
@@ -167,12 +168,7 @@ export default function ExpenseFormPage() {
     value: account.id,
     label: `${account.accountNumber} · ${account.name}`,
   }));
-  const configuredPpn = findConfiguredExpensePpn(taxes.data ?? []);
-  const ppnLabel = configuredPpn ? configuredExpensePpnLabel(configuredPpn) : null;
-  const pphTaxOptions = findConfiguredExpensePph(taxes.data ?? []).map((tax) => ({
-    value: tax.id as string,
-    label: configuredExpensePphLabel(tax),
-  }));
+  const expenseTaxSelectors = buildExpenseTaxSelectors(taxes.data ?? []);
 
   const patch = (next: Partial<ExpenseDraftInput>) =>
     setValues((currentValues) => ({ ...currentValues, ...next }));
@@ -265,7 +261,8 @@ export default function ExpenseFormPage() {
               account: values.paidDirect?.account || '',
             },
       },
-      priceIncludesTax
+      priceIncludesTax,
+      taxes.data ?? []
     );
     let savedExpense: Expense | undefined;
     try {
@@ -350,8 +347,10 @@ export default function ExpenseFormPage() {
           previewLoading={previewPending}
           previewError={expensePreview.isError}
           priceIncludesTax={priceIncludesTax}
-          ppnLabel={ppnLabel}
-          pphTaxOptions={pphTaxOptions}
+          ppnTaxOptions={expenseTaxSelectors.ppnOptions}
+          additionalTaxOptions={expenseTaxSelectors.additionalTaxOptions}
+          hasPpnTax={expenseTaxSelectors.hasPpnTax}
+          hasAdditionalTax={expenseTaxSelectors.hasAdditionalTax}
           taxSettingsLoading={taxes.isLoading}
           taxSettingsError={taxes.isError}
           onPreviewRetry={() => expensePreview.refetch()}

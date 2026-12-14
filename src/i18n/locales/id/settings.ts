@@ -74,9 +74,9 @@ export const settings = {
     confirm: 'Keluar',
     stay: 'Tetap di halaman ini',
   },
-  generalDescription: 'Atur format angka negatif dan lihat presisi desimal yang digunakan.',
-  decimalPrecision: 'Presisi desimal',
-  decimalPrecisionDescription: 'Jumlah digit di belakang koma untuk tampilan angka.',
+  generalDescription: 'Atur tampilan angka negatif dan lihat presisi desimal yang tersimpan.',
+  currentPrecision: 'Presisi tersimpan',
+  currentPrecisionDescription: 'Nilai yang dikembalikan layanan pengaturan umum.',
   loadGeneralError: 'Presisi belum dapat dimuat. Coba buka halaman ini kembali.',
   precisionValue: '{count} digit',
   precisionLockedReason:

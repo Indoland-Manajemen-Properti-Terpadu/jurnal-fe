@@ -19,7 +19,7 @@ env:
 
 jobs:
   # Enforces the promotion order that branch protection cannot express:
-  # develop-frontend -> staging -> main-frontend, hotfix/* into either, and the
+  # dev -> staging -> main-frontend, hotfix/* into either, and the
   # main-frontend -> staging hotfix back-merge. Logic and tests: scripts/lib/deployGuard.mjs.
   guard:
     runs-on: ubuntu-latest
@@ -31,7 +31,6 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Require a merged PR from an allowed source branch
-        if: github.ref_name != 'dev'
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/deployGuard.mjs "${{ github.ref_name }}" "${{ github.sha }}" "${{ github.repository }}"

@@ -3,6 +3,7 @@ export const accountLedger = {
     breadcrumbRoot: 'Buku Besar & Jurnal',
     back: 'Kembali',
     editAccount: 'Ubah Akun',
+    importedBy: 'Diimpor oleh {name}',
     actionMenu: 'Menu Aksi',
     manageAccount: 'Manajemen Akun',
     archiveAction: 'Arsipkan Akun',

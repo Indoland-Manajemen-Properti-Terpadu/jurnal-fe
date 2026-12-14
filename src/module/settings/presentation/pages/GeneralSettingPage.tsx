@@ -40,6 +40,8 @@ export default function GeneralSettingPage() {
   const updateGeneral = useUpdateGeneralSettings();
   const [negativeFormat, setNegativeFormat] = useState<NegativeNumberFormat>('parentheses');
   const [amount, setAmount] = useState<number>(previewAmount);
+  const [previewPrecision, setPreviewPrecision] = useState<string | null>(null);
+  const activePreviewPrecision = previewPrecision ?? String(decimalPrecision);
   const changed = negativeFormat !== (general.data?.negativeNumberFormat ?? 'parentheses');
 
   useEffect(() => {
@@ -146,6 +148,16 @@ export default function GeneralSettingPage() {
               />
             </Box>
             <Stack p="lg" gap="md">
+              <SegmentedControl
+                aria-label={t('previewPrecision')}
+                data={[0, 2, 3, 4].map((digits) => ({
+                  value: String(digits),
+                  label: t('precisionValue', { count: digits }),
+                }))}
+                value={activePreviewPrecision}
+                onChange={setPreviewPrecision}
+                fullWidth
+              />
               <NumberInput
                 label={t('sampleAmount')}
                 value={amount}
@@ -164,7 +176,7 @@ export default function GeneralSettingPage() {
                   {t('formattedResult')}
                 </Text>
                 <Text fz="xl" fw={700} c="primary.8" style={{ overflowWrap: 'anywhere' }}>
-                  {formatSignedMoneyAt(amount, decimalPrecision, negativeFormat)}
+                  {formatSignedMoneyAt(amount, Number(activePreviewPrecision), negativeFormat)}
                 </Text>
                 <Text fz="xs" c="dimmed" mt="xs">
                   {t('previewOnly')}

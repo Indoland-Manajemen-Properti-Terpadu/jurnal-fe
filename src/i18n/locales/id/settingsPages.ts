@@ -1,4 +1,4 @@
-import { taxSettings } from './taxSettings';
+import { settingsTax } from './settingsTax';
 
 export const settingsPages = {
   common: {
@@ -71,6 +71,8 @@ export const settingsPages = {
   },
   validation: {
     taxNameRequired: 'Nama pajak wajib diisi',
+    taxTypeRequired: 'Jenis pajak wajib dipilih',
+    taxRateRequired: 'Tarif pajak wajib diisi',
     taxRateMin: 'Tarif harus >= 0%',
     paymentTermNameRequired: 'Nama termin wajib diisi',
     paymentTermDaysMin: 'Hari jatuh tempo harus >= 0',
@@ -366,5 +368,5 @@ export const settingsPages = {
     deleteTitle: 'Hapus Tag Transaksi',
     deleteConfirm: 'Apakah Anda yakin ingin menghapus tag',
   },
-  tax: taxSettings,
+  tax: settingsTax,
 };

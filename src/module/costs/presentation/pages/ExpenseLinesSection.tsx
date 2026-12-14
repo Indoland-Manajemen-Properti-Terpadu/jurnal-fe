@@ -1,11 +1,12 @@
 import {
   ActionIcon,
   Alert,
+  Box,
   Button,
   Group,
   Loader,
   NumberInput,
-  Select,
+  MultiSelect,
   Switch,
   Stack,
   Table,
@@ -15,7 +16,6 @@ import {
 import { IconPlus, IconReceipt2, IconTrash } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
-import { sumMinor, toMinor } from '@/lib/money/money';
 import type { ExpenseDraftInput, ExpenseDraftPreview } from '@/module/costs/domain/expense';
 import { routes } from '@/router/routes';
 import { formatExpenseAmount } from '@/module/costs/presentation/format';
@@ -26,7 +26,10 @@ interface ExpenseLinesSectionProps {
   hasErrors: boolean;
   currentLanguage: string;
   priceIncludesTax: boolean;
-  ppnLabel: string | null;
+  ppnTaxOptions: Array<{ value: string; label: string; disabled?: boolean }>;
+  additionalTaxOptions: Array<{ value: string; label: string; disabled?: boolean }>;
+  hasPpnTax: boolean;
+  hasAdditionalTax: boolean;
   taxSettingsLoading: boolean;
   taxSettingsError: boolean;
   preview?: ExpenseDraftPreview;
@@ -44,7 +47,10 @@ export default function ExpenseLinesSection({
   preview,
   previewLoading,
   priceIncludesTax,
-  ppnLabel,
+  ppnTaxOptions,
+  additionalTaxOptions,
+  hasPpnTax,
+  hasAdditionalTax,
   taxSettingsLoading,
   taxSettingsError,
   onLinesChange,
@@ -54,17 +60,44 @@ export default function ExpenseLinesSection({
 }: Readonly<ExpenseLinesSectionProps>) {
   const { t } = useTranslation('costs');
   const amountBeforeTax = formatExpenseAmount(preview?.subtotal ?? 0, currentLanguage);
-  const vatAmount = formatExpenseAmount(preview?.taxAmount ?? 0, currentLanguage);
-  const invoiceTotal = formatExpenseAmount(
-    preview?.total ?? Number(sumMinor(lines.map((line) => toMinor(line.gross || 0))) / 100),
-    currentLanguage
-  );
+  const selectedPpn = [...new Set(lines.map((line) => line.ppnTax).filter(Boolean))];
+  const selectedAdditional = [...new Set(lines.map((line) => line.pphTax).filter(Boolean))];
+  const taxRows = [
+    ...selectedPpn.map((taxId) => ({
+      id: taxId,
+      label: ppnTaxOptions.find((option) => option.value === taxId)?.label ?? t('form.ppnTax'),
+      sign: '+',
+      amount:
+        preview?.lines.reduce(
+          (total, item, index) => total + (lines[index]?.ppnTax === taxId ? item.taxAmount : 0),
+          0
+        ) ?? 0,
+    })),
+    ...selectedAdditional.map((taxId) => ({
+      id: taxId,
+      label:
+        additionalTaxOptions.find((option) => option.value === taxId)?.label ??
+        t('form.additionalTax'),
+      sign: '−',
+      amount:
+        preview?.lines.reduce(
+          (total, item, index) =>
+            total + (lines[index]?.pphTax === taxId ? item.withholdingAmount : 0),
+          0
+        ) ?? 0,
+    })),
+  ];
+  const paidToRecipient = formatExpenseAmount(preview?.finalAmount ?? 0, currentLanguage);
+  const showTaxAlerts =
+    taxSettingsError ||
+    (!taxSettingsLoading && (!ppnTaxOptions.length || !additionalTaxOptions.length));
 
   return (
     <ExpenseFormSectionCard
       icon={IconReceipt2}
       title={t('form.linesTitle')}
       description={t('form.linesHint')}
+      bodyPadding={0}
       rightSection={
         <Switch
           label={t('form.priceIncludesTax')}
@@ -73,33 +106,76 @@ export default function ExpenseLinesSection({
         />
       }
     >
-      <Stack gap="sm">
-        {taxSettingsError ? (
-          <Alert color="red" title={t('form.taxSettingsLoadFailed')}>
-            <Button size="xs" variant="light" onClick={onTaxSettingsRetry}>
-              {t('form.taxSettingsRetry')}
-            </Button>
-          </Alert>
-        ) : (
-          !taxSettingsLoading &&
-          !ppnLabel && (
-            <Alert color="yellow" title={t('form.ppnNotConfiguredTitle')}>
-              {t('form.ppnNotConfigured')}{' '}
-              <Button component={Link} to={routes.settings.taxes} variant="subtle" size="xs" px={0}>
-                {t('form.openTaxSettings')}
-              </Button>
-            </Alert>
-          )
+      <Stack gap={0}>
+        {showTaxAlerts && (
+          <Box p="md">
+            {taxSettingsError ? (
+              <Alert color="red" title={t('form.taxSettingsLoadFailed')}>
+                <Button size="xs" variant="light" onClick={onTaxSettingsRetry}>
+                  {t('form.taxSettingsRetry')}
+                </Button>
+              </Alert>
+            ) : (
+              !taxSettingsLoading && (
+                <Stack gap="xs">
+                  {!ppnTaxOptions.length && (
+                    <Alert
+                      color="blue"
+                      title={t(
+                        hasPpnTax ? 'form.ppnMissingAccountTitle' : 'form.ppnNotConfiguredTitle'
+                      )}
+                    >
+                      {t(hasPpnTax ? 'form.ppnMissingAccount' : 'form.ppnNotConfigured')}{' '}
+                      <Button
+                        component={Link}
+                        to={routes.settings.taxes}
+                        variant="subtle"
+                        size="xs"
+                        px={0}
+                      >
+                        {t('form.openTaxSettings')}
+                      </Button>
+                    </Alert>
+                  )}
+                  {!additionalTaxOptions.length && (
+                    <Alert
+                      color="blue"
+                      title={t(
+                        hasAdditionalTax
+                          ? 'form.additionalTaxMissingAccountTitle'
+                          : 'form.additionalTaxNotConfiguredTitle'
+                      )}
+                    >
+                      {t(
+                        hasAdditionalTax
+                          ? 'form.additionalTaxMissingAccount'
+                          : 'form.additionalTaxNotConfigured'
+                      )}{' '}
+                      <Button
+                        component={Link}
+                        to={routes.settings.taxes}
+                        variant="subtle"
+                        size="xs"
+                        px={0}
+                      >
+                        {t('form.openTaxSettings')}
+                      </Button>
+                    </Alert>
+                  )}
+                </Stack>
+              )
+            )}
+          </Box>
         )}
-        <Table.ScrollContainer minWidth={900} type="native">
-          <Table verticalSpacing="sm">
+        <Table.ScrollContainer minWidth={700} type="native">
+          <Table verticalSpacing="sm" style={{ tableLayout: 'fixed' }}>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>{t('form.category')}</Table.Th>
-                <Table.Th>{t('form.descriptionLine')}</Table.Th>
-                <Table.Th>{t('form.tax')}</Table.Th>
-                <Table.Th>{t('form.gross')}</Table.Th>
-                <Table.Th />
+                <Table.Th w="16%">{t('form.category')}</Table.Th>
+                <Table.Th w="34%">{t('form.descriptionLine')}</Table.Th>
+                <Table.Th w="30%">{t('form.tax')}</Table.Th>
+                <Table.Th w="16%">{t('form.gross')}</Table.Th>
+                <Table.Th w="4%" />
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -120,6 +196,7 @@ export default function ExpenseLinesSection({
                   <Table.Td>
                     <TextInput
                       aria-label={t('form.descriptionLine')}
+                      placeholder={t('form.descriptionLinePlaceholder')}
                       value={line.description}
                       onChange={(event) =>
                         onLineChange(index, { description: event.currentTarget.value })
@@ -128,27 +205,70 @@ export default function ExpenseLinesSection({
                     />
                   </Table.Td>
                   <Table.Td>
-                    <Select
+                    <MultiSelect
                       aria-label={t('form.tax')}
+                      placeholder={
+                        line.ppnTax || line.pphTax ? undefined : t('form.taxPlaceholder')
+                      }
                       data={[
-                        { value: 'none', label: t('form.noPpn') },
-                        ...(ppnLabel
-                          ? [{ value: 'ppn11', label: ppnLabel }]
-                          : line.ppn
-                            ? [
-                                {
-                                  value: 'ppn11',
-                                  label: t('form.ppnMissingFromSettings'),
-                                  disabled: true,
-                                },
-                              ]
-                            : []),
+                        {
+                          group: t('form.taxAdds'),
+                          items: [
+                            ...ppnTaxOptions,
+                            ...(line.ppnTax &&
+                            !ppnTaxOptions.some((option) => option.value === line.ppnTax)
+                              ? [
+                                  {
+                                    value: line.ppnTax,
+                                    label: t('form.ppnMissingFromSettings'),
+                                    disabled: true,
+                                  },
+                                ]
+                              : []),
+                          ],
+                        },
+                        {
+                          group: t('form.taxDeducts'),
+                          items: [
+                            ...additionalTaxOptions,
+                            ...(line.pphTax &&
+                            !additionalTaxOptions.some((option) => option.value === line.pphTax)
+                              ? [
+                                  {
+                                    value: line.pphTax,
+                                    label: t('form.additionalTaxMissingFromSettings'),
+                                    disabled: true,
+                                  },
+                                ]
+                              : []),
+                          ],
+                        },
                       ]}
-                      value={line.ppn ? 'ppn11' : 'none'}
-                      disabled={taxSettingsLoading || taxSettingsError || (!ppnLabel && !line.ppn)}
+                      value={[line.ppnTax, line.pphTax].filter(Boolean)}
+                      searchable
+                      hidePickedOptions
+                      nothingFoundMessage={t('form.noTaxesAvailable')}
+                      disabled={taxSettingsLoading || taxSettingsError}
                       rightSection={taxSettingsLoading ? <Loader size="xs" /> : undefined}
                       rightSectionPointerEvents="none"
-                      onChange={(value) => onLineChange(index, { ppn: value === 'ppn11' })}
+                      onChange={(next) => {
+                        const added = next.find(
+                          (value) => value !== line.ppnTax && value !== line.pphTax
+                        );
+                        if (added) {
+                          onLineChange(
+                            index,
+                            ppnTaxOptions.some((option) => option.value === added)
+                              ? { ppnTax: added }
+                              : { pphTax: added }
+                          );
+                          return;
+                        }
+                        onLineChange(index, {
+                          ppnTax: next.includes(line.ppnTax) ? line.ppnTax : '',
+                          pphTax: next.includes(line.pphTax) ? line.pphTax : '',
+                        });
+                      }}
                     />
                   </Table.Td>
                   <Table.Td>
@@ -188,48 +308,57 @@ export default function ExpenseLinesSection({
             </Table.Tbody>
           </Table>
         </Table.ScrollContainer>
-        <Group justify="space-between" align="center">
+        <Group justify="space-between" align="center" p="md">
           <Button
             variant="subtle"
             leftSection={<IconPlus size={16} />}
             onClick={() =>
               onLinesChange([
                 ...lines,
-                { category: '', description: '', gross: '', account: '', ppn: false },
+                { category: '', description: '', gross: '', account: '', ppnTax: '', pphTax: '' },
               ])
             }
           >
             {t('form.addLine')}
           </Button>
         </Group>
-        <Stack gap="xs" ml="auto" w={{ base: '100%', sm: 360 }}>
-          <PreviewRow
-            label={t('form.amountBeforeTax')}
-            value={previewLoading ? '—' : amountBeforeTax}
-            loading={previewLoading}
-          />
-          <PreviewRow
-            label={ppnLabel ?? t('form.tax')}
-            value={previewLoading ? '—' : vatAmount}
-            loading={previewLoading}
-          />
-          <Group
-            justify="space-between"
-            wrap="nowrap"
-            pt="xs"
-            style={{ borderTop: '1px solid var(--mantine-color-gray-3)' }}
-          >
-            <Text fw={700} size="sm">
-              {t('form.total')}
-            </Text>
-            <Group gap="xs" wrap="nowrap">
-              {previewLoading && <Loader size="xs" />}
-              <Text fw={700} size="md">
-                {previewLoading ? '—' : invoiceTotal}
+        <Box bg="gray.0" p="md" style={{ borderTop: '1px solid var(--mantine-color-gray-3)' }}>
+          <Stack gap="xs" ml="auto" w={{ base: '100%', sm: 420 }}>
+            <PreviewRow
+              label={t('form.amountBeforeTax')}
+              value={previewLoading ? '—' : amountBeforeTax}
+              loading={previewLoading}
+            />
+            {taxRows.map((tax) => (
+              <PreviewRow
+                key={`${tax.sign}-${tax.id}`}
+                label={tax.label}
+                value={
+                  previewLoading
+                    ? '—'
+                    : `${tax.sign}${formatExpenseAmount(tax.amount, currentLanguage)}`
+                }
+                valueColor={tax.sign === '−' ? 'red' : undefined}
+              />
+            ))}
+            <Group
+              justify="space-between"
+              wrap="nowrap"
+              pt="xs"
+              style={{ borderTop: '1px solid var(--mantine-color-gray-3)' }}
+            >
+              <Text fw={700} size="sm">
+                {t('detail.amountPaidToVendor')}
               </Text>
+              <Group gap="xs" wrap="nowrap">
+                {previewLoading && <Loader size="xs" />}
+                <Text fw={700} size="md" c="primary.9">
+                  {previewLoading ? '—' : paidToRecipient}
+                </Text>
+              </Group>
             </Group>
-          </Group>
-        </Stack>
+          </Stack>
+        </Box>
       </Stack>
     </ExpenseFormSectionCard>
   );
@@ -239,15 +368,18 @@ function PreviewRow({
   label,
   value,
   loading = false,
-}: Readonly<{ label: string; value: string; loading?: boolean }>) {
+  valueColor,
+}: Readonly<{ label: string; value: string; loading?: boolean; valueColor?: string }>) {
   return (
     <Group justify="space-between" wrap="nowrap">
-      <Text size="sm" c="dimmed">
+      <Text size="sm" c="dark.7">
         {label}
       </Text>
       <Group gap="xs" wrap="nowrap">
         {loading && <Loader size="xs" />}
-        <Text size="sm">{value}</Text>
+        <Text size="sm" c={valueColor}>
+          {value}
+        </Text>
       </Group>
     </Group>
   );

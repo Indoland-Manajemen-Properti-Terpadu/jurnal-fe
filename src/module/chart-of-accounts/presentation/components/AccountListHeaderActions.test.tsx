@@ -4,7 +4,7 @@ import { AccountListHeaderActions } from './AccountListHeaderActions';
 
 const Probe = () => <div data-testid="location">{useLocation().pathname}</div>;
 
-const renderActions = () =>
+const renderActions = (onOpenJournalImport?: () => void) =>
   render(
     <MemoryRouter initialEntries={['/list']}>
       <Routes>
@@ -15,6 +15,8 @@ const renderActions = () =>
               isLoading={false}
               onRefresh={vi.fn()}
               onOpenSettings={vi.fn()}
+              onOpenJournalImport={onOpenJournalImport}
+              canImport={Boolean(onOpenJournalImport)}
             />
           }
         />
@@ -24,6 +26,25 @@ const renderActions = () =>
   );
 
 describe('AccountListHeaderActions navigation', () => {
+  it('opens journal import from secondary actions when creation is allowed', async () => {
+    const onOpenJournalImport = vi.fn();
+    renderActions(onOpenJournalImport);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('button', { name: 'Aksi Lainnya' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Impor Jurnal Transaksi' }));
+
+    expect(onOpenJournalImport).toHaveBeenCalledOnce();
+  });
+
+  it('hides journal import without creation access', async () => {
+    renderActions();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Aksi Lainnya' }));
+    await screen.findByRole('menuitem', { name: 'Atur Akun Standar' });
+    expect(screen.queryByRole('menuitem', { name: 'Impor Jurnal Transaksi' })).toBeNull();
+  });
+
   it('navigates to the account form from the add menu', async () => {
     renderActions();
     const user = userEvent.setup();

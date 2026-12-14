@@ -14,6 +14,7 @@ import {
 import { IconCheck, IconShieldCheck } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { Expense } from '@/module/costs/domain/expense';
+import { expenseTaxSummary } from '@/module/costs/domain/expenseTaxSummary';
 import { formatExpenseAmount } from '@/module/costs/presentation/format';
 
 interface ExpenseVerificationPanelProps {
@@ -32,6 +33,7 @@ export default function ExpenseVerificationPanel({
   onVerify,
 }: Readonly<ExpenseVerificationPanelProps>) {
   const { t, currentLanguage } = useTranslation('costs');
+  const taxRows = expenseTaxSummary(expense);
   const missingAccount = expense.items.some(
     (item) => !item.account || (item.expensePpn && !item.expenseTaxAccount)
   );
@@ -83,6 +85,7 @@ export default function ExpenseVerificationPanel({
                     <Table.Th>{t('detail.account')}</Table.Th>
                     <Table.Th ta="right">{t('detail.dpp')}</Table.Th>
                     <Table.Th ta="right">{t('detail.vatShort')}</Table.Th>
+                    <Table.Th ta="right">{t('detail.pph')}</Table.Th>
                     <Table.Th ta="right">{t('detail.gross')}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
@@ -108,7 +111,24 @@ export default function ExpenseVerificationPanel({
                         {formatExpenseAmount(item.amount, currentLanguage)}
                       </Table.Td>
                       <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
-                        {formatExpenseAmount(item.taxAmount, currentLanguage)}
+                        <Stack gap={0} align="flex-end">
+                          <Text size="xs" c="dimmed">
+                            {item.ppnTax?.name || 'PPN'}
+                          </Text>
+                          <Text size="sm">
+                            {formatExpenseAmount(item.taxAmount, currentLanguage)}
+                          </Text>
+                        </Stack>
+                      </Table.Td>
+                      <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
+                        <Stack gap={0} align="flex-end">
+                          <Text size="xs" c="dimmed">
+                            {item.withholdingTax?.name || 'Pajak tambahan'}
+                          </Text>
+                          <Text size="sm" c="red.7">
+                            −{formatExpenseAmount(item.expenseWithholdingAmount, currentLanguage)}
+                          </Text>
+                        </Stack>
                       </Table.Td>
                       <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
                         {formatExpenseAmount(item.expenseGross, currentLanguage)}
@@ -126,16 +146,28 @@ export default function ExpenseVerificationPanel({
                 label={t('detail.dppExpense')}
                 value={formatExpenseAmount(expense.subtotal, currentLanguage)}
               />
+              {taxRows
+                .filter((tax) => tax.effect === 'add')
+                .map((tax) => (
+                  <SummaryRow
+                    key={tax.key}
+                    label={tax.name}
+                    value={`+${formatExpenseAmount(tax.amount, currentLanguage)}`}
+                  />
+                ))}
               <SummaryRow
-                label={t('detail.inputVat')}
-                value={formatExpenseAmount(expense.taxAmount, currentLanguage)}
+                label={t('detail.invoiceTotal')}
+                value={formatExpenseAmount(expense.total, currentLanguage)}
               />
-              {expense.withholdingAmount > 0 && (
-                <SummaryRow
-                  label={expense.withholdingTaxCode || t('detail.pph')}
-                  value={`-${formatExpenseAmount(expense.withholdingAmount, currentLanguage)}`}
-                />
-              )}
+              {taxRows
+                .filter((tax) => tax.effect === 'deduct')
+                .map((tax) => (
+                  <SummaryRow
+                    key={tax.key}
+                    label={tax.name}
+                    value={`−${formatExpenseAmount(tax.amount, currentLanguage)}`}
+                  />
+                ))}
               <SummaryRow
                 label={t('detail.taxInvoiceNumber')}
                 value={expense.taxInvoiceNumber || '—'}

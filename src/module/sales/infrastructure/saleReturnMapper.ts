@@ -10,6 +10,7 @@ import type {
   SaleReturn,
 } from '../domain/saleReturn';
 import { toMoney, toNumber, toRefId } from './saleMapperUtils';
+import { mapSaleTaxBreakdown } from './saleTaxBreakdown';
 import type {
   ReturnActivityDto,
   ReturnApplicationDto,
@@ -36,6 +37,7 @@ const mapLine = (dto: ReturnLineDto): ReturnLine => ({
   discountAmount: toMoney(dto.discountAmount),
   taxAmount: toMoney(dto.taxAmount),
   withholdingAmount: toMoney(dto.withholdingAmount),
+  ...(dto.taxBreakdown && { taxBreakdown: mapSaleTaxBreakdown(dto.taxBreakdown) }),
 });
 
 const mapApplication = (dto: ReturnApplicationDto): ReturnApplication => ({
@@ -86,6 +88,7 @@ export const mapReturnDto = (dto: SaleReturnDto): SaleReturn => {
     net: toMoney(dto.net),
     taxAmount: toMoney(dto.taxAmount),
     withholdingAmount: toMoney(dto.withholdingAmount),
+    ...(dto.taxBreakdown && { taxBreakdown: mapSaleTaxBreakdown(dto.taxBreakdown) }),
     finalAmount: toMoney(dto.finalAmount),
     appliedToInvoice: toMoney(dto.appliedToInvoice),
     creditUsed: toMoney(dto.creditUsed),

@@ -1,26 +1,32 @@
 import { useMemo, useState } from 'react';
 import {
-  ActionIcon,
-  Box,
+  Badge,
   Button,
+  Card,
   Group,
+  Menu,
   Paper,
+  Select,
   Skeleton,
   Stack,
   Table,
   Text,
+  TextInput,
+  ThemeIcon,
   Title,
-  Tooltip,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { useForm } from '@mantine/form';
-import { IconEdit, IconPlus, IconRefresh, IconTrash } from '@tabler/icons-react';
+import {
+  IconDotsVertical,
+  IconPercentage,
+  IconPlus,
+  IconSearch,
+  IconTrash,
+} from '@tabler/icons-react';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';
-import { TaxListFilters } from '@/module/settings/presentation/components/TaxListFilters';
 import { SETTINGS_PAGE_SIZE } from '@/module/settings/presentation/components/SettingsPagination';
 import { SettingsPaginationSummary } from '@/module/settings/presentation/components/SettingsPaginationSummary';
-import { TaxFormDrawer } from '@/module/settings/presentation/components/TaxFormDrawer';
-import type { TaxFormState } from '@/module/settings/presentation/components/TaxFormDrawer';
 import {
   useCreateTax,
   useDeleteTax,
@@ -31,9 +37,10 @@ import type { AccountRef, Tax } from '@/module/settings/domain/settingTypes';
 
 import {
   buildTaxPayload,
-  DEFAULT_TAX_RATE,
   validateTaxName,
   validateTaxRate,
+  validateTaxType,
+  type TaxFormValues,
   type SettingValidationKey,
 } from '@/module/settings/domain/settingRules';
 import { useTranslation } from '@/i18n';
@@ -45,10 +52,11 @@ import {
   filterTaxAccountOptions,
 } from '@/module/settings/domain/accountOptions';
 import { DeleteConfirmModal } from '@/module/settings/presentation/components/DeleteConfirmModal';
+import TaxFormModal from '@/module/settings/presentation/components/TaxFormModal';
 
 export default function TaxSettingPage() {
   const { t: st } = useTranslation('settings');
-  const { data: taxes = [], isLoading, refetch } = useTaxes();
+  const { data: taxes = [], isLoading } = useTaxes();
   const createMutation = useCreateTax();
   const updateMutation = useUpdateTax();
   const deleteMutation = useDeleteTax();
@@ -66,9 +74,36 @@ export default function TaxSettingPage() {
     useDisclosure(false);
   const [deletingTax, setDeletingTax] = useState<Tax | null>(null);
 
+  const msg = (key: SettingValidationKey | null) => (key ? st(key) : null);
+  const form = useForm<TaxFormValues>({
+    initialValues: {
+      name: '',
+      taxType: 'ppn',
+      rate: '',
+      dppMode: 'full',
+      dppNumerator: 11,
+      dppDenominator: 12,
+      salesAccount: '',
+      purchaseAccount: '',
+    },
+    validate: {
+      name: (val) => msg(validateTaxName(val)),
+      taxType: (val) => msg(validateTaxType(val)),
+      rate: (val) => msg(validateTaxRate(val)),
+    },
+  });
   const { accounts: salesAccountList } = useSimpleAccounts({ type: 'tax_sales' });
-  const { accounts: purchaseAccountList } = useSimpleAccounts({ type: 'tax_purchase' });
-  /** The full chart resolves saved ids when a typed tax list omits a legacy selection. */
+  const purchaseAccountType =
+    form.values.taxType === 'other'
+      ? 'tax_withholding_purchase'
+      : form.values.taxType === 'ppn'
+        ? 'tax_purchase'
+        : undefined;
+  const { accounts: purchaseAccountList } = useSimpleAccounts(
+    purchaseAccountType ? { type: purchaseAccountType } : undefined,
+    Boolean(purchaseAccountType)
+  );
+  /** Every account, only to turn a saved id into a name: a tax can point at an account outside the filtered lists. */
   const { accounts } = useAccountOptions();
   const currentSalesAccountId =
     typeof editingTax?.salesAccount === 'object'
@@ -96,22 +131,6 @@ export default function TaxSettingPage() {
       ),
     [purchaseAccountList, currentPurchaseAccountId, accounts]
   );
-  const msg = (key: SettingValidationKey | null) => (key ? st(key) : null);
-  const form = useForm<TaxFormState>({
-    initialValues: {
-      name: '',
-      rate: DEFAULT_TAX_RATE,
-      salesAccount: '',
-      purchaseAccount: '',
-    },
-    validate: {
-      name: (val) => msg(validateTaxName(val)),
-      rate: (val) => {
-        const rate = val === '' || !String(val).trim() ? undefined : Number(val);
-        return msg(Number.isFinite(rate) ? validateTaxRate(rate) : 'validation.taxRateMin');
-      },
-    },
-  });
 
   const handleOpenAdd = () => {
     setEditingTax(null);
@@ -120,10 +139,20 @@ export default function TaxSettingPage() {
   };
 
   const handleOpenEdit = (tax: Tax) => {
+    const taxType =
+      tax.taxType === 'ppn'
+        ? 'ppn'
+        : tax.taxType === 'other' || tax.taxType === 'pph' || /pph/i.test(tax.name)
+          ? 'other'
+          : 'ppn';
     setEditingTax(tax);
     form.setValues({
       name: tax.name,
+      taxType,
       rate: Number(tax.rate) || 0,
+      dppMode: (tax.dppNumerator ?? 1) === 1 && (tax.dppDenominator ?? 1) === 1 ? 'full' : 'other',
+      dppNumerator: tax.dppNumerator ?? 11,
+      dppDenominator: tax.dppDenominator ?? 12,
       salesAccount:
         typeof tax.salesAccount === 'object' ? tax.salesAccount?.id : tax.salesAccount || '',
       purchaseAccount:
@@ -133,6 +162,8 @@ export default function TaxSettingPage() {
     });
     openModal();
   };
+
+  const isPpnTax = (tax: Tax) => tax.taxType === 'ppn' || (!tax.taxType && !/pph/i.test(tax.name));
 
   const handleSubmit = async (values: typeof form.values) => {
     const rate = Number(values.rate);
@@ -177,8 +208,22 @@ export default function TaxSettingPage() {
     if (typeof accVal === 'object') {
       return `${accVal.accountNumber ? `${accVal.accountNumber} - ` : ''}${accVal.name}`;
     }
-    const found = accounts.find((a) => a.value === accVal);
-    return found ? found.label : accVal;
+    return accounts.find((a) => a.value === accVal)?.label ?? accVal;
+  };
+
+  const accountCell = (accVal: AccountRef | undefined) => {
+    const label = getAccountLabel(accVal);
+    const parts = label.match(/^([^ ]+) - (.+)$/);
+    return parts ? (
+      <Stack gap={0}>
+        <Text size="sm">{parts[2]}</Text>
+        <Text size="xs" c="dimmed">
+          {parts[1]}
+        </Text>
+      </Stack>
+    ) : (
+      <Text size="sm">{label}</Text>
+    );
   };
 
   return (
@@ -186,44 +231,63 @@ export default function TaxSettingPage() {
       title={st('tax.title')}
       description={st('tax.description')}
       action={
-        <Group gap="xs">
-          <Button
-            variant="default"
-            leftSection={<IconRefresh size={16} />}
-            onClick={() => refetch()}
-          >
-            {st('common.refresh')}
-          </Button>
-          <Button color="primary" leftSection={<IconPlus size={16} />} onClick={handleOpenAdd}>
-            {st('tax.addNew')}
-          </Button>
-        </Group>
+        <Button color="primary" leftSection={<IconPlus size={16} />} onClick={handleOpenAdd}>
+          {st('tax.addNew')}
+        </Button>
       }
     >
-      <Paper withBorder radius="lg" p={0} bg="white" style={{ overflow: 'hidden' }}>
-        <TaxListFilters
-          search={search}
-          accountFilter={accountFilter}
-          onSearchChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
-          onAccountFilterChange={(value) => {
-            setAccountFilter(value);
-            setPage(1);
-          }}
-        />
-
-        <Stack p="md" gap="md">
+      <Stack gap="lg">
+        <Paper withBorder p="md" radius="md" bg="white">
+          <Group justify="space-between" wrap="wrap" gap="md">
+            <Group gap="xs">
+              <ThemeIcon size={28} radius="md" color="blue" variant="light">
+                <IconPercentage size={16} />
+              </ThemeIcon>
+              <Text fw={600} size="sm" c="dark.8">
+                {st('tax.listPrefix')}
+              </Text>
+            </Group>
+            <Group gap="sm" wrap="wrap">
+              <TextInput
+                placeholder={st('tax.search')}
+                leftSection={<IconSearch size={16} />}
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.currentTarget.value);
+                  setPage(1);
+                }}
+                w={{ base: '100%', sm: 260 }}
+                radius="md"
+              />
+              <Select
+                aria-label={st('listFilter.account')}
+                data={[
+                  { value: 'all', label: st('listFilter.all') },
+                  { value: 'mapped', label: st('listFilter.mapped') },
+                  { value: 'unmapped', label: st('listFilter.unmapped') },
+                ]}
+                value={accountFilter}
+                onChange={(value) => {
+                  setAccountFilter(value ?? 'all');
+                  setPage(1);
+                }}
+                w={{ base: '100%', sm: 190 }}
+                allowDeselect={false}
+              />
+            </Group>
+          </Group>
           {isLoading ? (
-            <Box p="xl">
+            <Card withBorder radius="md" p="xl" bg="white">
               <Stack gap="md">
                 <Skeleton height={40} radius="md" />
                 <Skeleton height={40} radius="md" />
               </Stack>
-            </Box>
+            </Card>
           ) : filteredTaxes.length === 0 ? (
-            <Box p="xl" ta="center">
+            <Paper withBorder p="xl" radius="md" ta="center" bg="white">
+              <ThemeIcon size={48} radius="xl" color="teal" variant="light" mx="auto" mb="sm">
+                <IconPercentage size={24} />
+              </ThemeIcon>
               <Title order={4} c="dark.8">
                 {st('tax.emptyTitle')}
               </Title>
@@ -238,99 +302,109 @@ export default function TaxSettingPage() {
               >
                 {st('tax.addTax')}
               </Button>
-            </Box>
+            </Paper>
           ) : (
-            <Stack gap="md">
-              <Paper withBorder radius="md" p={0} bg="white" style={{ overflow: 'hidden' }}>
-                <Table.ScrollContainer minWidth={900}>
-                  <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
-                    <Table.Thead bg="gray.0">
-                      <Table.Tr>
-                        <Table.Th style={{ width: '24%' }}>{st('tax.colName')}</Table.Th>
-                        <Table.Th style={{ width: '12%' }}>{st('tax.colRate')}</Table.Th>
-                        <Table.Th style={{ width: '26%' }}>{st('tax.colSalesAccount')}</Table.Th>
-                        <Table.Th style={{ width: '26%' }}>{st('tax.colPurchaseAccount')}</Table.Th>
-                        <Table.Th style={{ width: '12%', textAlign: 'right' }}>
-                          {st('common.actions')}
-                        </Table.Th>
-                      </Table.Tr>
-                    </Table.Thead>
-                    <Table.Tbody>
-                      {visibleTaxes.map((tax) => (
-                        <Table.Tr key={tax.id}>
-                          <Table.Td>
-                            <Text fw={600} size="sm" c="dark.8">
-                              {tax.name}
-                            </Text>
-                          </Table.Td>
-                          <Table.Td>
-                            <Text size="sm" c="dark.7">
-                              {tax.rate}%
-                            </Text>
-                          </Table.Td>
-                          <Table.Td>
-                            <Text size="sm" c="dark.7">
-                              {getAccountLabel(tax.salesAccount)}
-                            </Text>
-                          </Table.Td>
-                          <Table.Td>
-                            <Text size="sm" c="dark.7">
-                              {getAccountLabel(tax.purchaseAccount)}
-                            </Text>
-                          </Table.Td>
-                          <Table.Td style={{ textAlign: 'right' }}>
-                            <Group gap={4} justify="flex-end" wrap="nowrap">
-                              <Tooltip label={st('tax.edit')}>
-                                <ActionIcon
-                                  variant="subtle"
-                                  color="primary"
-                                  onClick={() => handleOpenEdit(tax)}
-                                >
-                                  <IconEdit size={16} />
-                                </ActionIcon>
-                              </Tooltip>
-                              <Tooltip label={st('tax.delete')}>
-                                <ActionIcon
-                                  variant="subtle"
-                                  color="red"
-                                  onClick={() => {
-                                    setDeletingTax(tax);
-                                    openDeleteModal();
-                                  }}
-                                >
-                                  <IconTrash size={16} />
-                                </ActionIcon>
-                              </Tooltip>
-                            </Group>
-                          </Table.Td>
-                        </Table.Tr>
-                      ))}
-                    </Table.Tbody>
-                  </Table>
-                </Table.ScrollContainer>
-              </Paper>
-              <SettingsPaginationSummary
-                total={filteredTaxes.length}
-                page={currentPage}
-                onChange={setPage}
-                showing={st('tax.paginationShowing')}
-                of={st('tax.paginationOf')}
-                noun={st('tax.paginationUnits')}
-              />
-            </Stack>
+            <Paper bg="white" style={{ overflow: 'hidden' }}>
+              <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
+                <Table.Thead bg="gray.0" fz="xs" style={{ textTransform: 'uppercase' }}>
+                  <Table.Tr>
+                    <Table.Th>{st('tax.colName')}</Table.Th>
+                    <Table.Th>{st('tax.colRate')}</Table.Th>
+                    <Table.Th>{st('tax.impactColumn')}</Table.Th>
+                    <Table.Th>{st('tax.salesColumn')}</Table.Th>
+                    <Table.Th>{st('tax.purchaseColumn')}</Table.Th>
+                    <Table.Th>{st('tax.statusColumn')}</Table.Th>
+                    <Table.Th style={{ textAlign: 'center' }}>{st('common.actions')}</Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {visibleTaxes.map((tax) => (
+                    <Table.Tr key={tax.id}>
+                      <Table.Td>
+                        <Text fw={600} size="sm" c="dark.8">
+                          {tax.name}
+                        </Text>
+                      </Table.Td>
+                      <Table.Td>
+                        <Text size="sm">{tax.rate}%</Text>
+                      </Table.Td>
+                      <Table.Td>
+                        <Text size="sm">
+                          {isPpnTax(tax) ? st('tax.impactAdd') : st('tax.impactDeduct')}
+                        </Text>
+                      </Table.Td>
+                      <Table.Td>{accountCell(tax.salesAccount)}</Table.Td>
+                      <Table.Td>{accountCell(tax.purchaseAccount)}</Table.Td>
+                      <Table.Td>
+                        <Badge color={tax.isActive === false ? 'gray' : 'green'} variant="light">
+                          {tax.isActive === false ? st('tax.inactive') : st('tax.active')}
+                        </Badge>
+                      </Table.Td>
+                      <Table.Td style={{ textAlign: 'center' }}>
+                        <Menu position="bottom-end" withinPortal>
+                          <Menu.Target>
+                            <Button
+                              aria-label={`${st('common.actions')} ${tax.name}`}
+                              variant="subtle"
+                              size="xs"
+                              px={6}
+                            >
+                              <IconDotsVertical size={16} />
+                            </Button>
+                          </Menu.Target>
+                          <Menu.Dropdown>
+                            <Menu.Item onClick={() => handleOpenEdit(tax)}>
+                              {st('tax.edit')}
+                            </Menu.Item>
+                            <Menu.Item
+                              onClick={() =>
+                                updateMutation.mutate({
+                                  id: tax.id,
+                                  payload: { isActive: tax.isActive === false },
+                                })
+                              }
+                            >
+                              {tax.isActive === false ? st('tax.activate') : st('tax.deactivate')}
+                            </Menu.Item>
+                            <Menu.Item
+                              color="red"
+                              leftSection={<IconTrash size={15} />}
+                              onClick={() => {
+                                setDeletingTax(tax);
+                                openDeleteModal();
+                              }}
+                            >
+                              {st('tax.delete')}
+                            </Menu.Item>
+                          </Menu.Dropdown>
+                        </Menu>
+                      </Table.Td>
+                    </Table.Tr>
+                  ))}
+                </Table.Tbody>
+              </Table>
+            </Paper>
           )}
-        </Stack>
-      </Paper>
+        </Paper>
+        <SettingsPaginationSummary
+          total={filteredTaxes.length}
+          page={currentPage}
+          onChange={setPage}
+          showing={st('tax.paginationShowing')}
+          of={st('tax.paginationOf')}
+          noun={st('tax.paginationUnits')}
+        />
+      </Stack>
 
-      <TaxFormDrawer
+      <TaxFormModal
         opened={modalOpened}
         onClose={closeModal}
-        isEditing={Boolean(editingTax)}
+        editing={Boolean(editingTax)}
+        loading={createMutation.isPending || updateMutation.isPending}
         form={form}
-        onSubmit={handleSubmit}
-        isPending={createMutation.isPending || updateMutation.isPending}
         salesAccounts={salesAccounts}
         purchaseAccounts={purchaseAccounts}
+        onSubmit={handleSubmit}
       />
 
       <DeleteConfirmModal

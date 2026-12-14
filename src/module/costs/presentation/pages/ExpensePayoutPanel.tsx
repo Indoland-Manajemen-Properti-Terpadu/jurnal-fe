@@ -2,10 +2,12 @@ import { Box, Group, Paper, Stack, Text, ThemeIcon } from '@mantine/core';
 import { IconCalculator } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { Expense } from '@/module/costs/domain/expense';
+import { expenseTaxSummary } from '@/module/costs/domain/expenseTaxSummary';
 import { formatExpenseAmount } from '@/module/costs/presentation/format';
 
 export default function ExpensePayoutPanel({ expense }: Readonly<{ expense: Expense }>) {
   const { t, currentLanguage } = useTranslation('costs');
+  const taxes = expenseTaxSummary(expense);
 
   return (
     <Paper withBorder radius="md" p={0} bg="white" style={{ overflow: 'hidden' }}>
@@ -35,25 +37,35 @@ export default function ExpensePayoutPanel({ expense }: Readonly<{ expense: Expe
       </Box>
       <Stack gap="sm" p={{ base: 'md', sm: 'lg' }}>
         <AmountRow
-          label={t('detail.invoiceTotal')}
-          value={expense.total}
-          language={currentLanguage}
-        />
-        <AmountRow
           label={t('detail.summaryDpp')}
           value={expense.subtotal}
           language={currentLanguage}
         />
-        {expense.taxAmount > 0 && (
-          <AmountRow label={t('detail.vat')} value={expense.taxAmount} language={currentLanguage} />
-        )}
-        {expense.withholdingAmount > 0 && (
-          <AmountRow
-            label={t('detail.pph')}
-            value={-expense.withholdingAmount}
-            language={currentLanguage}
-          />
-        )}
+        {taxes
+          .filter((tax) => tax.effect === 'add')
+          .map((tax) => (
+            <AmountRow
+              key={tax.key}
+              label={tax.name}
+              value={tax.amount}
+              language={currentLanguage}
+            />
+          ))}
+        <AmountRow
+          label={t('detail.invoiceTotal')}
+          value={expense.total}
+          language={currentLanguage}
+        />
+        {taxes
+          .filter((tax) => tax.effect === 'deduct')
+          .map((tax) => (
+            <AmountRow
+              key={tax.key}
+              label={tax.name}
+              value={-tax.amount}
+              language={currentLanguage}
+            />
+          ))}
         <AmountRow
           label={t('detail.payableToVendor')}
           value={expense.finalAmount}

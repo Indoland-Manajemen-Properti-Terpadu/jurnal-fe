@@ -138,7 +138,8 @@ export interface ExpenseLineInput {
   description: string;
   gross: number | '';
   account: string;
-  ppn: boolean;
+  ppnTax: string;
+  pphTax: string;
 }
 
 export interface ExpenseDraftInput {
@@ -149,7 +150,6 @@ export interface ExpenseDraftInput {
   dueDate: string;
   paidDirect: { date: string; source: string; account: string } | null;
   lines: ExpenseLineInput[];
-  withholdingTaxId: string;
   taxInvoiceNumber: string;
   memo: string;
   tags: string[];
@@ -204,6 +204,9 @@ export interface ExpenseLine {
   description: string;
   account: ExpenseAccountRef | null;
   expenseTaxAccount: ExpenseAccountRef | null;
+  ppnTax: { id: string; name: string; rate: number; taxType?: string } | null;
+  withholdingTax: { id: string; name: string; rate: number; taxType?: string } | null;
+  expenseWithholdingAmount: number;
   amount: number;
   taxAmount: number;
 }
@@ -319,12 +322,11 @@ export interface ExpenseListResponse {
 }
 
 export interface ExpenseDraftPreviewInput {
-  lines: Array<{ gross: number; ppn: boolean }>;
-  withholdingTaxId: string;
+  lines: Array<{ gross: number; ppnTax: string; pphTax: string }>;
 }
 
 export interface ExpenseDraftPreview {
-  lines: Array<{ gross: number; amount: number; taxAmount: number }>;
+  lines: Array<{ gross: number; amount: number; taxAmount: number; withholdingAmount: number }>;
   subtotal: number;
   taxAmount: number;
   total: number;
@@ -340,8 +342,7 @@ export const emptyExpenseDraft = (today: string): ExpenseDraftInput => ({
   payLater: true,
   dueDate: '',
   paidDirect: null,
-  lines: [{ category: '', description: '', gross: '', account: '', ppn: false }],
-  withholdingTaxId: '',
+  lines: [{ category: '', description: '', gross: '', account: '', ppnTax: '', pphTax: '' }],
   taxInvoiceNumber: '',
   memo: '',
   tags: [],
@@ -365,9 +366,9 @@ export const expenseDraftFrom = (expense: Expense): ExpenseDraftInput => ({
     description: item.description,
     gross: item.expenseGross,
     account: item.account?.id ?? '',
-    ppn: item.expensePpn,
+    ppnTax: item.ppnTax?.id ?? '',
+    pphTax: item.withholdingTax?.id ?? '',
   })),
-  withholdingTaxId: expense.withholdingTaxId,
   taxInvoiceNumber: expense.taxInvoiceNumber,
   memo: expense.memo,
   tags: expense.tags,

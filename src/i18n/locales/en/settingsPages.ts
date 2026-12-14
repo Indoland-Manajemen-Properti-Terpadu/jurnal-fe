@@ -1,4 +1,4 @@
-import { taxSettings } from './taxSettings';
+import { settingsTax } from './settingsTax';
 
 export const settingsPages = {
   common: {
@@ -71,6 +71,8 @@ export const settingsPages = {
   },
   validation: {
     taxNameRequired: 'Tax name is required',
+    taxTypeRequired: 'Tax type is required',
+    taxRateRequired: 'Tax rate is required',
     taxRateMin: 'The rate must be at least 0%',
     paymentTermNameRequired: 'Term name is required',
     paymentTermDaysMin: 'Due days must be 0 or more',
@@ -366,5 +368,5 @@ export const settingsPages = {
     deleteTitle: 'Delete Transaction Tag',
     deleteConfirm: 'Are you sure you want to delete the tag',
   },
-  tax: taxSettings,
+  tax: settingsTax,
 };

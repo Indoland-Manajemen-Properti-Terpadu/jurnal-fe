@@ -5,7 +5,7 @@ main-frontend      production; a push here deploys, so release PRs only
    ^
 staging            QA and soak; auto-deploys to the staging environment
    ^
-develop-frontend   integration; all work lands here by PR
+dev                integration and development deployment; all work lands here by PR
    ^
 refactor/*, feat/*, fix/*, docs/*, chore/*   short-lived work branches
 hotfix/*           cut from main-frontend
@@ -13,10 +13,10 @@ hotfix/*           cut from main-frontend
 
 ## Rules
 
-- No direct pushes to `main-frontend`, `staging` or `develop-frontend`. Branch protection requires a PR, applies to admins, and blocks force pushes and deletions. The payloads are in [`.github/branch-protection/`](../.github/branch-protection).
-- Work branches are squash-merged into `develop-frontend` after CI is green. CI is not yet a required status check on the protected branches (it is applied after the first green PR run; see `.github/branch-protection/README.md`), so until then reviewers must not merge a red PR.
+- No direct pushes to `main-frontend`, `staging` or `dev`. Branch protection requires a PR, applies to admins, and blocks force pushes and deletions. The payloads are in [`.github/branch-protection/`](../.github/branch-protection).
+- Work branches are squash-merged into `dev` after CI is green. The `test-and-build` check is required on protected branches.
 - `main-frontend` requires a PR and applies to admins, but no approving review: the team is currently one developer, so a required review would only block releases. Raise `required_approving_review_count` in [`.github/branch-protection/main-frontend.json`](../.github/branch-protection/main-frontend.json) and in the repository settings when a second maintainer joins.
-- Promotion is `develop-frontend` to `staging` to `main-frontend`, each by PR. The `guard` job in `.github/workflows/deploy.yml` (logic in `scripts/lib/deployGuard.mjs`, with tests) refuses to deploy a commit that is not a merged PR from an allowed source: `staging` or `hotfix/*` into `main-frontend`; `develop-frontend`, `main-frontend` (hotfix back-merge) or `hotfix/*` into `staging`. It retries briefly because GitHub can lag in linking a commit to its PR.
+- Promotion is `dev` to `staging` to `main-frontend`, each by PR. The `guard` job in `.github/workflows/deploy.yml` (logic in `scripts/lib/deployGuard.mjs`, with tests) refuses to deploy a commit that is not a merged PR from an allowed source: `staging` or `hotfix/*` into `main-frontend`; `dev`, `main-frontend` (hotfix back-merge) or `hotfix/*` into `staging`. It retries briefly because GitHub can lag in linking a commit to its PR.
 - Releases are tagged `vMAJOR.MINOR.PATCH` on `main-frontend`, one per production deploy, made by the `release` job of `deploy.yml` (see [Versioning](#versioning)).
 
 ## How the CI gate is built
@@ -48,11 +48,11 @@ The first tag must exist (`v0.2.0` was made by hand on 2026-11-19); the job fail
 ## Hotfix
 
 1. Branch `hotfix/<topic>` from `main-frontend`.
-2. PR into `main-frontend`, then merge `main-frontend` back into `staging` and `develop-frontend`.
+2. PR into `main-frontend`, then merge `main-frontend` back into `staging` and `dev`.
 
 ## Staying in sync during the restructure
 
-Merge `main-frontend` into `develop-frontend` after every hotfix and at least weekly, so renames do not collide with production fixes.
+Merge `main-frontend` into `dev` after every hotfix and at least weekly, so renames do not collide with production fixes.
 
 ## Known limitation
 
