@@ -167,7 +167,9 @@ export default function JournalHistoryPage() {
         confirmLoading={voidMutation.isPending}
         onConfirm={confirmVoid}
       />
-      <JournalImportModal opened={importOpened} onClose={() => setImportOpened(false)} />
+      {importOpened && (
+        <JournalImportModal opened={importOpened} onClose={() => setImportOpened(false)} />
+      )}
     </AppShellLayout>
   );
 }

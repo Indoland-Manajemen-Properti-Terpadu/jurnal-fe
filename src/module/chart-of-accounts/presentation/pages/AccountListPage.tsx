@@ -234,10 +234,12 @@ const GeneralJournalPage: React.FC = () => {
         totalAccounts={stats.total}
       />
       <ImportAccountWizardModal opened={importOpened} onClose={() => setImportOpened(false)} />
-      <JournalImportModal
-        opened={journalImportOpened}
-        onClose={() => setJournalImportOpened(false)}
-      />
+      {journalImportOpened && (
+        <JournalImportModal
+          opened={journalImportOpened}
+          onClose={() => setJournalImportOpened(false)}
+        />
+      )}
       <ConfirmModal
         opened={modals.deleteConfirmation}
         onClose={() => closeModal('deleteConfirmation')}
