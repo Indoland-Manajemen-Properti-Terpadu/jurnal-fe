@@ -113,6 +113,23 @@ export const downloadAccountExport = async (): Promise<void> => {
   triggerBrowserDownload(blob, `Bagan_Akun_${today}.xlsx`);
 };
 
+export interface AccountResetStatus {
+  canReset: boolean;
+  reason?: string;
+}
+
+/** Ask the server for this site's reset eligibility before enabling the action. */
+export const getAccountResetStatus = async (): Promise<AccountResetStatus> => {
+  const response = await apiClient.get<{ data?: AccountResetStatus }>(
+    API_ACCOUNT.GET_RESET_ACCOUNT_STATUS
+  );
+  const status = response.data?.data;
+  if (typeof status?.canReset !== 'boolean') {
+    throw new Error('Account reset status unavailable');
+  }
+  return status;
+};
+
 /**
  * Reset Chart of Accounts back to default standard configuration
  */

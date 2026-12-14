@@ -198,11 +198,14 @@ export const chartOfAccountsList = {
       subtitle: 'Return the account structure to the default PSAK standard',
       warnTitle: 'This action cannot be undone',
       warnBody:
-        'The whole chart of accounts returns to the standard layout. Account names you changed and accounts you added yourself go back to their original settings.',
+        'Reset is available only before any journal transactions exist. If eligible, the chart of accounts will return to the standard layout.',
+      checkingJournals: 'Checking whether the chart of accounts can be reset…',
+      journalCheckFailed: 'Reset status could not be checked. Reset is temporarily disabled.',
+      retryCheck: 'Try again',
+      journalsExist: 'The chart of accounts cannot be reset for this site yet.',
       impactTitle: 'What will happen',
-      impact1:
-        'Cash, bank, receivable, payable, equity, revenue, and expense accounts return to the PSAK standard.',
-      impact2: 'Added accounts that have no transactions yet will be removed.',
+      impact1: 'The standard account structure will be applied according to system rules.',
+      impact2: 'Added accounts that have not been used may be removed after a successful reset.',
       impact3: 'Beginning balances you already entered may need another look.',
       confirm: 'I understand the impact and want to reset the chart of accounts to the standard.',
       cancel: 'Cancel',

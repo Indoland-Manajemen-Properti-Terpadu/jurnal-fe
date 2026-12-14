@@ -4,6 +4,7 @@ import {
   commitAccountImport,
   downloadAccountExport,
   downloadAccountImportTemplate,
+  getAccountResetStatus,
   resetAccountsToDefault,
   uploadAccountImportFile,
 } from './accountSettingApi';
@@ -96,6 +97,18 @@ describe('accountSettingApi', () => {
   });
 
   describe('import, commit and reset (characterization)', () => {
+    it('checks server reset eligibility for this site', async () => {
+      const status = { canReset: false, reason: 'Site has journals' };
+      http.get.mockResolvedValueOnce({ data: { data: status } });
+      await expect(getAccountResetStatus()).resolves.toEqual(status);
+      expect(http.get).toHaveBeenCalledWith(API_ACCOUNT.GET_RESET_ACCOUNT_STATUS);
+    });
+
+    it('rejects a reset precheck without a trustworthy eligibility flag', async () => {
+      http.get.mockResolvedValueOnce({ data: { data: { reason: 'Unknown' } } });
+      await expect(getAccountResetStatus()).rejects.toThrow();
+    });
+
     it('posts the file as multipart form data and normalizes an array response', async () => {
       http.post.mockResolvedValue({
         data: {
