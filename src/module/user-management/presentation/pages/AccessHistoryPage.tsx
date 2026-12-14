@@ -1,4 +1,3 @@
-import { Paper } from '@mantine/core';
 import { useTranslation } from '@/i18n';
 import { SettingsLayout } from '@/module/settings';
 import HistoryList from '@/module/user-management/presentation/components/HistoryList';
@@ -9,9 +8,7 @@ export default function AccessHistoryPage() {
 
   return (
     <SettingsLayout title={t('item.accessHistory')} description={t('description.accessHistory')}>
-      <Paper withBorder radius="lg" p="md" bg="white">
-        <HistoryList />
-      </Paper>
+      <HistoryList />
     </SettingsLayout>
   );
 }

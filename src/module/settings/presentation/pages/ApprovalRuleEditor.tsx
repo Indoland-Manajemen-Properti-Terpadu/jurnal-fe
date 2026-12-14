@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Badge,
+  Box,
   Button,
   Chip,
-  Divider,
   Group,
   NumberInput,
   Paper,
@@ -26,37 +26,25 @@ import type {
   ApprovalRuleStep,
 } from '@/module/settings/infrastructure/approvalFlowApi';
 import { useSaveApprovalRule } from '@/module/settings/presentation/hooks/useApprovalFlow';
+import {
+  dateTimeLabel,
+  levelsFromStep,
+  MAX_LEVELS,
+  validateApprovalLevels,
+} from './approvalRuleHelpers';
 
 interface ApprovalRuleEditorProps {
   item: ApprovalRuleStep;
   roles: ApprovalRoleOption[];
   canUpdate: boolean;
+  onDirtyChange?: (key: string, dirty: boolean) => void;
 }
-
-const MAX_LEVELS = 5;
-
-const dateTimeLabel = (value: string | undefined, language: string) => {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'id-ID', {
-    dateStyle: 'short',
-    timeStyle: 'medium',
-  }).format(date);
-};
-
-const levelsFromStep = (item: ApprovalRuleStep): ApprovalLevelInput[] =>
-  item.rule.levels.map((level) => ({
-    name: level.name,
-    mode: level.mode,
-    minAmount: item.step.supportsAmount ? level.minAmount : 0,
-    roles: level.roles.map((role) => role.id),
-  }));
 
 export default function ApprovalRuleEditor({
   item,
   roles,
   canUpdate,
+  onDirtyChange,
 }: Readonly<ApprovalRuleEditorProps>) {
   const { t, currentLanguage } = useTranslation('settings');
   const saveRule = useSaveApprovalRule();
@@ -68,27 +56,15 @@ export default function ApprovalRuleEditor({
     .flatMap((level) => level.roles)
     .map((roleId) => roleNames.get(roleId))
     .filter((name): name is string => Boolean(name));
-  const validation = useMemo(() => {
-    const roleValid = levels.every((level) => level.roles.length > 0);
-    const nameValid = levels.every((level) => level.name.trim().length > 0);
-    const thresholdValid =
-      !item.step.supportsAmount ||
-      levels.every((level, index) =>
-        index === 0 ? level.minAmount === 0 : level.minAmount >= levels[index - 1].minAmount
-      );
-    return {
-      isValid:
-        levels.length > 0 &&
-        levels.length <= MAX_LEVELS &&
-        roleValid &&
-        nameValid &&
-        thresholdValid,
-      roleValid,
-      nameValid,
-      thresholdValid,
-    };
-  }, [item.step.supportsAmount, levels]);
+  const validation = useMemo(
+    () => validateApprovalLevels(levels, item.step.supportsAmount),
+    [item.step.supportsAmount, levels]
+  );
   const hasChanges = draft !== null && JSON.stringify(draft) !== JSON.stringify(savedLevels);
+  useEffect(() => {
+    onDirtyChange?.(item.step.key, hasChanges);
+    return () => onDirtyChange?.(item.step.key, false);
+  }, [item.step.key, hasChanges, onDirtyChange]);
   const stepLabel = item.step.label.trim() || item.step.key;
   const errorMessage = (error: unknown) =>
     describeApiError(error, currentLanguage, {
@@ -192,9 +168,15 @@ export default function ApprovalRuleEditor({
   };
 
   return (
-    <Paper withBorder radius="md" bg="white">
+    <Paper withBorder radius="md" bg="white" p={0} style={{ overflow: 'hidden' }}>
       <Stack gap={0}>
-        <Group justify="space-between" align="flex-start" p="md">
+        <Group
+          justify="space-between"
+          align="flex-start"
+          p="md"
+          gap="md"
+          style={{ borderBottom: '1px solid var(--mantine-color-gray-3)' }}
+        >
           <Stack gap={4}>
             <Text fw={700}>{stepLabel}</Text>
             <Text size="xs" c="dimmed">
@@ -203,11 +185,17 @@ export default function ApprovalRuleEditor({
                 : t('approvalFlow.sequenceHint')}
             </Text>
           </Stack>
-          <Text size="xs" c="dimmed">
-            {dateTimeLabel(item.rule.updatedAt, currentLanguage)}
-          </Text>
+          {item.rule.updatedAt && (
+            <Stack gap={4} align="flex-end">
+              <Text size="xs" fw={600} c="dimmed">
+                {t('approvalFlow.lastUpdated')}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {dateTimeLabel(item.rule.updatedAt, currentLanguage)}
+              </Text>
+            </Stack>
+          )}
         </Group>
-        <Divider />
         <Stack p="md" gap="md">
           {item.step.key === 'PURCHASE_PAYMENT_VOUCHER' &&
             typeof item.step.enabled === 'boolean' && (
@@ -240,7 +228,13 @@ export default function ApprovalRuleEditor({
           {!canUpdate && <Alert color="blue" title={t('approvalFlow.readOnly')} />}
 
           {levels.map((level, index) => (
-            <Paper key={`${item.step.key}-${index}`} withBorder radius="md" p="md">
+            <Box
+              key={`${item.step.key}-${index}`}
+              pt={index === 0 ? 0 : 'md'}
+              style={
+                index === 0 ? undefined : { borderTop: '1px solid var(--mantine-color-gray-3)' }
+              }
+            >
               <Stack gap="sm">
                 <Group justify="space-between" align="center" wrap="wrap">
                   <Group gap="xs">
@@ -289,7 +283,10 @@ export default function ApprovalRuleEditor({
                   )}
                 </Group>
 
-                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+                <SimpleGrid
+                  cols={{ base: 1, sm: 2, lg: item.step.supportsAmount && index > 0 ? 3 : 2 }}
+                  spacing="sm"
+                >
                   <TextInput
                     label={t('approvalFlow.levelName')}
                     placeholder={t('approvalFlow.levelPlaceholder', { count: index + 1 })}
@@ -303,11 +300,6 @@ export default function ApprovalRuleEditor({
                   />
                   <Select
                     label={t('approvalFlow.mode')}
-                    description={
-                      level.mode === 'ALL'
-                        ? t('approvalFlow.modeAllHint')
-                        : t('approvalFlow.modeAnyHint')
-                    }
                     data={[
                       { value: 'ANY', label: t('approvalFlow.modeAny') },
                       { value: 'ALL', label: t('approvalFlow.modeAll') },
@@ -337,6 +329,11 @@ export default function ApprovalRuleEditor({
                     />
                   )}
                 </SimpleGrid>
+                <Text size="xs" c="dimmed">
+                  {level.mode === 'ALL'
+                    ? t('approvalFlow.modeAllHint')
+                    : t('approvalFlow.modeAnyHint')}
+                </Text>
 
                 <Stack gap={4}>
                   <Text fw={600} size="sm">
@@ -370,7 +367,7 @@ export default function ApprovalRuleEditor({
                   )}
                 </Stack>
               </Stack>
-            </Paper>
+            </Box>
           ))}
 
           {item.step.supportsAmount && !validation.thresholdValid && (
@@ -394,8 +391,8 @@ export default function ApprovalRuleEditor({
             </Text>
           </Alert>
 
-          {canUpdate && (
-            <Group justify="flex-end">
+          {canUpdate && hasChanges && (
+            <Group justify="flex-end" pos="sticky" bottom={0} bg="white" py="sm">
               <Button variant="default" disabled={!hasChanges} onClick={() => setDraft(null)}>
                 {t('approvalFlow.cancel')}
               </Button>

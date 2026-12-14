@@ -1,159 +1,127 @@
 import {
   Avatar,
-  Badge,
   Box,
+  Button,
   Divider,
   Group,
   Paper,
+  Popover,
+  ScrollArea,
   Stack,
   Text,
   Title,
-  ThemeIcon,
+  Tooltip,
 } from '@mantine/core';
-import {
-  IconCalendar,
-  IconCircleCheck,
-  IconCircleDashed,
-  IconClockEdit,
-  IconShieldCheck,
-} from '@tabler/icons-react';
-import type { ReactNode } from 'react';
 import { useTranslation } from '@/i18n';
 import { formatDate, initialsOf, type Profile } from '../../domain/profile';
-
-const pill = {
-  tt: 'none',
-  radius: 'sm',
-  styles: { root: { maxWidth: 'none', overflow: 'visible' }, label: { overflow: 'visible' } },
-} as const;
-
-function Fact({
-  icon,
-  label,
-  children,
-}: Readonly<{ icon: ReactNode; label: string; children: ReactNode }>) {
-  return (
-    <Group gap="sm" wrap="nowrap" align="center">
-      <ThemeIcon size={34} radius="md" variant="light" color="primary">
-        {icon}
-      </ThemeIcon>
-      <Box style={{ minWidth: 0 }}>
-        <Text fz="xs" c="dimmed" fw={600} lh={1.2}>
-          {label}
-        </Text>
-        <Box mt={2}>{children}</Box>
-      </Box>
-    </Group>
-  );
-}
 
 export function IdentityCard({ user }: Readonly<{ user: Profile }>) {
   const { t, currentLanguage } = useTranslation('profile');
   const roleNames = user.roles.map((role) => role.name);
-  const showLegacyRole = roleNames.length === 0 && user.role === 'superadmin';
+  const primaryRole = roleNames.length
+    ? roleNames[0]
+    : user.role === 'superadmin'
+      ? t('identity.superAdmin')
+      : t('identity.noRole');
 
   return (
-    <Paper withBorder radius="lg" bg="white" p={{ base: 'md', sm: 'lg' }}>
-      <Group justify="space-between" align="center" wrap="wrap" gap="lg">
-        <Group gap="lg" wrap="nowrap" align="center" style={{ minWidth: 0, flex: '1 1 320px' }}>
-          <Avatar
-            size={72}
-            radius="xl"
-            color="primary"
-            variant="light"
-            fz="xl"
-            fw={700}
-            style={{
-              border: '2px solid var(--mantine-color-primary-1)',
-              flexShrink: 0,
-            }}
-          >
+    <Paper withBorder radius="lg" bg="white" p={0}>
+      <Box p={{ base: 'md', sm: 'lg' }}>
+        <Stack gap={6} align="center">
+          <Avatar size={64} radius="xl" color="primary" variant="light" fz="xl" fw={700}>
             {initialsOf(user.name)}
           </Avatar>
-
-          <Stack gap={6} style={{ minWidth: 0 }}>
-            <Group gap="xs" align="center" wrap="wrap">
-              <Title
-                order={3}
-                fz="xl"
-                fw={700}
-                lh={1.25}
-                c="primary.9"
-                style={{ wordBreak: 'break-word' }}
-              >
-                {user.name || t('identity.defaultName')}
-              </Title>
-              {roleNames.map((name) => (
-                <Badge
-                  key={name}
-                  variant="light"
-                  color="primary"
-                  leftSection={<IconShieldCheck size={13} />}
-                  {...pill}
-                >
-                  {name}
-                </Badge>
-              ))}
-              {showLegacyRole && (
-                <Badge
-                  variant="light"
-                  color="primary"
-                  leftSection={<IconShieldCheck size={13} />}
-                  {...pill}
-                >
-                  {t('identity.superAdmin')}
-                </Badge>
-              )}
-              {roleNames.length === 0 && !showLegacyRole && (
-                <Badge variant="light" color="gray" {...pill}>
-                  {t('identity.noRole')}
-                </Badge>
-              )}
-            </Group>
-
-            <Text size="sm" c="dimmed" style={{ wordBreak: 'break-all' }}>
+          <Stack gap={0} align="center" style={{ minWidth: 0, maxWidth: '100%' }}>
+            <Title
+              order={3}
+              fz="lg"
+              fw={700}
+              c="dark.8"
+              ta="center"
+              lh={1.15}
+              style={{ overflowWrap: 'anywhere' }}
+            >
+              {user.name || t('identity.defaultName')}
+            </Title>
+            <Text size="sm" c="dimmed" ta="center" lh={1.25} style={{ overflowWrap: 'anywhere' }}>
               {user.email}
             </Text>
-
-            <Group gap={6} mt={2}>
-              <Badge
-                variant="light"
-                color={user.isActive ? 'teal' : 'gray'}
-                leftSection={
-                  user.isActive ? <IconCircleCheck size={13} /> : <IconCircleDashed size={13} />
-                }
-                {...pill}
-              >
-                {user.isActive ? t('identity.active') : t('identity.inactive')}
-              </Badge>
-              <Badge
-                variant="light"
-                color={user.isEmailVerified ? 'blue' : 'gray'}
-                leftSection={<IconShieldCheck size={13} />}
-                {...pill}
-              >
-                {user.isEmailVerified ? t('identity.verified') : t('identity.unverified')}
-              </Badge>
-            </Group>
           </Stack>
-        </Group>
-
-        <Paper withBorder shadow="none" radius="md" px="md" py="sm" bg="gray.0">
-          <Group gap="lg" wrap="wrap">
-            <Fact icon={<IconCalendar size={18} />} label={t('identity.joined')}>
-              <Text size="sm" fw={600} c="primary.9">
-                {formatDate(user.createdAt, currentLanguage)}
+        </Stack>
+      </Box>
+      <Divider color="gray.3" />
+      <Box p={{ base: 'md', sm: 'lg' }}>
+        <Stack gap="sm">
+          <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+            <Text size="sm" c="dimmed">
+              {t('identity.roles')}
+            </Text>
+            <Stack gap={0} align="flex-end" style={{ minWidth: 0, maxWidth: '70%' }}>
+              <Text
+                size="sm"
+                fw={600}
+                ta="right"
+                lineClamp={roleNames.length > 1 ? 1 : undefined}
+                style={{ overflowWrap: 'anywhere' }}
+              >
+                {primaryRole}
               </Text>
-            </Fact>
-            <Divider orientation="vertical" color="gray.2" visibleFrom="xs" />
-            <Fact icon={<IconClockEdit size={18} />} label={t('identity.updated')}>
-              <Text size="sm" fw={600} c="primary.9">
-                {formatDate(user.updatedAt, currentLanguage, true)}
-              </Text>
-            </Fact>
+              {roleNames.length > 1 && (
+                <Popover width={280} position="bottom-end" shadow="md" withArrow>
+                  <Popover.Target>
+                    <Button variant="transparent" size="compact-xs" p={0}>
+                      {t('identity.moreRoles', { count: roleNames.length - 1 })}
+                    </Button>
+                  </Popover.Target>
+                  <Popover.Dropdown>
+                    <Text size="sm" fw={600} mb="xs">
+                      {t('identity.allRoles')}
+                    </Text>
+                    <ScrollArea.Autosize mah={220} type="auto">
+                      <Stack component="ul" gap={6} m={0} pl="md">
+                        {roleNames.map((name, index) => (
+                          <Text component="li" key={`${index}-${name}`} size="sm">
+                            {name}
+                          </Text>
+                        ))}
+                      </Stack>
+                    </ScrollArea.Autosize>
+                  </Popover.Dropdown>
+                </Popover>
+              )}
+            </Stack>
           </Group>
-        </Paper>
-      </Group>
+          <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+            <Text size="sm" c="dimmed">
+              {t('identity.joined')}
+            </Text>
+            <Text size="sm" fw={600} ta="right">
+              {formatDate(user.createdAt, currentLanguage)}
+            </Text>
+          </Group>
+          <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+            <Text size="sm" c="dimmed">
+              {t('identity.updated')}
+            </Text>
+            <Tooltip
+              label={formatDate(user.updatedAt, currentLanguage, true)}
+              disabled={!user.updatedAt}
+              withArrow
+            >
+              <Text
+                component="time"
+                dateTime={user.updatedAt}
+                tabIndex={user.updatedAt ? 0 : undefined}
+                size="sm"
+                fw={600}
+                ta="right"
+              >
+                {formatDate(user.updatedAt, currentLanguage)}
+              </Text>
+            </Tooltip>
+          </Group>
+        </Stack>
+      </Box>
     </Paper>
   );
 }

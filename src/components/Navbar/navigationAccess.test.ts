@@ -101,6 +101,6 @@ describe('filterNavigation', () => {
   it('opens Settings for someone who holds only user management', () => {
     const ids = idsOf(filterNavigation(navigationSections, reads('JP-SETT-UM')));
 
-    expect(ids).toContain('settings');
+    expect(ids).toContain('settings-access');
   });
 });

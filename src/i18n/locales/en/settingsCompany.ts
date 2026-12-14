@@ -1,27 +1,23 @@
 export const settingsCompany = {
   company: {
     title: 'Company Profile',
-    description:
-      'The company identity printed in the header of purchasing documents: logo, name, address, tax number and phone.',
+    description: 'Manage the company identity and contact details used across documents.',
     loadError: 'The company profile could not be loaded.',
     retry: 'Try again',
     readOnly: 'You can only view the company profile. Ask an administrator to change it.',
     identity: {
-      title: 'Company identity',
-      subtitle: 'The name and official details used on documents.',
+      title: 'Document identity',
+      subtitle: 'Company identity used across documents.',
     },
-    address: {
-      title: 'Address',
-      subtitle: 'Printed under the company name.',
-    },
+    contactsTitle: 'Additional contact details',
     logo: {
-      title: 'Logo',
+      title: 'Company logo',
       subtitle: 'Shown at the top left of the document header.',
       upload: 'Upload logo',
       replace: 'Replace logo',
       remove: 'Remove logo',
       uploading: 'Uploading logo...',
-      hint: 'PNG, JPG or WEBP, up to 1 MB. A wide logo of about 2:1 fits best.',
+      hint: 'PNG, JPG or WEBP up to 1 MB. A 2:1 landscape ratio works best.',
       none: 'No logo yet. Documents print a box with the initials of the company name.',
       alt: 'Logo of {name}',
       problem: {
@@ -38,14 +34,15 @@ export const settingsCompany = {
       namePlaceholder: 'Example: PT Maju Bersama',
       nameHelp: 'Used in the document header and in the tax invoice sentence.',
       npwp: 'Tax number (NPWP)',
-      npwpPlaceholder: '00.000.000.0-000.000',
+      npwpPlaceholder: '16-digit tax ID',
       phone: 'Phone',
       phonePlaceholder: 'Example: (021) 5150000',
       email: 'Email',
       emailPlaceholder: 'Example: finance@company.co.id',
       website: 'Website',
-      websitePlaceholder: 'Example: www.company.co.id',
-      notPrinted: 'Kept as company data, not printed on documents yet.',
+      websitePlaceholder: 'company.co.id',
+      notPrinted:
+        'Email and website are saved to the profile and do not appear on printed documents.',
       address: 'Address',
       addressPlaceholder: 'Street, number and area',
       city: 'City',
@@ -60,12 +57,10 @@ export const settingsCompany = {
     },
     preview: {
       title: 'Document header preview',
-      subtitle:
-        'How the company identity prints on purchase orders, purchase requests, receipts and purchase invoices.',
+      subtitle: 'Company logo and details as they appear on documents.',
       npwp: 'NPWP',
       phone: 'Tel',
       internal: 'Internal document',
-      sample: 'Sample document',
     },
     actions: {
       save: 'Save changes',

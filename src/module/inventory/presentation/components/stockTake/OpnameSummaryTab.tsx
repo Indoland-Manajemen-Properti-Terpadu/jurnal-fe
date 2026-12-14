@@ -127,7 +127,7 @@ export function OpnameSummaryTab({ opname, preview, previewLoading, journalIds }
                 reasons: preview.missing.map((reason) => t(`reason.${reason}`)).join(', '),
               })}
             </Text>
-            <Anchor component={Link} to={routes.settings.opnameAccounts} size="sm" fw={600}>
+            <Anchor component={Link} to={routes.settings.accountMapping} size="sm" fw={600}>
               {t('summary.missingLink')}
             </Anchor>
           </Group>

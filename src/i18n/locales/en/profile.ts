@@ -2,7 +2,7 @@ export const profile = {
   emptyValue: '-',
   header: {
     title: 'My Profile',
-    description: 'See your account details, change your password, and check the access you have.',
+    description: 'Manage your account information, security, and access.',
     home: 'Home',
   },
   error: {
@@ -10,10 +10,20 @@ export const profile = {
     description: 'Check your connection and try again.',
     retry: 'Try again',
   },
-  tabs: {
-    account: 'Account',
-    security: 'Security',
-    access: 'Access Rights',
+  sections: {
+    navigationLabel: 'Profile sections',
+    account: {
+      title: 'Account information',
+      description: 'The name and email used to sign in.',
+    },
+    security: {
+      title: 'Security',
+      description: 'Update your account password.',
+    },
+    access: {
+      title: 'Access rights',
+      description: 'Review your roles and menu access.',
+    },
   },
   identity: {
     defaultName: 'User',
@@ -22,6 +32,8 @@ export const profile = {
     verified: 'Email verified',
     unverified: 'Email not verified',
     roles: 'Roles',
+    moreRoles: '+{{count}} more roles',
+    allRoles: 'All roles',
     superAdmin: 'Super Admin',
     noRole: 'No role yet',
     site: 'Site',
@@ -79,6 +91,7 @@ export const profile = {
     rolesTitle: 'Your roles',
     rolesSubtitle: 'Roles decide which menus and actions you are allowed to use.',
     rolesEmpty: 'You have no role yet. Contact your administrator to request access.',
+    roleDescriptionEmpty: 'No role description available.',
     menusTitle: 'Menu access',
     menusSubtitle: 'You can use {{count}} menus.',
     menusEmpty: 'There are no menus you can open yet.',

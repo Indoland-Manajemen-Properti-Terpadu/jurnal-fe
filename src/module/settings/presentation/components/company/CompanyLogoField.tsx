@@ -48,8 +48,8 @@ export const CompanyLogoField = ({
 
   return (
     <Stack gap="sm">
-      <Group align="center" gap="lg" wrap="nowrap">
-        <div style={{ width: '8rem', flexShrink: 0 }}>
+      <div className={classes.logoField}>
+        <div className={classes.logoFrame}>
           <div className={`${classes.logo} ${url ? '' : classes.initials}`}>
             {url ? (
               <img
@@ -62,10 +62,17 @@ export const CompanyLogoField = ({
             )}
           </div>
         </div>
-        <Stack gap={6} style={{ minWidth: 0 }}>
-          <Text size="sm" c="dimmed">
-            {url ? t('company.logo.hint') : t('company.logo.none')}
-          </Text>
+        <Stack gap="xs">
+          <div>
+            <Text size="sm" fw={600}>
+              {t('company.logo.title')}
+            </Text>
+            <Text size="xs" c="dimmed" mt={2}>
+              {canEdit
+                ? t('company.logo.hint')
+                : t(url ? 'company.logo.subtitle' : 'company.logo.none')}
+            </Text>
+          </div>
           {canEdit && (
             <Group gap="xs">
               <FileButton onChange={pick} accept={LOGO_RULES.types.join(',')}>
@@ -96,7 +103,7 @@ export const CompanyLogoField = ({
             </Group>
           )}
         </Stack>
-      </Group>
+      </div>
       {problem && (
         <Text size="xs" c="red" role="alert">
           {t(`company.logo.problem.${problem}`)}

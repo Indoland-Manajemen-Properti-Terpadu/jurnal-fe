@@ -1,3 +1,5 @@
+import { taxSettings } from './taxSettings';
+
 export const settingsPages = {
   common: {
     refresh: 'Refresh',
@@ -89,6 +91,7 @@ export const settingsPages = {
     groupSales: 'Sales',
     groupPurchase: 'Purchases',
     groupInventory: 'Inventory',
+    groupFitOut: 'Fit Out',
     groupOther: 'Other & Fixed Assets',
     account: 'Account',
     title: 'Default Account Mapping',
@@ -101,13 +104,16 @@ export const settingsPages = {
     pendingSuffix: 'account mappings changed and not yet saved to the server.',
     discard: 'Discard',
     saveNow: 'Save Now',
-    tabAll: 'All (',
+    tabAll: 'All',
     tabArAp: 'Receivables & Payables',
     tabSales: 'Sales',
     tabPurchase: 'Purchases',
     tabInventory: 'Inventory',
+    tabFitOut: 'Fit Out',
     tabOther: 'Other',
+    tabOpname: 'Stocktake Variance',
     search: 'Search label or account...',
+    searchOpname: 'Search reason or account...',
     emptyTitle: 'No Account Mappings Yet',
     emptyDescription:
       'The system needs default mapping accounts so sales, purchase and inventory transactions can be posted to the general journal directly.',
@@ -143,6 +149,9 @@ export const settingsPages = {
       'Set the prefix, suffix, and starting number for automatic numbering of each document type, such as sales invoices, purchases, inventory, and journals.',
     addNew: 'Add New Format',
     listPrefix: 'Document Numbering List (',
+    paginationShowing: 'Showing',
+    paginationOf: 'of',
+    paginationUnits: 'formats',
     search: 'Search type or prefix...',
     emptyTitle: 'No Number Formats Yet',
     emptyDescription:
@@ -180,6 +189,9 @@ export const settingsPages = {
       'Configure money in and out options such as Bank Transfer, BCA Virtual Account, Midtrans or Cash, with the default receiving cash account and the admin fee expense account.',
     addNew: 'Add New Method',
     listPrefix: 'Payment Method List (',
+    paginationShowing: 'Showing',
+    paginationOf: 'of',
+    paginationUnits: 'payment methods',
     search: 'Search payment methods...',
     emptyTitle: 'No Payment Methods Yet',
     emptyDescription:
@@ -332,6 +344,9 @@ export const settingsPages = {
       'Manage labels and analytic markers to categorize transactions across modules (Sales Invoices, Journals, Contacts, Costs).',
     addNew: 'Add New Tag',
     listPrefix: 'Transaction Tag List (',
+    paginationShowing: 'Showing',
+    paginationOf: 'of',
+    paginationUnits: 'tags',
     search: 'Search tag name...',
     emptyTitle: 'No Transaction Tags Yet',
     emptyDescription:
@@ -351,35 +366,5 @@ export const settingsPages = {
     deleteTitle: 'Delete Transaction Tag',
     deleteConfirm: 'Are you sure you want to delete the tag',
   },
-  tax: {
-    title: 'Tax Settings',
-    description:
-      'Configure value added tax (PPN) and income tax (PPh) rates, plus the output and input tax accounts.',
-    addNew: 'Add New Tax',
-    listPrefix: 'Tax Rate Master List (',
-    search: 'Search tax name or rate...',
-    emptyTitle: 'No Tax Rates Yet',
-    emptyDescription:
-      'Add tax rates such as PPN 11% or PPh to use when creating sales and purchase invoices.',
-    addTax: 'Add Tax',
-    colName: 'Tax Name',
-    colRate: 'Rate (%)',
-    colSalesAccount: 'Sales Tax Account (Output)',
-    colPurchaseAccount: 'Purchase Tax Account (Input)',
-    edit: 'Edit Tax',
-    delete: 'Delete Tax',
-    modalEdit: 'Edit Tax Rate',
-    modalAdd: 'Add New Tax Rate',
-    namePlaceholder: 'Example: PPN 11%, PPh 23...',
-    salesAccountLabel: 'Sales Tax Account (Tax Payable / Output)',
-    salesAccountPlaceholder: 'Choose the output VAT account...',
-    salesAccountHint: 'Used automatically when issuing a sales invoice',
-    purchaseAccountLabel: 'Purchase Tax Account (Tax Receivable / Input)',
-    purchaseAccountPlaceholder: 'Choose the input VAT account...',
-    purchaseAccountHint: 'Used automatically when recording a purchase bill',
-    create: 'Create Tax',
-    deleteTitle: 'Delete Tax Rate',
-    deleteConfirm: 'Are you sure you want to delete the tax rate',
-    deleteNote: '? Transactions that already used this tax are not affected.',
-  },
+  tax: taxSettings,
 };

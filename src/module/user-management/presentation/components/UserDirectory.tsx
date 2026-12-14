@@ -3,14 +3,15 @@ import {
   ActionIcon,
   Avatar,
   Badge,
+  Box,
+  Button,
   Group,
   Menu,
   Pagination,
   Paper,
-  ScrollArea,
+  Select,
   Stack,
   Table,
-  Tabs,
   Text,
   TextInput,
   VisuallyHidden,
@@ -26,12 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import { deactivateBlockReason } from '@/module/user-management/domain/userRules';
-import {
-  accessLevelOf,
-  filterUsers,
-  pageOf,
-  roleCounts,
-} from '@/module/user-management/domain/userDirectory';
+import { accessLevelOf, filterUsers, pageOf } from '@/module/user-management/domain/userDirectory';
 import type { ManagedUser } from '@/module/user-management/domain/userTypes';
 import { useMyGrants, useMyId } from '@/module/user-management/presentation/hooks/useMyGrants';
 import { useRoles } from '@/module/user-management/presentation/hooks/useRoles';
@@ -45,6 +41,7 @@ import { formatDay } from './formatters';
 import { pillProps } from './pillProps';
 import { StatusBadge } from './StatusBadge';
 import { TableBody } from './TableBody';
+import { UserRoleTabs } from './UserRoleTabs';
 
 const PAGE_SIZE = 10;
 const MAX_VISIBLE_ROLES = 2;
@@ -57,6 +54,7 @@ export default function UserDirectory() {
   const [page, setPage] = useState(1);
   const [roleId, setRoleId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [status, setStatus] = useState<string>(ALL_TAB);
   const [pending, setPending] = useState<ManagedUser | null>(null);
 
   const users = useUsers({ page: 1, limit: SITE_USERS_LIMIT });
@@ -68,18 +66,21 @@ export default function UserDirectory() {
   const everyone = useMemo(() => users.data?.results ?? [], [users.data]);
   const allRoles = useMemo(() => roles.data ?? [], [roles.data]);
   const roleName = useMemo(() => new Map(allRoles.map((role) => [role.id, role.name])), [allRoles]);
-  const tabs = useMemo(() => roleCounts(everyone, allRoles), [everyone, allRoles]);
   const filtered = useMemo(
-    () => filterUsers(everyone, { roleId, query }),
-    [everyone, roleId, query]
+    () =>
+      filterUsers(everyone, { roleId, query }).filter(
+        (user) => status === ALL_TAB || user.isActive === (status === 'active')
+      ),
+    [everyone, roleId, query, status]
   );
-  const results = pageOf(filtered, page, PAGE_SIZE);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const results = pageOf(filtered, currentPage, PAGE_SIZE);
   const total = users.data?.totalResults ?? 0;
-  const from = filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
-  const to = Math.min(page * PAGE_SIZE, filtered.length);
+  const from = filtered.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const to = Math.min(currentPage * PAGE_SIZE, filtered.length);
   const canCreate = canUsers('create');
-  const isFiltered = roleId !== null || query.trim() !== '';
+  const isFiltered = roleId !== null || status !== ALL_TAB || query.trim() !== '';
 
   // The list already holds the whole site, so it also tells whether this is the last active Super Admin;
   // the API stays the final judge.
@@ -94,6 +95,7 @@ export default function UserDirectory() {
 
   const resetFilters = () => {
     setRoleId(null);
+    setStatus(ALL_TAB);
     setQuery('');
     setPage(1);
   };
@@ -106,44 +108,60 @@ export default function UserDirectory() {
     }
   };
 
+  const openUser = (user: ManagedUser) =>
+    navigate(routes.userManagement.userDetail.replace(':userId', user.id), {
+      state: { user },
+    });
+
   return (
-    <Paper withBorder radius="lg" p="md" bg="white">
-      <Stack gap="md">
-        <Tabs
-          value={roleId ?? ALL_TAB}
-          onChange={(value) => {
-            setRoleId(value === ALL_TAB ? null : value);
-            setPage(1);
-          }}
-          color="primary"
-          variant="pills"
-          radius="md"
-        >
-          <ScrollArea type="never">
-            <Tabs.List style={{ flexWrap: 'nowrap' }}>
-              <Tabs.Tab value={ALL_TAB}>{t('users.tabAll', { count: everyone.length })}</Tabs.Tab>
-              {tabs.map((entry) => (
-                <Tabs.Tab key={entry.roleId} value={entry.roleId}>
-                  {entry.name} ({entry.count})
-                </Tabs.Tab>
-              ))}
-            </Tabs.List>
-          </ScrollArea>
-        </Tabs>
+    <Paper withBorder radius="lg" p={0} bg="white" style={{ overflow: 'hidden' }}>
+      <UserRoleTabs
+        roles={allRoles}
+        users={everyone}
+        value={roleId}
+        onChange={(nextRole) => {
+          setRoleId(nextRole);
+          setPage(1);
+        }}
+      />
+      <Box
+        bg="var(--jurnal-color-table-header)"
+        px="md"
+        py="sm"
+        style={{ borderBottom: '1px solid var(--mantine-color-gray-2)' }}
+      >
+        <Group gap="sm" wrap="wrap">
+          <TextInput
+            value={query}
+            onChange={(event) => {
+              setQuery(event.currentTarget.value);
+              setPage(1);
+            }}
+            placeholder={t('users.search')}
+            aria-label={t('users.search')}
+            leftSection={<IconSearch size={16} />}
+            w={{ base: '100%', sm: 360 }}
+          />
+          <Select
+            aria-label={t('users.filterStatus')}
+            value={status}
+            data={[
+              { value: ALL_TAB, label: t('users.allStatuses') },
+              { value: 'active', label: t('common.active') },
+              { value: 'inactive', label: t('common.inactive') },
+            ]}
+            onChange={(value) => {
+              setStatus(value ?? ALL_TAB);
+              setPage(1);
+            }}
+            allowDeselect={false}
+            w={{ base: '100%', sm: 180 }}
+          />
+        </Group>
+      </Box>
 
-        <TextInput
-          value={query}
-          onChange={(event) => {
-            setQuery(event.currentTarget.value);
-            setPage(1);
-          }}
-          placeholder={t('users.search')}
-          aria-label={t('users.search')}
-          leftSection={<IconSearch size={16} />}
-          maw={420}
-        />
-
-        <Paper withBorder radius="md" bg="white" style={{ overflow: 'hidden' }}>
+      <Stack gap="md" p="md">
+        <Paper withBorder radius="md" p={0} bg="white" style={{ overflow: 'hidden' }}>
           <Table.ScrollContainer minWidth={560}>
             <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
               <Table.Thead bg="gray.0">
@@ -188,7 +206,22 @@ export default function UserDirectory() {
                     .map((id) => roleName.get(id) ?? '')
                     .filter(Boolean);
                   return (
-                    <Table.Tr key={user.id}>
+                    <Table.Tr
+                      key={user.id}
+                      onClick={() => openUser(user)}
+                      onKeyDown={(event) => {
+                        if (
+                          event.target === event.currentTarget &&
+                          (event.key === 'Enter' || event.key === ' ')
+                        ) {
+                          event.preventDefault();
+                          openUser(user);
+                        }
+                      }}
+                      tabIndex={0}
+                      aria-label={t('users.openDetails', { name: user.name || user.email })}
+                      style={{ cursor: 'pointer' }}
+                    >
                       <Table.Td>
                         <Group gap="sm" wrap="nowrap">
                           <Avatar color="primary" variant="light" radius="xl" size={38}>
@@ -217,9 +250,16 @@ export default function UserDirectory() {
                               </Badge>
                             ))}
                             {names.length > MAX_VISIBLE_ROLES && (
-                              <Text size="xs" c="dimmed">
+                              <Button
+                                variant="subtle"
+                                size="compact-xs"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  openUser(user);
+                                }}
+                              >
                                 {t('users.moreRoles', { count: names.length - MAX_VISIBLE_ROLES })}
-                              </Text>
+                              </Button>
                             )}
                           </Group>
                         )}
@@ -238,6 +278,7 @@ export default function UserDirectory() {
                           <Menu position="bottom-end" shadow="md" width={200}>
                             <Menu.Target>
                               <ActionIcon
+                                onClick={(event) => event.stopPropagation()}
                                 variant="subtle"
                                 color="gray"
                                 aria-label={t('users.actionsLabel', {
@@ -292,13 +333,15 @@ export default function UserDirectory() {
             <Text size="xs" c="dimmed">
               {t('users.pagination', { from, to, total: filtered.length })}
             </Text>
-            <Pagination
-              total={totalPages}
-              value={Math.min(page, totalPages)}
-              onChange={setPage}
-              size="sm"
-              color="primary"
-            />
+            {filtered.length > PAGE_SIZE && (
+              <Pagination
+                total={totalPages}
+                value={currentPage}
+                onChange={setPage}
+                size="sm"
+                color="primary"
+              />
+            )}
           </Group>
         )}
 

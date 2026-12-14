@@ -9,7 +9,7 @@ Stock keeping: warehouses, stock movements and stock counts. The product catalog
 | Stock count (`/inventory/stock-take`, new, detail)                       | Built (PRO-107), connected to the API |
 
 - **Routes:** `routes.inventory.warehouses`, `warehouseDetail`, `stockMovements`, `stockCard`, `transferNew`, `transferDetail`, `stockTake`, `stockTakeNew`, `stockTakeDetail`, and `settings.opnameAccounts`. The card and the transfer pages sit under `/inventory/stock-movements/...` so the sidebar keeps "Mutasi Stok" as the one active item.
-- **Public API (`index.ts`):** `WarehousesPage`, `WarehouseDetailPage`, `StockMovementsPage`, `StockCardPage`, `TransferFormPage`, `TransferDetailPage`, `StockTakePage`, `StockTakeFormPage`, `StockTakeDetailPage`, `OpnameAccountsPage`.
+- **Public API (`index.ts`):** `WarehousesPage`, `WarehouseDetailPage`, `StockMovementsPage`, `StockCardPage`, `TransferFormPage`, `TransferDetailPage`, `StockTakePage`, `StockTakeFormPage`, `StockTakeDetailPage`, `OpnameAccountsSection`.
 - **i18n namespaces:** `warehouses`, `stockMovements` and `stockTake` (id and en, parity tests in `src/i18n/locales`).
 
 ## Warehouses
@@ -111,7 +111,7 @@ Count the stock on the shelves, compare it with the book balance, and adjust the
 - Submit stays off until every product is counted (0 is a count) and every difference is complete, and says how many are missing. Reject and cancel need a reason; the dialog refuses blank or spaces.
 - A count freezes its warehouse while it is counting or waiting for approval: the transfer, receipt and return forms disable that warehouse, and the transfer detail hides "Batalkan" with a banner. The warehouse detail links to its running and last count and offers "Buat opname".
 - The number of a stock count in the movement history links to the count.
-- Difference accounts are one row per reason in Settings ("Akun Selisih Opname"); the preview warns, with a link, when a reason still has no account.
+- Difference accounts are one row per reason in Settings > Pemetaan Akun; the preview warns, with a link, when a reason still has no account. The former separate route redirects there.
 
 ## Known gaps (stock count)
 

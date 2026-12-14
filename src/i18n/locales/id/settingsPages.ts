@@ -1,3 +1,5 @@
+import { taxSettings } from './taxSettings';
+
 export const settingsPages = {
   common: {
     refresh: 'Segarkan',
@@ -89,9 +91,10 @@ export const settingsPages = {
     groupSales: 'Penjualan (Sales)',
     groupPurchase: 'Pembelian (Purchase)',
     groupInventory: 'Persediaan (Inventory)',
+    groupFitOut: 'Fit Out',
     groupOther: 'Lainnya & Aset Tetap',
     account: 'Akun',
-    title: 'Pemetaan Akun Default (Account Mapping)',
+    title: 'Pemetaan Akun Bawaan',
     description:
       'Konfigurasi akun bawaan Chart of Accounts (COA) yang otomatis digunakan saat pencatatan transaksi penjualan, pembelian, persediaan, dan buku besar.',
     generate: 'Generate Pemetaan Default',
@@ -101,13 +104,16 @@ export const settingsPages = {
     pendingSuffix: 'pemetaan akun yang diubah dan belum disimpan ke server.',
     discard: 'Batalkan',
     saveNow: 'Simpan Sekarang',
-    tabAll: 'Semua (',
+    tabAll: 'Semua',
     tabArAp: 'Piutang & Hutang',
     tabSales: 'Penjualan',
     tabPurchase: 'Pembelian',
     tabInventory: 'Persediaan',
+    tabFitOut: 'Fit Out',
     tabOther: 'Lainnya',
+    tabOpname: 'Selisih Opname',
     search: 'Cari label atau akun...',
+    searchOpname: 'Cari alasan atau akun...',
     emptyTitle: 'Belum Ada Pemetaan Akun',
     emptyDescription:
       'Sistem membutuhkan akun pemetaan default agar transaksi penjualan, pembelian, dan persediaan dapat langsung dibukukan ke jurnal umum.',
@@ -143,6 +149,9 @@ export const settingsPages = {
       'Atur awalan, akhiran, dan nomor awal penomoran otomatis untuk setiap jenis dokumen, seperti faktur penjualan, pembelian, persediaan, dan jurnal.',
     addNew: 'Tambah Format Baru',
     listPrefix: 'Daftar Penomoran Dokumen (',
+    paginationShowing: 'Menampilkan',
+    paginationOf: 'dari',
+    paginationUnits: 'format',
     search: 'Cari tipe atau prefix...',
     emptyTitle: 'Belum Ada Format Penomoran',
     emptyDescription:
@@ -180,6 +189,9 @@ export const settingsPages = {
       'Konfigurasi opsi penerimaan dan pengeluaran dana seperti Transfer Bank, BCA Virtual Account, Midtrans, atau Tunai beserta akun kas penampung default dan akun beban biaya admin.',
     addNew: 'Tambah Metode Baru',
     listPrefix: 'Daftar Metode Pembayaran (',
+    paginationShowing: 'Menampilkan',
+    paginationOf: 'dari',
+    paginationUnits: 'metode pembayaran',
     search: 'Cari metode pembayaran...',
     emptyTitle: 'Belum Ada Metode Pembayaran',
     emptyDescription:
@@ -332,6 +344,9 @@ export const settingsPages = {
       'Kelola label dan penanda analitis untuk mengkategorikan transaksi lintas modul (Faktur Penjualan, Jurnal, Kontak, Biaya).',
     addNew: 'Tambah Tag Baru',
     listPrefix: 'Daftar Tag Transaksi (',
+    paginationShowing: 'Menampilkan',
+    paginationOf: 'dari',
+    paginationUnits: 'tag',
     search: 'Cari nama tag...',
     emptyTitle: 'Belum Ada Tag Transaksi',
     emptyDescription:
@@ -351,35 +366,5 @@ export const settingsPages = {
     deleteTitle: 'Hapus Tag Transaksi',
     deleteConfirm: 'Apakah Anda yakin ingin menghapus tag',
   },
-  tax: {
-    title: 'Pengaturan Pajak (Taxes)',
-    description:
-      'Konfigurasi tarif pajak pertambahan nilai (PPN), pajak penghasilan (PPh), serta akun penampung pajak keluaran dan masukan.',
-    addNew: 'Tambah Pajak Baru',
-    listPrefix: 'Daftar Master Tarif Pajak (',
-    search: 'Cari nama atau tarif pajak...',
-    emptyTitle: 'Belum Ada Tarif Pajak',
-    emptyDescription:
-      'Tambahkan tarif pajak seperti PPN 11% atau PPh untuk digunakan saat membuat faktur penjualan dan pembelian.',
-    addTax: 'Tambah Pajak',
-    colName: 'Nama Pajak',
-    colRate: 'Tarif (%)',
-    colSalesAccount: 'Akun Pajak Penjualan (Keluaran)',
-    colPurchaseAccount: 'Akun Pajak Pembelian (Masukan)',
-    edit: 'Edit Pajak',
-    delete: 'Hapus Pajak',
-    modalEdit: 'Edit Tarif Pajak',
-    modalAdd: 'Tambah Tarif Pajak Baru',
-    namePlaceholder: 'Contoh: PPN 11%, PPh 23...',
-    salesAccountLabel: 'Akun Pajak Penjualan (Hutang Pajak / Keluaran)',
-    salesAccountPlaceholder: 'Pilih akun penampung PPN Keluaran...',
-    salesAccountHint: 'Digunakan otomatis saat menerbitkan faktur penjualan',
-    purchaseAccountLabel: 'Akun Pajak Pembelian (Piutang Pajak / Masukan)',
-    purchaseAccountPlaceholder: 'Pilih akun penampung PPN Masukan...',
-    purchaseAccountHint: 'Digunakan otomatis saat mencatat tagihan pembelian',
-    create: 'Buat Pajak',
-    deleteTitle: 'Hapus Tarif Pajak',
-    deleteConfirm: 'Apakah Anda yakin ingin menghapus tarif pajak',
-    deleteNote: '? Transaksi yang sudah menggunakan pajak ini sebelumnya tidak akan terpengaruh.',
-  },
+  tax: taxSettings,
 };
