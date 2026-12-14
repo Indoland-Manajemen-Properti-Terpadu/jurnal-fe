@@ -1,9 +1,9 @@
 export const settingsTax = {
-  title: 'Tax Parameters',
-  description: 'Set rates, their effect on invoice totals, and sales and purchase accounts.',
-  addNew: 'Add tax',
+  title: 'Tax Settings',
+  description: 'Configure value-added tax (VAT), income tax, and output and input tax accounts.',
+  addNew: 'Add New Tax',
   listPrefix: 'Tax list',
-  search: 'Search name or rate',
+  search: 'Search tax name or rate...',
   modalDescription: 'Rate, invoice impact, and tax accounts',
   impactLabel: 'Invoice impact',
   impactColumn: 'Invoice impact',
@@ -25,7 +25,8 @@ export const settingsTax = {
   salesAccountGenericLabel: 'Sales tax account (optional)',
   salesAccountGenericPlaceholder: 'Choose sales account',
   emptyTitle: 'No Tax Rates Yet',
-  emptyDescription: 'Add rates such as PPN 11% or another tax type to use in transactions.',
+  emptyDescription:
+    'Add a rate such as VAT 11% or income tax to use when creating sales invoices and purchase bills.',
   addTax: 'Add Tax',
   colName: 'Tax Name',
   colType: 'Tax Type',
