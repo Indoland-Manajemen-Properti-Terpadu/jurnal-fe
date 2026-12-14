@@ -169,21 +169,29 @@ export const BillEstimateSummary = ({
     <Box w="100%">
       <Stack gap={6}>
         {row(
-          t('bills.wizard.summary.subtotal'),
+          t('procurement.quote.summaryBeforeTax'),
           formatAmount(preview?.taxBase ?? estimate.subtotal, 2)
         )}
-        {(preview?.taxAmount ?? estimate.tax) > 0 &&
-          row(
-            estimate.taxRate
-              ? t('bills.wizard.summary.taxRate', { rate: estimate.taxRate })
-              : t('bills.wizard.summary.tax'),
-            `+${formatAmount(preview?.taxAmount ?? estimate.tax, 2)}`
-          )}
+        {preview?.taxDetails?.length
+          ? preview.taxDetails.map((detail) =>
+              row(
+                `${detail.name} (${detail.impact === 'deduct' ? '−' : '+'}${detail.rate}%${detail.dppNumerator && detail.dppDenominator ? ` × DPP ${detail.dppNumerator}/${detail.dppDenominator}` : ''})`,
+                `${detail.amount < 0 ? '−' : '+'}${formatAmount(Math.abs(detail.amount), 2)}`
+              )
+            )
+          : (preview?.taxAmount ?? estimate.tax) !== 0 &&
+            row(
+              estimate.taxRate
+                ? t('bills.wizard.summary.taxRate', { rate: estimate.taxRate })
+                : t('bills.wizard.summary.tax'),
+              `${(preview?.taxAmount ?? estimate.tax) < 0 ? '−' : '+'}${formatAmount(Math.abs(preview?.taxAmount ?? estimate.tax), 2)}`
+            )}
         {preview &&
           preview.retentionAmount > 0 &&
           row(t('bills.wizard.summary.retention'), `-${formatAmount(preview.retentionAmount, 2)}`)}
         {preview &&
           preview.withholdingAmount > 0 &&
+          !preview.taxDetails?.some((detail) => detail.impact === 'deduct') &&
           row(
             t('bills.wizard.summary.withholding'),
             `-${formatAmount(preview.withholdingAmount, 2)}`

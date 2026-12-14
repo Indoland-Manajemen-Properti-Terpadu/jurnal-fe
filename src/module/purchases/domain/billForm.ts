@@ -229,8 +229,15 @@ export const toBillInput = (
 ): PurchaseBillInput => {
   const formHeader = header(values);
   const { vendorInvoiceTotal, discountType, discountValue, dueDate, ...orderHeader } = formHeader;
+  const hasItemTaxes =
+    source !== 'MANUAL' &&
+    picked.some((doc) =>
+      [...(doc.lines ?? []), ...(doc.orderLines ?? [])].some((line) => line.hasItemTaxes)
+    );
+  const { withholdingType, withholdingValue, withholdingTaxCode, ...taxFreeOrderHeader } =
+    orderHeader;
   const base = {
-    ...(source === 'MANUAL' ? formHeader : orderHeader),
+    ...(source === 'MANUAL' ? formHeader : hasItemTaxes ? taxFreeOrderHeader : orderHeader),
     ...(post ? { post: true } : {}),
   };
   if (source === 'MANUAL') {

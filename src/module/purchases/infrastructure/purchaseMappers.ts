@@ -1,4 +1,5 @@
 import apiClient from '@/lib/http/apiClient';
+import type { PurchaseTaxDetail } from '@/module/purchases/domain/procurement';
 import type {
   ApprovalState,
   Attachment,
@@ -15,6 +16,7 @@ import type {
   ListDto,
   PartyDto,
   PaymentMethodDto,
+  PurchaseTaxDetailDto,
   ProductDto,
   TaxDto,
 } from '@/module/purchases/infrastructure/purchaseDto';
@@ -48,7 +50,31 @@ export const toProduct = (dto: ProductDto | null | undefined): ProductRef | null
     : null;
 
 export const toTax = (dto: TaxDto | null | undefined): TaxRef | null =>
-  dto ? { id: dto.id, name: dto.name, rate: dto.rate } : null;
+  dto
+    ? {
+        id: dto.id,
+        name: dto.name,
+        rate: dto.rate,
+        dppNumerator: dto.dppNumerator ?? null,
+        dppDenominator: dto.dppDenominator ?? null,
+        purchaseImpact: dto.purchaseImpact === 'deduct' ? 'deduct' : 'add',
+        isActive: dto.isActive !== false,
+      }
+    : null;
+
+export const toPurchaseTaxDetails = (
+  details: PurchaseTaxDetailDto[] | null | undefined
+): PurchaseTaxDetail[] =>
+  (details ?? []).map((detail) => ({
+    id: typeof detail.tax === 'string' ? detail.tax : (detail.tax?.id ?? ''),
+    name: detail.name ?? (typeof detail.tax === 'string' ? '' : (detail.tax?.name ?? '')),
+    rate: detail.rate ?? 0,
+    dppNumerator: detail.dppNumerator ?? null,
+    dppDenominator: detail.dppDenominator ?? null,
+    dppAmount: detail.dppAmount ?? 0,
+    impact: detail.impact === 'deduct' ? 'deduct' : 'add',
+    amount: detail.amount ?? 0,
+  }));
 
 export const toPaymentMethod = (
   dto: PaymentMethodDto | null | undefined

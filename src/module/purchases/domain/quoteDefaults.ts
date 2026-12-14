@@ -53,7 +53,7 @@ export const composeWarranty = (values: {
 
 /** The 11% VAT, the tax a quote line starts with; none when the list has no such tax. */
 export const defaultTaxId = (taxes: TaxRef[]): string =>
-  taxes.find((tax) => tax.rate === 11 && /ppn/i.test(tax.name))?.id ?? '';
+  taxes.find((tax) => tax.isActive !== false && tax.rate === 11 && /ppn/i.test(tax.name))?.id ?? '';
 
 /** Goods terms for a request of goods, service terms for services; a mixed request sees them all. */
 export const appliesToOf = (items: RequestItem[]): 'goods' | 'service' | undefined => {

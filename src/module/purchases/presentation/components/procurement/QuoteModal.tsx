@@ -119,7 +119,9 @@ export const QuoteModal = ({
       const withTerm = current.paymentTermId ? current : withTermDefaults(current, terms.data?.[0]);
       return {
         ...withTerm,
-        lines: withTerm.lines.map((line) => (line.taxId ? line : { ...line, taxId })),
+        lines: withTerm.lines.map((line) =>
+          line.taxIds?.length || line.taxId ? line : { ...line, taxIds: taxId ? [taxId] : [] }
+        ),
       };
     });
   }, [opened, quote, terms.data, taxes.data]);
@@ -190,7 +192,7 @@ export const QuoteModal = ({
     <ModalFrame
       opened={opened}
       onClose={onClose}
-      size="min(900px, 94vw)"
+      size="min(1100px, 96vw)"
       scrollBody
       title={quote ? t('procurement.quote.titleEdit') : t('procurement.quote.titleAdd')}
       description={t('procurement.quote.description')}
@@ -217,7 +219,7 @@ export const QuoteModal = ({
       )}
       {heading(t('procurement.quote.infoTitle'))}
       <Grid gutter="md">
-        <Grid.Col span={{ base: 12, sm: 6 }}>
+        <Grid.Col span={12}>
           <SupplierSelect
             withAsterisk
             label={t('procurement.quote.vendor')}
@@ -324,11 +326,11 @@ export const QuoteModal = ({
                   </Text>
                 )}
               </Grid.Col>
-              <Grid.Col span={{ base: 12, sm: 6 }}>
+              <Grid.Col span={12}>
                 <Textarea
                   radius="md"
                   autosize
-                  minRows={1}
+                  minRows={3}
                   label={t('procurement.quote.descriptionLabel')}
                   value={values.description}
                   onChange={(event) => set('description', event.currentTarget.value)}
@@ -375,9 +377,6 @@ export const QuoteModal = ({
           errors={errors}
           showErrors={showErrors}
           showFinalPrice={false}
-          showShipping={
-            items.some((item) => item.kind === 'GOODS') || Number(values.shippingAmount) > 0
-          }
           onLine={setLine}
           onChange={set}
         />

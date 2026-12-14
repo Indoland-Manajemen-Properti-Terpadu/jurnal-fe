@@ -3,6 +3,7 @@ import { ModalFrame } from '@/components/Modals/ModalFrame';
 import { useTranslation } from '@/i18n';
 import type { Procurement, Quote } from '@/module/purchases/domain/procurement';
 import { TermScheduleTable } from '@/module/purchases/presentation/components/procurement/TermScheduleTable';
+import { QuoteTaxSummary } from '@/module/purchases/presentation/components/procurement/QuoteTaxSummary';
 import type { RequestItem } from '@/module/purchases/domain/purchaseRequest';
 import {
   formatAmount,
@@ -123,7 +124,11 @@ export const QuoteDetailModal = ({
                         )}
                       </Table.Td>
                       <Table.Td>
-                        <Text size="sm">{line.taxName || t('procurement.detail.noTax')}</Text>
+                        <Text size="sm">
+                          {line.taxNames?.length
+                            ? line.taxNames.join(', ')
+                            : line.taxName || t('procurement.detail.noTax')}
+                        </Text>
                       </Table.Td>
                       <Table.Td>
                         <Text size="sm">{line.specification || '-'}</Text>
@@ -136,36 +141,9 @@ export const QuoteDetailModal = ({
           </Table.ScrollContainer>
 
           {totals && (
-            <Stack gap={4} ml="auto" w={{ base: '100%', sm: 320 }}>
-              {[
-                ['subtotal', totals.subtotal],
-                ...(totals.discountAmount > 0
-                  ? [
-                      [
-                        quote.discountType === 'percentage' ? 'discountPercent' : 'discount',
-                        -totals.discountAmount,
-                      ],
-                    ]
-                  : []),
-                ...(totals.taxAmount > 0 ? [['taxAmount', totals.taxAmount]] : []),
-                ...(totals.shippingAmount > 0 ? [['shipping', totals.shippingAmount]] : []),
-              ].map(([key, amount]) => (
-                <Group key={key as string} justify="space-between">
-                  <Text size="sm" c="dimmed">
-                    {t(`procurement.detail.${key}`, { percent: quote.discountValue })}
-                  </Text>
-                  <Text size="sm">{formatAmount(amount as number)}</Text>
-                </Group>
-              ))}
-              <Group justify="space-between" pt={4}>
-                <Text size="sm" fw={700}>
-                  {t('procurement.detail.total')}
-                </Text>
-                <Text size="sm" fw={700}>
-                  {formatAmount(totals.total)}
-                </Text>
-              </Group>
-            </Stack>
+            <div style={{ width: '100%', maxWidth: 380, marginLeft: 'auto' }}>
+              <QuoteTaxSummary totals={totals} />
+            </div>
           )}
 
           {totals?.schedule && <TermScheduleTable schedule={totals.schedule} />}

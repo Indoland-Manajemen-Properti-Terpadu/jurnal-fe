@@ -348,6 +348,11 @@ export const BillFormBody = ({
           footer={bar(false)}
           header={{
             source,
+            hasItemTaxes:
+              source !== 'MANUAL' &&
+              picked.some((doc) =>
+                [...doc.lines, ...doc.orderLines].some((line) => line.hasItemTaxes)
+              ),
             values,
             errors,
             showErrors,
