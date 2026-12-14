@@ -300,7 +300,7 @@ export const purchasesProcurement = {
     warrantyLegacy: 'Previous entry: {text}',
     discountMode: 'Discount type',
     discountModes: { nominal: 'Rp', percentage: '%' },
-    shippingHint: 'Shipping is included in the acquisition cost of the goods.',
+    shippingHint: 'Delivery costs charged by the vendor, if any.',
     summaryTitle: 'Quote value summary',
     summarySubtotal: 'Items subtotal',
     summaryBeforeTax: 'Amount before tax',

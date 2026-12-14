@@ -29,7 +29,6 @@ interface QuoteLinesSectionProps {
   showErrors: boolean;
   /** The price after negotiation is asked for only on a single-vendor procurement. */
   showFinalPrice: boolean;
-  showShipping: boolean;
   onLine: (requestItemId: string, patch: Partial<QuoteFormLine>) => void;
   onChange: <K extends keyof QuoteFormValues>(key: K, value: QuoteFormValues[K]) => void;
 }
@@ -47,7 +46,6 @@ export const QuoteLinesSection = ({
   errors,
   showErrors,
   showFinalPrice,
-  showShipping,
   onLine,
   onChange,
 }: Readonly<QuoteLinesSectionProps>) => {
@@ -94,11 +92,13 @@ export const QuoteLinesSection = ({
 
   return (
     <Stack gap="md">
-      <Switch
-        label={t('procurement.quote.priceIncludesTax')}
-        checked={values.isPriceIncludeTax}
-        onChange={(event) => onChange('isPriceIncludeTax', event.currentTarget.checked)}
-      />
+      <Group justify="flex-end">
+        <Switch
+          label={t('procurement.quote.priceIncludesTax')}
+          checked={values.isPriceIncludeTax}
+          onChange={(event) => onChange('isPriceIncludeTax', event.currentTarget.checked)}
+        />
+      </Group>
       {values.lines.map((line) => {
         const row = errors.lines[line.requestItemId];
         return (
@@ -196,7 +196,26 @@ export const QuoteLinesSection = ({
           </Stack>
         );
       })}
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+      <Text size="xs" fw={700} c="dimmed" tt="uppercase">
+        {t('procurement.quote.shipping')} &amp; {t('procurement.quote.discount')}
+      </Text>
+      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+        <NumberInput
+          radius="md"
+          label={t('procurement.quote.shipping')}
+          description={t('procurement.quote.shippingHint')}
+          prefix="Rp "
+          min={0}
+          allowNegative={false}
+          {...MONEY}
+          value={values.shippingAmount}
+          onChange={(value) => onChange('shippingAmount', value === '' ? '' : Number(value))}
+          error={
+            showErrors && errors.fields.shippingAmount
+              ? t(`procurement.quote.error.${errors.fields.shippingAmount}`)
+              : undefined
+          }
+        />
         <Stack gap={6}>
           <Group justify="space-between" align="flex-end" wrap="nowrap">
             <Text size="sm" fw={500}>
@@ -234,24 +253,6 @@ export const QuoteLinesSection = ({
             }
           />
         </Stack>
-        {showShipping && (
-          <NumberInput
-            radius="md"
-            label={t('procurement.quote.shipping')}
-            description={t('procurement.quote.shippingHint')}
-            prefix="Rp "
-            min={0}
-            allowNegative={false}
-            {...MONEY}
-            value={values.shippingAmount}
-            onChange={(value) => onChange('shippingAmount', value === '' ? '' : Number(value))}
-            error={
-              showErrors && errors.fields.shippingAmount
-                ? t(`procurement.quote.error.${errors.fields.shippingAmount}`)
-                : undefined
-            }
-          />
-        )}
       </SimpleGrid>
       <Paper withBorder radius="md" p="md" bg="gray.0">
         <Text size="xs" fw={700} c="dimmed" tt="uppercase" mb={6}>
