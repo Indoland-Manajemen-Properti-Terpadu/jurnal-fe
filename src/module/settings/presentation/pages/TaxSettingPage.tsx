@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  Box,
   Button,
   Group,
   Paper,
@@ -334,17 +335,19 @@ export default function TaxSettingPage() {
             }}
           />
         )}
+        {taxes.length > 0 && (
+          <Box px="md" py="md">
+            <SettingsPaginationSummary
+              total={filteredTaxes.length}
+              page={currentPage}
+              onChange={setPage}
+              showing={st('tax.paginationShowing')}
+              of={st('tax.paginationOf')}
+              noun={st('tax.paginationUnits')}
+            />
+          </Box>
+        )}
       </Paper>
-      {taxes.length > 0 && (
-        <SettingsPaginationSummary
-          total={filteredTaxes.length}
-          page={currentPage}
-          onChange={setPage}
-          showing={st('tax.paginationShowing')}
-          of={st('tax.paginationOf')}
-          noun={st('tax.paginationUnits')}
-        />
-      )}
 
       <TaxFormModal
         opened={modalOpened}
