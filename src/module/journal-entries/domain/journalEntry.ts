@@ -110,6 +110,7 @@ export interface JournalEntryDetail {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   notes?: string;
+  importInfo?: { performedBy: string; performedByName?: string; importedAt: string } | null;
 }
 
 interface AccountEntryAccount {

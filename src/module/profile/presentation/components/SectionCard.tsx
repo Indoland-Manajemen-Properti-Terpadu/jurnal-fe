@@ -1,4 +1,4 @@
-import { Box, Divider, Group, Paper, Stack, Text, ThemeIcon } from '@mantine/core';
+import { Box, Divider, Group, Paper, Text, ThemeIcon } from '@mantine/core';
 import type { Icon } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 
@@ -7,6 +7,7 @@ type SectionCardProps = {
   title: string;
   subtitle?: string;
   children: ReactNode;
+  footer?: ReactNode;
 };
 
 /** Section card: icon orb, bold title, dimmed subtitle, then the content. */
@@ -15,10 +16,11 @@ export function SectionCard({
   title,
   subtitle,
   children,
+  footer,
 }: Readonly<SectionCardProps>) {
   return (
-    <Paper withBorder shadow="none" radius="md" p="lg" bg="white" style={{ height: '100%' }}>
-      <Stack gap="md">
+    <Paper withBorder shadow="none" radius="lg" bg="white" p={0} style={{ height: '100%' }}>
+      <Box px={{ base: 'md', sm: 'lg' }} py="md">
         <Group gap="sm" wrap="nowrap" align="center">
           <ThemeIcon size={38} radius="md" variant="light" color="primary">
             <CardIcon size={20} />
@@ -34,9 +36,17 @@ export function SectionCard({
             )}
           </Box>
         </Group>
-        <Divider color="gray.1" />
-        {children}
-      </Stack>
+      </Box>
+      <Divider color="gray.3" />
+      <Box p={{ base: 'md', sm: 'lg' }}>{children}</Box>
+      {footer && (
+        <>
+          <Divider color="gray.3" />
+          <Box px={{ base: 'md', sm: 'lg' }} py="md">
+            {footer}
+          </Box>
+        </>
+      )}
     </Paper>
   );
 }

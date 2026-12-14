@@ -2,8 +2,7 @@ import { useRef, useState } from 'react';
 import {
   Alert,
   Button,
-  Divider,
-  Grid,
+  Box,
   Group,
   Paper,
   Skeleton,
@@ -11,8 +10,10 @@ import {
   Text,
   TextInput,
   Textarea,
+  VisuallyHidden,
 } from '@mantine/core';
-import { IconInfoCircle, IconLock } from '@tabler/icons-react';
+import { IconAddressBook, IconBuildingStore, IconInfoCircle, IconLock } from '@tabler/icons-react';
+import { DetailCardHeader } from '@/components/DetailCardHeader/DetailCardHeader';
 import { UnsavedChangesGuard } from '@/components/UnsavedChangesGuard/UnsavedChangesGuard';
 import { useTranslation } from '@/i18n';
 import {
@@ -34,6 +35,11 @@ import {
   useCompanyProfile,
   useCompanyRights,
 } from '@/module/settings/presentation/hooks/useCompanyProfile';
+
+import classes from './CompanySettingPage.module.css';
+
+const panel = { withBorder: true, radius: 'lg', bg: 'white' } as const;
+const panelPadding = { base: 'md', sm: 'lg' } as const;
 
 /** The company identity printed in the header of purchasing documents, edited beside a live preview of that header. */
 export default function CompanySettingPage() {
@@ -119,6 +125,7 @@ export default function CompanySettingPage() {
   }
 
   const field = (key: keyof CompanyForm) => ({
+    radius: 'md' as const,
     value: form[key],
     maxLength: COMPANY_LIMITS[key],
     readOnly: !canEdit,
@@ -143,126 +150,138 @@ export default function CompanySettingPage() {
           submit();
         }}
       >
-        <Grid gutter="lg" align="flex-start">
-          <Grid.Col span={{ base: 12, xl: 7 }}>
+        <div className={classes.container}>
+          <div className={classes.layout}>
             <Stack gap="md">
               {!canEdit && (
                 <Alert color="blue" variant="light" radius="md" icon={<IconLock size={18} />}>
                   {t('company.readOnly')}
                 </Alert>
               )}
-
-              <Paper withBorder radius="lg" p="lg" bg="white">
-                <Stack gap="md" maw={720}>
-                  <Text fw={600}>{t('company.printedTitle')}</Text>
-                  <CompanyLogoField
-                    logo={profile.logo}
-                    name={form.name}
-                    canEdit={canEdit}
-                    uploading={uploadLogo.isPending}
-                    removing={removeLogo.isPending}
-                    onPick={(file) => uploadLogo.mutate(file)}
-                    onRemove={() => removeLogo.mutate()}
+              <Paper {...panel} p={0}>
+                <Box className={classes.sectionHeader} px={panelPadding} py="md">
+                  <DetailCardHeader
+                    icon={<IconBuildingStore size={18} stroke={1.8} />}
+                    title={t('company.identity.title')}
+                    subtitle={t('company.identity.subtitle')}
+                    mb={0}
                   />
-                  <TextInput
-                    radius="md"
-                    withAsterisk
-                    label={t('company.field.name')}
-                    description={t('company.field.nameHelp')}
-                    placeholder={t('company.field.namePlaceholder')}
-                    {...field('name')}
+                </Box>
+                <Box p={panelPadding}>
+                  <Stack gap="lg">
+                    <CompanyLogoField
+                      logo={profile.logo}
+                      name={form.name}
+                      canEdit={canEdit}
+                      uploading={uploadLogo.isPending}
+                      removing={removeLogo.isPending}
+                      onPick={(file) => uploadLogo.mutate(file)}
+                      onRemove={() => removeLogo.mutate()}
+                    />
+                    <Stack gap="md">
+                      <TextInput
+                        withAsterisk
+                        label={t('company.field.name')}
+                        description={t('company.field.nameHelp')}
+                        placeholder={t('company.field.namePlaceholder')}
+                        autoComplete="organization"
+                        {...field('name')}
+                      />
+                      <div className={classes.fieldRow}>
+                        <TextInput
+                          label={t('company.field.npwp')}
+                          placeholder={t('company.field.npwpPlaceholder')}
+                          {...field('npwp')}
+                        />
+                        <TextInput
+                          type="tel"
+                          autoComplete="tel"
+                          label={t('company.field.phone')}
+                          placeholder={t('company.field.phonePlaceholder')}
+                          {...field('phone')}
+                        />
+                      </div>
+                      <Textarea
+                        autosize
+                        minRows={2}
+                        autoComplete="street-address"
+                        label={t('company.field.address')}
+                        placeholder={t('company.field.addressPlaceholder')}
+                        {...field('address')}
+                      />
+                      <div className={`${classes.fieldRow} ${classes.addressRow}`}>
+                        <TextInput
+                          autoComplete="address-level2"
+                          label={t('company.field.city')}
+                          placeholder={t('company.field.cityPlaceholder')}
+                          {...field('city')}
+                        />
+                        <TextInput
+                          autoComplete="postal-code"
+                          label={t('company.field.postalCode')}
+                          placeholder={t('company.field.postalCodePlaceholder')}
+                          inputMode="numeric"
+                          {...field('postalCode')}
+                        />
+                      </div>
+                    </Stack>
+                  </Stack>
+                </Box>
+              </Paper>
+              <Paper {...panel} p={0}>
+                <Box className={classes.sectionHeader} px={panelPadding} py="md">
+                  <DetailCardHeader
+                    icon={<IconAddressBook size={18} stroke={1.8} />}
+                    title={t('company.contactsTitle')}
+                    subtitle={t('company.field.notPrinted')}
+                    mb={0}
                   />
-                  <Group grow align="flex-start" wrap="wrap">
-                    <TextInput
-                      radius="md"
-                      label={t('company.field.npwp')}
-                      placeholder={t('company.field.npwpPlaceholder')}
-                      {...field('npwp')}
-                    />
-                    <TextInput
-                      radius="md"
-                      label={t('company.field.phone')}
-                      placeholder={t('company.field.phonePlaceholder')}
-                      {...field('phone')}
-                    />
-                  </Group>
-                  <Textarea
-                    radius="md"
-                    autosize
-                    minRows={2}
-                    label={t('company.field.address')}
-                    placeholder={t('company.field.addressPlaceholder')}
-                    {...field('address')}
-                  />
-                  <Group align="flex-start" wrap="wrap">
-                    <TextInput
-                      radius="md"
-                      label={t('company.field.city')}
-                      placeholder={t('company.field.cityPlaceholder')}
-                      style={{ flex: '1 1 220px' }}
-                      {...field('city')}
-                    />
-                    <TextInput
-                      radius="md"
-                      label={t('company.field.postalCode')}
-                      placeholder={t('company.field.postalCodePlaceholder')}
-                      inputMode="numeric"
-                      w={{ base: '100%', sm: 140 }}
-                      {...field('postalCode')}
-                    />
-                  </Group>
-                  <Divider />
-                  <Text fw={600}>{t('company.otherContactsTitle')}</Text>
-                  <Group grow align="flex-start" wrap="wrap">
+                </Box>
+                <Stack p={panelPadding} gap="md">
+                  <div className={classes.fieldRow}>
                     <TextInput
                       type="email"
+                      autoComplete="email"
                       label={t('company.field.email')}
                       placeholder={t('company.field.emailPlaceholder')}
                       {...field('email')}
                     />
                     <TextInput
+                      autoComplete="url"
                       label={t('company.field.website')}
                       placeholder={t('company.field.websitePlaceholder')}
                       {...field('website')}
                     />
-                  </Group>
+                  </div>
                 </Stack>
               </Paper>
             </Stack>
-          </Grid.Col>
-
-          <Grid.Col span={{ base: 12, xl: 5 }}>
-            <Stack gap="lg" pos={{ base: 'static', xl: 'sticky' }} top={20}>
-              <Paper withBorder radius="lg" p="lg" bg="white">
-                <CompanyLetterhead
-                  form={form}
-                  logoUrl={resolveLogoUrl(profile.logo?.filePath ?? null)}
-                />
-              </Paper>
-            </Stack>
-          </Grid.Col>
-        </Grid>
-        {canEdit && changed && (
-          <Paper
-            withBorder
-            radius="md"
-            p="sm"
-            bg="white"
-            pos="sticky"
-            bottom={0}
-            mt="md"
-            style={{ zIndex: 'var(--jurnal-z-sticky)' }}
-          >
-            <Group justify="flex-end" gap="xs">
-              <Button variant="default" disabled={save.isPending} onClick={discard}>
-                {t('company.actions.discard')}
-              </Button>
-              <Button type="submit" loading={save.isPending}>
-                {t('company.actions.save')}
-              </Button>
-            </Group>
-          </Paper>
-        )}
+            <Paper {...panel} className={classes.preview} p={0}>
+              <CompanyLetterhead
+                form={form}
+                logoUrl={resolveLogoUrl(profile.logo?.filePath ?? null)}
+              />
+            </Paper>
+          </div>
+          <VisuallyHidden role="status">
+            {canEdit && (changed ? t('company.actions.unsaved') : t('company.actions.upToDate'))}
+          </VisuallyHidden>
+          {canEdit && changed && (
+            <Paper {...panel} className={classes.footer} px={panelPadding} py="sm">
+              <Text size="sm" c="primary.8" aria-hidden="true">
+                {t('company.actions.unsaved')}
+              </Text>
+              <Group gap="xs" className={classes.actions}>
+                <Button type="button" variant="default" disabled={save.isPending} onClick={discard}>
+                  {t('company.actions.discard')}
+                </Button>
+                <Button type="submit" loading={save.isPending}>
+                  {t('company.actions.save')}
+                </Button>
+              </Group>
+            </Paper>
+          )}
+        </div>
       </form>
     </SettingsLayout>
   );

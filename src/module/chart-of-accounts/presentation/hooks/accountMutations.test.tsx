@@ -112,7 +112,9 @@ describe('account settings: import, reset and export toasts', () => {
     settingsApi.resetAccountsToDefault.mockResolvedValue({});
     const { result, invalidate } = setup(useAccountSettings);
 
-    await act(() => result.current.commitImport({ correctData: [] }));
+    await act(() =>
+      result.current.commitImport({ file: new File(['x'], 'a.xlsx'), previewToken: 'preview' })
+    );
     await act(() => result.current.resetAccounts());
 
     const keys = invalidate.mock.calls.map(([filters]) => filters?.queryKey);
@@ -127,7 +129,9 @@ describe('account settings: import, reset and export toasts', () => {
     const { result } = setup(useAccountSettings);
 
     await act(async () => {
-      await result.current.commitImport({ correctData: [] }).catch(() => undefined);
+      await result.current
+        .commitImport({ file: new File(['x'], 'a.xlsx'), previewToken: 'preview' })
+        .catch(() => undefined);
     });
     expect(lastToast()).toMatchObject({ color: 'red', message: 'gagal' });
 

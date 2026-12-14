@@ -1,4 +1,4 @@
-import { Text } from '@mantine/core';
+import { Box } from '@mantine/core';
 import { IconFileDescription } from '@tabler/icons-react';
 import { DetailCardHeader } from '@/components/DetailCardHeader/DetailCardHeader';
 import { useTranslation } from '@/i18n';
@@ -28,15 +28,15 @@ export const CompanyLetterhead = ({ form, logoUrl }: Readonly<CompanyLetterheadP
 
   return (
     <div>
-      <DetailCardHeader
-        icon={<IconFileDescription size={18} stroke={1.8} />}
-        title={t('company.preview.title')}
-        subtitle={t('company.preview.subtitle')}
-      />
+      <Box className={classes.sectionHeader} px={{ base: 'md', sm: 'lg' }} py="md">
+        <DetailCardHeader
+          icon={<IconFileDescription size={18} stroke={1.8} />}
+          title={t('company.preview.title')}
+          subtitle={t('company.preview.subtitle')}
+          mb={0}
+        />
+      </Box>
       <div className={classes.well}>
-        <Text size="xs" c="dimmed" mb="xs" fw={600} tt="uppercase">
-          {t('company.preview.sample')}
-        </Text>
         <div className={classes.sheet}>
           <div className={classes.head}>
             <div className={`${classes.logo} ${logoUrl ? '' : classes.initials}`}>

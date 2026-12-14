@@ -166,13 +166,17 @@ export default function TaxSettingPage() {
   const isPpnTax = (tax: Tax) => tax.taxType === 'ppn' || (!tax.taxType && !/pph/i.test(tax.name));
 
   const handleSubmit = async (values: typeof form.values) => {
+    const rate = Number(values.rate);
+    if (values.rate === '' || !Number.isFinite(rate)) return;
+    const payload = buildTaxPayload({ ...values, rate });
+
     if (editingTax) {
       await updateMutation.mutateAsync({
         id: editingTax.id,
-        payload: buildTaxPayload(values),
+        payload,
       });
     } else {
-      await createMutation.mutateAsync(buildTaxPayload(values));
+      await createMutation.mutateAsync(payload);
     }
     closeModal();
   };
@@ -204,8 +208,7 @@ export default function TaxSettingPage() {
     if (typeof accVal === 'object') {
       return `${accVal.accountNumber ? `${accVal.accountNumber} - ` : ''}${accVal.name}`;
     }
-    const found = accounts.find((a) => a.value === accVal);
-    return found ? found.label : accVal;
+    return accounts.find((a) => a.value === accVal)?.label ?? accVal;
   };
 
   const accountCell = (accVal: AccountRef | undefined) => {
@@ -225,7 +228,6 @@ export default function TaxSettingPage() {
 
   return (
     <SettingsLayout
-      fullWidth
       title={st('tax.title')}
       description={st('tax.description')}
       action={
@@ -304,7 +306,7 @@ export default function TaxSettingPage() {
           ) : (
             <Paper bg="white" style={{ overflow: 'hidden' }}>
               <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
-                <Table.Thead bg="gray.0" style={{ textTransform: 'uppercase', fontSize: 11 }}>
+                <Table.Thead bg="gray.0" fz="xs" style={{ textTransform: 'uppercase' }}>
                   <Table.Tr>
                     <Table.Th>{st('tax.colName')}</Table.Th>
                     <Table.Th>{st('tax.colRate')}</Table.Th>

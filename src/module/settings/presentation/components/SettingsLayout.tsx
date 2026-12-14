@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Box, Stack } from '@mantine/core';
+import { Box, Group, Stack } from '@mantine/core';
 import { IconSettings } from '@tabler/icons-react';
 import { useLocation } from 'react-router-dom';
 import { AppShellLayout } from '@/components/AppShellLayout';
@@ -11,7 +11,7 @@ type SettingsLayoutProps = {
   title: string;
   description?: string;
   action?: ReactNode;
-  fullWidth?: boolean;
+  back?: ReactNode;
 };
 
 /** Settings pages share the app sidebar and use one compact content header. */
@@ -20,6 +20,7 @@ export default function SettingsLayout({
   title,
   description,
   action,
+  back,
 }: Readonly<SettingsLayoutProps>) {
   const { pathname } = useLocation();
   const entry = findSettingsEntry(pathname);
@@ -27,6 +28,7 @@ export default function SettingsLayout({
     <AppShellLayout>
       <Box p={{ base: 'md', sm: 'lg' }} w="100%">
         <Stack gap="md">
+          {back && <Group>{back}</Group>}
           <ModuleHeader
             icon={entry?.item.icon ?? IconSettings}
             title={title}

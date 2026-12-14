@@ -3,7 +3,6 @@ import {
   Alert,
   Box,
   Button,
-  Divider,
   Grid,
   Group,
   NumberInput,
@@ -13,15 +12,23 @@ import {
   Stack,
   Text,
 } from '@mantine/core';
-import { IconInfoCircle, IconLock } from '@tabler/icons-react';
-import { useTranslation } from '@/i18n';
+import {
+  IconArrowsLeftRight,
+  IconEye,
+  IconHash,
+  IconInfoCircle,
+  IconLock,
+} from '@tabler/icons-react';
+import { DetailCardHeader } from '@/components/DetailCardHeader/DetailCardHeader';
 import { UnsavedChangesGuard } from '@/components/UnsavedChangesGuard';
 import { formatSignedMoneyAt } from '@/utils/formatMoney';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';
+import { useTranslation } from '@/i18n';
 import {
   useGeneralSettings,
   useUpdateGeneralSettings,
 } from '@/module/settings/presentation/hooks/useGeneralSettings';
+import { useDecimalPrecision } from '@/module/settings/presentation/hooks/useDecimalPrecision';
 import type { NegativeNumberFormat } from '@/module/settings/domain/settingTypes';
 
 const previewAmount = -1459200.5678;
@@ -29,10 +36,12 @@ const previewAmount = -1459200.5678;
 export default function GeneralSettingPage() {
   const { t, currentLanguage } = useTranslation('settings');
   const general = useGeneralSettings();
+  const decimalPrecision = useDecimalPrecision();
   const updateGeneral = useUpdateGeneralSettings();
   const [negativeFormat, setNegativeFormat] = useState<NegativeNumberFormat>('parentheses');
-  const [previewPrecision, setPreviewPrecision] = useState('2');
   const [amount, setAmount] = useState<number>(previewAmount);
+  const [previewPrecision, setPreviewPrecision] = useState<string | null>(null);
+  const activePreviewPrecision = previewPrecision ?? String(decimalPrecision);
   const changed = negativeFormat !== (general.data?.negativeNumberFormat ?? 'parentheses');
 
   useEffect(() => {
@@ -50,51 +59,60 @@ export default function GeneralSettingPage() {
         leaveLabel={t('generalLeave.confirm')}
         stayLabel={t('generalLeave.stay')}
       />
+      <Alert color="blue" variant="light" icon={<IconLock size={18} />}>
+        {t('precisionLockedReason')}
+      </Alert>
       <Grid gutter="lg" align="flex-start">
         <Grid.Col span={{ base: 12, xl: 8 }}>
-          <Paper withBorder radius="lg" p={{ base: 'md', sm: 'lg' }} bg="white">
-            <Stack gap="lg">
-              <div>
-                <Text fw={700} fz="lg">
-                  {t('currentPrecision')}
-                </Text>
-                <Text c="dimmed" fz="sm">
-                  {t('currentPrecisionDescription')}
-                </Text>
-              </div>
-              {general.isPending ? (
-                <Skeleton height={48} width={170} />
-              ) : general.isError ? (
-                <Alert color="red" icon={<IconInfoCircle size={18} />}>
-                  {t('loadGeneralError')}
-                </Alert>
-              ) : (
-                <Text fw={750} fz="xl" c="primary.8">
-                  {t('precisionValue', { count: general.data?.decimalPrecision ?? 0 })}
-                </Text>
-              )}
-              <Alert color="blue" variant="light" icon={<IconLock size={18} />}>
-                {t('precisionLockedReason')}
-              </Alert>
-              <Divider />
+          <Stack gap="lg">
+            <Paper withBorder radius="lg" p={0} bg="white" style={{ overflow: 'hidden' }}>
+              <Box
+                px="lg"
+                py="md"
+                style={{ borderBottom: '1px solid var(--mantine-color-gray-2)' }}
+              >
+                <DetailCardHeader
+                  icon={<IconHash size={18} stroke={1.8} />}
+                  title={t('decimalPrecision')}
+                  subtitle={t('decimalPrecisionDescription')}
+                  mb={0}
+                />
+              </Box>
+              <Stack p="lg" gap="md">
+                <SegmentedControl
+                  aria-label={t('decimalPrecision')}
+                  data={[0, 2, 3, 4].map((digits) => ({
+                    value: String(digits),
+                    label: t('precisionValue', { count: digits }),
+                  }))}
+                  value={String(decimalPrecision)}
+                  disabled
+                  fullWidth
+                />
+              </Stack>
+            </Paper>
 
-              <div>
-                <Text fw={700} fz="lg">
-                  {t('negativeFormatTitle')}
-                </Text>
-                <Text c="dimmed" fz="sm">
-                  {t('negativeFormatDescription')}
-                </Text>
-              </div>
-
-              {general.isPending ? (
-                <Skeleton height={40} />
-              ) : general.isError ? (
-                <Alert color="red" icon={<IconInfoCircle size={18} />}>
-                  {t('loadGeneralError')}
-                </Alert>
-              ) : (
-                <Stack gap="md">
+            <Paper withBorder radius="lg" p={0} bg="white" style={{ overflow: 'hidden' }}>
+              <Box
+                px="lg"
+                py="md"
+                style={{ borderBottom: '1px solid var(--mantine-color-gray-2)' }}
+              >
+                <DetailCardHeader
+                  icon={<IconArrowsLeftRight size={18} stroke={1.8} />}
+                  title={t('negativeFormatTitle')}
+                  subtitle={t('negativeFormatDescription')}
+                  mb={0}
+                />
+              </Box>
+              <Stack p="lg" gap="md">
+                {general.isPending ? (
+                  <Skeleton height={40} />
+                ) : general.isError ? (
+                  <Alert color="red" icon={<IconInfoCircle size={18} />}>
+                    {t('loadGeneralError')}
+                  </Alert>
+                ) : (
                   <SegmentedControl
                     aria-label={t('negativeFormatTitle')}
                     data={[
@@ -105,15 +123,10 @@ export default function GeneralSettingPage() {
                     onChange={(value) => setNegativeFormat(value as NegativeNumberFormat)}
                     fullWidth
                   />
-                  <Text fz="sm" c="dimmed">
-                    <Text span fw={700} c="dark.8">
-                      {negativeFormat === 'minus' ? '-Rp 1.459.200,57' : '(Rp 1.459.200,57)'}
-                    </Text>
-                  </Text>
-                </Stack>
-              )}
-            </Stack>
-          </Paper>
+                )}
+              </Stack>
+            </Paper>
+          </Stack>
         </Grid.Col>
 
         <Grid.Col span={{ base: 12, xl: 4 }}>
@@ -127,12 +140,12 @@ export default function GeneralSettingPage() {
             style={{ overflow: 'hidden' }}
           >
             <Box px="lg" py="md" style={{ borderBottom: '1px solid var(--mantine-color-gray-2)' }}>
-              <Text fw={700} fz="lg">
-                {t('previewTitle')}
-              </Text>
-              <Text c="dimmed" fz="sm">
-                {t('previewDescription')}
-              </Text>
+              <DetailCardHeader
+                icon={<IconEye size={18} stroke={1.8} />}
+                title={t('previewTitle')}
+                subtitle={t('previewDescription')}
+                mb={0}
+              />
             </Box>
             <Stack p="lg" gap="md">
               <SegmentedControl
@@ -141,7 +154,7 @@ export default function GeneralSettingPage() {
                   value: String(digits),
                   label: t('precisionValue', { count: digits }),
                 }))}
-                value={previewPrecision}
+                value={activePreviewPrecision}
                 onChange={setPreviewPrecision}
                 fullWidth
               />
@@ -163,7 +176,7 @@ export default function GeneralSettingPage() {
                   {t('formattedResult')}
                 </Text>
                 <Text fz="xl" fw={700} c="primary.8" style={{ overflowWrap: 'anywhere' }}>
-                  {formatSignedMoneyAt(amount, Number(previewPrecision), negativeFormat)}
+                  {formatSignedMoneyAt(amount, Number(activePreviewPrecision), negativeFormat)}
                 </Text>
                 <Text fz="xs" c="dimmed" mt="xs">
                   {t('previewOnly')}

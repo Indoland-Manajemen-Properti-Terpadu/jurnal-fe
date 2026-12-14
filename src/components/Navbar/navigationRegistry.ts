@@ -384,7 +384,10 @@ const extraTitles: TitleEntry[] = [
     titleKey: 'purchasesPayments',
     groupKey: 'groupTransactions',
   },
-  { prefix: '/profile', titleKey: 'profile', groupKey: 'groupAccount' },
+  { prefix: routes.profile, titleKey: 'settingsItemMyProfile', groupKey: 'groupSettings' },
+  { prefix: routes.profileAccount, titleKey: 'profileAccount', groupKey: 'groupSettings' },
+  { prefix: routes.profileSecurity, titleKey: 'profileSecurity', groupKey: 'groupSettings' },
+  { prefix: routes.profileAccess, titleKey: 'profileAccess', groupKey: 'groupSettings' },
   // Old spelling kept so a bookmarked address still shows a title.
   { prefix: '/asset', titleKey: 'assets', groupKey: 'groupAccounting' },
 ];
