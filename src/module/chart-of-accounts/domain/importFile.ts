@@ -1,6 +1,6 @@
 export const MAX_IMPORT_FILE_BYTES = 5 * 1024 ** 2;
 
-const ACCEPTED_EXTENSIONS = ['.xlsx', '.xls', '.csv'];
+const ACCEPTED_EXTENSIONS = ['.xlsx', '.xls'];
 
 export type ImportFileError = 'type' | 'size';
 

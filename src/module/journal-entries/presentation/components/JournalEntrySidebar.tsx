@@ -174,6 +174,16 @@ const JournalEntrySidebar: React.FC<JournalEntrySidebarProps> = ({ entry }) => {
               {entry.createdAt ? dateFormatV1(entry.createdAt.toString(), STAMP_FORMAT) : '—'}
             </Value>
           </Row>
+          {entry.importInfo && (
+            <>
+              <Row label={t('detail.importedBy')}>
+                <Value>{entry.importInfo.performedByName || entry.importInfo.performedBy}</Value>
+              </Row>
+              <Row label={t('detail.importedAt')}>
+                <Value>{dateFormatV1(entry.importInfo.importedAt, STAMP_FORMAT)}</Value>
+              </Row>
+            </>
+          )}
           {entry.updatedAt && (
             <Row label={t('detail.updatedAt')}>
               <Value>{dateFormatV1(entry.updatedAt.toString(), STAMP_FORMAT)}</Value>

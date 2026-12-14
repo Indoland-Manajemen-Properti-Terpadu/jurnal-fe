@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
+import { dateFormatV1 } from '@/utils/formatDate';
 import { canEditAccount, type DetailAccountModel } from '@/module/chart-of-accounts';
 import type { LedgerVariant } from '../../domain/ledgerVariant';
 import type { NormalSide } from '../../domain/normalBalance';
@@ -100,6 +101,15 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
       <Text size="sm" c="dimmed">
         {account.description || t(`${variant}.defaultDescription`)}
       </Text>
+      {account.importInfo && (
+        <Text size="xs" c="dimmed">
+          {t('common.importedBy', {
+            name: account.importInfo.performedByName || account.importInfo.performedBy,
+          })}
+          {' · '}
+          {dateFormatV1(account.importInfo.importedAt, 'DD/MM/YYYY HH:mm')}
+        </Text>
+      )}
     </Stack>
   );
 
