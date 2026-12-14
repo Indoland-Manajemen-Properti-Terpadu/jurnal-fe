@@ -11,6 +11,7 @@ type SettingsLayoutProps = {
   title: string;
   description?: string;
   action?: ReactNode;
+  fullWidth?: boolean;
 };
 
 /** Settings pages share the app sidebar and use one compact content header. */

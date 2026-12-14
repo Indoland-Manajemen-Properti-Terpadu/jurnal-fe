@@ -3,12 +3,10 @@ import {
   ActionIcon,
   Alert,
   Button,
-  Divider,
   Grid,
   Group,
   Input,
   Loader,
-  Paper,
   Select,
   Stack,
   Text,
@@ -24,10 +22,7 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
-import type { ExpenseDraftInput, ExpenseDraftPreview } from '@/module/costs/domain/expense';
-import { formatExpenseAmount } from '@/module/costs/presentation/format';
-import { routes } from '@/router/routes';
-import { Link } from 'react-router-dom';
+import type { ExpenseDraftInput } from '@/module/costs/domain/expense';
 import ExpenseFormSectionCard from './ExpenseFormSectionCard';
 
 interface ExpenseTaxSectionProps {
@@ -36,21 +31,13 @@ interface ExpenseTaxSectionProps {
   accountLoading: boolean;
   accountError: boolean;
   hasAccountErrors: boolean;
-  withholdingTaxId: string;
-  pphTaxOptions: Array<{ value: string; label: string }>;
-  taxSettingsLoading: boolean;
-  taxSettingsError: boolean;
   taxInvoiceNumber: string;
   taxInvoiceFiles: File[];
   setTaxInvoiceFiles: Dispatch<SetStateAction<File[]>>;
   remainingFileSlots: number;
-  preview?: ExpenseDraftPreview;
-  previewLoading: boolean;
   previewError: boolean;
   onPreviewRetry: () => void;
-  currentLanguage: string;
   onLineChange: (index: number, patch: Partial<ExpenseDraftInput['lines'][number]>) => void;
-  onPphChange: (value: string) => void;
   onTaxInvoiceChange: (value: string) => void;
 }
 
@@ -67,25 +54,17 @@ export default function ExpenseTaxSection({
   accountLoading,
   accountError,
   hasAccountErrors,
-  withholdingTaxId,
-  pphTaxOptions,
-  taxSettingsLoading,
-  taxSettingsError,
   taxInvoiceNumber,
   taxInvoiceFiles,
   setTaxInvoiceFiles,
   remainingFileSlots,
-  preview,
-  previewLoading,
   previewError,
   onPreviewRetry,
-  currentLanguage,
   onLineChange,
-  onPphChange,
   onTaxInvoiceChange,
 }: Readonly<ExpenseTaxSectionProps>) {
   const { t } = useTranslation('costs');
-  const hasPpn = lines.some((line) => line.ppn);
+  const hasPpn = lines.some((line) => Boolean(line.ppnTax));
 
   return (
     <ExpenseFormSectionCard
@@ -95,14 +74,6 @@ export default function ExpenseTaxSection({
     >
       <Stack gap="md">
         {accountError && <Alert color="red">{t('form.accountLoadFailed')}</Alert>}
-        {!taxSettingsLoading && !taxSettingsError && pphTaxOptions.length === 0 && (
-          <Alert color="yellow" title={t('form.pphNotConfiguredTitle')}>
-            {t('form.pphNotConfigured')}{' '}
-            <Button component={Link} to={routes.settings.taxes} variant="subtle" size="xs" px={0}>
-              {t('form.openTaxSettings')}
-            </Button>
-          </Alert>
-        )}
         <Grid gutter="md" align="end">
           {lines.map((line, index) => (
             <Grid.Col key={index} span={{ base: 12, md: lines.length === 1 ? 4 : 12 }}>
@@ -126,17 +97,6 @@ export default function ExpenseTaxSection({
               />
             </Grid.Col>
           ))}
-          <Grid.Col span={{ base: 12, md: lines.length === 1 ? 4 : 6 }}>
-            <Select
-              label={t('form.pphType')}
-              data={[{ value: 'none', label: t('form.pphNone') }, ...pphTaxOptions]}
-              value={withholdingTaxId || 'none'}
-              disabled={taxSettingsLoading || taxSettingsError}
-              rightSection={taxSettingsLoading ? <Loader size="xs" /> : undefined}
-              rightSectionPointerEvents="none"
-              onChange={(value) => onPphChange(value === 'none' ? '' : value || '')}
-            />
-          </Grid.Col>
           <Grid.Col span={{ base: 12, md: lines.length === 1 ? 4 : 6 }}>
             <TextInput
               label={t('detail.taxInvoiceNumber')}
@@ -244,42 +204,7 @@ export default function ExpenseTaxSection({
             </Button>
           </Alert>
         )}
-        <Paper withBorder radius="md" p="md" bg="gray.0">
-          <Stack gap="xs">
-            {!previewLoading && (preview?.withholdingAmount ?? 0) > 0 && (
-              <SummaryRow
-                label={t('detail.pph')}
-                value={`-${formatExpenseAmount(preview?.withholdingAmount ?? 0, currentLanguage)}`}
-              />
-            )}
-            <Divider />
-            <Group justify="space-between" wrap="nowrap">
-              <Text size="sm" fw={700}>
-                {t('detail.amountPaidToVendor')}
-              </Text>
-              <Group gap="xs" wrap="nowrap">
-                {previewLoading && <Loader size="xs" />}
-                <Text size="sm" fw={700}>
-                  {previewLoading
-                    ? '—'
-                    : formatExpenseAmount(preview?.finalAmount ?? 0, currentLanguage)}
-                </Text>
-              </Group>
-            </Group>
-          </Stack>
-        </Paper>
       </Stack>
     </ExpenseFormSectionCard>
-  );
-}
-
-function SummaryRow({ label, value }: Readonly<{ label: string; value: string }>) {
-  return (
-    <Group justify="space-between" wrap="nowrap">
-      <Text size="sm" c="dimmed">
-        {label}
-      </Text>
-      <Text size="sm">{value}</Text>
-    </Group>
   );
 }

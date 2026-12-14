@@ -1,4 +1,5 @@
 import type { DiscountType, Pagination } from './sale';
+import type { SaleTaxBreakdown } from './saleTaxBreakdown';
 
 /**
  * What quotes, orders and returns have in common: lines, customer and an amount with a count.
@@ -19,6 +20,9 @@ export interface SaleDocLine {
   unitPrice: number;
   tax: { id: string; name: string; rate: number } | null;
   taxAmount: number;
+  taxes?: string[];
+  taxBreakdown?: SaleTaxBreakdown[];
+  withholdingAmount?: number;
   /** Quantity times unit price, before the discount. */
   amount: number;
   /** This line's share of the document discount. */
@@ -44,6 +48,9 @@ export interface SaleDocHeader {
   discountValue: number;
   discountAmount: number;
   taxAmount: number;
+  taxBreakdown?: SaleTaxBreakdown[];
+  withholdingAmount?: number;
+  finalAmount?: number;
   total: number;
   terms: string;
   message: string;
@@ -51,6 +58,9 @@ export interface SaleDocHeader {
   createdAt: string | null;
   updatedAt: string | null;
 }
+
+/** Quotes and orders saved before line-level deductions have no finalAmount. */
+export const saleDocPayable = (doc: SaleDocHeader): number => doc.finalAmount ?? doc.total;
 
 export interface AmountCount {
   amount: number;

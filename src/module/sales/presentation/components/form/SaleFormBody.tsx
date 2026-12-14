@@ -18,6 +18,7 @@ import { WizardActionBar } from '../wizard/WizardActionBar';
 import { WizardCard } from '../wizard/WizardCard';
 import { WizardStepper } from '../wizard/WizardStepper';
 import { WizardTotals } from '../wizard/WizardTotals';
+import { saleTaxTotalRows } from '../wizard/saleTaxTotalRows';
 import { SaleReviewNote, type SaleReview } from './SaleReviewNote';
 import { StepExtras } from './StepExtras';
 import { StepGeneral } from './StepGeneral';
@@ -132,18 +133,13 @@ export function SaleFormBody({ saleId, initial }: Readonly<SaleFormBodyProps>) {
                 value: -totals.discountAmount,
                 hidden: !totals.discountAmount,
               },
-              {
-                label: form.values.isPriceIncludeTax
+              ...saleTaxTotalRows(
+                totals,
+                form.values.isPriceIncludeTax
                   ? t('form.summary.vatIncluded')
                   : t('form.summary.vat'),
-                value: totals.taxTotal,
-                hidden: !totals.taxTotal,
-              },
-              {
-                label: t('form.summary.withholding'),
-                value: -totals.withholdingAmount,
-                hidden: !totals.withholdingAmount,
-              },
+                t('form.summary.withholding')
+              ),
             ]}
             totalLabel={t('form.summary.final')}
             total={totals.finalAmount}

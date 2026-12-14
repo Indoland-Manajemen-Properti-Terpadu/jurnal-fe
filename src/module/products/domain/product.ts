@@ -30,6 +30,10 @@ export type Tax = {
   id: string;
   name: string;
   rate: number;
+  taxType?: 'ppn' | 'other' | 'pph';
+  dppNumerator?: number;
+  dppDenominator?: number;
+  isActive?: boolean;
 };
 
 export type AccountOption = {

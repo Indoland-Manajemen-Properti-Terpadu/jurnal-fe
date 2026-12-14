@@ -3,6 +3,7 @@ import { IconAlertCircle, IconFileOff, IconFilePlus } from '@tabler/icons-react'
 import { EmptyState } from '@/components/EmptyState';
 import { useTranslation } from '@/i18n';
 import { formatDate, formatIDR } from '@/module/sales/domain/saleFormat';
+import { saleDocPayable } from '@/module/sales/domain/saleDocument';
 import type { QuoteRights, QuoteTab, SaleQuote } from '@/module/sales/domain/saleQuote';
 import type { QuoteHandlers } from '../../hooks/useQuoteActions';
 import { QuoteRowActions } from './QuoteRowActions';
@@ -142,7 +143,7 @@ export function QuoteTable({
                   </Table.Td>
                   <Table.Td ta="right">
                     <Text size="sm" fw={600} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                      {formatIDR(quote.total)}
+                      {formatIDR(saleDocPayable(quote))}
                     </Text>
                   </Table.Td>
                   <Table.Td ta="center">

@@ -105,7 +105,12 @@ export type Tax = {
   id: string;
   site?: unknown;
   name: string;
+  /** `pph` remains accepted from legacy API records; new settings use `other`. */
+  taxType?: 'ppn' | 'other' | 'pph';
   rate: number;
+  dppNumerator?: number;
+  dppDenominator?: number;
+  isActive?: boolean;
   description?: string | null;
   salesAccount?: AccountRef;
   purchaseAccount?: AccountRef;
@@ -116,14 +121,22 @@ export type Tax = {
 
 export type CreateTaxPayload = {
   name: string;
+  taxType: 'ppn' | 'other';
   rate: number | string;
+  dppNumerator?: number;
+  dppDenominator?: number;
+  isActive?: boolean;
   salesAccount?: string | null;
   purchaseAccount?: string | null;
 };
 
 export type UpdateTaxPayload = {
   name?: string;
+  taxType?: 'ppn' | 'other';
   rate?: number | string;
+  dppNumerator?: number;
+  dppDenominator?: number;
+  isActive?: boolean;
   salesAccount?: string | null;
   purchaseAccount?: string | null;
 };

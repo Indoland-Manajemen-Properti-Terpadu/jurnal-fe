@@ -1,4 +1,5 @@
 /** Raw API shapes shared by quotes and orders. */
+import type { SaleTaxBreakdownDto } from './saleTaxBreakdown';
 
 type IdRef = { id?: string; _id?: string };
 
@@ -13,6 +14,9 @@ export type SaleDocLineDto = IdRef & {
   unitPrice?: unknown;
   tax?: SaleDocTaxDto | null;
   taxAmount?: unknown;
+  taxes?: Array<string | SaleDocTaxDto>;
+  taxBreakdown?: SaleTaxBreakdownDto[];
+  withholdingAmount?: unknown;
   amount?: unknown;
   discountAmount?: unknown;
   /** Orders only. */
@@ -34,6 +38,9 @@ export type SaleDocHeaderDto = IdRef & {
   discountValue?: unknown;
   discountAmount?: unknown;
   taxAmount?: unknown;
+  taxBreakdown?: SaleTaxBreakdownDto[];
+  withholdingAmount?: unknown;
+  finalAmount?: unknown;
   total?: unknown;
   terms?: string | null;
   message?: string | null;

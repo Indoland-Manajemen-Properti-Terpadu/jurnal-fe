@@ -139,7 +139,7 @@ describe('getSimpleAccounts', () => {
     });
   });
 
-  it.each(['tax_sales', 'tax_purchase'] as const)(
+  it.each(['tax_sales', 'tax_purchase', 'tax_withholding_purchase'] as const)(
     'sends type=%s for tax accounts',
     async (type) => {
       http.get.mockResolvedValue({

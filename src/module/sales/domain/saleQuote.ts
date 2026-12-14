@@ -38,7 +38,9 @@ export interface QuoteSummary {
   conversionRate: number | null;
 }
 
-export type QuoteListParams = SaleDocListParams<QuoteTab, QuoteDisplayStatus>;
+export type QuoteListParams = SaleDocListParams<QuoteTab, QuoteDisplayStatus> & {
+  actionable?: boolean;
+};
 
 export interface QuoteActionSet {
   edit: boolean;

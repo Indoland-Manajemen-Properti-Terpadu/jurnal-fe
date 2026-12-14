@@ -56,4 +56,12 @@ export type ProductDto = {
 };
 
 export type UnitDto = { id: string; name: string; description: string | null; createdAt: string };
-export type TaxDto = { id: string; name: string; rate: number };
+export type TaxDto = {
+  id: string;
+  name: string;
+  rate: number;
+  taxType?: 'ppn' | 'other' | 'pph';
+  dppNumerator?: number;
+  dppDenominator?: number;
+  isActive?: boolean;
+};

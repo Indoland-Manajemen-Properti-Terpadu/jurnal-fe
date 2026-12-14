@@ -1,4 +1,5 @@
 import { fromCents, toCents } from './saleMoney';
+import type { SaleTaxBreakdown } from './saleTaxBreakdown';
 import type { AmountCount, SaleDocCustomer, SaleDocListParams } from './saleDocument';
 
 export type ReturnStatus = 'DRAFT' | 'POSTED' | 'VOID';
@@ -30,6 +31,7 @@ export interface ReturnLine {
   discountAmount: number;
   taxAmount: number;
   withholdingAmount: number;
+  taxBreakdown?: SaleTaxBreakdown[];
 }
 
 export interface ReturnApplication {
@@ -83,6 +85,7 @@ export interface SaleReturn {
   net: number;
   taxAmount: number;
   withholdingAmount: number;
+  taxBreakdown?: SaleTaxBreakdown[];
   finalAmount: number;
   /** How much of the invoice's balance this return took off. */
   appliedToInvoice: number;
@@ -110,7 +113,10 @@ export interface ReturnSummary {
   counts: Record<ReturnTab, number>;
 }
 
-export type ReturnListParams = SaleDocListParams<ReturnTab> & { sale?: string };
+export type ReturnListParams = SaleDocListParams<ReturnTab> & {
+  sale?: string;
+  actionable?: boolean;
+};
 
 export interface ReturnActionSet {
   edit: boolean;
