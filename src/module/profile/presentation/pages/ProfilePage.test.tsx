@@ -57,12 +57,12 @@ const serve = (profile: object = user, permissions: object[] = [rights()], role 
     return profile;
   });
 
-const renderPage = () => {
+const renderPage = (section?: 'account' | 'security' | 'access') => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>
-        <ProfilePage />
+        <ProfilePage section={section} />
       </MemoryRouter>
     </QueryClientProvider>
   );
@@ -77,16 +77,15 @@ describe('<ProfilePage />', () => {
   });
   afterEach(() => act(() => useI18nStore.getState().setLanguage('id')));
 
-  it('shows who the user is: name, email, status, role, site and dates', async () => {
+  it('shows the user name, email, role, and account dates', async () => {
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'Budi Santoso' })).toBeInTheDocument();
     expect(screen.getByText('budi@example.com')).toBeInTheDocument();
-    expect(screen.getByText('Akun aktif')).toBeInTheDocument();
-    expect(screen.getByText('Email terverifikasi')).toBeInTheDocument();
+    expect(screen.getByText('Peran')).toBeInTheDocument();
     expect(screen.getByText('Kasir')).toBeInTheDocument();
-    expect(screen.getAllByText('Site Jakarta').length).toBeGreaterThan(0);
     expect(screen.getByText('15 Maret 2026')).toBeInTheDocument();
+    expect(screen.getByText('20 April 2026')).toBeInTheDocument();
   });
 
   it('follows the language for dates and labels', async () => {
@@ -96,12 +95,12 @@ describe('<ProfilePage />', () => {
     act(() => useI18nStore.getState().setLanguage('en'));
 
     expect(await screen.findByText('March 15, 2026')).toBeInTheDocument();
-    expect(screen.getByText('Account active')).toBeInTheDocument();
+    expect(screen.getByText('Roles')).toBeInTheDocument();
   });
 
   it('keeps name and email read-only for someone who cannot manage users', async () => {
-    renderPage();
-    await screen.findByRole('heading', { name: 'Budi Santoso' });
+    renderPage('account');
+    await screen.findByLabelText('Nama lengkap');
 
     expect(screen.getByLabelText('Nama lengkap')).toHaveAttribute('readonly');
     expect(screen.getByText(/hanya dapat diubah oleh administrator/)).toBeInTheDocument();
@@ -111,8 +110,7 @@ describe('<ProfilePage />', () => {
   it('lets someone who may update users edit, with save off until something changes', async () => {
     serve(user, [rights({ menuId: 'JP-SETT-UM', name: 'User Management', update: true })]);
     const actor = userEvent.setup();
-    renderPage();
-    await screen.findByRole('heading', { name: 'Budi Santoso' });
+    renderPage('account');
     const save = await screen.findByRole('button', { name: 'Simpan Perubahan' });
     expect(save).toBeDisabled();
 
@@ -127,15 +125,14 @@ describe('<ProfilePage />', () => {
       name: 'Budi S',
       email: 'budi@example.com',
     });
-    expect(showMock).toHaveBeenCalledWith(expect.objectContaining({ color: 'teal' }));
+    expect(showMock).toHaveBeenCalledWith(expect.objectContaining({ color: 'green' }));
   });
 
   it('changes the password with the current one and signs out afterwards', async () => {
     localStorage.setItem('accessToken', 'token');
     const actor = userEvent.setup();
-    renderPage();
-    await screen.findByRole('heading', { name: 'Budi Santoso' });
-    await actor.click(screen.getByRole('tab', { name: /Keamanan/ }));
+    renderPage('security');
+    await screen.findByLabelText(/Kata sandi saat ini/);
 
     const submit = screen.getByRole('button', { name: 'Ganti Kata Sandi' });
     expect(submit).toBeDisabled();
@@ -151,7 +148,7 @@ describe('<ProfilePage />', () => {
       newPassword: 'baru12345',
     });
     await waitFor(() => expect(localStorage.getItem('accessToken')).toBeNull());
-    expect(showMock).toHaveBeenCalledWith(expect.objectContaining({ color: 'teal' }));
+    expect(showMock).toHaveBeenCalledWith(expect.objectContaining({ color: 'green' }));
   });
 
   it('says so next to the field when the current password is wrong', async () => {
@@ -160,9 +157,8 @@ describe('<ProfilePage />', () => {
       response: { status: 400, data: { message: 'Current password is incorrect' } },
     });
     const actor = userEvent.setup();
-    renderPage();
-    await screen.findByRole('heading', { name: 'Budi Santoso' });
-    await actor.click(screen.getByRole('tab', { name: /Keamanan/ }));
+    renderPage('security');
+    await screen.findByLabelText(/Kata sandi saat ini/);
 
     await actor.type(screen.getByLabelText(/Kata sandi saat ini/), 'salah12345');
     await actor.type(screen.getByLabelText(/^Kata sandi baru/), 'baru12345');
@@ -173,27 +169,22 @@ describe('<ProfilePage />', () => {
     expect(screen.getByRole('button', { name: 'Ganti Kata Sandi' })).toBeEnabled();
   });
 
-  it('lists the menus the user can use and folds the ones without access', async () => {
+  it('lists accessible menus and hides menus without access', async () => {
     serve(user, [
       rights(),
       { ...rights({ read: false }), menuId: 'JP-GL', name: 'General Ledger' },
     ]);
-    const actor = userEvent.setup();
-    renderPage();
-    await screen.findByRole('heading', { name: 'Budi Santoso' });
-    await actor.click(screen.getByRole('tab', { name: /Hak Akses/ }));
+    renderPage('access');
 
     expect(await screen.findByText('Anda dapat memakai 1 menu.')).toBeInTheDocument();
     expect(screen.getByText('Sales')).toBeInTheDocument();
-    expect(screen.getByText('Menu tanpa akses (1)')).toBeInTheDocument();
+    expect(screen.queryByText('Menu tanpa akses (1)')).not.toBeInTheDocument();
+    expect(screen.queryByText('General Ledger')).not.toBeInTheDocument();
   });
 
   it('tells a superadmin they have full access', async () => {
     serve({ ...user, role: 'superadmin', accessRole: [] }, [rights()], 'superadmin');
-    const actor = userEvent.setup();
-    renderPage();
-    await screen.findByRole('heading', { name: 'Budi Santoso' });
-    await actor.click(screen.getByRole('tab', { name: /Hak Akses/ }));
+    renderPage('access');
 
     expect(await screen.findByText(/memiliki akses penuh ke semua menu/)).toBeInTheDocument();
   });

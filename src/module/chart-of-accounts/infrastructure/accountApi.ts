@@ -49,7 +49,7 @@ export const deleteAccounts = async (ids: { accountIds: string[] }): Promise<unk
 /** `type` narrows the list to the accounts a tax may use, suggested categories first. */
 export type SimpleAccountsParams = {
   isBankAndCash?: boolean;
-  type?: 'tax_sales' | 'tax_purchase';
+  type?: 'tax_sales' | 'tax_purchase' | 'tax_withholding_purchase';
 };
 
 /** Every account a journal line can post to, without the balances and sub account trees of the list. */

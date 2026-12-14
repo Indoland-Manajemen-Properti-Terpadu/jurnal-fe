@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
+  Badge,
   Box,
   Button,
-  Collapse,
   Grid,
   Group,
   Skeleton,
@@ -14,8 +14,8 @@ import {
 } from '@mantine/core';
 import {
   IconArrowLeft,
+  IconEdit,
   IconInfoCircle,
-  IconKey,
   IconShieldLock,
   IconUser,
   IconUserCheck,
@@ -35,9 +35,11 @@ import {
 import type { ManagedUser } from '@/module/user-management/domain/userTypes';
 import { DeactivateUserModal } from '@/module/user-management/presentation/components/DeactivateUserModal';
 import { FormCard } from '@/module/user-management/presentation/components/FormCard';
-import { PasswordField } from '@/module/user-management/presentation/components/PasswordField';
 import { RolePicker } from '@/module/user-management/presentation/components/RolePicker';
 import { RoleSummaryCard } from '@/module/user-management/presentation/components/RoleSummaryCard';
+import { ReadOnlyField } from '@/module/user-management/presentation/components/ReadOnlyField';
+import { StatusBadge } from '@/module/user-management/presentation/components/StatusBadge';
+import { UserPasswordCard } from '@/module/user-management/presentation/components/UserPasswordCard';
 import { UnsavedChangesGuard } from '@/components/UnsavedChangesGuard';
 import { useMyGrants, useMyId } from '@/module/user-management/presentation/hooks/useMyGrants';
 import { useRoleMenus } from '@/module/user-management/presentation/hooks/useRoleMenus';
@@ -54,21 +56,21 @@ const SITE_USERS_LIMIT = 100;
 const sameIds = (a: string[], b: string[]) =>
   a.length === b.length && [...a].sort().join() === [...b].sort().join();
 
-export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' }>) {
+export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' | 'view' }>) {
   const { t } = useTranslation('userManagement');
   const navigate = useNavigate();
   const { userId } = useParams<{ userId: string }>();
   const location = useLocation();
-  const { grants } = useMyGrants();
+  const { grants, canUsers } = useMyGrants();
   const { data: myId } = useMyId();
   const roles = useRoles();
   const menus = useRoleMenus();
-  const siteUsers = useUsers({ page: 1, limit: SITE_USERS_LIMIT }, { enabled: mode === 'edit' });
+  const siteUsers = useUsers({ page: 1, limit: SITE_USERS_LIMIT }, { enabled: mode !== 'add' });
 
   // The list passes the row along; opening the link directly falls back to the first users page.
   const passed = (location.state as { user?: ManagedUser } | null)?.user;
   const user: ManagedUser | undefined =
-    mode === 'edit'
+    mode !== 'add'
       ? (passed ?? siteUsers.data?.results.find((item) => item.id === userId))
       : undefined;
 
@@ -81,6 +83,8 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' }
   const [touched, setTouched] = useState(false);
   const [confirmingOff, setConfirmingOff] = useState(false);
   const [loaded, setLoaded] = useState(mode === 'add');
+  const isReadOnly = mode === 'view';
+  const isEdit = mode === 'edit';
   const leaving = useRef(false);
 
   useEffect(() => {
@@ -117,17 +121,25 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' }
   const show = (message?: string) => (touched ? message : undefined);
 
   const sitePeople = siteUsers.data?.results ?? [];
-  const offBlock = user
-    ? deactivateBlockReason({ user, currentUserId: myId, roles: allRoles, siteUsers: sitePeople })
-    : null;
-  const lastSuperAdminLost = user
-    ? removesLastSuperAdmin({ user, nextRoleIds: roleIds, roles: allRoles, siteUsers: sitePeople })
-    : false;
+  const offBlock =
+    isEdit && user
+      ? deactivateBlockReason({ user, currentUserId: myId, roles: allRoles, siteUsers: sitePeople })
+      : null;
+  const lastSuperAdminLost =
+    isEdit && user
+      ? removesLastSuperAdmin({
+          user,
+          nextRoleIds: roleIds,
+          roles: allRoles,
+          siteUsers: sitePeople,
+        })
+      : false;
 
   const dirty =
     mode === 'add'
       ? name !== '' || email !== '' || roleIds.length > 0 || password !== ''
-      : user !== undefined &&
+      : mode === 'edit' &&
+        user !== undefined &&
         (name !== user.name ||
           email !== user.email ||
           isActive !== user.isActive ||
@@ -150,6 +162,7 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' }
   };
 
   const save = () => {
+    if (isReadOnly) return;
     setTouched(true);
     if (invalid || lastSuperAdminLost || (mode === 'edit' && !dirty)) return;
     if (mode === 'edit' && user?.isActive && !isActive) {
@@ -160,7 +173,7 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' }
   };
 
   let body;
-  if (mode === 'edit' && !user && !siteUsers.isLoading) {
+  if (mode !== 'add' && !user && !siteUsers.isLoading) {
     body = (
       <EmptyState
         title={t('userForm.notFoundTitle')}
@@ -179,40 +192,65 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' }
             <FormCard
               icon={IconUser}
               title={t('userForm.detailsTitle')}
-              subtitle={t('userForm.detailsSubtitle')}
+              subtitle={t(isReadOnly ? 'userForm.detailsViewSubtitle' : 'userForm.detailsSubtitle')}
             >
-              <TextInput
-                label={t('userForm.name')}
-                placeholder={t('userForm.namePlaceholder')}
-                withAsterisk
-                value={name}
-                onChange={(event) => setName(event.currentTarget.value)}
-                error={show(errors.name)}
-              />
-              <TextInput
-                label={t('userForm.email')}
-                placeholder={t('userForm.emailPlaceholder')}
-                type="email"
-                withAsterisk
-                value={email}
-                onChange={(event) => setEmail(event.currentTarget.value)}
-                error={show(errors.email)}
-              />
+              {isReadOnly ? (
+                <Stack gap="md">
+                  <ReadOnlyField label={t('userForm.name')} value={name} />
+                  <ReadOnlyField label={t('userForm.email')} value={email} />
+                </Stack>
+              ) : (
+                <>
+                  <TextInput
+                    label={t('userForm.name')}
+                    placeholder={t('userForm.namePlaceholder')}
+                    withAsterisk
+                    value={name}
+                    onChange={(event) => setName(event.currentTarget.value)}
+                    error={show(errors.name)}
+                  />
+                  <TextInput
+                    label={t('userForm.email')}
+                    placeholder={t('userForm.emailPlaceholder')}
+                    type="email"
+                    withAsterisk
+                    value={email}
+                    onChange={(event) => setEmail(event.currentTarget.value)}
+                    error={show(errors.email)}
+                  />
+                </>
+              )}
             </FormCard>
 
             <FormCard
               icon={IconShieldLock}
               title={t('userForm.accessTitle')}
-              subtitle={t('userForm.accessSubtitle')}
+              subtitle={t(isReadOnly ? 'userForm.accessViewSubtitle' : 'userForm.accessSubtitle')}
             >
-              <RolePicker
-                roles={allRoles}
-                selected={roleIds}
-                held={user?.accessRoleIds ?? []}
-                grants={grants}
-                error={show(errors.roles)}
-                onChange={setRoleIds}
-              />
+              {isReadOnly ? (
+                selectedRoles.length > 0 ? (
+                  <Group gap="xs">
+                    {selectedRoles.map((role) => (
+                      <Badge key={role.id} variant="light" color="primary" size="md">
+                        {role.name}
+                      </Badge>
+                    ))}
+                  </Group>
+                ) : (
+                  <Text size="sm" c="dimmed">
+                    {t('users.noRole')}
+                  </Text>
+                )
+              ) : (
+                <RolePicker
+                  roles={allRoles}
+                  selected={roleIds}
+                  held={user?.accessRoleIds ?? []}
+                  grants={grants}
+                  error={show(errors.roles)}
+                  onChange={setRoleIds}
+                />
+              )}
               {lastSuperAdminLost && (
                 <Alert color="yellow" variant="light" icon={<IconInfoCircle size={18} />}>
                   {t('userForm.removesLastSuperAdmin')}
@@ -220,75 +258,69 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' }
               )}
             </FormCard>
 
-            <FormCard
-              icon={IconKey}
-              title={t('userForm.passwordTitle')}
-              subtitle={mode === 'add' ? t('userForm.passwordSubtitle') : undefined}
-            >
-              {mode === 'add' ? (
-                <PasswordField
-                  value={password}
-                  label={t('userForm.password')}
-                  error={show(errors.password)}
-                  onChange={setPassword}
-                />
-              ) : (
-                <Stack gap="sm">
-                  <Switch
-                    label={t('userForm.resetToggle')}
-                    checked={resetPassword}
-                    onChange={(event) => {
-                      setResetPassword(event.currentTarget.checked);
-                      setPassword('');
-                    }}
-                  />
-                  <Collapse in={resetPassword}>
-                    <Stack gap="sm">
-                      <Alert color="yellow" variant="light" icon={<IconInfoCircle size={18} />}>
-                        {t('userForm.resetWarning')}
-                      </Alert>
-                      <PasswordField
-                        value={password}
-                        label={t('userForm.passwordNew')}
-                        error={show(errors.password)}
-                        onChange={setPassword}
-                      />
-                    </Stack>
-                  </Collapse>
-                </Stack>
-              )}
-            </FormCard>
+            {mode !== 'view' && (
+              <UserPasswordCard
+                mode={mode}
+                password={password}
+                resetPassword={resetPassword}
+                error={show(errors.password)}
+                onPasswordChange={setPassword}
+                onResetPasswordChange={(value) => {
+                  setResetPassword(value);
+                  setPassword('');
+                }}
+              />
+            )}
 
-            {mode === 'edit' && (
-              <FormCard icon={IconUserCheck} title={t('userForm.statusTitle')}>
-                <Switch
-                  label={t('userForm.statusLabel')}
-                  description={offBlock ? t(`users.blocked.${offBlock}`) : t('userForm.statusHelp')}
-                  checked={isActive}
-                  disabled={Boolean(offBlock) && isActive}
-                  onChange={(event) => setIsActive(event.currentTarget.checked)}
-                />
+            {(isEdit || isReadOnly) && (
+              <FormCard
+                icon={IconUserCheck}
+                title={t('userForm.statusTitle')}
+                subtitle={t('userForm.statusSubtitle')}
+              >
+                {isReadOnly ? (
+                  <Group gap="sm" align="center">
+                    <StatusBadge active={isActive} />
+                    <Text size="sm" c="dimmed">
+                      {t('userForm.statusHelp')}
+                    </Text>
+                  </Group>
+                ) : (
+                  <Switch
+                    label={t('userForm.statusLabel')}
+                    description={
+                      offBlock ? t(`users.blocked.${offBlock}`) : t('userForm.statusHelp')
+                    }
+                    checked={isActive}
+                    disabled={Boolean(offBlock) && isActive}
+                    onChange={(event) => setIsActive(event.currentTarget.checked)}
+                  />
+                )}
               </FormCard>
             )}
 
-            <Group justify="flex-end">
-              <Button
-                variant="default"
-                onClick={() => navigate(routes.userManagement.main)}
-                disabled={saving}
-              >
-                {t('common.cancel')}
-              </Button>
-              <Button onClick={save} loading={saving} disabled={mode === 'edit' && !dirty}>
-                {saving
-                  ? t('userForm.saving')
-                  : t(mode === 'add' ? 'userForm.create' : 'userForm.update')}
-              </Button>
-            </Group>
-            {mode === 'edit' && !dirty && (
-              <Text size="xs" c="dimmed" ta="right">
-                {t('userForm.unchanged')}
-              </Text>
+            {!isReadOnly && (
+              <>
+                <Group justify="flex-end">
+                  <Button
+                    variant="default"
+                    onClick={() => navigate(routes.userManagement.main)}
+                    disabled={saving}
+                  >
+                    {t('common.cancel')}
+                  </Button>
+                  <Button onClick={save} loading={saving} disabled={mode === 'edit' && !dirty}>
+                    {saving
+                      ? t('userForm.saving')
+                      : t(mode === 'add' ? 'userForm.create' : 'userForm.update')}
+                  </Button>
+                </Group>
+                {mode === 'edit' && !dirty && (
+                  <Text size="xs" c="dimmed" ta="right">
+                    {t('userForm.unchanged')}
+                  </Text>
+                )}
+              </>
             )}
           </Stack>
         </Grid.Col>
@@ -307,35 +339,53 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' }
     );
   }
 
+  const titleKey = mode === 'add' ? 'addTitle' : mode === 'edit' ? 'editTitle' : 'viewTitle';
+  const descriptionKey =
+    mode === 'add' ? 'addDescription' : mode === 'edit' ? 'editDescription' : 'viewDescription';
+
   return (
     <AppShellLayout>
       <Box p={{ base: 'md', sm: 'xl' }}>
         <Stack gap="lg">
           <ModuleHeader
             icon={IconUser}
-            title={t(mode === 'add' ? 'userForm.addTitle' : 'userForm.editTitle')}
-            description={t(mode === 'add' ? 'userForm.addDescription' : 'userForm.editDescription')}
+            title={t(`userForm.${titleKey}`)}
+            description={t(`userForm.${descriptionKey}`)}
             breadcrumbs={[
               { label: t('userForm.crumbRoot'), to: routes.userManagement.main },
               {
-                label: user?.name || t(mode === 'add' ? 'userForm.addTitle' : 'userForm.editTitle'),
+                label: user?.name || t(`userForm.${titleKey}`),
               },
             ]}
             actions={
-              <Button
-                variant="default"
-                leftSection={<IconArrowLeft size={16} />}
-                onClick={() => navigate(routes.userManagement.main)}
-              >
-                {t('common.back')}
-              </Button>
+              <Group gap="xs">
+                <Button
+                  variant="default"
+                  leftSection={<IconArrowLeft size={16} />}
+                  onClick={() => navigate(routes.userManagement.main)}
+                >
+                  {t('common.back')}
+                </Button>
+                {isReadOnly && user && canUsers('update') && (
+                  <Button
+                    leftSection={<IconEdit size={16} />}
+                    onClick={() =>
+                      navigate(routes.userManagement.editUser.replace(':userId', user.id), {
+                        state: { user },
+                      })
+                    }
+                  >
+                    {t('users.menu.edit')}
+                  </Button>
+                )}
+              </Group>
             }
           />
           {body}
         </Stack>
       </Box>
       <DeactivateUserModal
-        opened={confirmingOff}
+        opened={isEdit && confirmingOff}
         name={user?.name || user?.email || ''}
         blocked={null}
         isPending={saving}

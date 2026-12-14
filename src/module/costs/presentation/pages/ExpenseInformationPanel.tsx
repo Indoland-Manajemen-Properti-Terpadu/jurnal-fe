@@ -79,6 +79,7 @@ export default function ExpenseInformationPanel({ expense }: Readonly<{ expense:
                 <Table.Th>{t('detail.account')}</Table.Th>
                 <Table.Th ta="right">{t('detail.dpp')}</Table.Th>
                 <Table.Th ta="right">{t('detail.vatShort')}</Table.Th>
+                <Table.Th ta="right">{t('detail.pph')}</Table.Th>
                 <Table.Th ta="right">{t('detail.gross')}</Table.Th>
               </Table.Tr>
             </Table.Thead>
@@ -101,9 +102,32 @@ export default function ExpenseInformationPanel({ expense }: Readonly<{ expense:
                     {formatExpenseAmount(item.amount, currentLanguage)}
                   </Table.Td>
                   <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
-                    {item.expensePpn || item.taxAmount > 0
-                      ? formatExpenseAmount(item.taxAmount, currentLanguage)
-                      : '—'}
+                    {item.expensePpn || item.taxAmount > 0 ? (
+                      <Stack gap={0} align="flex-end">
+                        <Text size="xs" c="dimmed">
+                          {item.ppnTax?.name || 'PPN'}
+                        </Text>
+                        <Text size="sm">
+                          {formatExpenseAmount(item.taxAmount, currentLanguage)}
+                        </Text>
+                      </Stack>
+                    ) : (
+                      '—'
+                    )}
+                  </Table.Td>
+                  <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
+                    {item.expenseWithholdingAmount > 0 ? (
+                      <Stack gap={0} align="flex-end">
+                        <Text size="xs" c="dimmed">
+                          {item.withholdingTax?.name || 'Pajak tambahan'}
+                        </Text>
+                        <Text size="sm" c="red.7">
+                          −{formatExpenseAmount(item.expenseWithholdingAmount, currentLanguage)}
+                        </Text>
+                      </Stack>
+                    ) : (
+                      '—'
+                    )}
                   </Table.Td>
                   <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
                     {formatExpenseAmount(item.expenseGross, currentLanguage)}

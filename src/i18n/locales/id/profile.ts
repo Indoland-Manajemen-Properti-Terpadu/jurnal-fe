@@ -2,8 +2,7 @@ export const profile = {
   emptyValue: '-',
   header: {
     title: 'Profil Saya',
-    description:
-      'Lihat data akun Anda, ganti kata sandi, dan periksa akses apa saja yang Anda miliki.',
+    description: 'Kelola informasi akun, keamanan, dan hak akses Anda.',
     home: 'Beranda',
   },
   error: {
@@ -11,10 +10,20 @@ export const profile = {
     description: 'Periksa koneksi Anda lalu coba lagi.',
     retry: 'Coba lagi',
   },
-  tabs: {
-    account: 'Akun',
-    security: 'Keamanan',
-    access: 'Hak Akses',
+  sections: {
+    navigationLabel: 'Bagian profil',
+    account: {
+      title: 'Informasi akun',
+      description: 'Nama dan email yang digunakan untuk masuk.',
+    },
+    security: {
+      title: 'Keamanan',
+      description: 'Perbarui kata sandi akun Anda.',
+    },
+    access: {
+      title: 'Hak akses',
+      description: 'Tinjau peran dan akses menu Anda.',
+    },
   },
   identity: {
     defaultName: 'Pengguna',
@@ -23,6 +32,8 @@ export const profile = {
     verified: 'Email terverifikasi',
     unverified: 'Email belum terverifikasi',
     roles: 'Peran',
+    moreRoles: '+{{count}} peran lainnya',
+    allRoles: 'Semua peran',
     superAdmin: 'Super Admin',
     noRole: 'Belum ada peran',
     site: 'Site',
@@ -80,6 +91,7 @@ export const profile = {
     rolesTitle: 'Peran Anda',
     rolesSubtitle: 'Peran menentukan menu dan tindakan yang boleh Anda lakukan.',
     rolesEmpty: 'Anda belum memiliki peran. Hubungi administrator untuk meminta akses.',
+    roleDescriptionEmpty: 'Deskripsi peran belum tersedia.',
     menusTitle: 'Akses menu',
     menusSubtitle: 'Anda dapat memakai {{count}} menu.',
     menusEmpty: 'Belum ada menu yang bisa Anda buka.',

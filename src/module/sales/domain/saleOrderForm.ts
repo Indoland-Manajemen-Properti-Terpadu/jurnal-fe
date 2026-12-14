@@ -105,6 +105,7 @@ export const orderToFormValues = (order: SaleOrder): OrderFormValues => ({
     quantity: item.quantity,
     unitPrice: item.unitPrice,
     taxId: item.tax?.id ?? '',
+    taxIds: item.taxes?.length ? item.taxes : item.tax ? [item.tax.id] : [],
   })),
   discountType: order.discountType ?? 'percentage',
   discountValue: order.discountValue,

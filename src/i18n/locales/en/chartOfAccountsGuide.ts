@@ -2,6 +2,7 @@ export const chartOfAccountsGuide = {
   validation: {
     nameMin: 'Account name must be at least 3 characters',
     nameRequired: 'Account name is required',
+    nameMax: 'Account name must be at most 255 characters',
     codeRequired: 'Account code is required',
     codePrefix:
       'Account codes of the {{category}} category must start with {{prefix}}, for example {{prefix}}-10000.',

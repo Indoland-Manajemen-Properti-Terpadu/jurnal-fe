@@ -319,10 +319,12 @@ export const stockTake = {
     },
   },
   accounts: {
+    cancel: 'Batalkan',
     title: 'Akun selisih opname',
     description: 'Akun yang dipakai saat selisih opname dijurnal. Setiap alasan memakai satu akun.',
     reason: 'Alasan',
     direction: 'Dipakai untuk',
+    noSearchResults: 'Alasan atau akun tidak ditemukan.',
     account: 'Akun',
     loss: 'Selisih kurang',
     gain: 'Selisih lebih',

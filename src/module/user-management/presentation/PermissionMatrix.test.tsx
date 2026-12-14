@@ -86,7 +86,8 @@ describe('PermissionMatrix', () => {
   it('is read-only when asked', () => {
     renderMatrix({ readOnly: true, grants: { isSuperAdmin: true, permissions: [] } });
 
-    expect(screen.getByLabelText('Sales: Lihat')).toBeDisabled();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.getAllByText('Tidak diberikan').length).toBeGreaterThan(0);
   });
 
   it('selects a whole column at once for a superadmin', () => {

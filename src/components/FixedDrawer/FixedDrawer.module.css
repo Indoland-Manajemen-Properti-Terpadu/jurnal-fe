@@ -1,0 +1,24 @@
+.header,
+.footer {
+  position: relative;
+}
+
+.header::after,
+.footer::before {
+  position: absolute;
+  left: 50%;
+  width: 100vw;
+  height: 1px;
+  background: var(--mantine-color-gray-3);
+  transform: translateX(-50%);
+  content: '';
+  pointer-events: none;
+}
+
+.header::after {
+  bottom: 0;
+}
+
+.footer::before {
+  top: 0;
+}

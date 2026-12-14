@@ -21,6 +21,8 @@ interface ImportUploadStepProps {
   onCancel: () => void;
   onValidate: () => void;
   isUploading: boolean;
+  canDownload?: boolean;
+  canUpload?: boolean;
 }
 
 /** Step 1 of the import wizard: template download and file selection. */
@@ -32,6 +34,8 @@ export const ImportUploadStep: React.FC<ImportUploadStepProps> = ({
   onCancel,
   onValidate,
   isUploading,
+  canDownload = true,
+  canUpload = true,
 }) => {
   const { t } = useTranslation('chartOfAccounts');
   const [dragging, setDragging] = useState(false);
@@ -76,6 +80,7 @@ export const ImportUploadStep: React.FC<ImportUploadStepProps> = ({
               leftSection={<IconDownload size={15} />}
               onClick={onDownloadTemplate}
               loading={isDownloadingTemplate}
+              disabled={!canDownload}
             >
               {t('settings.import.templateButton')}
             </Button>
@@ -136,6 +141,7 @@ export const ImportUploadStep: React.FC<ImportUploadStepProps> = ({
               className={classes.fileInput}
               type="file"
               accept={IMPORT_ACCEPT}
+              disabled={!canUpload || isUploading}
               onChange={(event) => {
                 acceptFile(event.currentTarget.files?.[0]);
                 event.currentTarget.value = '';
@@ -171,7 +177,7 @@ export const ImportUploadStep: React.FC<ImportUploadStepProps> = ({
           color="primary"
           radius="md"
           rightSection={<IconChevronRight size={16} />}
-          disabled={!selectedFile}
+          disabled={!selectedFile || !canUpload}
           onClick={onValidate}
           loading={isUploading}
         >

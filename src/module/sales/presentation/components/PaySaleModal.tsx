@@ -70,6 +70,7 @@ type PaySaleModalProps = {
         | 'finalAmount'
         | 'outstandingLateFee'
         | 'transactionDate'
+        | 'taxBreakdown'
       > & {
         customer: Pick<SaleCustomer, 'id' | 'displayName'> | null;
         items?: SaleItem[];
@@ -277,6 +278,13 @@ export function PaySaleModal({
                 </Grid.Col>
               </Grid>
             </Paper>
+
+            {invoice?.taxBreakdown?.some((tax) => tax.effect === 'deduct') && (
+              <Alert color="blue" variant="light" icon={<IconReceipt2 size={18} />}>
+                Pajak pemotong sudah dipotong di faktur, jadi tidak perlu dipotong lagi saat
+                pembayaran.
+              </Alert>
+            )}
 
             <Select
               label={t('pay.depositAccount')}

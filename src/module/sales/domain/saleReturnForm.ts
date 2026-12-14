@@ -55,7 +55,9 @@ export const returnLinesOf = (sale: Pick<Sale, 'items'>): ReturnFormLine[] =>
         lineDiscount: item.discountAmount ?? 0,
         lineTax: item.taxAmount ?? 0,
         lineWithholding: item.withholdingAmount ?? 0,
-        taxName: item.tax?.name ?? '',
+        taxName: item.taxBreakdown?.length
+          ? item.taxBreakdown.map((tax) => tax.name).join(' · ')
+          : (item.tax?.name ?? ''),
       };
     });
 

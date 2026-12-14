@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 
-const baseRef = process.argv[2] ?? 'origin/develop-frontend';
+const baseRef = process.argv[2] ?? 'origin/dev';
 
 const changed = execFileSync(
   'git',

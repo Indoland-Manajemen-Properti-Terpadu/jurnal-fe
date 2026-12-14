@@ -12,6 +12,7 @@ export const userManagementRoutes: RouteObject[] = [
   { path: routes.userManagement.main, element: <UsersPage /> },
   { path: routes.userManagement.roles, element: <RolesPage /> },
   { path: routes.userManagement.history, element: <AccessHistoryPage /> },
+  { path: routes.userManagement.userDetail, element: <UserFormPage mode="view" /> },
   { path: routes.userManagement.addUser, element: <UserFormPage mode="add" /> },
   { path: routes.userManagement.editUser, element: <UserFormPage mode="edit" /> },
   { path: routes.userManagement.addRole, element: <RoleFormPage mode="add" /> },

@@ -1,19 +1,17 @@
 import { useState } from 'react';
-import { Button, Group, Paper, Select, Stack, TextInput } from '@mantine/core';
+import { Box, Button, Group, Paper, Select, Stack, TextInput } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconPlus, IconRefresh, IconSearch } from '@tabler/icons-react';
-import { notifications } from '@mantine/notifications';
 import { useTranslation } from '@/i18n';
 import type { Department } from '@/module/settings/domain/department';
 import { DepartmentDeleteDialog } from '@/module/settings/presentation/components/departments/DepartmentDeleteDialog';
 import { DepartmentFormModal } from '@/module/settings/presentation/components/departments/DepartmentFormModal';
 import { DepartmentTable } from '@/module/settings/presentation/components/departments/DepartmentTable';
+import { SETTINGS_PAGE_SIZE } from '@/module/settings/presentation/components/SettingsPagination';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';
 import {
-  useDepartmentErrorMessage,
   useDepartmentList,
   useDepartmentRights,
-  useUpdateDepartment,
 } from '@/module/settings/presentation/hooks/useDepartments';
 
 type StatusFilter = 'active' | 'inactive';
@@ -22,7 +20,6 @@ const SEARCH_DELAY_MS = 300;
 export default function DepartmentPage() {
   const { t: st } = useTranslation('settings');
   const rights = useDepartmentRights();
-  const describe = useDepartmentErrorMessage();
   const [searchInput, setSearchInput] = useState('');
   const [search] = useDebouncedValue(searchInput.trim(), SEARCH_DELAY_MS);
   const [status, setStatus] = useState<StatusFilter | null>(null);
@@ -35,8 +32,8 @@ export default function DepartmentPage() {
     search,
     isActive: status === null ? undefined : status === 'active',
     page,
+    limit: SETTINGS_PAGE_SIZE,
   });
-  const toggle = useUpdateDepartment();
 
   const canCreate = rights.create;
   const canUpdate = rights.update;
@@ -79,8 +76,13 @@ export default function DepartmentPage() {
         </Group>
       }
     >
-      <Paper withBorder radius="lg" p="md" bg="white">
-        <Stack gap="md">
+      <Paper withBorder radius="lg" p={0} bg="white" style={{ overflow: 'hidden' }}>
+        <Box
+          bg="var(--jurnal-color-table-header)"
+          px="lg"
+          py="sm"
+          style={{ borderBottom: '1px solid var(--mantine-color-gray-2)' }}
+        >
           <Group gap="sm" wrap="wrap">
             <TextInput
               placeholder={st('department.search')}
@@ -91,7 +93,7 @@ export default function DepartmentPage() {
                 setSearchInput(event.currentTarget.value);
                 setPage(1);
               }}
-              w={{ base: '100%', sm: 260 }}
+              w={{ base: '100%', sm: 320 }}
               radius="md"
             />
             <Select
@@ -111,6 +113,8 @@ export default function DepartmentPage() {
               w={{ base: '100%', sm: 190 }}
             />
           </Group>
+        </Box>
+        <Stack p="md" gap="md">
           <DepartmentTable
             data={list.data}
             loading={list.isLoading}
@@ -119,25 +123,11 @@ export default function DepartmentPage() {
             canCreate={canCreate}
             canUpdate={canUpdate}
             canDelete={canDelete}
-            statusPendingId={toggle.isPending ? toggle.variables?.id : undefined}
             onRetry={() => list.refetch()}
             onResetFilters={resetFilters}
             onAddNew={() => openForm(null)}
             onPageChange={setPage}
             onEdit={openForm}
-            onToggleStatus={(department) =>
-              toggle.mutate(
-                { id: department.id, input: { isActive: !department.isActive } },
-                {
-                  onError: (error) =>
-                    notifications.show({
-                      color: 'red',
-                      title: st('notify.failure'),
-                      message: describe(error),
-                    }),
-                }
-              )
-            }
             onDelete={setDeleting}
           />
         </Stack>
@@ -150,7 +140,7 @@ export default function DepartmentPage() {
       />
       <DepartmentDeleteDialog
         department={deleting}
-        canDeactivate={canUpdate}
+        canEdit={canUpdate}
         onClose={() => setDeleting(null)}
       />
     </SettingsLayout>

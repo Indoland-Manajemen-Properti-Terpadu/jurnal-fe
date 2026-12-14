@@ -45,6 +45,9 @@ export const API_ACCOUNT = {
   GET_DETAIL_ACCOUNT: `${BASE_URL}/v1/accounts`,
   POST_TRANSACTION_ACCOUNT: `/v1/journal`,
   GET_JOURNALS: `/v1/journal`,
+  GET_JOURNAL_IMPORT_TEMPLATE: `/v1/journal/template/download`,
+  POST_JOURNAL_IMPORT_PREVIEW: `/v1/journal/import/preview`,
+  POST_JOURNAL_IMPORT: `/v1/journal/import`,
   GET_TRANSACTION_BY_ACCOUNT: `${BASE_URL}/v1/journal/account`,
   GET_TRANSACTION_DETAIL: `${BASE_URL}/v1/journal/detail`,
   DEL_TRANSACTION_ACCOUNT: `${BASE_URL}/v1/journal`,
@@ -68,6 +71,7 @@ export const API_ACCOUNT = {
   GET_IMPORT_TEMPLATE_ACCOUNT: `${BASE_URL}/v1/accounts/import/template`,
   GET_EXPORT_ACCOUNT: `${BASE_URL}/v1/accounts/export`,
   POST_RESET_ACCOUNT: `${BASE_URL}/v1/accounts/reset`,
+  GET_RESET_ACCOUNT_STATUS: `${BASE_URL}/v1/accounts/reset/status`,
 
   GET_RECONCILIATION: `${BASE_URL}/v1/reconciliation/`,
   MATCH_RECONCILIATION: `${BASE_URL}/v1/reconciliation/match-multiple`,

@@ -31,6 +31,7 @@ import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import { formatDate, formatDateTime } from '../../domain/saleFormat';
+import { saleDocPayable } from '../../domain/saleDocument';
 import { allowedOrderActions, orderActions, type SaleOrder } from '../../domain/saleOrder';
 import type { NoteTone } from '../components/docs/DocNoteBanner';
 import { DocLinkedRefs } from '../components/docs/DocLinkedRefs';
@@ -186,7 +187,7 @@ export function OrderDetailPage() {
                 ? { label: t('detail.confirmedAt'), value: formatDateTime(order.confirmedAt) }
                 : { label: t('detail.sentAt'), value: formatDateTime(order.sentAt) },
             ]}
-            valueAmount={order.total}
+            valueAmount={saleDocPayable(order)}
             note={{ tone: NOTES[order.status].tone, text: t(NOTES[order.status].key) }}
             actions={
               <Group gap="xs">

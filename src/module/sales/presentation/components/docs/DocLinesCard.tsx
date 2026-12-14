@@ -2,7 +2,7 @@ import { Divider, Group, Paper, Stack, Table, Text, ThemeIcon } from '@mantine/c
 import { IconClipboardList } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { formatIDR } from '@/module/sales/domain/saleFormat';
-import type { SaleDocHeader } from '@/module/sales/domain/saleDocument';
+import { saleDocPayable, type SaleDocHeader } from '@/module/sales/domain/saleDocument';
 
 const Row = ({ label, value }: Readonly<{ label: string; value: string }>) => (
   <Group justify="space-between" wrap="nowrap" gap="md">
@@ -116,9 +116,22 @@ export function DocLinesCard({
                     </Text>
                   </Table.Td>
                   <Table.Td>
-                    <Text size="sm" c={line.tax ? undefined : 'dimmed'}>
-                      {line.tax?.name ?? t('detail.noTax')}
-                    </Text>
+                    {line.taxBreakdown?.length ? (
+                      line.taxBreakdown.map((tax) => (
+                        <Text
+                          key={tax.tax}
+                          size="xs"
+                          c={tax.effect === 'deduct' ? 'red' : undefined}
+                        >
+                          {tax.name} {tax.effect === 'deduct' ? '−' : '+'}
+                          {formatIDR(tax.amount)}
+                        </Text>
+                      ))
+                    ) : (
+                      <Text size="sm" c={line.tax ? undefined : 'dimmed'}>
+                        {line.tax?.name ?? t('detail.noTax')}
+                      </Text>
+                    )}
                   </Table.Td>
                   <Table.Td ta="right">
                     <Text size="sm" fw={600} style={{ fontVariantNumeric: 'tabular-nums' }}>
@@ -138,16 +151,24 @@ export function DocLinesCard({
               {doc.discountAmount > 0 && (
                 <Row label={t('detail.discount')} value={`− ${formatIDR(doc.discountAmount)}`} />
               )}
-              {doc.taxAmount > 0 && (
-                <Row label={t('detail.tax')} value={formatIDR(doc.taxAmount)} />
-              )}
+              {doc.taxBreakdown?.length
+                ? doc.taxBreakdown.map((tax) => (
+                    <Row
+                      key={tax.tax}
+                      label={tax.name}
+                      value={`${tax.effect === 'deduct' ? '−' : '+'} ${formatIDR(tax.amount)}`}
+                    />
+                  ))
+                : doc.taxAmount > 0 && (
+                    <Row label={t('detail.tax')} value={formatIDR(doc.taxAmount)} />
+                  )}
               <Divider />
               <Group justify="space-between" wrap="nowrap" gap="md">
                 <Text fw={700} c="primary.8">
                   {t('detail.total')}
                 </Text>
                 <Text fw={800} fz={18} c="primary.8" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {formatIDR(doc.total)}
+                  {formatIDR(saleDocPayable(doc))}
                 </Text>
               </Group>
             </Stack>

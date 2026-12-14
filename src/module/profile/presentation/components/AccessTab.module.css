@@ -1,0 +1,7 @@
+.roleGrid {
+  grid-auto-rows: 1fr;
+}
+
+.roleCard {
+  height: 100%;
+}

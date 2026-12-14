@@ -52,6 +52,12 @@ export function ReturnLinesCard({ ret }: Readonly<{ ret: SaleReturn }>) {
                       {item.description}
                     </Text>
                   )}
+                  {item.taxBreakdown?.map((tax) => (
+                    <Text key={tax.tax} size="xs" c={tax.effect === 'deduct' ? 'red' : 'dimmed'}>
+                      {tax.name}: {tax.effect === 'deduct' ? '−' : '+'}
+                      {formatIDR(tax.amount)}
+                    </Text>
+                  ))}
                 </Table.Td>
                 <Table.Td ta="right" style={num}>
                   {item.quantity}
@@ -84,9 +90,21 @@ export function ReturnLinesCard({ ret }: Readonly<{ ret: SaleReturn }>) {
         {ret.discountAmount > 0 && (
           <TotalRow label={t('detail.discount')} value={ret.discountAmount} />
         )}
-        {ret.taxAmount > 0 && <TotalRow label={t('detail.tax')} value={ret.taxAmount} />}
-        {ret.withholdingAmount > 0 && (
-          <TotalRow label={t('detail.withholding')} value={ret.withholdingAmount} />
+        {ret.taxBreakdown?.length ? (
+          ret.taxBreakdown.map((tax) => (
+            <TotalRow
+              key={tax.tax}
+              label={tax.name}
+              value={tax.effect === 'deduct' ? -tax.amount : tax.amount}
+            />
+          ))
+        ) : (
+          <>
+            {ret.taxAmount > 0 && <TotalRow label={t('detail.tax')} value={ret.taxAmount} />}
+            {ret.withholdingAmount > 0 && (
+              <TotalRow label={t('detail.withholding')} value={-ret.withholdingAmount} />
+            )}
+          </>
         )}
         <Divider />
         <TotalRow strong label={t('detail.total')} value={ret.finalAmount} />

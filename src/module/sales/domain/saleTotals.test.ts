@@ -1,6 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { calculateSaleTotals, lineAmount, remainingAfterPayment } from './saleTotals';
 
+it('shows each configured sales tax and the net receivable', () => {
+  const total = calculateSaleTotals({
+    lines: [
+      {
+        quantity: 1,
+        unitPrice: 10000,
+        taxRate: 0,
+        taxes: [
+          { id: 'ppn', name: 'PPN 11%', rate: 11, effect: 'add' },
+          { id: 'pph', name: 'PPh 23', rate: 2, effect: 'deduct' },
+        ],
+      },
+    ],
+    discountType: 'percentage',
+    discountValue: 0,
+    withholdingType: 'nominal',
+    withholdingValue: 0,
+  });
+  expect(total.taxRows).toEqual([
+    { id: 'ppn', label: 'PPN 11%', effect: 'add', amount: 1100 },
+    { id: 'pph', label: 'PPh 23', effect: 'deduct', amount: 200 },
+  ]);
+  expect(total.finalAmount).toBe(10900);
+});
+
 /**
  * Characterization of the totals the create-sale modal computed inline before the extraction:
  * plain float arithmetic. These values are pinned from that implementation.

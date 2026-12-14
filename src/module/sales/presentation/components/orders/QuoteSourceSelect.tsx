@@ -3,6 +3,7 @@ import { Select } from '@mantine/core';
 import { IconFileText } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { formatCompactIDR } from '@/module/sales/domain/saleFormat';
+import { saleDocPayable } from '@/module/sales/domain/saleDocument';
 import { useQuoteActions } from '../../hooks/useQuoteActions';
 import { useQuotes } from '../../hooks/useQuoteQueries';
 
@@ -41,7 +42,7 @@ export function QuoteSourceSelect({ customerId }: Readonly<{ customerId: string 
         nothingFoundMessage={t('form.general.quoteSourceEmpty')}
         data={quotes.map((quote) => ({
           value: quote.id,
-          label: `${quote.transactionNumber} · ${formatCompactIDR(quote.total)}`,
+          label: `${quote.transactionNumber} · ${formatCompactIDR(saleDocPayable(quote))}`,
         }))}
         value={null}
         onChange={(id) => {

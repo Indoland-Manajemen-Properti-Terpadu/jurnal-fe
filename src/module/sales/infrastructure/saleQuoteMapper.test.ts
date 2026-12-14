@@ -157,9 +157,9 @@ describe('quote payloads', () => {
       description: 'Jasa',
       quantity: 2,
       unitPrice: 1000.01,
-      tax: 't-1',
+      taxes: ['t-1'],
     });
-    expect(body.items[1]).not.toHaveProperty('tax');
+    expect(body.items[1]).toHaveProperty('taxes', []);
   });
 
   it('sends an empty payment term on update so the term is cleared', () => {

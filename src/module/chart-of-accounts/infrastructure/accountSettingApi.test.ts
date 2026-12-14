@@ -4,6 +4,7 @@ import {
   commitAccountImport,
   downloadAccountExport,
   downloadAccountImportTemplate,
+  getAccountResetStatus,
   resetAccountsToDefault,
   uploadAccountImportFile,
 } from './accountSettingApi';
@@ -32,8 +33,12 @@ describe('accountSettingApi', () => {
   });
 
   describe('file download (characterization)', () => {
-    it('saves the template under its fixed file name', async () => {
-      http.get.mockResolvedValue({ status: 200, data: new Blob(['x']), headers: {} });
+    it('uses the server template filename', async () => {
+      http.get.mockResolvedValue({
+        status: 200,
+        data: new Blob(['x']),
+        headers: { 'content-disposition': 'attachment; filename="account-import-template.xlsx"' },
+      });
 
       await downloadAccountImportTemplate();
 
@@ -41,7 +46,7 @@ describe('accountSettingApi', () => {
         responseType: 'blob',
       });
       expect(anchors).toHaveLength(1);
-      expect(anchors[0].download).toBe('template_impor_akun.xlsx');
+      expect(anchors[0].download).toBe('account-import-template.xlsx');
       expect(window.URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock');
     });
 
@@ -92,6 +97,18 @@ describe('accountSettingApi', () => {
   });
 
   describe('import, commit and reset (characterization)', () => {
+    it('checks server reset eligibility for this site', async () => {
+      const status = { canReset: false, reason: 'Site has journals' };
+      http.get.mockResolvedValueOnce({ data: { data: status } });
+      await expect(getAccountResetStatus()).resolves.toEqual(status);
+      expect(http.get).toHaveBeenCalledWith(API_ACCOUNT.GET_RESET_ACCOUNT_STATUS);
+    });
+
+    it('rejects a reset precheck without a trustworthy eligibility flag', async () => {
+      http.get.mockResolvedValueOnce({ data: { data: { reason: 'Unknown' } } });
+      await expect(getAccountResetStatus()).rejects.toThrow();
+    });
+
     it('posts the file as multipart form data and normalizes an array response', async () => {
       http.post.mockResolvedValue({
         data: {
@@ -100,6 +117,15 @@ describe('accountSettingApi', () => {
             { correctData: [{ accountNumber: '1', name: 'a' }] },
             { wrongData: [] },
             { wrongMessages: [['x']] },
+            {
+              summary: {
+                totalRows: 1,
+                validRows: 1,
+                invalidRows: 0,
+                canImport: true,
+                previewToken: 'signed',
+              },
+            },
           ],
         },
       });
@@ -107,12 +133,13 @@ describe('accountSettingApi', () => {
       const file = new File(['x'], 'akun.xlsx');
       const result = await uploadAccountImportFile(file);
 
-      const [url, body, config] = http.post.mock.calls[0];
+      const [url, body] = http.post.mock.calls[0];
       expect(url).toBe(API_ACCOUNT.POST_IMPORT_ACCOUNT);
       expect((body as FormData).get('attachments')).toBe(file);
-      expect(config).toEqual({ headers: { 'Content-Type': 'multipart/form-data' } });
+      expect(http.post.mock.calls[0]).toHaveLength(2);
       expect(result.correctData).toHaveLength(1);
       expect(result.wrongMessages).toEqual([['x']]);
+      expect(result.summary.previewToken).toBe('signed');
     });
 
     it('normalizes an object response and fills missing lists with empty arrays', async () => {
@@ -123,24 +150,43 @@ describe('accountSettingApi', () => {
         correctData: [{ accountNumber: '2' }],
         wrongData: [],
         wrongMessages: [],
+        summary: {
+          totalRows: 0,
+          validRows: 0,
+          invalidRows: 0,
+          canImport: false,
+          previewToken: null,
+        },
       });
     });
 
     it('lets upload, commit and reset errors reach the caller', async () => {
       const error = new Error('boom');
       http.post.mockRejectedValue(error);
-      await expect(uploadAccountImportFile(new File(['x'], 'a.csv'))).rejects.toBe(error);
-      await expect(commitAccountImport({ correctData: [] })).rejects.toBe(error);
+      await expect(uploadAccountImportFile(new File(['x'], 'a.xlsx'))).rejects.toBe(error);
+      await expect(
+        commitAccountImport({ file: new File(['x'], 'a.xlsx'), previewToken: 'signed' })
+      ).rejects.toBe(error);
       await expect(resetAccountsToDefault()).rejects.toBe(error);
     });
 
     it('commits and resets through their endpoints and returns the body', async () => {
-      http.post.mockResolvedValue({ data: { ok: true } });
-      const payload = { correctData: [{ accountNumber: '1', name: 'a' }] };
+      http.post.mockResolvedValue({ data: { data: { imported: 1, importedLines: 1, failed: 0 } } });
+      const file = new File(['x'], 'a.xlsx');
+      const payload = { file, previewToken: 'signed' };
 
-      await expect(commitAccountImport(payload)).resolves.toEqual({ ok: true });
-      expect(http.post).toHaveBeenCalledWith(API_ACCOUNT.POST_COMMIT_IMPORT_ACCOUNT, payload);
-      await expect(resetAccountsToDefault()).resolves.toEqual({ ok: true });
+      await expect(commitAccountImport(payload)).resolves.toEqual({
+        imported: 1,
+        importedLines: 1,
+        failed: 0,
+      });
+      const [url, body] = http.post.mock.calls[0];
+      expect(url).toBe(API_ACCOUNT.POST_COMMIT_IMPORT_ACCOUNT);
+      expect((body as FormData).get('attachments')).toBe(file);
+      expect((body as FormData).get('previewToken')).toBe('signed');
+      await expect(resetAccountsToDefault()).resolves.toEqual({
+        data: { imported: 1, importedLines: 1, failed: 0 },
+      });
       expect(http.post).toHaveBeenCalledWith(API_ACCOUNT.POST_RESET_ACCOUNT);
     });
   });

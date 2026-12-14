@@ -13,6 +13,7 @@ import {
   type SaleStepId,
 } from '@/module/sales/domain/saleForm';
 import { calculateSaleTotals } from '@/module/sales/domain/saleTotals';
+import { saleTaxChoices } from '@/module/sales/domain/saleTax';
 import {
   useDepositAccounts,
   useSalePaymentTerms,
@@ -101,7 +102,8 @@ export function useSaleForm(initial?: CreateSaleFormValues) {
     form.setFieldValue(`items.${index}.unitPrice`, product.price || 0);
     form.setFieldValue(`items.${index}.description`, product.name || '');
     form.setFieldValue(`items.${index}.unit`, product.unit || '');
-    form.setFieldValue(`items.${index}.taxId`, product.taxId || '');
+    form.setFieldValue(`items.${index}.taxId`, '');
+    form.setFieldValue(`items.${index}.taxIds`, product.taxId ? [product.taxId] : []);
   };
 
   const addLine = () => form.insertListItem('items', emptyLine());
@@ -115,10 +117,8 @@ export function useSaleForm(initial?: CreateSaleFormValues) {
     return Object.keys(errors).length === 0;
   };
 
-  const taxRates = useMemo(
-    () => new Map((taxesQuery.data || []).map((tax) => [tax.id, tax.rate || 0])),
-    [taxesQuery.data]
-  );
+  const taxOptions = useMemo(() => saleTaxChoices(taxesQuery.data || []), [taxesQuery.data]);
+  const taxesById = useMemo(() => new Map(taxOptions.map((tax) => [tax.value, tax])), [taxOptions]);
 
   const { items, discountType, discountValue, withholdingType, withholdingValue } = form.values;
   const { isPriceIncludeTax } = form.values;
@@ -128,7 +128,11 @@ export function useSaleForm(initial?: CreateSaleFormValues) {
         lines: items.map((item) => ({
           quantity: item.quantity,
           unitPrice: item.unitPrice,
-          taxRate: item.taxId ? taxRates.get(item.taxId) || 0 : 0,
+          taxRate: item.taxId ? taxesById.get(item.taxId)?.rate || 0 : 0,
+          taxes: (item.taxIds ?? (item.taxId ? [item.taxId] : []))
+            .map((id) => taxesById.get(id))
+            .filter((tax) => tax !== undefined)
+            .map((tax) => ({ id: tax.value, name: tax.label, rate: tax.rate, effect: tax.effect })),
         })),
         discountType,
         discountValue,
@@ -143,7 +147,7 @@ export function useSaleForm(initial?: CreateSaleFormValues) {
       withholdingType,
       withholdingValue,
       isPriceIncludeTax,
-      taxRates,
+      taxesById,
     ]
   );
 
@@ -166,10 +170,7 @@ export function useSaleForm(initial?: CreateSaleFormValues) {
       value: p.value,
       label: `${p.name} (${p.code || t('form.lines.noCode')})`,
     })),
-    taxOptions: (taxesQuery.data || []).map((tax) => ({
-      value: tax.id,
-      label: `${tax.name} (${tax.rate}%)`,
-    })),
+    taxOptions,
     termOptions: (termsQuery.data || []).map((term) => ({ value: term.id, label: term.name })),
     accountOptions: (accountsQuery.data || []).map((acc) => ({
       value: acc.value,

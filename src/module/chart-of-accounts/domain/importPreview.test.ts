@@ -5,25 +5,28 @@ const correct = [
   { accountNumber: '4-10001', name: 'Penjualan', categoryName: 'Pendapatan' },
 ];
 const wrong = [
-  { item: { accountNumber: '1-10001', name: 'Duplikat' }, errorItem: ['Nomor akun duplikat'] },
+  {
+    item: { accountNumber: '1-10001', name: 'Duplikat', rowNumber: 6 },
+    errorItem: ['accountNumber'],
+  },
 ];
+const messages = [['Row 6, Nomor akun duplikat']];
 
 describe('buildImportPreviewRows', () => {
-  it('lists valid rows first, then invalid rows with their errors', () => {
-    const rows = buildImportPreviewRows(correct, wrong, 'all', '');
-    expect(rows.map((r) => r.isValid)).toEqual([true, true, false]);
-    expect(rows[2].errors).toEqual(['Nomor akun duplikat']);
+  it('uses the Excel row and matches errors by row number', () => {
+    const rows = buildImportPreviewRows(correct, wrong, messages, 'all', '');
+    expect(rows[2].errors).toEqual(['Row 6, Nomor akun duplikat']);
   });
 
   it('filters by status', () => {
-    expect(buildImportPreviewRows(correct, wrong, 'valid', '')).toHaveLength(2);
-    expect(buildImportPreviewRows(correct, wrong, 'invalid', '')).toHaveLength(1);
+    expect(buildImportPreviewRows(correct, wrong, messages, 'valid', '')).toHaveLength(2);
+    expect(buildImportPreviewRows(correct, wrong, messages, 'invalid', '')).toHaveLength(1);
   });
 
   it('searches code, name and category case-insensitively and ignores a blank query', () => {
-    expect(buildImportPreviewRows(correct, wrong, 'all', 'PENJ')).toHaveLength(1);
-    expect(buildImportPreviewRows(correct, wrong, 'all', 'kas & bank')).toHaveLength(1);
-    expect(buildImportPreviewRows(correct, wrong, 'all', '1-10001')).toHaveLength(2);
-    expect(buildImportPreviewRows(correct, wrong, 'all', '   ')).toHaveLength(3);
+    expect(buildImportPreviewRows(correct, wrong, messages, 'all', 'PENJ')).toHaveLength(1);
+    expect(buildImportPreviewRows(correct, wrong, messages, 'all', 'kas & bank')).toHaveLength(1);
+    expect(buildImportPreviewRows(correct, wrong, messages, 'all', '1-10001')).toHaveLength(2);
+    expect(buildImportPreviewRows(correct, wrong, messages, 'all', '   ')).toHaveLength(3);
   });
 });

@@ -1,6 +1,7 @@
 import type { SaleDocHeader, SaleDocLine, SaleDocPage } from '../domain/saleDocument';
 import type { SaleDocHeaderDto, SaleDocLineDto, SaleDocPageDto } from './saleDocDto';
-import { toMoney, toNumber } from './saleMapperUtils';
+import { toMoney, toNumber, toRefId } from './saleMapperUtils';
+import { mapSaleTaxBreakdown } from './saleTaxBreakdown';
 
 /** A figure only some servers send: absent stays absent, so a screen can tell "none" from "unknown". */
 const optionalNumber = (value: unknown): number | undefined =>
@@ -26,6 +27,9 @@ export const mapDocLine = (dto: SaleDocLineDto): SaleDocLine => ({
       }
     : null,
   taxAmount: toMoney(dto.taxAmount),
+  ...(dto.taxes && { taxes: dto.taxes.map((tax) => toRefId(tax) || '').filter(Boolean) }),
+  ...(dto.taxBreakdown && { taxBreakdown: mapSaleTaxBreakdown(dto.taxBreakdown) }),
+  ...(dto.withholdingAmount !== undefined && { withholdingAmount: toMoney(dto.withholdingAmount) }),
   amount: toMoney(dto.amount),
   discountAmount: toMoney(dto.discountAmount),
   invoicedQty: optionalNumber(dto.invoicedQty),
@@ -59,6 +63,9 @@ export const mapDocHeader = (dto: SaleDocHeaderDto): SaleDocHeader => ({
   discountValue: toNumber(dto.discountValue),
   discountAmount: toMoney(dto.discountAmount),
   taxAmount: toMoney(dto.taxAmount),
+  ...(dto.taxBreakdown && { taxBreakdown: mapSaleTaxBreakdown(dto.taxBreakdown) }),
+  ...(dto.withholdingAmount !== undefined && { withholdingAmount: toMoney(dto.withholdingAmount) }),
+  ...(dto.finalAmount !== undefined && { finalAmount: toMoney(dto.finalAmount) }),
   total: toMoney(dto.total),
   terms: dto.terms || '',
   message: dto.message || '',

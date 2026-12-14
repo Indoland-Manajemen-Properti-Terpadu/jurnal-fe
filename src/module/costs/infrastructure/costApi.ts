@@ -76,6 +76,19 @@ const idRef = (value: unknown): { id: string; name: string } | null => {
   return typeof id === 'string' ? { id, name: String(ref.name ?? ref.displayName ?? '') } : null;
 };
 
+const taxRef = (
+  value: unknown
+): { id: string; name: string; rate: number; taxType?: string } | null => {
+  const base = idRef(value);
+  if (!base || !value || typeof value !== 'object') return base ? { ...base, rate: 0 } : null;
+  const tax = value as Record<string, unknown>;
+  return {
+    ...base,
+    rate: Number(tax.rate ?? 0),
+    ...(typeof tax.taxType === 'string' ? { taxType: tax.taxType } : {}),
+  };
+};
+
 const personRef = (value: unknown): ExpensePersonRef | null => {
   const base = idRef(value);
   if (!base || !value || typeof value !== 'object') return base;
@@ -162,6 +175,9 @@ const toExpense = (dto: ExpenseDto): Expense => {
       description: String(item.description ?? ''),
       account: accountRef(item.account),
       expenseTaxAccount: accountRef(item.expenseTaxAccount),
+      ppnTax: taxRef(item.tax),
+      withholdingTax: taxRef(item.expenseWithholdingTax),
+      expenseWithholdingAmount: Number(item.expenseWithholdingAmount ?? 0),
       amount: Number(item.amount ?? 0),
       taxAmount: Number(item.taxAmount ?? 0),
     })),

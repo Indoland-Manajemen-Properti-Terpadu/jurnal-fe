@@ -43,7 +43,9 @@ export const buildSaleFormData = (values: CreateSaleFormValues, mode: SaleSaveMo
     if (item.description) formData.append(`items[${index}][description]`, item.description);
     formData.append(`items[${index}][quantity]`, String(item.quantity));
     formData.append(`items[${index}][unitPrice]`, String(roundToCents(item.unitPrice)));
-    if (item.taxId) formData.append(`items[${index}][tax]`, item.taxId);
+    (item.taxIds ?? (item.taxId ? [item.taxId] : [])).forEach((taxId, taxIndex) =>
+      formData.append(`items[${index}][taxes][${taxIndex}]`, taxId)
+    );
   });
 
   if (values.discountValue > 0) {

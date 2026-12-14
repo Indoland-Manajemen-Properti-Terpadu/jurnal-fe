@@ -3,6 +3,7 @@ import { IconAlertCircle, IconClipboardOff, IconClipboardPlus } from '@tabler/ic
 import { EmptyState } from '@/components/EmptyState';
 import { useTranslation } from '@/i18n';
 import { formatDate, formatIDR } from '@/module/sales/domain/saleFormat';
+import { saleDocPayable } from '@/module/sales/domain/saleDocument';
 import type { OrderRights, OrderTab, SaleOrder } from '@/module/sales/domain/saleOrder';
 import type { OrderHandlers } from '../../hooks/useOrderActions';
 import { OrderRowActions } from './OrderRowActions';
@@ -144,7 +145,7 @@ export function OrderTable({
                   </Table.Td>
                   <Table.Td ta="right">
                     <Text size="sm" fw={600} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                      {formatIDR(order.total)}
+                      {formatIDR(saleDocPayable(order))}
                     </Text>
                   </Table.Td>
                   <Table.Td ta="center">

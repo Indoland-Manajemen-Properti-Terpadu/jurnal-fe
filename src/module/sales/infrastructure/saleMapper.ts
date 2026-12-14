@@ -14,6 +14,7 @@ import type {
 } from '../domain/sale';
 import type { SalePaymentRow } from '../domain/salePaymentList';
 import { toMoney, toNumber, toOptionalMoney, toRefId } from './saleMapperUtils';
+import { mapSaleTaxBreakdown } from './saleTaxBreakdown';
 import type {
   ReceivablesSummaryDto,
   SaleAttachmentDto,
@@ -87,6 +88,8 @@ const mapItem = (i: SaleItemDto): SaleItem => {
         }
       : null,
     taxAmount: toMoney(i.taxAmount),
+    ...(i.taxes && { taxes: i.taxes.map((tax) => toRefId(tax) || '').filter(Boolean) }),
+    ...(i.taxBreakdown && { taxBreakdown: mapSaleTaxBreakdown(i.taxBreakdown) }),
     amount: toMoney(i.amount),
     adjustedAmount: toOptionalMoney(i.adjustedAmount),
     paidAmount: toMoney(i.paidAmount),
@@ -220,6 +223,7 @@ export const mapSaleDto = (dto: SaleDto | null | undefined): Sale => {
     discountValue: toNumber(dto.discountValue),
     discountAmount: toMoney(dto.discountAmount),
     taxAmount: toMoney(dto.taxAmount),
+    ...(dto.taxBreakdown && { taxBreakdown: mapSaleTaxBreakdown(dto.taxBreakdown) }),
     total: toMoney(dto.total),
     adjustedAmount: toOptionalMoney(dto.adjustedAmount),
     lateFeeAmount: toMoney(dto.lateFeeAmount),

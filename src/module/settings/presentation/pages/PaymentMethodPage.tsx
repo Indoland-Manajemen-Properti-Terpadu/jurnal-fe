@@ -2,32 +2,25 @@ import { useState } from 'react';
 import {
   ActionIcon,
   Badge,
+  Box,
   Button,
-  Card,
   Group,
   Paper,
+  Select,
   Skeleton,
   Stack,
   Table,
   Text,
   TextInput,
-  ThemeIcon,
   Title,
   Tooltip,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { useForm } from '@mantine/form';
-import {
-  IconBuildingBank,
-  IconCreditCard,
-  IconEdit,
-  IconPlus,
-  IconReceipt2,
-  IconRefresh,
-  IconSearch,
-  IconTrash,
-} from '@tabler/icons-react';
+import { IconEdit, IconPlus, IconRefresh, IconSearch, IconTrash } from '@tabler/icons-react';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';
+import { SETTINGS_PAGE_SIZE } from '@/module/settings/presentation/components/SettingsPagination';
+import { SettingsPaginationSummary } from '@/module/settings/presentation/components/SettingsPaginationSummary';
 import {
   useCreatePaymentMethod,
   useDeletePaymentMethod,
@@ -35,7 +28,6 @@ import {
   useUpdatePaymentMethod,
 } from '@/module/settings/presentation/hooks/usePaymentMethods';
 import type { AccountRef, PaymentMethod } from '@/module/settings/domain/settingTypes';
-
 import {
   validateAdminFee,
   validateFeeAccount,
@@ -47,7 +39,6 @@ import {
   PaymentMethodFormModal,
   type PaymentMethodFormValues,
 } from '@/module/settings/presentation/components/PaymentMethodFormModal';
-
 import { useAccountOptions } from '@/module/settings/presentation/hooks/useAccountOptions';
 import { DeleteConfirmModal } from '@/module/settings/presentation/components/DeleteConfirmModal';
 
@@ -59,12 +50,12 @@ export default function PaymentMethodPage() {
   const deleteMutation = useDeletePaymentMethod();
 
   const [search, setSearch] = useState('');
+  const [feeFilter, setFeeFilter] = useState('all');
+  const [page, setPage] = useState(1);
 
-  // Modal State
   const [modalOpened, { open: openModal, close: closeModal }] = useDisclosure(false);
   const [editingMethod, setEditingMethod] = useState<PaymentMethod | null>(null);
 
-  // Delete Confirmation State
   const [deleteModalOpened, { open: openDeleteModal, close: closeDeleteModal }] =
     useDisclosure(false);
   const [deletingMethod, setDeletingMethod] = useState<PaymentMethod | null>(null);
@@ -157,8 +148,18 @@ export default function PaymentMethodPage() {
     closeDeleteModal();
   };
 
-  const filteredMethods = methods.filter((m) =>
-    m.name.toLowerCase().includes(search.toLowerCase())
+  const filteredMethods = methods.filter(
+    (m) =>
+      m.name.toLowerCase().includes(search.toLowerCase()) &&
+      (feeFilter === 'all' || (feeFilter === 'with' ? m.adminFee > 0 : m.adminFee === 0))
+  );
+  const currentPage = Math.min(
+    page,
+    Math.max(1, Math.ceil(filteredMethods.length / SETTINGS_PAGE_SIZE))
+  );
+  const visibleMethods = filteredMethods.slice(
+    (currentPage - 1) * SETTINGS_PAGE_SIZE,
+    currentPage * SETTINGS_PAGE_SIZE
   );
 
   const getAccountLabel = (acc: AccountRef | undefined) => {
@@ -189,169 +190,195 @@ export default function PaymentMethodPage() {
         </Group>
       }
     >
-      <Stack gap="lg">
-        <Paper withBorder p="md" radius="md" bg="white">
-          <Group justify="space-between" wrap="wrap" gap="md">
-            <Group gap="xs">
-              <ThemeIcon size={28} radius="md" color="cyan" variant="light">
-                <IconCreditCard size={16} />
-              </ThemeIcon>
-              <Text fw={600} size="sm" c="dark.8">
-                {st('paymentMethod.listPrefix')}
-                {methods.length})
-              </Text>
+      <Paper withBorder radius="lg" p={0} bg="white" style={{ overflow: 'hidden' }}>
+        <Box
+          bg="var(--jurnal-color-table-header)"
+          px="lg"
+          py="sm"
+          style={{ borderBottom: '1px solid var(--mantine-color-gray-2)' }}
+        >
+          <Group wrap="wrap" gap="sm">
+            <Group gap="sm" wrap="wrap">
+              <TextInput
+                placeholder={st('paymentMethod.search')}
+                leftSection={<IconSearch size={16} />}
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.currentTarget.value);
+                  setPage(1);
+                }}
+                w={{ base: '100%', sm: 260 }}
+                radius="md"
+              />
+              <Select
+                aria-label={st('listFilter.fee')}
+                data={[
+                  { value: 'all', label: st('listFilter.all') },
+                  { value: 'with', label: st('listFilter.withFee') },
+                  { value: 'without', label: st('listFilter.withoutFee') },
+                ]}
+                value={feeFilter}
+                onChange={(value) => {
+                  setFeeFilter(value ?? 'all');
+                  setPage(1);
+                }}
+                w={{ base: '100%', sm: 180 }}
+                allowDeselect={false}
+              />
             </Group>
-            <TextInput
-              placeholder={st('paymentMethod.search')}
-              leftSection={<IconSearch size={16} />}
-              value={search}
-              onChange={(e) => setSearch(e.currentTarget.value)}
-              w={{ base: '100%', sm: 260 }}
-              radius="md"
-            />
           </Group>
-        </Paper>
+        </Box>
 
-        {isLoading ? (
-          <Card withBorder radius="md" p="xl" bg="white">
+        <Stack p="md" gap="md">
+          {isLoading ? (
+            <Box p="xl">
+              <Stack gap="md">
+                <Skeleton height={40} radius="md" />
+                <Skeleton height={40} radius="md" />
+              </Stack>
+            </Box>
+          ) : filteredMethods.length === 0 ? (
+            <Box p="xl" ta="center">
+              <Title order={4} c="dark.8">
+                {st('paymentMethod.emptyTitle')}
+              </Title>
+              <Text size="sm" c="dimmed" mt={4} maw={400} mx="auto">
+                {st('paymentMethod.emptyDescription')}
+              </Text>
+              <Button
+                mt="md"
+                color="primary"
+                leftSection={<IconPlus size={16} />}
+                onClick={handleOpenAdd}
+              >
+                {st('paymentMethod.addMethod')}
+              </Button>
+            </Box>
+          ) : (
             <Stack gap="md">
-              <Skeleton height={40} radius="md" />
-              <Skeleton height={40} radius="md" />
-            </Stack>
-          </Card>
-        ) : filteredMethods.length === 0 ? (
-          <Paper withBorder p="xl" radius="md" ta="center" bg="white">
-            <ThemeIcon size={48} radius="xl" color="cyan" variant="light" mx="auto" mb="sm">
-              <IconCreditCard size={24} />
-            </ThemeIcon>
-            <Title order={4} c="dark.8">
-              {st('paymentMethod.emptyTitle')}
-            </Title>
-            <Text size="sm" c="dimmed" mt={4} maw={400} mx="auto">
-              {st('paymentMethod.emptyDescription')}
-            </Text>
-            <Button
-              mt="md"
-              color="primary"
-              leftSection={<IconPlus size={16} />}
-              onClick={handleOpenAdd}
-            >
-              {st('paymentMethod.addMethod')}
-            </Button>
-          </Paper>
-        ) : (
-          <Paper withBorder radius="md" bg="white" style={{ overflow: 'hidden' }}>
-            <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
-              <Table.Thead bg="gray.0">
-                <Table.Tr>
-                  <Table.Th style={{ width: '25%' }}>{st('paymentMethod.colName')}</Table.Th>
-                  <Table.Th style={{ width: '25%' }}>{st('paymentMethod.colAccount')}</Table.Th>
-                  <Table.Th style={{ width: '15%' }}>{st('paymentMethod.colFee')}</Table.Th>
-                  <Table.Th style={{ width: '23%' }}>{st('paymentMethod.colFeeAccount')}</Table.Th>
-                  <Table.Th style={{ width: '12%', textAlign: 'center' }}>
-                    {st('common.actions')}
-                  </Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {filteredMethods.map((method) => {
-                  const defLabel = getAccountLabel(method.defaultAccount);
-                  const feeLabel = getAccountLabel(method.feeAccount);
+              <Paper withBorder radius="md" p={0} bg="white" style={{ overflow: 'hidden' }}>
+                <Table.ScrollContainer minWidth={760}>
+                  <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
+                    <Table.Thead bg="gray.0">
+                      <Table.Tr>
+                        <Table.Th style={{ width: '26%' }}>{st('paymentMethod.colName')}</Table.Th>
+                        <Table.Th style={{ width: '27%' }}>
+                          {st('paymentMethod.colAccount')}
+                        </Table.Th>
+                        <Table.Th style={{ width: '14%' }}>{st('paymentMethod.colFee')}</Table.Th>
+                        <Table.Th style={{ width: '25%' }}>
+                          {st('paymentMethod.colFeeAccount')}
+                        </Table.Th>
+                        <Table.Th style={{ width: '8%', textAlign: 'right' }}>
+                          {st('common.actions')}
+                        </Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {visibleMethods.map((method) => {
+                        const defLabel = getAccountLabel(method.defaultAccount);
+                        const feeLabel = getAccountLabel(method.feeAccount);
 
-                  return (
-                    <Table.Tr key={method.id}>
-                      <Table.Td>
-                        <Group gap="xs">
-                          <Text fw={600} size="sm" c="dark.8">
-                            {method.name}
-                          </Text>
-                          {method.isDefault && (
-                            <Badge color="teal" variant="filled" size="xs">
-                              {st('common.default')}
-                            </Badge>
-                          )}
-                        </Group>
-                      </Table.Td>
-                      <Table.Td>
-                        {defLabel ? (
-                          <Group gap={6} align="center">
-                            <ThemeIcon size={20} radius="xl" color="teal" variant="light">
-                              <IconBuildingBank size={12} />
-                            </ThemeIcon>
-                            <Text size="xs" fw={500} c="dark.7">
-                              {defLabel}
-                            </Text>
-                          </Group>
-                        ) : (
-                          <Text size="xs" c="dimmed">
-                            {st('paymentMethod.notSet')}
-                          </Text>
-                        )}
-                      </Table.Td>
-                      <Table.Td>
-                        {method.adminFee ? (
-                          <Text size="sm" fw={700} c="orange.8" ff="monospace">
-                            Rp {method.adminFee.toLocaleString('id-ID')}
-                          </Text>
-                        ) : (
-                          <Badge color="gray" variant="light" size="xs">
-                            {st('paymentMethod.free')}
-                          </Badge>
-                        )}
-                      </Table.Td>
-                      <Table.Td>
-                        {feeLabel ? (
-                          <Group gap={6} align="center">
-                            <ThemeIcon size={20} radius="xl" color="orange" variant="light">
-                              <IconReceipt2 size={12} />
-                            </ThemeIcon>
-                            <Text size="xs" fw={500} c="dark.7">
-                              {feeLabel}
-                            </Text>
-                          </Group>
-                        ) : method.adminFee > 0 ? (
-                          <Badge color="red" variant="light" size="xs">
-                            {st('paymentMethod.notMapped')}
-                          </Badge>
-                        ) : (
-                          <Text size="xs" c="dimmed">
-                            {st('paymentMethod.none')}
-                          </Text>
-                        )}
-                      </Table.Td>
-                      <Table.Td style={{ textAlign: 'center' }}>
-                        <Group gap={4} justify="center">
-                          <Tooltip label={st('paymentMethod.edit')}>
-                            <ActionIcon
-                              variant="subtle"
-                              color="primary"
-                              onClick={() => handleOpenEdit(method)}
-                            >
-                              <IconEdit size={16} />
-                            </ActionIcon>
-                          </Tooltip>
-                          <Tooltip label={st('paymentMethod.delete')}>
-                            <ActionIcon
-                              variant="subtle"
-                              color="red"
-                              onClick={() => {
-                                setDeletingMethod(method);
-                                openDeleteModal();
-                              }}
-                            >
-                              <IconTrash size={16} />
-                            </ActionIcon>
-                          </Tooltip>
-                        </Group>
-                      </Table.Td>
-                    </Table.Tr>
-                  );
-                })}
-              </Table.Tbody>
-            </Table>
-          </Paper>
-        )}
-      </Stack>
+                        return (
+                          <Table.Tr key={method.id}>
+                            <Table.Td>
+                              <Group gap="xs">
+                                <Text fw={600} size="sm" c="dark.8">
+                                  {method.name}
+                                </Text>
+                                {method.isDefault && (
+                                  <Badge color="primary" variant="light" size="xs">
+                                    {st('common.default')}
+                                  </Badge>
+                                )}
+                              </Group>
+                            </Table.Td>
+                            <Table.Td>
+                              {defLabel ? (
+                                <Text size="sm" c="dark.7" truncate title={defLabel}>
+                                  {defLabel}
+                                </Text>
+                              ) : (
+                                <Text size="xs" c="dimmed">
+                                  {st('paymentMethod.notSet')}
+                                </Text>
+                              )}
+                            </Table.Td>
+                            <Table.Td>
+                              {method.adminFee ? (
+                                <Text
+                                  size="sm"
+                                  fw={600}
+                                  c="dark.8"
+                                  style={{ fontVariantNumeric: 'tabular-nums' }}
+                                >
+                                  Rp {method.adminFee.toLocaleString('id-ID')}
+                                </Text>
+                              ) : (
+                                <Badge color="gray" variant="light" size="xs">
+                                  {st('paymentMethod.free')}
+                                </Badge>
+                              )}
+                            </Table.Td>
+                            <Table.Td>
+                              {feeLabel ? (
+                                <Text size="sm" c="dark.7" truncate title={feeLabel}>
+                                  {feeLabel}
+                                </Text>
+                              ) : method.adminFee > 0 ? (
+                                <Badge color="red" variant="light" size="xs">
+                                  {st('paymentMethod.notMapped')}
+                                </Badge>
+                              ) : (
+                                <Text size="xs" c="dimmed">
+                                  {st('paymentMethod.none')}
+                                </Text>
+                              )}
+                            </Table.Td>
+                            <Table.Td style={{ textAlign: 'right' }}>
+                              <Group gap={4} justify="flex-end" wrap="nowrap">
+                                <Tooltip label={st('paymentMethod.edit')}>
+                                  <ActionIcon
+                                    variant="subtle"
+                                    color="primary"
+                                    onClick={() => handleOpenEdit(method)}
+                                  >
+                                    <IconEdit size={16} />
+                                  </ActionIcon>
+                                </Tooltip>
+                                <Tooltip label={st('paymentMethod.delete')}>
+                                  <ActionIcon
+                                    variant="subtle"
+                                    color="red"
+                                    onClick={() => {
+                                      setDeletingMethod(method);
+                                      openDeleteModal();
+                                    }}
+                                  >
+                                    <IconTrash size={16} />
+                                  </ActionIcon>
+                                </Tooltip>
+                              </Group>
+                            </Table.Td>
+                          </Table.Tr>
+                        );
+                      })}
+                    </Table.Tbody>
+                  </Table>
+                </Table.ScrollContainer>
+              </Paper>
+              <SettingsPaginationSummary
+                total={filteredMethods.length}
+                page={currentPage}
+                onChange={setPage}
+                showing={st('paymentMethod.paginationShowing')}
+                of={st('paymentMethod.paginationOf')}
+                noun={st('paymentMethod.paginationUnits')}
+              />
+            </Stack>
+          )}
+        </Stack>
+      </Paper>
 
       {/* Form Modal */}
       <PaymentMethodFormModal

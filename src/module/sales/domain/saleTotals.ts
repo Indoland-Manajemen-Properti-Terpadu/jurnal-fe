@@ -7,6 +7,7 @@ export interface SaleLineInput {
   unitPrice: number;
   /** Tax rate in percent, 0 when the line has no tax. */
   taxRate: number;
+  taxes?: Array<{ id: string; name: string; rate: number; effect: 'add' | 'deduct' }>;
 }
 
 export interface SaleTotalsInput {
@@ -26,6 +27,7 @@ export interface SaleTotals {
   total: number;
   withholdingAmount: number;
   finalAmount: number;
+  taxRows?: Array<{ id: string; label: string; effect: 'add' | 'deduct'; amount: number }>;
 }
 
 // Unit price and nominal values are rounded to the cent once, then everything is integer cents.
@@ -78,7 +80,16 @@ export const calculateSaleTotals = (input: SaleTotalsInput): SaleTotals => {
   // Prices that include tax are brought down to the price without tax first.
   const amounts = input.isPriceIncludeTax
     ? gross.map((amount, index) =>
-        roundMinor(amount / (1 + (input.lines[index].taxRate || 0) / 100))
+        roundMinor(
+          amount /
+            (1 +
+              (input.lines[index].taxes
+                ? input.lines[index].taxes
+                    .filter((tax) => tax.effect === 'add')
+                    .reduce((sum, tax) => sum + tax.rate, 0)
+                : input.lines[index].taxRate || 0) /
+                100)
+        )
       )
     : gross;
   const subtotal = sumMinor(amounts);
@@ -88,17 +99,49 @@ export const calculateSaleTotals = (input: SaleTotalsInput): SaleTotals => {
     subtotal
   );
   const shares = spreadDiscount(amounts, discount);
+  const details = amounts.map((amount, index) =>
+    (input.lines[index].taxes ?? []).map((tax) => ({
+      ...tax,
+      amount: roundMinor(((amount - shares[index]) * tax.rate) / 100),
+    }))
+  );
   const tax = sumMinor(
     amounts.map((amount, index) =>
-      roundMinor(((amount - shares[index]) * (input.lines[index].taxRate || 0)) / 100)
+      input.lines[index].taxes
+        ? sumMinor(
+            details[index]
+              .filter((detail) => detail.effect === 'add')
+              .map((detail) => detail.amount)
+          )
+        : roundMinor(((amount - shares[index]) * (input.lines[index].taxRate || 0)) / 100)
     )
   );
-  const withholding = adjustmentCents(
+  const legacyWithholding = adjustmentCents(
     input.withholdingType,
     input.withholdingValue,
     subtotal - discount
   );
+  const withheldByLine = sumMinor(
+    details
+      .flat()
+      .filter((detail) => detail.effect === 'deduct')
+      .map((detail) => detail.amount)
+  );
+  const withholding = legacyWithholding + withheldByLine;
   const total = subtotal - discount + tax;
+  const taxRows = details.flat().reduce<NonNullable<SaleTotals['taxRows']>>((rows, detail) => {
+    const existing = rows.find((row) => row.id === detail.id);
+    if (existing) existing.amount += detail.amount;
+    else {
+      rows.push({
+        id: detail.id,
+        label: detail.name,
+        effect: detail.effect,
+        amount: detail.amount,
+      });
+    }
+    return rows;
+  }, []);
 
   return {
     subtotal: fromCents(subtotal),
@@ -107,6 +150,9 @@ export const calculateSaleTotals = (input: SaleTotalsInput): SaleTotals => {
     total: fromCents(total),
     withholdingAmount: fromCents(withholding),
     finalAmount: fromCents(total - withholding),
+    ...(input.lines.some((line) => line.taxes) && {
+      taxRows: taxRows.map((row) => ({ ...row, amount: fromCents(row.amount) })),
+    }),
   };
 };
 
