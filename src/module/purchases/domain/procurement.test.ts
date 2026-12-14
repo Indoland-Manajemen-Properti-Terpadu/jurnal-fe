@@ -227,7 +227,13 @@ describe('quoteToInput', () => {
       warranty: '12 bulan',
       withReceipt: true,
       lines: [
-        { requestItem: 'i1', unitPrice: 900000, finalPrice: null, specification: 'x', tax: 'tax1' },
+        {
+          requestItem: 'i1',
+          unitPrice: 900000,
+          finalPrice: null,
+          specification: 'x',
+          taxes: ['tax1'],
+        },
       ],
       scores: { price: 5, delivery: 4 },
     });
@@ -242,7 +248,9 @@ describe('quoteToInput', () => {
 
   it('sends no tax for a line without one', () => {
     const line = quote().lines[0];
-    expect(quoteToInput(quote({ lines: [{ ...line, taxId: '' }] })).lines[0].tax).toBeNull();
+    expect(
+      quoteToInput(quote({ lines: [{ ...line, taxId: '', taxIds: [] }] })).lines[0].taxes
+    ).toEqual([]);
   });
 });
 

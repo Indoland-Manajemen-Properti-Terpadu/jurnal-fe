@@ -71,7 +71,9 @@ export const OrderSummaryCard = ({
         }))
       : order.items.map((item) => ({
           ...item,
-          taxName: item.tax?.name ?? '',
+          taxName: item.taxes?.length
+            ? item.taxes.map((tax) => tax.name).join(', ')
+            : (item.tax?.name ?? ''),
         }));
   const isFullUpfront =
     order.finalAmount > 0 &&

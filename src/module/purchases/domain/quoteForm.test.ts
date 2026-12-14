@@ -276,7 +276,7 @@ describe('toQuoteInput', () => {
       discountType: 'nominal',
       discountValue: 0,
       shippingAmount: 0,
-      lines: [{ requestItem: 'i1', unitPrice: 900000, finalPrice: 850000, tax: null }],
+      lines: [{ requestItem: 'i1', unitPrice: 900000, finalPrice: 850000, taxes: [] }],
       scores: { price: 4 },
     });
     expect(toQuoteInput(valid(), term()).termOverrides).toEqual({ dueDays: 30 });
@@ -367,6 +367,26 @@ describe('payment terms by kind', () => {
 });
 
 describe('estimateQuote', () => {
+  it('estimates DPP nilai lain and withholding on the same item', () => {
+    const form = emptyQuoteForm(items);
+    form.lines[0].quantity = 1;
+    form.lines[0].unitPrice = 320_000;
+    form.lines[0].taxIds = ['ppn12', 'pph23'];
+    const estimate = estimateQuote(form, {
+      ppn12: {
+        id: 'ppn12',
+        name: 'PPN 12%',
+        rate: 12,
+        dppNumerator: 11,
+        dppDenominator: 12,
+        purchaseImpact: 'add',
+      },
+      pph23: { id: 'pph23', name: 'PPh 23', rate: 2, purchaseImpact: 'deduct' },
+    });
+    expect(estimate).toMatchObject({ tax: 2_880_000, total: 34_880_000 });
+    expect(estimate.taxDetails.map(({ amount }) => amount)).toEqual([3_520_000, -640_000]);
+  });
+
   const base = (): QuoteFormValues => {
     const form = valid();
     form.lines[0].quantity = 10;
@@ -385,6 +405,7 @@ describe('estimateQuote', () => {
       subtotal: 100_000_000,
       discount: 10_000_000,
       tax: 9_900_000,
+      taxDetails: [{ id: 'ppn', name: 'ppn', amount: 9_900_000, impact: 'add' }],
       shipping: 5_000_000,
       total: 104_900_000,
     });
@@ -410,6 +431,7 @@ describe('estimateQuote', () => {
       subtotal: 0,
       discount: 0,
       tax: 0,
+      taxDetails: [],
       shipping: 0,
       total: 0,
     });

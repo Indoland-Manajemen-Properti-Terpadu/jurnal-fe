@@ -1,4 +1,5 @@
 import type { DocumentJournal } from '@/module/purchases/domain/documentJournal';
+import type { PurchaseTaxDetail } from '@/module/purchases/domain/procurement';
 import type { CommercialOrderItem } from '@/module/purchases/domain/commercialOrderItem';
 import type {
   ApprovalState,
@@ -92,6 +93,7 @@ export interface DocumentAmounts {
   discountValue: number;
   discountAmount: number;
   taxAmount: number;
+  taxDetails?: PurchaseTaxDetail[];
   total: number;
   withholdingType: WithholdingType | null;
   withholdingValue: number;
@@ -112,6 +114,8 @@ export interface OrderItem {
   unitName: string | null;
   unitPrice: number;
   tax: TaxRef | null;
+  taxes?: TaxRef[];
+  taxDetails?: PurchaseTaxDetail[];
   discountAmount: number;
   taxAmount: number;
   amount: number;
@@ -311,6 +315,8 @@ export interface BillItem {
   unitName: string | null;
   unitPrice: number;
   tax: TaxRef | null;
+  taxes?: TaxRef[];
+  taxDetails?: PurchaseTaxDetail[];
   discountAmount: number;
   taxAmount: number;
   amount: number;
@@ -416,6 +422,7 @@ export interface ReturnItem {
   amount: number;
   discountAmount: number;
   taxAmount: number;
+  taxDetails?: PurchaseTaxDetail[];
 }
 
 /** What happens to the value of a posted return: cut from the bill, kept as vendor credit, or paid back. */
@@ -437,6 +444,7 @@ export interface PurchaseReturn extends DocumentBase {
   discountAmount: number;
   net: number;
   taxAmount: number;
+  taxDetails?: PurchaseTaxDetail[];
   withholdingAmount: number;
   finalAmount: number;
   /** Part that reduced the bill's balance; the rest became vendor credit. */

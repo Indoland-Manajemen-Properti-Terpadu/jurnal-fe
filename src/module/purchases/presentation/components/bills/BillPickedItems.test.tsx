@@ -70,7 +70,7 @@ describe('BillEstimateSummary', () => {
   it('shows the subtotal and payable without an extra explanatory row', () => {
     render(<BillEstimateSummary estimate={estimateBill([doc])} />);
 
-    expect(screen.getByText('DPP')).toBeInTheDocument();
+    expect(screen.getByText('Nilai sebelum pajak')).toBeInTheDocument();
     expect(screen.getByText('Hutang ke vendor')).toBeInTheDocument();
     expect(screen.queryByText(/perkiraan|Perkiraan/)).not.toBeInTheDocument();
   });

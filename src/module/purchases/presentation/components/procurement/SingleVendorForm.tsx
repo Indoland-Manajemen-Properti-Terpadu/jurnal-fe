@@ -33,9 +33,9 @@ import {
 } from '@/module/purchases/domain/procurement';
 import type { RequestItem } from '@/module/purchases/domain/purchaseRequest';
 import { RejectedVendorNote } from '@/module/purchases/presentation/components/procurement/RejectedVendorNote';
+import { QuoteTaxSummary } from '@/module/purchases/presentation/components/procurement/QuoteTaxSummary';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { MoneyRows } from '@/module/purchases/presentation/components/shared/MoneyRows';
 import {
   formatAmount,
   formatQuantity,
@@ -229,9 +229,9 @@ export const SingleVendorForm = ({
                             {formatAmount(line.unitPrice)}
                           </Text>
                           <Text size="xs" c="dimmed">
-                            {line.taxName
-                              ? t('procurement.single.beforeTax')
-                              : t('procurement.detail.noTax')}
+                            {line.taxNames?.length
+                              ? line.taxNames.join(', ')
+                              : line.taxName || t('procurement.detail.noTax')}
                           </Text>
                         </Table.Td>
                         <Table.Td ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>
@@ -279,40 +279,14 @@ export const SingleVendorForm = ({
             </Table.ScrollContainer>
           </Paper>
 
-          {totals && hasSplitSchedule(totals.schedule) ? (
-            <TermScheduleTable
-              schedule={totals.schedule}
-              summary={{
-                subtotal: totals.subtotal,
-                taxAmount: totals.taxAmount,
-                total: totals.total,
-              }}
-            />
-          ) : totals ? (
-            <Stack ml="auto" w={{ base: '100%', sm: 360 }}>
-              <MoneyRows
-                rows={[
-                  {
-                    label: t('procurement.detail.subtotal'),
-                    amount: formatAmount(totals.subtotal),
-                  },
-                  ...(totals.taxAmount > 0
-                    ? [
-                        {
-                          label: t('procurement.detail.taxAmount'),
-                          amount: formatAmount(totals.taxAmount),
-                        },
-                      ]
-                    : []),
-                  {
-                    label: t('procurement.detail.total'),
-                    amount: formatAmount(totals.total),
-                    emphasis: 'total',
-                  },
-                ]}
-              />
+          {totals && (
+            <Stack ml="auto" w={{ base: '100%', sm: 380 }}>
+              <QuoteTaxSummary totals={totals} />
             </Stack>
-          ) : null}
+          )}
+          {totals && hasSplitSchedule(totals.schedule) && (
+            <TermScheduleTable schedule={totals.schedule} />
+          )}
 
           {children && (
             <>

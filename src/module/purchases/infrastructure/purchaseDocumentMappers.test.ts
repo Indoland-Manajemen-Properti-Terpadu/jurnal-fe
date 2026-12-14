@@ -144,5 +144,19 @@ describe('toPurchaseReturn journal reference', () => {
     } as unknown as PurchaseReturnDto;
 
     expect(toPurchaseReturn(dto).journalId).toBe('journal-1');
+    expect(
+      toPurchaseReturn({
+        ...dto,
+        taxDetails: [
+          {
+            tax: { id: 'pph', name: 'PPh 2%' },
+            rate: 2,
+            dppAmount: 250_000,
+            impact: 'deduct',
+            amount: -5_000,
+          },
+        ],
+      }).taxDetails
+    ).toMatchObject([{ id: 'pph', impact: 'deduct', amount: -5_000 }]);
   });
 });

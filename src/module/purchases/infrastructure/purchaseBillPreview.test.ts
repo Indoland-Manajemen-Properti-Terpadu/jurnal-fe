@@ -65,4 +65,45 @@ describe('toBillPreview', () => {
     });
     expect(toBillPreview({})).toMatchObject({ advanceOnlyPriceChangeEligible: false });
   });
+
+  it('groups signed item tax details for the bill preview', () => {
+    expect(
+      toBillPreview({
+        items: [
+          {
+            taxDetails: [
+              {
+                tax: { id: 'ppn', name: 'PPN' },
+                rate: 12,
+                dppAmount: 110_000,
+                impact: 'add',
+                amount: 13_200,
+              },
+            ],
+          },
+          {
+            taxDetails: [
+              {
+                tax: { id: 'ppn', name: 'PPN' },
+                rate: 12,
+                dppAmount: 220_000,
+                impact: 'add',
+                amount: 26_400,
+              },
+              {
+                tax: { id: 'pph', name: 'PPh' },
+                rate: 2,
+                dppAmount: 220_000,
+                impact: 'deduct',
+                amount: -4_400,
+              },
+            ],
+          },
+        ],
+      }).taxDetails
+    ).toMatchObject([
+      { id: 'ppn', dppAmount: 330_000, amount: 39_600 },
+      { id: 'pph', dppAmount: 220_000, amount: -4_400 },
+    ]);
+  });
 });

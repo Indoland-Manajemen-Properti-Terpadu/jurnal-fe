@@ -1,4 +1,5 @@
 import { IconCalculator } from '@tabler/icons-react';
+import type { PurchaseTaxDetail } from '@/module/purchases/domain/procurement';
 import { useTranslation } from '@/i18n';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import {
@@ -11,6 +12,7 @@ interface AmountsCardProps {
   subtotal: number;
   discountAmount: number;
   taxAmount: number;
+  taxDetails?: PurchaseTaxDetail[];
   withholdingAmount: number;
   retentionAmount?: number;
   subtotalLabel?: string;
@@ -27,6 +29,7 @@ export const AmountsCard = ({
   subtotal,
   discountAmount,
   taxAmount,
+  taxDetails,
   withholdingAmount,
   retentionAmount = 0,
   subtotalLabel,
@@ -41,13 +44,23 @@ export const AmountsCard = ({
     ...(discountAmount > 0
       ? [{ label: t('amounts.discount'), value: `-${formatAmount(discountAmount)}` }]
       : []),
-    ...(taxAmount > 0
-      ? [{ label: taxLabel ?? t('amounts.tax'), value: formatAmount(taxAmount) }]
-      : []),
+    ...(taxDetails?.length
+      ? taxDetails.map((detail) => ({
+          label: `${detail.name} (${detail.impact === 'deduct' ? '−' : '+'}${detail.rate}%${detail.dppNumerator && detail.dppDenominator ? ` × DPP ${detail.dppNumerator}/${detail.dppDenominator}` : ''})`,
+          value: `${detail.amount < 0 ? '−' : '+'}${formatAmount(Math.abs(detail.amount))}`,
+        }))
+      : taxAmount !== 0
+        ? [
+            {
+              label: taxLabel ?? t('amounts.tax'),
+              value: `${taxAmount < 0 ? '−' : '+'}${formatAmount(Math.abs(taxAmount))}`,
+            },
+          ]
+        : []),
     ...(retentionAmount > 0
       ? [{ label: t('amounts.retention'), value: `-${formatAmount(retentionAmount)}` }]
       : []),
-    ...(withholdingAmount > 0
+    ...(withholdingAmount > 0 && !taxDetails?.some((detail) => detail.impact === 'deduct')
       ? [{ label: t('amounts.withholding'), value: `-${formatAmount(withholdingAmount)}` }]
       : []),
     ...extra,

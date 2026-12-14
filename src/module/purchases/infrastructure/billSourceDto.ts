@@ -8,6 +8,8 @@ export interface BillSourceLineDto {
   open?: number | null;
   unitPrice: number;
   taxRate?: number | null;
+  taxes?: unknown[] | null;
+  taxDetails?: unknown[] | null;
   schedule?: OrderItemDto['schedule'];
   displayItem?: {
     description: string;

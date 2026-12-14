@@ -1,6 +1,11 @@
 import type { OrderItem } from '@/module/purchases/domain/purchaseDocuments';
 import type { PurchaseOrderDto } from '@/module/purchases/infrastructure/purchaseDto';
-import { toDateOrNull, toProduct, toTax } from '@/module/purchases/infrastructure/purchaseMappers';
+import {
+  toDateOrNull,
+  toProduct,
+  toPurchaseTaxDetails,
+  toTax,
+} from '@/module/purchases/infrastructure/purchaseMappers';
 
 export const toOrderItem = (dto: PurchaseOrderDto['items'][number]): OrderItem => ({
   id: dto._id,
@@ -12,6 +17,11 @@ export const toOrderItem = (dto: PurchaseOrderDto['items'][number]): OrderItem =
   unitName: dto.unit?.name ?? dto.product?.unit?.name ?? null,
   unitPrice: dto.unitPrice,
   tax: toTax(dto.tax),
+  taxes: (dto.taxes ?? []).flatMap((tax) => {
+    const mapped = toTax(tax);
+    return mapped ? [mapped] : [];
+  }),
+  taxDetails: toPurchaseTaxDetails(dto.taxDetails),
   discountAmount: dto.discountAmount,
   taxAmount: dto.taxAmount,
   amount: dto.amount,

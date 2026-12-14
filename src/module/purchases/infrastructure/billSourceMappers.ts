@@ -16,6 +16,7 @@ const toSourceLine = (dto: BillSourceLineDto): BillSourceLine => ({
   openQty: dto.displayItem?.billingQuantity ?? dto.open ?? 0,
   unitPrice: dto.unitPrice,
   taxRate: dto.taxRate ?? 0,
+  hasItemTaxes: dto.taxes !== undefined || dto.taxDetails !== undefined,
   displayItem: dto.displayItem
     ? {
         description: dto.displayItem.description,

@@ -67,6 +67,8 @@ describe('toPurchaseRequest, the procurement part', () => {
       finalPrice: null,
       taxId: 'tax1',
       taxName: 'PPN 11%',
+      taxIds: ['tax1'],
+      taxNames: ['PPN 11%'],
     });
     expect(quote.attachments[0].name).toBe('qt.pdf');
     expect(quote.attachments[0].url.endsWith('/uploads/qt.pdf')).toBe(true);
@@ -80,6 +82,7 @@ describe('toPurchaseRequest, the procurement part', () => {
       subtotal: 5400000,
       discountAmount: 0,
       taxAmount: 594000,
+      taxDetails: [],
       shippingAmount: 0,
       total: 5994000,
       score: 4.35,
@@ -87,6 +90,35 @@ describe('toPurchaseRequest, the procurement part', () => {
       vendorLastOrderDate: '2026-10-01',
     });
     expect(procurement.cheapestVendorId).toBe('v1');
+  });
+
+  it('resolves a tax detail name from the saved quote when the service returns only a tax id', () => {
+    const saved = dto as PurchaseRequestDto;
+    const quote = saved.procurement!.quotes![0];
+    const view = saved.procurementView!.quotes![0];
+    const mapped = toPurchaseRequest({
+      ...saved,
+      procurement: {
+        ...saved.procurement,
+        quotes: [
+          { ...quote, lines: [{ ...quote.lines![0], taxes: [{ id: 'tax1', name: 'PPN 11%' }] }] },
+        ],
+      },
+      procurementView: {
+        ...saved.procurementView,
+        quotes: [
+          {
+            ...view,
+            taxDetails: [
+              { tax: 'tax1', rate: 11, dppAmount: 900000, impact: 'add', amount: 99000 },
+            ],
+          },
+        ],
+      },
+    }).procurement;
+    expect(mapped.totals.q1.taxDetails).toMatchObject([
+      { id: 'tax1', name: 'PPN 11%', amount: 99000 },
+    ]);
   });
 
   it('carries what blocks submitting, the approvers to come and the orders made', () => {

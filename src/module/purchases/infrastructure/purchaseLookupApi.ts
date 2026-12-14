@@ -101,8 +101,14 @@ export const searchPurchasableProducts = async (search?: string): Promise<Produc
 };
 
 export const listTaxes = async (): Promise<TaxRef[]> => {
-  const { data } = await http.get<ApiEnvelope<{ data: TaxDto[] }>>(PURCHASE_API.taxes);
-  return data.data.map((tax) => toTax(tax) as TaxRef);
+  const { data } = await http.get<ApiEnvelope<{ data: TaxDto[] }>>(PURCHASE_API.taxes, {
+    limit: 100,
+    page: 1,
+  });
+  return data.data.flatMap((tax) => {
+    const mapped = toTax(tax);
+    return mapped ? [mapped] : [];
+  });
 };
 
 export const listPaymentMethods = async (): Promise<PaymentMethodRef[]> => {
