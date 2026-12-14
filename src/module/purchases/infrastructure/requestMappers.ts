@@ -206,6 +206,14 @@ const toProcurement = (dto: PurchaseRequestDto): Procurement => {
   const rejections = toProcurementRejections(base?.rejectionHistory);
   const totals: Record<string, QuoteTotals> = {};
   (view?.quotes ?? []).forEach((entry) => {
+    const quote = base?.quotes?.find((candidate) => candidate._id === entry.id);
+    const taxNames = new Map(
+      (quote?.lines ?? []).flatMap((line) =>
+        (line.taxes ?? []).flatMap((tax) =>
+          typeof tax === 'string' || !tax.name ? [] : [[tax.id, tax.name] as const]
+        )
+      )
+    );
     totals[entry.id] = {
       complete: Boolean(entry.complete),
       rejected: Boolean(entry.rejected),
@@ -213,7 +221,10 @@ const toProcurement = (dto: PurchaseRequestDto): Procurement => {
       subtotal: entry.subtotal ?? 0,
       discountAmount: entry.discountAmount ?? 0,
       taxAmount: entry.taxAmount ?? 0,
-      taxDetails: toPurchaseTaxDetails(entry.taxDetails),
+      taxDetails: toPurchaseTaxDetails(entry.taxDetails).map((detail) => ({
+        ...detail,
+        name: detail.name || taxNames.get(detail.id) || '',
+      })),
       shippingAmount: entry.shippingAmount ?? 0,
       total: entry.total ?? 0,
       score: entry.score ?? null,

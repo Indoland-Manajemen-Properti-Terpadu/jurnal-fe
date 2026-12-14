@@ -92,6 +92,35 @@ describe('toPurchaseRequest, the procurement part', () => {
     expect(procurement.cheapestVendorId).toBe('v1');
   });
 
+  it('resolves a tax detail name from the saved quote when the service returns only a tax id', () => {
+    const saved = dto as PurchaseRequestDto;
+    const quote = saved.procurement!.quotes![0];
+    const view = saved.procurementView!.quotes![0];
+    const mapped = toPurchaseRequest({
+      ...saved,
+      procurement: {
+        ...saved.procurement,
+        quotes: [
+          { ...quote, lines: [{ ...quote.lines![0], taxes: [{ id: 'tax1', name: 'PPN 11%' }] }] },
+        ],
+      },
+      procurementView: {
+        ...saved.procurementView,
+        quotes: [
+          {
+            ...view,
+            taxDetails: [
+              { tax: 'tax1', rate: 11, dppAmount: 900000, impact: 'add', amount: 99000 },
+            ],
+          },
+        ],
+      },
+    }).procurement;
+    expect(mapped.totals.q1.taxDetails).toMatchObject([
+      { id: 'tax1', name: 'PPN 11%', amount: 99000 },
+    ]);
+  });
+
   it('carries what blocks submitting, the approvers to come and the orders made', () => {
     expect(procurement.submitErrors).toEqual([
       'Bidding butuh minimal 2 penawaran lengkap, sekarang baru ada 1',
