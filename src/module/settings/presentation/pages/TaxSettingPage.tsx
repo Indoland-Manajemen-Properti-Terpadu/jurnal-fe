@@ -208,8 +208,7 @@ export default function TaxSettingPage() {
     if (typeof accVal === 'object') {
       return `${accVal.accountNumber ? `${accVal.accountNumber} - ` : ''}${accVal.name}`;
     }
-    const found = accounts.find((a) => a.value === accVal);
-    return found ? found.label : accVal;
+    return accounts.find((a) => a.value === accVal)?.label ?? accVal;
   };
 
   const accountCell = (accVal: AccountRef | undefined) => {
