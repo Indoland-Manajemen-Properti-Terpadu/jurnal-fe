@@ -64,55 +64,57 @@ export function StepExtras({ api }: Readonly<{ api: SaleFormApi }>) {
         </Grid>
       </Stack>
 
-      <Stack gap="xs">
-        <Text fw={600} size="sm">
-          {t('form.extras.withholdingSection')}
-        </Text>
-        <Grid gutter="md" align="flex-start">
-          <Grid.Col span={{ base: 12, sm: 4 }}>
-            <Input.Wrapper label={t('form.extras.withholdingType')}>
-              <SegmentedControl
-                fullWidth
-                data={typeOptions('withholding')}
-                value={withholdingType}
-                onChange={(value) =>
-                  form.setFieldValue('withholdingType', value as typeof withholdingType)
+      {form.values.withholdingValue > 0 && (
+        <Stack gap="xs">
+          <Text fw={600} size="sm">
+            {t('form.extras.withholdingSection')}
+          </Text>
+          <Grid gutter="md" align="flex-start">
+            <Grid.Col span={{ base: 12, sm: 4 }}>
+              <Input.Wrapper label={t('form.extras.withholdingType')}>
+                <SegmentedControl
+                  fullWidth
+                  data={typeOptions('withholding')}
+                  value={withholdingType}
+                  onChange={(value) =>
+                    form.setFieldValue('withholdingType', value as typeof withholdingType)
+                  }
+                />
+              </Input.Wrapper>
+            </Grid.Col>
+            <Grid.Col span={{ base: 12, sm: 4 }}>
+              <NumberInput
+                label={t('form.extras.withholdingValue')}
+                min={0}
+                max={withholdingType === 'percentage' ? 100 : undefined}
+                clampBehavior="strict"
+                description={
+                  withholdingType === 'percentage'
+                    ? t('form.extras.withholdingPercentHint')
+                    : undefined
                 }
+                inputWrapperOrder={['label', 'input', 'description', 'error']}
+                decimalScale={2}
+                thousandSeparator="."
+                decimalSeparator=","
+                {...form.getInputProps('withholdingValue')}
               />
-            </Input.Wrapper>
-          </Grid.Col>
-          <Grid.Col span={{ base: 12, sm: 4 }}>
-            <NumberInput
-              label={t('form.extras.withholdingValue')}
-              min={0}
-              max={withholdingType === 'percentage' ? 100 : undefined}
-              clampBehavior="strict"
-              description={
-                withholdingType === 'percentage'
-                  ? t('form.extras.withholdingPercentHint')
-                  : undefined
-              }
-              inputWrapperOrder={['label', 'input', 'description', 'error']}
-              decimalScale={2}
-              thousandSeparator="."
-              decimalSeparator=","
-              {...form.getInputProps('withholdingValue')}
-            />
-          </Grid.Col>
-          <Grid.Col span={{ base: 12, sm: 4 }}>
-            <Select
-              label={t('form.extras.withholdingAccount')}
-              placeholder={t('form.extras.withholdingAccountPlaceholder')}
-              description={t('form.extras.withholdingAccountHint')}
-              inputWrapperOrder={['label', 'input', 'description', 'error']}
-              data={api.accountOptions}
-              searchable
-              clearable
-              {...form.getInputProps('withholdingAccount')}
-            />
-          </Grid.Col>
-        </Grid>
-      </Stack>
+            </Grid.Col>
+            <Grid.Col span={{ base: 12, sm: 4 }}>
+              <Select
+                label={t('form.extras.withholdingAccount')}
+                placeholder={t('form.extras.withholdingAccountPlaceholder')}
+                description={t('form.extras.withholdingAccountHint')}
+                inputWrapperOrder={['label', 'input', 'description', 'error']}
+                data={api.accountOptions}
+                searchable
+                clearable
+                {...form.getInputProps('withholdingAccount')}
+              />
+            </Grid.Col>
+          </Grid>
+        </Stack>
+      )}
 
       <Stack gap="sm">
         <Text fw={600} size="sm">

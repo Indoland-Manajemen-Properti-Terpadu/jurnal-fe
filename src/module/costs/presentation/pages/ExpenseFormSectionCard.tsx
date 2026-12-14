@@ -6,12 +6,14 @@ export default function ExpenseFormSectionCard({
   title,
   description,
   rightSection,
+  bodyPadding = 'md',
   children,
 }: Readonly<{
   icon: TablerIcon;
   title: string;
   description: string;
   rightSection?: React.ReactNode;
+  bodyPadding?: 'md' | 0;
   children: React.ReactNode;
 }>) {
   return (
@@ -33,7 +35,7 @@ export default function ExpenseFormSectionCard({
         {rightSection}
       </Group>
       <Divider />
-      <Box p="md">{children}</Box>
+      <Box p={bodyPadding}>{children}</Box>
     </Paper>
   );
 }

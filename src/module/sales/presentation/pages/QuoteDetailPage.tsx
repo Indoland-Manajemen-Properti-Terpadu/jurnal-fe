@@ -34,6 +34,7 @@ import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import { formatDate, formatDateTime } from '../../domain/saleFormat';
+import { saleDocPayable } from '../../domain/saleDocument';
 import { allowedQuoteActions, quoteActions, type SaleQuote } from '../../domain/saleQuote';
 import { QuoteStatusBadge } from '../components/quotes/QuoteStatusBadge';
 import type { NoteTone } from '../components/docs/DocNoteBanner';
@@ -204,7 +205,7 @@ export function QuoteDetailPage() {
                 ? { label: t('detail.acceptedAt'), value: formatDateTime(quote.acceptedAt) }
                 : { label: t('detail.sentAt'), value: formatDateTime(quote.sentAt) },
             ]}
-            valueAmount={quote.total}
+            valueAmount={saleDocPayable(quote)}
             note={{ tone: noteTone(quote), text: note }}
             actions={
               <Group gap="xs">

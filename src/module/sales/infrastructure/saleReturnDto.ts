@@ -1,4 +1,5 @@
 import type { SaleDocCustomerDto } from './saleDocDto';
+import type { SaleTaxBreakdownDto } from './saleTaxBreakdown';
 
 type IdRef = { id?: string; _id?: string };
 
@@ -11,6 +12,7 @@ export type ReturnLineDto = IdRef & {
   discountAmount?: unknown;
   taxAmount?: unknown;
   withholdingAmount?: unknown;
+  taxBreakdown?: SaleTaxBreakdownDto[];
 };
 
 export type ReturnApplicationDto = IdRef & {
@@ -48,6 +50,7 @@ export type SaleReturnDto = IdRef & {
   net?: unknown;
   taxAmount?: unknown;
   withholdingAmount?: unknown;
+  taxBreakdown?: SaleTaxBreakdownDto[];
   finalAmount?: unknown;
   appliedToInvoice?: unknown;
   creditUsed?: unknown;

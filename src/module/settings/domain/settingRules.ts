@@ -3,6 +3,8 @@ import type { CreateTaxPayload } from './settingTypes';
 /** Validators return a key of the `settings` namespace (`validation.*`), or null when the value is valid. */
 export type SettingValidationKey =
   | 'validation.taxNameRequired'
+  | 'validation.taxTypeRequired'
+  | 'validation.taxRateRequired'
   | 'validation.taxRateMin'
   | 'validation.paymentMethodNameRequired'
   | 'validation.adminFeeMin'
@@ -10,9 +12,6 @@ export type SettingValidationKey =
   | 'validation.tagNameRequired'
   | 'validation.prefixRequired'
   | 'validation.startNumberMin';
-
-/** Indonesian VAT (PPN) rate the tax form starts with. */
-export const DEFAULT_TAX_RATE = 11;
 
 const required = (value: string, key: SettingValidationKey): SettingValidationKey | null =>
   value.trim() ? null : key;
@@ -24,10 +23,17 @@ const atLeast = (
 ): SettingValidationKey | null => (value === undefined || value < min ? key : null);
 
 export const validateTaxName = (value: string) => required(value, 'validation.taxNameRequired');
-export const validateTaxRate = (value: number | undefined) =>
-  value === undefined || !Number.isFinite(value)
-    ? 'validation.taxRateMin'
-    : atLeast(value, 0, 'validation.taxRateMin');
+export const validateTaxType = (value: string | null | undefined) =>
+  value === 'ppn' || value === 'other' ? null : 'validation.taxTypeRequired';
+export const validateTaxRate = (
+  value: number | string | undefined
+): SettingValidationKey | null => {
+  if (value === undefined || (typeof value === 'string' && !value.trim())) {
+    return 'validation.taxRateRequired';
+  }
+  const rate = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(rate) && rate >= 0 ? null : 'validation.taxRateMin';
+};
 export const validatePaymentMethodName = (value: string) =>
   required(value, 'validation.paymentMethodNameRequired');
 export const validateAdminFee = (value: number | undefined) =>
@@ -51,15 +57,40 @@ export const previewNumber = (prefix: string, num: number, suffix: string): stri
 
 export interface TaxFormValues {
   name: string;
-  rate: number;
+  taxType: 'ppn' | 'other' | '';
+  rate: number | string;
+  dppMode?: 'full' | 'other';
+  dppNumerator?: number | string;
+  dppDenominator?: number | string;
   salesAccount: string | null;
   purchaseAccount: string | null;
 }
 
-/** Optional tax account mappings use null when cleared so edits remove the stored reference. */
-export const buildTaxPayload = (values: TaxFormValues): CreateTaxPayload => ({
-  name: values.name,
-  rate: values.rate,
-  salesAccount: values.salesAccount || null,
-  purchaseAccount: values.purchaseAccount || null,
-});
+/** A tax payload: tax type must be chosen and cleared accounts are sent as null. */
+export const buildTaxPayload = (values: TaxFormValues): CreateTaxPayload => {
+  const { taxType } = values;
+  if (taxType !== 'ppn' && taxType !== 'other') {
+    throw new Error('Jenis pajak wajib dipilih sebelum disimpan.');
+  }
+  if (validateTaxRate(values.rate)) {
+    throw new Error('Tarif pajak wajib diisi dengan nilai 0 atau lebih.');
+  }
+  if (
+    values.dppMode === 'other' &&
+    (!(Number(values.dppNumerator) > 0) || !(Number(values.dppDenominator) > 0))
+  ) {
+    throw new Error('Pengali DPP harus lebih besar dari nol.');
+  }
+
+  return {
+    name: values.name,
+    taxType,
+    rate: Number(values.rate),
+    ...(values.dppMode && {
+      dppNumerator: values.dppMode === 'other' ? Number(values.dppNumerator) : 1,
+      dppDenominator: values.dppMode === 'other' ? Number(values.dppDenominator) : 1,
+    }),
+    salesAccount: values.salesAccount || null,
+    purchaseAccount: values.purchaseAccount || null,
+  };
+};

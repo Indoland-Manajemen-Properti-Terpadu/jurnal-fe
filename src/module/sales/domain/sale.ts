@@ -1,3 +1,5 @@
+import type { SaleTaxBreakdown } from './saleTaxBreakdown';
+
 export type SaleStatus =
   | 'DRAFT'
   | 'SENT'
@@ -71,6 +73,8 @@ export type SaleItem = {
     rate: number;
   } | null;
   taxAmount?: number;
+  taxes?: string[];
+  taxBreakdown?: SaleTaxBreakdown[];
   amount: number;
   adjustedAmount?: number;
   paidAmount?: number;
@@ -123,6 +127,7 @@ export type Sale = {
   discountValue?: number;
   discountAmount?: number;
   taxAmount?: number;
+  taxBreakdown?: SaleTaxBreakdown[];
   total: number;
   adjustedAmount?: number;
   lateFeeAmount?: number;
@@ -214,6 +219,7 @@ export type CreateSaleItemForm = {
   quantity: number;
   unitPrice: number;
   taxId?: string;
+  taxIds?: string[];
   /** From an order: the order line this invoice line bills (sent as `saleOrderItem`). */
   saleOrderItem?: string;
   /** From an order: what is left on that line; the quantity may not go above it. Screen only. */

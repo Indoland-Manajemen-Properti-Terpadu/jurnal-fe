@@ -13,6 +13,7 @@ export const emptyLine = (): CreateSaleItemForm => ({
   quantity: 1,
   unitPrice: 0,
   taxId: '',
+  taxIds: [],
 });
 
 export const emptySaleForm = (today: string): CreateSaleFormValues => ({
@@ -126,6 +127,7 @@ export const saleToFormValues = (sale: Sale): CreateSaleFormValues => ({
     quantity: item.quantity,
     unitPrice: item.unitPrice,
     taxId: item.tax?.id ?? '',
+    taxIds: item.taxes?.length ? item.taxes : item.tax ? [item.tax.id] : [],
   })),
   discountType: sale.discountType ?? 'percentage',
   discountValue: sale.discountValue ?? 0,

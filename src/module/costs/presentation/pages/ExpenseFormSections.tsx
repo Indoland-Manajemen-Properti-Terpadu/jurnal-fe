@@ -48,8 +48,10 @@ interface ExpenseFormSectionsProps {
   previewLoading: boolean;
   previewError: boolean;
   priceIncludesTax: boolean;
-  ppnLabel: string | null;
-  pphTaxOptions: Array<{ value: string; label: string }>;
+  ppnTaxOptions: Array<{ value: string; label: string; disabled?: boolean }>;
+  additionalTaxOptions: Array<{ value: string; label: string }>;
+  hasPpnTax: boolean;
+  hasAdditionalTax: boolean;
   taxSettingsLoading: boolean;
   taxSettingsError: boolean;
   onPreviewRetry: () => void;
@@ -93,8 +95,10 @@ export default function ExpenseFormSections({
   previewLoading,
   previewError,
   priceIncludesTax,
-  ppnLabel,
-  pphTaxOptions,
+  ppnTaxOptions,
+  additionalTaxOptions,
+  hasPpnTax,
+  hasAdditionalTax,
   taxSettingsLoading,
   taxSettingsError,
   onPreviewRetry,
@@ -288,7 +292,10 @@ export default function ExpenseFormSections({
         preview={preview}
         previewLoading={previewLoading}
         priceIncludesTax={priceIncludesTax}
-        ppnLabel={ppnLabel}
+        ppnTaxOptions={ppnTaxOptions}
+        additionalTaxOptions={additionalTaxOptions}
+        hasPpnTax={hasPpnTax}
+        hasAdditionalTax={hasAdditionalTax}
         taxSettingsLoading={taxSettingsLoading}
         taxSettingsError={taxSettingsError}
         onTaxSettingsRetry={onTaxSettingsRetry}
@@ -303,29 +310,21 @@ export default function ExpenseFormSections({
         accountLoading={accountLoading}
         accountError={accountError}
         hasAccountErrors={errors.accounts}
-        withholdingTaxId={values.withholdingTaxId}
-        pphTaxOptions={pphTaxOptions}
-        taxSettingsLoading={taxSettingsLoading}
-        taxSettingsError={taxSettingsError}
         taxInvoiceNumber={values.taxInvoiceNumber}
         taxInvoiceFiles={taxInvoiceFiles}
         setTaxInvoiceFiles={setTaxInvoiceFiles}
         remainingFileSlots={Math.max(0, 5 - (current?.attachments.length ?? 0) - files.length)}
-        preview={preview}
-        previewLoading={previewLoading}
         previewError={previewError}
         onPreviewRetry={onPreviewRetry}
-        currentLanguage={currentLanguage}
         onLineChange={(index, next) => {
           patchLine(index, next);
           if (
-            next.ppn === false &&
-            !values.lines.some((line, lineIndex) => lineIndex !== index && line.ppn)
+            next.ppnTax === '' &&
+            !values.lines.some((line, lineIndex) => lineIndex !== index && line.ppnTax)
           ) {
             patch({ taxInvoiceNumber: '' });
           }
         }}
-        onPphChange={(withholdingTaxId) => patch({ withholdingTaxId })}
         onTaxInvoiceChange={(taxInvoiceNumber) => patch({ taxInvoiceNumber })}
       />
 

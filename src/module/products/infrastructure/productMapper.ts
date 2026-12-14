@@ -23,7 +23,15 @@ export const mapUnit = (dto: UnitDto): ProductUnit => ({
   createdAt: dto.createdAt,
 });
 
-export const mapTax = (dto: TaxDto): Tax => ({ id: dto.id, name: dto.name, rate: dto.rate });
+export const mapTax = (dto: TaxDto): Tax => ({
+  id: dto.id,
+  name: dto.name,
+  rate: dto.rate,
+  ...(dto.taxType && { taxType: dto.taxType }),
+  ...(dto.dppNumerator !== undefined && { dppNumerator: dto.dppNumerator }),
+  ...(dto.dppDenominator !== undefined && { dppDenominator: dto.dppDenominator }),
+  ...(dto.isActive !== undefined && { isActive: dto.isActive }),
+});
 
 const extractId = (val: unknown): string | null => {
   if (!val) return null;

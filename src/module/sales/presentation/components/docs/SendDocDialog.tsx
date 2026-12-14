@@ -13,7 +13,11 @@ import {
 import { IconSend } from '@tabler/icons-react';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
 import { useTranslation } from '@/i18n';
-import { DOC_MAX_EMAILS, DOC_MAX_MESSAGE } from '@/module/sales/domain/saleDocument';
+import {
+  DOC_MAX_EMAILS,
+  DOC_MAX_MESSAGE,
+  saleDocPayable,
+} from '@/module/sales/domain/saleDocument';
 import type { SaleOrder } from '@/module/sales/domain/saleOrder';
 import { formatDate } from '@/module/sales/domain/saleFormat';
 import { validateReminderEmail } from '@/module/sales/domain/reminderEmail';
@@ -113,7 +117,7 @@ export function SendDocDialog({
           {t('send.total')}
         </Text>
         <Text size="md" fw={600}>
-          {formatMoneyAt(doc.total, 2)}
+          {formatMoneyAt(saleDocPayable(doc), 2)}
         </Text>
       </Box>
     </SimpleGrid>

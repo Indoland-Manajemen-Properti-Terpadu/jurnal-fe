@@ -53,7 +53,7 @@ export interface OrderSummary {
   counts: Record<OrderTab, number>;
 }
 
-export type OrderListParams = SaleDocListParams<OrderTab>;
+export type OrderListParams = SaleDocListParams<OrderTab> & { actionable?: boolean };
 
 export interface OrderActionSet {
   edit: boolean;

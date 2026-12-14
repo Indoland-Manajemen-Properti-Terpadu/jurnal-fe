@@ -86,6 +86,12 @@ export function PublicInvoiceView({ sale }: Readonly<{ sale: Sale }>) {
                         {item.description}
                       </Text>
                     )}
+                    {item.taxBreakdown?.map((tax) => (
+                      <Text key={tax.tax} size="xs" c="dimmed">
+                        {tax.name} ({tax.effect === 'deduct' ? '−' : '+'}
+                        {formatIDR(tax.amount)})
+                      </Text>
+                    ))}
                   </Table.Td>
                   <Table.Td ta="right" className={classes.figure}>
                     {item.quantity}
@@ -119,14 +125,26 @@ export function PublicInvoiceView({ sale }: Readonly<{ sale: Sale }>) {
             {minus(sale.discountAmount) && (
               <TotalRow label={t('public.discount')} value={minus(sale.discountAmount) as string} />
             )}
-            {sale.taxAmount ? (
-              <TotalRow label={t('public.vat')} value={formatIDR(sale.taxAmount)} />
-            ) : null}
-            {minus(sale.withholdingAmount) && (
-              <TotalRow
-                label={t('public.withholding')}
-                value={minus(sale.withholdingAmount) as string}
-              />
+            {sale.taxBreakdown?.length ? (
+              sale.taxBreakdown.map((tax) => (
+                <TotalRow
+                  key={tax.tax}
+                  label={tax.name}
+                  value={`${tax.effect === 'deduct' ? '−' : '+'} ${formatIDR(tax.amount)}`}
+                />
+              ))
+            ) : (
+              <>
+                {sale.taxAmount ? (
+                  <TotalRow label={t('public.vat')} value={formatIDR(sale.taxAmount)} />
+                ) : null}
+                {minus(sale.withholdingAmount) && (
+                  <TotalRow
+                    label={t('public.withholding')}
+                    value={minus(sale.withholdingAmount) as string}
+                  />
+                )}
+              </>
             )}
             <Divider my={2} />
             <TotalRow label={t('public.total')} value={formatIDR(sale.finalAmount)} bold />

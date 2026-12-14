@@ -14,7 +14,7 @@ import {
 import { IconDownload, IconInfoCircle, IconSend } from '@tabler/icons-react';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
 import { useTranslation } from '@/i18n';
-import { DOC_MAX_MESSAGE } from '@/module/sales/domain/saleDocument';
+import { DOC_MAX_MESSAGE, saleDocPayable } from '@/module/sales/domain/saleDocument';
 import type { SaleQuote } from '@/module/sales/domain/saleQuote';
 import { quoteFilename } from '@/module/sales/domain/saleDocFormat';
 import { formatDate } from '@/module/sales/domain/saleFormat';
@@ -44,7 +44,7 @@ export function QuoteSendDialog({
     t('send.defaultMessage', {
       customer: quote.customer?.displayName || t('detail.customer'),
       number: quote.transactionNumber,
-      amount: formatMoneyAt(quote.total, 2),
+      amount: formatMoneyAt(saleDocPayable(quote), 2),
       validUntil: formatDate(quote.validUntil),
     })
   );
