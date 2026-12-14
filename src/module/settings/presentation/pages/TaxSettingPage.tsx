@@ -306,7 +306,7 @@ export default function TaxSettingPage() {
           ) : (
             <Paper bg="white" style={{ overflow: 'hidden' }}>
               <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
-                <Table.Thead bg="gray.0" style={{ textTransform: 'uppercase', fontSize: 11 }}>
+                <Table.Thead bg="gray.0" fz="xs" style={{ textTransform: 'uppercase' }}>
                   <Table.Tr>
                     <Table.Th>{st('tax.colName')}</Table.Th>
                     <Table.Th>{st('tax.colRate')}</Table.Th>
