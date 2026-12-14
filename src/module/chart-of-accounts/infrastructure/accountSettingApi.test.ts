@@ -4,6 +4,7 @@ import {
   commitAccountImport,
   downloadAccountExport,
   downloadAccountImportTemplate,
+  getAccountResetJournalCount,
   resetAccountsToDefault,
   uploadAccountImportFile,
 } from './accountSettingApi';
@@ -96,6 +97,17 @@ describe('accountSettingApi', () => {
   });
 
   describe('import, commit and reset (characterization)', () => {
+    it('checks all journals before allowing a chart of accounts reset', async () => {
+      http.get.mockResolvedValueOnce({ data: { data: { totalResults: 9 } } });
+      await expect(getAccountResetJournalCount()).resolves.toBe(9);
+      expect(http.get).toHaveBeenCalledWith(`${API_ACCOUNT.GET_JOURNALS}?page=1&limit=10`);
+    });
+
+    it('rejects a reset precheck without a trustworthy journal total', async () => {
+      http.get.mockResolvedValueOnce({ data: { data: { results: [] } } });
+      await expect(getAccountResetJournalCount()).rejects.toThrow();
+    });
+
     it('posts the file as multipart form data and normalizes an array response', async () => {
       http.post.mockResolvedValue({
         data: {

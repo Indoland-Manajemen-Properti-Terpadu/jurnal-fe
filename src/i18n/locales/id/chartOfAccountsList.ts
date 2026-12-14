@@ -198,11 +198,16 @@ export const chartOfAccountsList = {
       subtitle: 'Kembalikan susunan akun ke standar PSAK bawaan',
       warnTitle: 'Tindakan ini tidak dapat dibatalkan',
       warnBody:
-        'Seluruh bagan akun akan dikembalikan ke susunan standar. Nama akun yang Anda ubah dan akun yang Anda tambahkan sendiri akan kembali ke pengaturan awal.',
+        'Atur ulang hanya dapat dilakukan sebelum ada transaksi jurnal. Jika memenuhi syarat, bagan akun akan dikembalikan ke susunan standar.',
+      checkingJournals: 'Memeriksa transaksi jurnal sebelum atur ulang…',
+      journalCheckFailed:
+        'Status jurnal belum dapat diperiksa. Atur ulang dinonaktifkan sementara.',
+      retryCheck: 'Coba lagi',
+      journalsExist: 'Ada {count} transaksi jurnal. Atur ulang bagan akun tidak tersedia.',
       impactTitle: 'Yang akan terjadi',
       impact1:
         'Akun kas, bank, piutang, hutang, modal, pendapatan, dan beban kembali ke standar PSAK.',
-      impact2: 'Akun tambahan yang belum memiliki transaksi akan dihapus.',
+      impact2: 'Akun tambahan yang belum dipakai dapat dihapus saat atur ulang berhasil.',
       impact3: 'Saldo awal yang sudah diisi mungkin perlu Anda periksa kembali.',
       confirm: 'Saya mengerti dampaknya dan ingin mengatur ulang bagan akun ke standar.',
       cancel: 'Batal',

@@ -113,6 +113,18 @@ export const downloadAccountExport = async (): Promise<void> => {
   triggerBrowserDownload(blob, `Bagan_Akun_${today}.xlsx`);
 };
 
+/** Reset is refused once this site has any journal, regardless of its date or status. */
+export const getAccountResetJournalCount = async (): Promise<number> => {
+  const response = await apiClient.get<{ data?: { totalResults?: number } }>(
+    `${API_ACCOUNT.GET_JOURNALS}?page=1&limit=10`
+  );
+  const total = response.data?.data?.totalResults;
+  if (total === undefined || !Number.isSafeInteger(total) || total < 0) {
+    throw new Error('Journal total unavailable');
+  }
+  return total;
+};
+
 /**
  * Reset Chart of Accounts back to default standard configuration
  */

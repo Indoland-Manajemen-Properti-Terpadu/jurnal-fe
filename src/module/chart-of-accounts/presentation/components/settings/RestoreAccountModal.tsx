@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   Alert,
   Button,
@@ -18,6 +19,7 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
+import { getAccountResetJournalCount } from '@/module/chart-of-accounts/infrastructure/accountSettingApi';
 import { useAccountSettings } from '../../hooks/useAccountSettings';
 import { SettingDoneView } from './SettingDoneView';
 import { SettingHero } from './SettingHero';
@@ -44,9 +46,18 @@ export const RestoreAccountModal: React.FC<RestoreAccountModalProps> = ({
   const { resetAccounts, isResetting } = useAccountSettings();
   const [confirmed, setConfirmed] = useState(false);
   const [done, setDone] = useState(false);
+  const journalCheck = useQuery({
+    queryKey: ['accounts', 'resetJournalCount'],
+    queryFn: getAccountResetJournalCount,
+    enabled: opened,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    retry: false,
+  });
+  const canReset = journalCheck.data === 0 && !journalCheck.isFetching && !journalCheck.isError;
 
   const handleReset = async () => {
-    if (!confirmed) return;
+    if (!confirmed || !canReset) return;
     try {
       await resetAccounts();
       setConfirmed(false);
@@ -101,6 +112,25 @@ export const RestoreAccountModal: React.FC<RestoreAccountModalProps> = ({
             {t('settings.restore.warnBody')}
           </Alert>
 
+          {journalCheck.isFetching && (
+            <Alert color="blue" variant="light" radius="md">
+              {t('settings.restore.checkingJournals')}
+            </Alert>
+          )}
+          {journalCheck.isError && (
+            <Alert color="orange" variant="light" radius="md">
+              {t('settings.restore.journalCheckFailed')}
+              <Button variant="subtle" size="xs" onClick={() => journalCheck.refetch()}>
+                {t('settings.restore.retryCheck')}
+              </Button>
+            </Alert>
+          )}
+          {journalCheck.data !== undefined && journalCheck.data > 0 && (
+            <Alert color="orange" variant="light" radius="md">
+              {t('settings.restore.journalsExist', { count: journalCheck.data })}
+            </Alert>
+          )}
+
           <Paper withBorder radius="lg" p="md" bg="white">
             <Text fz="xs" fw={600} c="dimmed" tt="uppercase" mb="xs">
               {t('settings.restore.impactTitle')}
@@ -135,7 +165,7 @@ export const RestoreAccountModal: React.FC<RestoreAccountModalProps> = ({
               radius="md"
               leftSection={<IconRotateClockwise size={16} />}
               onClick={handleReset}
-              disabled={!confirmed}
+              disabled={!confirmed || !canReset}
               loading={isResetting}
             >
               {t('settings.restore.reset')}
