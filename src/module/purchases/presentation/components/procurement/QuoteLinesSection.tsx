@@ -1,9 +1,9 @@
 import {
   Group,
   NumberInput,
+  MultiSelect,
   Paper,
   SegmentedControl,
-  Select,
   SimpleGrid,
   Stack,
   Switch,
@@ -53,13 +53,41 @@ export const QuoteLinesSection = ({
 }: Readonly<QuoteLinesSectionProps>) => {
   const { t } = useTranslation('purchases');
   const taxes = useTaxOptions();
-  const taxData = (taxes.data ?? []).map((tax) => ({
+  const activeTaxes = (taxes.data ?? []).filter((tax) => tax.isActive !== false);
+  const taxOption = (tax: (typeof activeTaxes)[number]) => ({
     value: tax.id,
-    label: `${tax.name} (${tax.rate}%)`,
-  }));
+    label: `${tax.name} (${tax.purchaseImpact === 'deduct' ? '−' : '+'}${tax.rate}%${tax.dppNumerator && tax.dppDenominator ? ` × DPP ${tax.dppNumerator}/${tax.dppDenominator}` : ''})`,
+  });
+  const taxData = [
+    {
+      group: t('procurement.quote.addTaxes'),
+      items: activeTaxes.filter((tax) => tax.purchaseImpact !== 'deduct').map(taxOption),
+    },
+    {
+      group: t('procurement.quote.deductTaxes'),
+      items: activeTaxes.filter((tax) => tax.purchaseImpact === 'deduct').map(taxOption),
+    },
+    {
+      group: t('procurement.quote.savedTaxes'),
+      items: values.lines
+        .flatMap((line) =>
+          (line.taxIds ?? (line.taxId ? [line.taxId] : [])).flatMap((id, index) => {
+            if (activeTaxes.some((tax) => tax.id === id)) return [];
+            const saved = taxes.data?.find((tax) => tax.id === id);
+            return [
+              { value: id, label: saved ? taxOption(saved).label : (line.taxNames?.[index] ?? id) },
+            ];
+          })
+        )
+        .filter(
+          (option, index, all) =>
+            all.findIndex((candidate) => candidate.value === option.value) === index
+        ),
+    },
+  ];
   const estimate = estimateQuote(
     values,
-    Object.fromEntries((taxes.data ?? []).map((tax) => [tax.id, tax.rate]))
+    Object.fromEntries((taxes.data ?? []).map((tax) => [tax.id, tax]))
   );
   const money = (minor: number) => formatCurrency(minor / 100);
   const percent = values.discountType === 'percentage';
@@ -110,14 +138,14 @@ export const QuoteLinesSection = ({
                     : undefined
                 }
               />
-              <Select
+              <MultiSelect
                 radius="md"
-                clearable
+                searchable
                 label={t('procurement.quote.tax')}
                 placeholder={t('procurement.quote.noTax')}
                 data={taxData}
-                value={line.taxId || null}
-                onChange={(tax) => onLine(line.requestItemId, { taxId: tax ?? '' })}
+                value={line.taxIds ?? (line.taxId ? [line.taxId] : [])}
+                onChange={(taxIds) => onLine(line.requestItemId, { taxIds, taxId: '' })}
               />
               {showFinalPrice && (
                 <NumberInput
@@ -233,8 +261,10 @@ export const QuoteLinesSection = ({
           {[
             ['summarySubtotal', estimate.subtotal],
             ...(estimate.discount > 0 ? [['summaryDiscount', -estimate.discount]] : []),
-            ...(estimate.tax > 0 ? [['summaryTax', estimate.tax]] : []),
-            ...(estimate.shipping > 0 ? [['summaryShipping', estimate.shipping]] : []),
+            [
+              'summaryBeforeTax',
+              estimate.subtotal - estimate.discount - (values.isPriceIncludeTax ? estimate.tax : 0),
+            ],
           ].map(([key, amount]) => (
             <Group key={key as string} justify="space-between">
               <Text size="sm" c="dimmed">
@@ -243,6 +273,25 @@ export const QuoteLinesSection = ({
               <Text size="sm">{money(amount as number)}</Text>
             </Group>
           ))}
+          {estimate.taxDetails.map((detail) => (
+            <Group key={detail.id} justify="space-between">
+              <Text size="sm" c={detail.impact === 'deduct' ? 'red.7' : 'dimmed'}>
+                {detail.name}
+              </Text>
+              <Text size="sm" c={detail.impact === 'deduct' ? 'red.7' : undefined}>
+                {detail.amount < 0 ? '−' : '+'}
+                {money(Math.abs(detail.amount))}
+              </Text>
+            </Group>
+          ))}
+          {estimate.shipping > 0 && (
+            <Group justify="space-between">
+              <Text size="sm" c="dimmed">
+                {t('procurement.quote.summaryShipping')}
+              </Text>
+              <Text size="sm">{money(estimate.shipping)}</Text>
+            </Group>
+          )}
           <Group justify="space-between" pt={4}>
             <Text size="sm" fw={700}>
               {t('procurement.quote.summaryTotal')}

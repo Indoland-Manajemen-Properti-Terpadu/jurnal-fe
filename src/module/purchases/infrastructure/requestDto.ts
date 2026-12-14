@@ -3,6 +3,7 @@ import type {
   AttachmentDto,
   DocumentDto,
   PartyDto,
+  PurchaseTaxDetailDto,
   ProductDto,
 } from '@/module/purchases/infrastructure/purchaseDto';
 import type { ProcurementRejectKind } from '@/module/purchases/domain/procurement';
@@ -50,6 +51,7 @@ export interface QuoteLineDto {
   finalPrice?: number | null;
   specification?: string | null;
   tax?: { id: string; name?: string | null } | null;
+  taxes?: ({ id: string; name?: string | null } | string)[] | null;
 }
 
 export interface QuoteDto {
@@ -143,6 +145,7 @@ export interface ProcurementViewDto {
         subtotal?: number | null;
         discountAmount?: number | null;
         taxAmount?: number | null;
+        taxDetails?: PurchaseTaxDetailDto[] | null;
         shippingAmount?: number | null;
         total?: number | null;
         score?: number | null;

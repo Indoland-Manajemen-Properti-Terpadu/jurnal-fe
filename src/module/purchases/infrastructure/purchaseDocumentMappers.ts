@@ -42,6 +42,7 @@ import {
   toParty,
   toPaymentMethod,
   toProduct,
+  toPurchaseTaxDetails,
   toTax,
 } from '@/module/purchases/infrastructure/purchaseMappers';
 
@@ -61,6 +62,7 @@ const toAmounts = (dto: AmountsDto): DocumentAmounts => ({
   discountValue: dto.discountValue ?? 0,
   discountAmount: dto.discountAmount,
   taxAmount: dto.taxAmount,
+  taxDetails: toPurchaseTaxDetails(dto.taxDetails),
   total: dto.total,
   withholdingType: dto.withholdingType ?? null,
   withholdingValue: dto.withholdingValue ?? 0,
@@ -182,6 +184,11 @@ const toBillItem = (dto: PurchaseBillDto['items'][number]): BillItem => ({
   unitName: dto.unit?.name ?? dto.product?.unit?.name ?? null,
   unitPrice: dto.unitPrice,
   tax: toTax(dto.tax),
+  taxes: (dto.taxes ?? []).flatMap((tax) => {
+    const mapped = toTax(tax);
+    return mapped ? [mapped] : [];
+  }),
+  taxDetails: toPurchaseTaxDetails(dto.taxDetails),
   discountAmount: dto.discountAmount,
   taxAmount: dto.taxAmount,
   amount: dto.amount,
@@ -311,11 +318,13 @@ export const toPurchaseReturn = (dto: PurchaseReturnDto): PurchaseReturn => ({
     amount: item.amount,
     discountAmount: item.discountAmount,
     taxAmount: item.taxAmount,
+    taxDetails: toPurchaseTaxDetails(item.taxDetails),
   })),
   amount: dto.amount,
   discountAmount: dto.discountAmount,
   net: dto.net,
   taxAmount: dto.taxAmount,
+  taxDetails: toPurchaseTaxDetails(dto.taxDetails),
   withholdingAmount: dto.withholdingAmount,
   finalAmount: dto.finalAmount,
   appliedToBill: dto.appliedToBill ?? 0,

@@ -119,7 +119,9 @@ export const QuoteModal = ({
       const withTerm = current.paymentTermId ? current : withTermDefaults(current, terms.data?.[0]);
       return {
         ...withTerm,
-        lines: withTerm.lines.map((line) => (line.taxId ? line : { ...line, taxId })),
+        lines: withTerm.lines.map((line) =>
+          line.taxIds?.length || line.taxId ? line : { ...line, taxIds: taxId ? [taxId] : [] }
+        ),
       };
     });
   }, [opened, quote, terms.data, taxes.data]);

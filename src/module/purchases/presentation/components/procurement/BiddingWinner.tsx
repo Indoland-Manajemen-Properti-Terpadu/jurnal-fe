@@ -4,6 +4,7 @@ import { IconCircleCheck } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { TermScheduleTable } from '@/module/purchases/presentation/components/procurement/TermScheduleTable';
 import { lineDifference } from '@/module/purchases/domain/biddingScore';
+import { QuoteTaxSummary } from '@/module/purchases/presentation/components/procurement/QuoteTaxSummary';
 import {
   eligibleQuotes,
   isRejectedVendor,
@@ -141,7 +142,13 @@ export const BiddingWinner = ({
               <Table verticalSpacing="xs" withRowBorders>
                 <Table.Thead bg="var(--jurnal-color-table-header)">
                   <Table.Tr>
-                    {['item', 'qty', 'unitPrice', 'lineTotal', 'gap'].map((key) => (
+                    {[
+                      'item',
+                      'qty',
+                      'unitPrice',
+                      'lineTotal',
+                      ...(eligibleComplete.length > 1 ? ['gap'] : []),
+                    ].map((key) => (
                       <Table.Th key={key} ta={key === 'item' ? 'left' : 'right'}>
                         <Text size="xs" fw={700} c="dimmed" tt="uppercase">
                           {t(`procurement.bidding.col.${key}`)}
@@ -165,53 +172,44 @@ export const BiddingWinner = ({
                           <Text size="xs" c="dimmed">
                             {line?.specification}
                           </Text>
+                          {(line?.taxNames?.length ?? 0) > 0 && (
+                            <Text size="xs" c="dimmed">
+                              {line?.taxNames?.join(', ')}
+                            </Text>
+                          )}
                         </Table.Td>
                         <Table.Td ta="right">
                           {formatQuantity(item.quantity)} {item.unit?.name ?? ''}
                         </Table.Td>
                         <Table.Td ta="right">{formatAmount(line?.unitPrice ?? 0)}</Table.Td>
                         <Table.Td ta="right">{formatAmount(total)}</Table.Td>
-                        <Table.Td ta="right">
-                          <Text size="xs" c={gap > 0 ? 'red.7' : 'dimmed'}>
-                            {gap > 0 ? `+${formatAmount(gap)}` : formatAmount(0)}
-                          </Text>
-                        </Table.Td>
+                        {eligibleComplete.length > 1 && (
+                          <Table.Td ta="right">
+                            <Text size="xs" c={gap > 0 ? 'red.7' : 'dimmed'}>
+                              {gap > 0 ? `+${formatAmount(gap)}` : formatAmount(0)}
+                            </Text>
+                          </Table.Td>
+                        )}
                       </Table.Tr>
                     );
                   })}
-                  <Table.Tr bg="var(--jurnal-color-surface-hover)">
-                    <Table.Td colSpan={3}>
-                      <Text size="sm" fw={700}>
-                        {t('procurement.bidding.total')}
-                      </Text>
-                      {amounts && (
-                        <Text size="xs" c="dimmed">
-                          {t('procurement.bidding.breakdown', {
-                            base: formatAmount(amounts.subtotal - amounts.discountAmount),
-                            tax: formatAmount(amounts.taxAmount),
-                          })}
-                        </Text>
-                      )}
-                    </Table.Td>
-                    <Table.Td ta="right">
-                      <Text size="sm" fw={700}>
-                        {amounts ? formatAmount(amounts.total) : '-'}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td ta="right">
-                      <Text
-                        size="xs"
-                        c={amounts && amounts.total > cheapestTotal ? 'red.7' : 'dimmed'}
-                      >
-                        {amounts && amounts.total > cheapestTotal
-                          ? `+${formatAmount(amounts.total - cheapestTotal)}`
-                          : formatAmount(0)}
-                      </Text>
-                    </Table.Td>
-                  </Table.Tr>
                 </Table.Tbody>
               </Table>
             </Table.ScrollContainer>
+            {amounts && (
+              <div
+                style={{
+                  maxWidth: 390,
+                  margin:
+                    'var(--mantine-spacing-md) var(--mantine-spacing-md) var(--mantine-spacing-md) auto',
+                }}
+              >
+                <QuoteTaxSummary
+                  totals={amounts}
+                  gap={eligibleComplete.length > 1 ? amounts.total - cheapestTotal : null}
+                />
+              </div>
+            )}
             {chosen && amounts?.schedule && <TermScheduleTable schedule={amounts.schedule} />}
             <Group justify="space-between" px="md" py="sm" wrap="nowrap">
               <Text size="xs" c="dimmed">

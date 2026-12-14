@@ -67,6 +67,8 @@ describe('toPurchaseRequest, the procurement part', () => {
       finalPrice: null,
       taxId: 'tax1',
       taxName: 'PPN 11%',
+      taxIds: ['tax1'],
+      taxNames: ['PPN 11%'],
     });
     expect(quote.attachments[0].name).toBe('qt.pdf');
     expect(quote.attachments[0].url.endsWith('/uploads/qt.pdf')).toBe(true);
@@ -80,6 +82,7 @@ describe('toPurchaseRequest, the procurement part', () => {
       subtotal: 5400000,
       discountAmount: 0,
       taxAmount: 594000,
+      taxDetails: [],
       shippingAmount: 0,
       total: 5994000,
       score: 4.35,

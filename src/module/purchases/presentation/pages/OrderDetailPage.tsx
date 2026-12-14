@@ -197,6 +197,7 @@ export default function OrderDetailPage() {
               subtotal={doc.subtotal}
               discountAmount={doc.discountAmount}
               taxAmount={doc.taxAmount}
+              taxDetails={doc.taxDetails}
               withholdingAmount={doc.withholdingAmount}
               closing={{ label: t('orders.detail.total'), value: doc.finalAmount }}
               subtitle={t('orders.detail.amountsSubtitle')}
