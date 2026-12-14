@@ -52,6 +52,7 @@ export type NavBadge =
   | 'pendingChanges'
   | 'assetDecisions'
   | 'expenses'
+  | 'cashAdvances'
   | 'budget'
   | 'inventoryActions'
   | 'warehouseStock'
@@ -219,6 +220,14 @@ export const navigationSections: NavSection[] = [
         icon: ReceiptX,
         link: routes.costs.main,
         badge: 'expenses',
+      },
+      {
+        id: 'cashAdvances',
+        labelKey: 'cashAdvances',
+        icon: Money,
+        link: routes.cashAdvances.main,
+        match: '/finance/cash-advance/',
+        menus: [...NAV_MENU.cashAdvances],
       },
       {
         id: 'pendingChanges',

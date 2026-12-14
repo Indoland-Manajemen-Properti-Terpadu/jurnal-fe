@@ -24,7 +24,13 @@ export const purchasesPaymentRequests = {
     viewVoucher: 'View Payment Voucher',
     issueVoucher: 'Issue Payment Voucher',
   },
-  kinds: { DP: 'Advance (DP)', SETTLEMENT: 'Bill settlement' },
+  kinds: {
+    DP: 'Advance (DP)',
+    SETTLEMENT: 'Bill settlement',
+    CASH_ADVANCE: 'Cash Advance payout',
+    REIMBURSEMENT: 'Expense shortfall reimbursement',
+  },
+  cashAdvanceBasis: 'This PR disburses or reimburses a Cash Advance. See the Cash Advance document for its balance and settlements.',
   issue: {
     title: 'Issue Payment Voucher',
     confirm: 'Issue PV',

@@ -3,7 +3,7 @@ import { IconCoins, IconInfoCircle, IconReceipt2 } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type {
   PaymentRequestFormValues,
-  PaymentRequestKind,
+  PaymentRequestFormKind,
   RequestableBill,
 } from '@/module/purchases/domain/paymentRequest';
 import type { PartyRef } from '@/module/purchases/domain/purchaseCommon';
@@ -28,7 +28,7 @@ interface PaymentRequestSourceFieldsProps {
   hasVendor: boolean;
   showErrors: boolean;
   loading: boolean;
-  onChangeKind: (kind: PaymentRequestKind) => void;
+  onChangeKind: (kind: PaymentRequestFormKind) => void;
   onAdvanceVendorChange: (id: string | null, vendor: PartyRef | null) => void;
   onSettlementVendorsChange: (ids: string[], vendors: Pick<PartyRef, 'id' | 'name'>[]) => void;
   onAmountsChange: (amounts: PaymentRequestFormValues['amounts']) => void;

@@ -76,6 +76,7 @@ export const navigation = {
   sales: 'Sales',
   purchases: 'Purchases',
   expenses: 'Expenses',
+  cashAdvances: 'Cash Advance',
   expenseDetail: 'Expense Details',
   expenseNew: 'Add Expense',
   pendingChanges: 'Pending Approvals',

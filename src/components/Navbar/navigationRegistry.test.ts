@@ -45,6 +45,7 @@ describe('navigation registry', () => {
       'sales',
       'purchases',
       'expenses',
+      'cashAdvances',
       'pendingChanges',
     ]);
   });

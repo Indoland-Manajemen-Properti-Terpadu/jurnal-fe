@@ -27,6 +27,7 @@ export const usePaymentRequestReadiness = (
   canSubmit: boolean,
   showBankLabel: boolean
 ): PaymentRequestReadiness => {
+  const requiresVendorBank = !['CASH_ADVANCE', 'REIMBURSEMENT'].includes(doc?.kind ?? '');
   const vendorIds = [
     ...new Set(
       doc?.vendorTotals.length

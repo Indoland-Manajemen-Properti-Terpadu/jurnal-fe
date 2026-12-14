@@ -1,0 +1,70 @@
+.headingGroup {
+  min-width: 0;
+  flex: 1 1 20rem;
+}
+
+.headingText {
+  min-width: 0;
+}
+
+.transactionNumber {
+  overflow-wrap: anywhere;
+}
+
+.purpose {
+  max-width: 48rem;
+  overflow-wrap: anywhere;
+}
+
+.amountBlock {
+  flex: 0 0 auto;
+  min-width: 10rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mainAmount {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.metric {
+  min-width: 0;
+  background: var(--mantine-color-gray-0);
+}
+
+.metricLabel {
+  min-height: var(--jurnal-space-10);
+}
+
+.metricValue {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.detailField {
+  min-width: 0;
+  padding: var(--jurnal-space-3) 0;
+  border-bottom: 1px solid var(--jurnal-color-border-subtle);
+}
+
+.detailValue {
+  margin-top: var(--jurnal-space-1);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: $mantine-breakpoint-lg) {
+  .actionColumn {
+    order: -1;
+  }
+}
+
+@media (max-width: $mantine-breakpoint-sm) {
+  .amountBlock {
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .mainAmount {
+    text-align: left;
+  }
+}

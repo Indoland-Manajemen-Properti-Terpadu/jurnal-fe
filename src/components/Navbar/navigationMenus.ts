@@ -25,6 +25,7 @@ export const NAV_MENU = {
     'JP-PC-APR-CF',
     'JP-PC-CTL',
   ],
+  cashAdvances: ['JP-EXP-CA', 'JP-EXP-CA-APR'],
   purchases: [
     'JP-PURCH',
     'JP-PURCH-FPPBJ',

@@ -40,6 +40,7 @@ import { pettyCash } from './pettyCash';
 import { userManagement } from './userManagement';
 import { authentication } from './authentication';
 import { costs } from './costs';
+import { cashAdvance } from './cashAdvance';
 import { budgeting } from './budgeting';
 import { needActions } from './needActions';
 
@@ -83,6 +84,7 @@ export const id = {
   userManagement,
   authentication,
   costs,
+  cashAdvance,
   budgeting,
   needActions,
 };

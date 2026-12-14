@@ -119,10 +119,12 @@ export const costs = {
     paymentTitle: 'Cara bayar',
     payLater: 'Pembayaran dijadwalkan',
     paidDirect: 'Sudah dibayar perusahaan',
+    cashAdvance: 'Cash Advance',
     paymentHint:
       'Setelah verifikasi terakhir sesuai alur biaya, biaya masuk ke Hutang Usaha dan dibayar lewat Payment Request.',
     paidDirectHint:
       'Mis. autodebet atau dibayar langsung dari rekening. Setelah verifikasi terakhir sesuai alur biaya, biaya ini langsung lunas tanpa Payment Request.',
+    cashAdvanceHint: 'Pilih Cash Advance yang sudah dicairkan. Saldo berkurang setelah biaya diverifikasi; kekurangan menjadi hutang penggantian karyawan.',
     dueDate: 'Jatuh Tempo',
     dueDateBeforeTransaction: 'Jatuh tempo tidak boleh sebelum tanggal tagihan.',
     paidDate: 'Tanggal Bayar',
@@ -221,6 +223,9 @@ export const costs = {
     vatShort: 'PPN',
     pph: 'PPh Dipotong',
     payout: 'Nilai Pembayaran',
+    cashAdvance: 'Sumber Cash Advance',
+    cashAdvanceUsed: 'Dipakai dari uang muka',
+    employeePayable: 'Hutang penggantian',
     invoiceTotal: 'Nilai tagihan',
     payableToVendor: 'Dibayar ke penerima',
     paidAmount: 'Sudah dibayar',

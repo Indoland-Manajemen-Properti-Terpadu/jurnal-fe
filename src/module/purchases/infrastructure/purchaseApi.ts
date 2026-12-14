@@ -256,7 +256,7 @@ export const getPayablesAging = async (params: {
 
 /* ---------- Payment Request ---------- */
 export interface PaymentRequestListParams extends ListParams {
-  kind?: 'DP' | 'SETTLEMENT';
+  kind?: 'DP' | 'SETTLEMENT' | 'CASH_ADVANCE' | 'REIMBURSEMENT';
   /** Approved and not yet in a voucher. */
   ready?: boolean;
 }

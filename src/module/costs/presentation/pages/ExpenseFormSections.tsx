@@ -29,6 +29,7 @@ interface ExpenseFormErrors {
   dueDate: boolean;
   dueDateBeforeTransaction: boolean;
   paidAccount: boolean;
+  cashAdvance: boolean;
   paidDate: boolean;
   lines: boolean;
   accounts: boolean;
@@ -41,6 +42,9 @@ interface ExpenseFormSectionsProps {
   currentLanguage: string;
   contacts: Array<{ value: string; label: string; displayName: string; typeLabel: string }>;
   cashOptions: Array<{ value: string; label: string }>;
+  cashAdvanceMode: boolean;
+  cashAdvanceOptions: Array<{ value: string; label: string }>;
+  cashAdvanceLoading: boolean;
   accountOptions: Array<{ value: string; label: string }>;
   accountLoading: boolean;
   accountError: boolean;
@@ -68,6 +72,7 @@ interface ExpenseFormSectionsProps {
   onTagsChange: (names: string[]) => void;
   onRetryTags: () => void;
   patch: (next: Partial<ExpenseDraftInput>) => void;
+  onCashAdvanceModeChange: (value: boolean) => void;
   patchLine: (index: number, next: Partial<ExpenseDraftInput['lines'][number]>) => void;
   onPriceIncludesTaxChange: (value: boolean) => void;
   onTaxSettingsRetry: () => void;
@@ -86,6 +91,9 @@ export default function ExpenseFormSections({
   currentLanguage,
   contacts,
   cashOptions,
+  cashAdvanceMode,
+  cashAdvanceOptions,
+  cashAdvanceLoading,
   accountOptions,
   accountLoading,
   accountError,
@@ -113,6 +121,7 @@ export default function ExpenseFormSections({
   onTagsChange,
   onRetryTags,
   patch,
+  onCashAdvanceModeChange,
   patchLine,
   onPriceIncludesTaxChange,
   onTaxSettingsRetry,
@@ -197,11 +206,18 @@ export default function ExpenseFormSections({
             {t('form.paymentTitle')}
           </Text>
           <SegmentedControl
-            value={values.payLater ? 'later' : 'paid'}
+            value={cashAdvanceMode ? 'cashAdvance' : values.payLater ? 'later' : 'paid'}
             onChange={(value) => {
+              if (value === 'cashAdvance') {
+                onCashAdvanceModeChange(true);
+                patch({ payLater: false, dueDate: '', paidDirect: null, cashAdvance: '' });
+                return;
+              }
+              onCashAdvanceModeChange(false);
               const payLater = value === 'later';
               patch({
                 payLater,
+                cashAdvance: '',
                 dueDate: payLater ? values.dueDate || addDays(values.transactionDate, 14) : '',
                 paidDirect: payLater
                   ? null
@@ -211,12 +227,25 @@ export default function ExpenseFormSections({
             data={[
               { value: 'later', label: t('form.payLater') },
               { value: 'paid', label: t('form.paidDirect') },
+              { value: 'cashAdvance', label: t('form.cashAdvance') },
             ]}
           />
           <Text size="xs" c="dimmed">
-            {t(values.payLater ? 'form.paymentHint' : 'form.paidDirectHint')}
+            {t(cashAdvanceMode ? 'form.cashAdvanceHint' : values.payLater ? 'form.paymentHint' : 'form.paidDirectHint')}
           </Text>
-          {values.payLater ? (
+          {cashAdvanceMode ? (
+            <Select
+              searchable
+              label={t('form.cashAdvance')}
+              placeholder={t('form.cashAdvance')}
+              data={cashAdvanceOptions}
+              value={values.cashAdvance || null}
+              onChange={(cashAdvance) => patch({ cashAdvance: cashAdvance ?? '' })}
+              disabled={cashAdvanceLoading || cashAdvanceOptions.length === 0}
+              error={errors.cashAdvance ? t('form.required') : undefined}
+              required
+            />
+          ) : values.payLater ? (
             <Grid gutter="md">
               <Grid.Col span={{ base: 12, xs: 6 }}>
                 <TextInput

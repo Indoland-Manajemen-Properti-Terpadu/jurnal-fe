@@ -254,6 +254,27 @@ export const PaymentRequestItemsCard = ({
       </SectionCard>
     );
   }
+  if (doc.kind === 'CASH_ADVANCE' || doc.kind === 'REIMBURSEMENT') {
+    return (
+      <SectionCard
+        icon={IconReceipt2}
+        flush
+        title={t('paymentRequests.detail.basisTitle')}
+        subtitle={t('paymentRequests.cashAdvanceBasis')}
+      >
+        <Box px="lg" py="md">
+          <Group justify="space-between" py={4}>
+            <Text size="sm" c="dimmed">{t('paymentRequests.detail.paymentKind')}</Text>
+            <Text size="sm" fw={600}>{t(`paymentRequests.kinds.${doc.kind}`)}</Text>
+          </Group>
+          <Group justify="space-between" py={4}>
+            <Text size="sm" c="dimmed">{t('paymentRequests.requested')}</Text>
+            <Text size="sm" fw={700} c="orange.8">{showAmounts ? formatAmount(doc.amount) : '—'}</Text>
+          </Group>
+        </Box>
+      </SectionCard>
+    );
+  }
   return (
     <SectionCard
       icon={IconReceipt2}

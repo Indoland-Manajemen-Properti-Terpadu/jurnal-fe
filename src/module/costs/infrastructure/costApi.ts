@@ -52,6 +52,9 @@ interface ExpenseDto extends Record<string, unknown> {
   items?: Array<Record<string, unknown>>;
   attachments?: Array<Record<string, unknown>>;
   paidDirect?: Record<string, unknown> | null;
+  cashAdvance?: IdRefDto;
+  cashAdvanceUsedAmount?: number;
+  employeePayableAmount?: number;
   expenseReturnNote?: string;
   expenseLog?: Array<Record<string, unknown>>;
   approvalPlan?: Array<Record<string, unknown>>;
@@ -218,6 +221,9 @@ const toExpense = (dto: ExpenseDto): Expense => {
         const item = role as Record<string, unknown>;
         return { id: String(item.role ?? item.id ?? ''), name: String(item.name ?? '') };
       }),
+    cashAdvance: idRef(dto.cashAdvance),
+    cashAdvanceUsedAmount: Number(dto.cashAdvanceUsedAmount ?? 0),
+    employeePayableAmount: Number(dto.employeePayableAmount ?? 0),
     })),
     pendingApprovers: dto.pendingApprovers ?? [],
     approvalStage: dto.approvalStage ?? null,
@@ -244,7 +250,8 @@ const toDraftBody = (input: ExpenseDraftInput) => ({
   ...input,
   dueDate: input.payLater ? input.dueDate : null,
   lines: input.lines.map((line) => ({ ...line, gross: Number(line.gross || 0) })),
-  paidDirect: input.payLater ? null : input.paidDirect,
+  paidDirect: input.payLater || input.cashAdvance ? null : input.paidDirect,
+  ...(input.cashAdvance !== undefined ? { cashAdvance: input.cashAdvance || null } : {}),
 });
 
 export const listExpenses = async (

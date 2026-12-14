@@ -31,6 +31,7 @@ import {
 } from '@/module/costs/presentation/hooks/useCostQueries';
 import { useMyGrants } from '@/module/user-management';
 import { useSimpleAccounts } from '@/module/chart-of-accounts';
+import { useEligibleCashAdvances } from '@/module/cash-advance/presentation/hooks/useCashAdvanceQueries';
 import { useTaxes } from '@/module/settings';
 import { expenseAccountOptions } from '@/module/costs/domain/expenseAccountEligibility';
 import {
@@ -58,6 +59,7 @@ export default function ExpenseFormPage() {
     return initial;
   });
   const [priceIncludesTax, setPriceIncludesTax] = useState(false);
+  const [cashAdvanceMode, setCashAdvanceMode] = useState(false);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [taxInvoiceFiles, setTaxInvoiceFiles] = useState<File[]>([]);
@@ -67,6 +69,7 @@ export default function ExpenseFormPage() {
   const expenseTags = useExpenseTags();
   const createExpenseTag = useCreateExpenseTag();
   const cashAccounts = useSimpleAccounts({ isBankAndCash: true });
+  const cashAdvances = useEligibleCashAdvances();
   const expenseAccounts = useSimpleAccounts();
   const taxes = useTaxes();
   const create = useCreateExpenseDraft();
@@ -92,6 +95,7 @@ export default function ExpenseFormPage() {
         if (legacyTax?.id) draft.withholdingTaxId = legacyTax.id;
       }
       setValues(draft);
+      setCashAdvanceMode(Boolean(current.cashAdvance?.id));
       setPriceIncludesTax(true);
       setContactSearch(current.vendor?.name ?? '');
     }
@@ -107,9 +111,11 @@ export default function ExpenseFormPage() {
         Boolean(
           values.dueDate && values.transactionDate && values.dueDate < values.transactionDate
         ),
-      paidAccount: !values.payLater && !values.paidDirect?.account,
+      paidAccount: !values.payLater && !cashAdvanceMode && !values.paidDirect?.account,
+      cashAdvance: cashAdvanceMode && !values.cashAdvance,
       paidDate:
         !values.payLater &&
+        !cashAdvanceMode &&
         Boolean(
           values.paidDirect?.date &&
           (values.paidDirect.date < values.transactionDate || values.paidDirect.date > todayIso())
@@ -119,7 +125,7 @@ export default function ExpenseFormPage() {
       ),
       accounts: values.lines.some((line) => !line.account),
     }),
-    [values]
+    [values, cashAdvanceMode]
   );
   const previewInput = useMemo<ExpenseDraftPreviewInput>(
     () =>
@@ -224,6 +230,7 @@ export default function ExpenseFormPage() {
     if (
       errors.vendor ||
       errors.transactionDate ||
+      errors.cashAdvance ||
       errors.dueDate ||
       errors.dueDateBeforeTransaction ||
       errors.paidDate ||
@@ -257,7 +264,7 @@ export default function ExpenseFormPage() {
     const input = toExpenseDraftApiInput(
       {
         ...values,
-        paidDirect: values.payLater
+        paidDirect: values.payLater || cashAdvanceMode
           ? null
           : {
               date: values.paidDirect?.date || values.transactionDate,
@@ -317,6 +324,7 @@ export default function ExpenseFormPage() {
         dueDate: false,
         dueDateBeforeTransaction: false,
         paidAccount: false,
+        cashAdvance: false,
         paidDate: false,
         lines: false,
         accounts: false,
@@ -343,6 +351,13 @@ export default function ExpenseFormPage() {
           currentLanguage={currentLanguage}
           contacts={contactOptions}
           cashOptions={cashOptions}
+          cashAdvanceMode={cashAdvanceMode}
+          cashAdvanceOptions={(cashAdvances.data ?? []).map((advance) => ({
+            value: advance.id,
+            label: `${advance.transactionNumber} · ${new Intl.NumberFormat(currentLanguage === 'en' ? 'en-US' : 'id-ID').format(advance.cashOutstanding)}`,
+          }))}
+          cashAdvanceLoading={cashAdvances.isLoading}
+          onCashAdvanceModeChange={setCashAdvanceMode}
           accountOptions={expenseAccountOptions(expenseAccounts.accounts)}
           accountLoading={expenseAccounts.isLoading}
           accountError={expenseAccounts.isError}

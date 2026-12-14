@@ -25,8 +25,9 @@ export type {
   PaymentRequestFundingTransfer,
 } from '@/module/purchases/domain/paymentRequestFunding';
 
-/** `DP` asks for the advance of an order; `SETTLEMENT` asks to pay one or more bills of one vendor. */
-export type PaymentRequestKind = 'DP' | 'SETTLEMENT';
+/** `CASH_ADVANCE` and `REIMBURSEMENT` are created from Cash Advance; they do not use the editable PR form. */
+export type PaymentRequestKind = 'DP' | 'SETTLEMENT' | 'CASH_ADVANCE' | 'REIMBURSEMENT';
+export type PaymentRequestFormKind = 'DP' | 'SETTLEMENT';
 
 /** A vendor needs a complete bank account before a payment request is submitted. */
 export const hasVendorBankAccount = (
@@ -168,7 +169,7 @@ export const PAYMENT_REQUEST_STATUSES: PaymentRequestStatus[] = [
 
 /** What each status allows. DP cancellation is handled from the order with its own history guard. */
 export const paymentRequestActions = (doc: PaymentRequest) => ({
-  edit: doc.status === 'DRAFT',
+  edit: ['DP', 'SETTLEMENT'].includes(doc.kind) && doc.status === 'DRAFT',
   submit: doc.status === 'DRAFT',
   decide: doc.status === 'PENDING_APPROVAL' && doc.approval.canDecide,
   cancel:
@@ -212,7 +213,7 @@ export const requestableBills = (bills: PurchaseBill[]): RequestableBill[] =>
     .sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'));
 
 export interface PaymentRequestFormValues {
-  kind: PaymentRequestKind;
+  kind: PaymentRequestFormKind;
   memo: string;
   /** Settlement: the vendors chosen in step one; each needs at least one bill. */
   vendorIds: string[];
@@ -227,7 +228,7 @@ export interface PaymentRequestFormValues {
   fundingTransferJournalIds: string[];
 }
 
-export const emptyPaymentRequestForm = (kind: PaymentRequestKind): PaymentRequestFormValues => ({
+export const emptyPaymentRequestForm = (kind: PaymentRequestFormKind): PaymentRequestFormValues => ({
   kind,
   memo: '',
   vendorIds: [],
@@ -241,7 +242,7 @@ export const emptyPaymentRequestForm = (kind: PaymentRequestKind): PaymentReques
 });
 
 export const paymentRequestToForm = (doc: PaymentRequest): PaymentRequestFormValues => ({
-  kind: doc.kind,
+  kind: doc.kind === 'DP' ? 'DP' : 'SETTLEMENT',
   memo: doc.memo,
   vendorIds:
     doc.vendorTotals.length > 0
@@ -335,7 +336,7 @@ export const validatePaymentRequestForm = (
 };
 
 export interface PaymentRequestInput {
-  kind: PaymentRequestKind;
+  kind: PaymentRequestFormKind;
   transactionDate: string;
   paymentSchedule?: string;
   depositAccount?: string;

@@ -24,7 +24,13 @@ export const purchasesPaymentRequests = {
     viewVoucher: 'Lihat Payment Voucher',
     issueVoucher: 'Terbitkan Payment Voucher',
   },
-  kinds: { DP: 'Uang muka (DP)', SETTLEMENT: 'Pelunasan faktur' },
+  kinds: {
+    DP: 'Uang muka (DP)',
+    SETTLEMENT: 'Pelunasan faktur',
+    CASH_ADVANCE: 'Pencairan Cash Advance',
+    REIMBURSEMENT: 'Penggantian kelebihan biaya',
+  },
+  cashAdvanceBasis: 'PR ini mencairkan atau mengganti dana Cash Advance. Detail saldo dan settlement tersedia pada dokumen Cash Advance.',
   issue: {
     title: 'Terbitkan Payment Voucher',
     confirm: 'Terbitkan PV',

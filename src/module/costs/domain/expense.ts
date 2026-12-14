@@ -148,6 +148,7 @@ export interface ExpenseDraftInput {
   payLater: boolean;
   dueDate: string;
   paidDirect: { date: string; source: string; account: string } | null;
+  cashAdvance?: string;
   lines: ExpenseLineInput[];
   withholdingTaxId: string;
   taxInvoiceNumber: string;
@@ -253,6 +254,9 @@ export interface Expense {
   attachments: ExpenseAttachment[];
   paymentRequestRefs: ExpenseDocumentRef[];
   paidDirect: { date: string; source: string; account: ExpenseAccountRef | null } | null;
+  cashAdvance?: { id: string; name: string } | null;
+  cashAdvanceUsedAmount?: number;
+  employeePayableAmount?: number;
   expenseReturnNote: string;
   expenseLog: ExpenseLogEntry[];
   approvalPlan: Array<{
@@ -340,6 +344,7 @@ export const emptyExpenseDraft = (today: string): ExpenseDraftInput => ({
   payLater: true,
   dueDate: '',
   paidDirect: null,
+  cashAdvance: '',
   lines: [{ category: '', description: '', gross: '', account: '', ppn: false }],
   withholdingTaxId: '',
   taxInvoiceNumber: '',
@@ -351,8 +356,9 @@ export const expenseDraftFrom = (expense: Expense): ExpenseDraftInput => ({
   vendor: expense.vendor?.id ?? '',
   transactionDate: expense.transactionDate.slice(0, 10),
   vendorInvoiceNumber: expense.vendorInvoiceNumber,
-  payLater: !expense.paidDirect,
-  dueDate: expense.paidDirect ? '' : (expense.dueDate?.slice(0, 10) ?? ''),
+  payLater: !expense.paidDirect && !expense.cashAdvance,
+  dueDate: expense.paidDirect || expense.cashAdvance ? '' : (expense.dueDate?.slice(0, 10) ?? ''),
+  cashAdvance: expense.cashAdvance?.id ?? '',
   paidDirect: expense.paidDirect
     ? {
         date: expense.paidDirect.date.slice(0, 10),

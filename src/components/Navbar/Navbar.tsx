@@ -99,6 +99,7 @@ const NavbarComponent = ({
     pendingChanges: approvals.pendingChanges,
     assetDecisions: approvals.assetDecisions,
     expenses: approvals.expenses,
+    cashAdvances: 0,
     budget: approvals.budget,
     inventoryActions: approvals.warehouseStock + approvals.transfers + approvals.opname,
     warehouseStock: approvals.warehouseStock,

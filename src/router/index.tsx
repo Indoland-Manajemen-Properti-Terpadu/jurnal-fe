@@ -18,6 +18,7 @@ import { budgetingRoutes } from './modules/budgeting';
 import { salesRoutes } from './modules/sales';
 import { purchasesRoutes } from './modules/purchases';
 import { costsRoutes } from './modules/costs';
+import { cashAdvanceRoutes } from './modules/cashAdvance';
 import { productsRoutes } from './modules/products';
 import { inventoryRoutes } from './modules/inventory';
 import { productionRoutes } from './modules/production';
@@ -45,6 +46,7 @@ const router = createBrowserRouter([
   ...salesRoutes,
   ...purchasesRoutes,
   ...costsRoutes,
+  ...cashAdvanceRoutes,
   ...productsRoutes,
   ...inventoryRoutes,
   ...productionRoutes,

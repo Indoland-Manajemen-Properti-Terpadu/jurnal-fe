@@ -3,7 +3,7 @@ import type { ApprovalFieldsDto, DocumentDto, IdOr, PartyDto } from './purchaseD
 export interface PaymentRequestDto extends DocumentDto, ApprovalFieldsDto {
   statusLabel?: string | null;
   kindLabel?: string | null;
-  kind: 'DP' | 'SETTLEMENT';
+  kind: 'DP' | 'SETTLEMENT' | 'CASH_ADVANCE' | 'REIMBURSEMENT';
   status: string;
   vendor?: PartyDto | null;
   isMultiVendor?: boolean | null;

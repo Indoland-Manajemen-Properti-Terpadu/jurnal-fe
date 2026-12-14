@@ -120,10 +120,12 @@ export const costs = {
     paymentTitle: 'Payment method',
     payLater: 'Billed, pay later',
     paidDirect: 'Paid by the company',
+    cashAdvance: 'Cash Advance',
     paymentHint:
       'After the final step in the expense verification flow, it is added to Accounts Payable and paid through a Payment Request.',
     paidDirectHint:
       'For example, automatic debit or direct payment from a bank account. After the final step in the expense verification flow, this expense is marked as paid without a Payment Request.',
+    cashAdvanceHint: 'Choose a disbursed Cash Advance. Its balance is reduced after expense verification; any shortfall becomes an employee payable.',
     dueDate: 'Due Date',
     dueDateBeforeTransaction: 'The due date cannot be before the invoice date.',
     paidDate: 'Payment Date',
@@ -222,6 +224,9 @@ export const costs = {
     vatShort: 'VAT',
     pph: 'Withholding Tax',
     payout: 'Payment Amount',
+    cashAdvance: 'Cash Advance source',
+    cashAdvanceUsed: 'Used from advance',
+    employeePayable: 'Employee payable',
     invoiceTotal: 'Invoice total',
     payableToVendor: 'Paid to recipient',
     paidAmount: 'Already paid',

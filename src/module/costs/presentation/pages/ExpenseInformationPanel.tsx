@@ -23,7 +23,20 @@ export default function ExpenseInformationPanel({ expense }: Readonly<{ expense:
       label: t('detail.transactionDate'),
       value: formatExpenseLongDate(expense.transactionDate, currentLanguage),
     },
-    ...(expense.paidDirect
+    ...(expense.cashAdvance
+      ? [
+          {
+            label: t('detail.cashAdvance'),
+            value: [
+              expense.cashAdvance.name,
+              `${t('detail.cashAdvanceUsed')}: ${formatExpenseAmount(expense.cashAdvanceUsedAmount ?? 0, currentLanguage)}`,
+              (expense.employeePayableAmount ?? 0) > 0
+                ? `${t('detail.employeePayable')}: ${formatExpenseAmount(expense.employeePayableAmount ?? 0, currentLanguage)}`
+                : '',
+            ].filter(Boolean).join(' · '),
+          },
+        ]
+      : expense.paidDirect
       ? [
           {
             label: t('detail.paidDirectInfo'),

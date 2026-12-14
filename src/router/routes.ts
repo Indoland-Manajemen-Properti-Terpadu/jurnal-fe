@@ -158,6 +158,11 @@ export const routes = {
     edit: '/finance/cost/:id/edit',
   },
 
+  cashAdvances: {
+    main: '/finance/cash-advance',
+    detail: '/finance/cash-advance/:id',
+  },
+
   products: {
     main: '/products',
     categories: '/products/categories',
