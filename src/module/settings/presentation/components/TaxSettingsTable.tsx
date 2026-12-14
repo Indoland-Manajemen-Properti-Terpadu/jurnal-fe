@@ -39,14 +39,7 @@ export function TaxSettingsTable({
   onDelete,
 }: Readonly<TaxSettingsTableProps>) {
   return (
-    <Paper
-      withBorder
-      radius="md"
-      m="md"
-      p={0}
-      bg="white"
-      style={{ overflow: 'hidden' }}
-    >
+    <Paper withBorder radius="md" m="md" p={0} bg="white" style={{ overflow: 'hidden' }}>
       <Table.ScrollContainer minWidth={900}>
         <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
           <Table.Thead bg="gray.0">
