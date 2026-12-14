@@ -2,7 +2,7 @@ name: Quality Gate & Build Check
 
 on:
   pull_request:
-    branches: ['develop-frontend', 'staging', 'main-frontend']
+    branches: ['dev', 'staging', 'main-frontend']
 
 # A new push to the same PR makes the run of the older commit pointless.
 concurrency:
