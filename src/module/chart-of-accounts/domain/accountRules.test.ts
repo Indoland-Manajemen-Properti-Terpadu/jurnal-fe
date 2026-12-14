@@ -85,6 +85,7 @@ describe('I6 validation rules', () => {
     expect(validateCreateName('ab')).toBe('validation.nameMin');
     expect(validateCreateName('  ab  ')).toBe('validation.nameMin');
     expect(validateCreateName('abc')).toBeNull();
+    expect(validateCreateName('a'.repeat(256))).toBe('validation.nameMax');
     expect(hasValidName('abc', 3)).toBe(true);
     expect(hasValidName(' ab ', 3)).toBe(false);
   });
@@ -92,6 +93,7 @@ describe('I6 validation rules', () => {
   it('edit only needs a non-empty name', () => {
     expect(validateEditName('   ')).toBe('validation.nameRequired');
     expect(validateEditName('K')).toBeNull();
+    expect(validateEditName('a'.repeat(256))).toBe('validation.nameMax');
   });
 
   it('requires code and category', () => {

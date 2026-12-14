@@ -9,20 +9,28 @@ export type AccessScope = 'AllUsers' | 'SpecialUsers' | 'CertainRoles';
 
 /** I6: a new account name needs at least this many characters (edit only requires one). */
 export const MIN_CREATE_NAME_LENGTH = 3;
+export const MAX_ACCOUNT_NAME_LENGTH = 255;
 
 /** Validators return an i18n key of the `chartOfAccounts` namespace, or null when the value is valid. */
 export type ValidationKey =
   | 'validation.nameMin'
   | 'validation.nameRequired'
+  | 'validation.nameMax'
   | 'validation.codeRequired'
   | 'validation.codePrefix'
   | 'validation.categoryRequired';
 
-export const validateCreateName = (value: string): ValidationKey | null =>
-  value.trim().length < MIN_CREATE_NAME_LENGTH ? 'validation.nameMin' : null;
+export const validateCreateName = (value: string): ValidationKey | null => {
+  const { length } = value.trim();
+  if (length < MIN_CREATE_NAME_LENGTH) return 'validation.nameMin';
+  return length > MAX_ACCOUNT_NAME_LENGTH ? 'validation.nameMax' : null;
+};
 
-export const validateEditName = (value: string): ValidationKey | null =>
-  value.trim().length === 0 ? 'validation.nameRequired' : null;
+export const validateEditName = (value: string): ValidationKey | null => {
+  const { length } = value.trim();
+  if (length === 0) return 'validation.nameRequired';
+  return length > MAX_ACCOUNT_NAME_LENGTH ? 'validation.nameMax' : null;
+};
 
 export const validateAccountCode = (value: string): ValidationKey | null =>
   value.trim().length === 0 ? 'validation.codeRequired' : null;
@@ -42,7 +50,7 @@ export const validateAccountCategory = (value: string): ValidationKey | null =>
   !value ? 'validation.categoryRequired' : null;
 
 export const hasValidName = (name: string, minLength: number): boolean =>
-  name.trim().length >= minLength;
+  name.trim().length >= minLength && name.trim().length <= MAX_ACCOUNT_NAME_LENGTH;
 
 export const hasAccountCode = (code: string): boolean => code.trim().length > 0;
 

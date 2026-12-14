@@ -71,6 +71,7 @@ export const API_ACCOUNT = {
   GET_IMPORT_TEMPLATE_ACCOUNT: `${BASE_URL}/v1/accounts/import/template`,
   GET_EXPORT_ACCOUNT: `${BASE_URL}/v1/accounts/export`,
   POST_RESET_ACCOUNT: `${BASE_URL}/v1/accounts/reset`,
+  GET_RESET_ACCOUNT_STATUS: `${BASE_URL}/v1/accounts/reset/status`,
 
   GET_RECONCILIATION: `${BASE_URL}/v1/reconciliation/`,
   MATCH_RECONCILIATION: `${BASE_URL}/v1/reconciliation/match-multiple`,

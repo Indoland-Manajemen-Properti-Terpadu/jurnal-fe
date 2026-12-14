@@ -2,6 +2,7 @@ export const chartOfAccountsGuide = {
   validation: {
     nameMin: 'Nama akun minimal 3 karakter',
     nameRequired: 'Nama akun wajib diisi',
+    nameMax: 'Nama akun maksimal 255 karakter',
     codeRequired: 'Kode akun wajib diisi',
     codePrefix:
       'Kode akun kategori {{category}} harus diawali angka {{prefix}}, misalnya {{prefix}}-10000.',

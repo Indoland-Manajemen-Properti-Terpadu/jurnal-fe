@@ -113,16 +113,21 @@ export const downloadAccountExport = async (): Promise<void> => {
   triggerBrowserDownload(blob, `Bagan_Akun_${today}.xlsx`);
 };
 
-/** Reset is refused once this site has any journal, regardless of its date or status. */
-export const getAccountResetJournalCount = async (): Promise<number> => {
-  const response = await apiClient.get<{ data?: { totalResults?: number } }>(
-    `${API_ACCOUNT.GET_JOURNALS}?page=1&limit=10`
+export interface AccountResetStatus {
+  canReset: boolean;
+  reason?: string;
+}
+
+/** Ask the server for this site's reset eligibility before enabling the action. */
+export const getAccountResetStatus = async (): Promise<AccountResetStatus> => {
+  const response = await apiClient.get<{ data?: AccountResetStatus }>(
+    API_ACCOUNT.GET_RESET_ACCOUNT_STATUS
   );
-  const total = response.data?.data?.totalResults;
-  if (total === undefined || !Number.isSafeInteger(total) || total < 0) {
-    throw new Error('Journal total unavailable');
+  const status = response.data?.data;
+  if (typeof status?.canReset !== 'boolean') {
+    throw new Error('Account reset status unavailable');
   }
-  return total;
+  return status;
 };
 
 /**

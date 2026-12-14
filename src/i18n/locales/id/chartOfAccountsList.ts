@@ -199,14 +199,13 @@ export const chartOfAccountsList = {
       warnTitle: 'Tindakan ini tidak dapat dibatalkan',
       warnBody:
         'Atur ulang hanya dapat dilakukan sebelum ada transaksi jurnal. Jika memenuhi syarat, bagan akun akan dikembalikan ke susunan standar.',
-      checkingJournals: 'Memeriksa transaksi jurnal sebelum atur ulang…',
+      checkingJournals: 'Memeriksa apakah bagan akun dapat diatur ulang…',
       journalCheckFailed:
-        'Status jurnal belum dapat diperiksa. Atur ulang dinonaktifkan sementara.',
+        'Status atur ulang belum dapat diperiksa. Atur ulang dinonaktifkan sementara.',
       retryCheck: 'Coba lagi',
-      journalsExist: 'Ada {count} transaksi jurnal. Atur ulang bagan akun tidak tersedia.',
+      journalsExist: 'Bagan akun belum dapat diatur ulang pada site ini.',
       impactTitle: 'Yang akan terjadi',
-      impact1:
-        'Akun kas, bank, piutang, hutang, modal, pendapatan, dan beban kembali ke standar PSAK.',
+      impact1: 'Susunan akun standar akan diterapkan sesuai aturan sistem.',
       impact2: 'Akun tambahan yang belum dipakai dapat dihapus saat atur ulang berhasil.',
       impact3: 'Saldo awal yang sudah diisi mungkin perlu Anda periksa kembali.',
       confirm: 'Saya mengerti dampaknya dan ingin mengatur ulang bagan akun ke standar.',
