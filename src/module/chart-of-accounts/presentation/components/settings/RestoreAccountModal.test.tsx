@@ -4,11 +4,11 @@ import { MantineProvider } from '@mantine/core';
 import { setLanguage } from '@/i18n';
 import { RestoreAccountModal } from './RestoreAccountModal';
 
-const getJournalCount = vi.hoisted(() => vi.fn());
+const getResetStatus = vi.hoisted(() => vi.fn());
 const resetAccounts = vi.hoisted(() => vi.fn());
 
 vi.mock('../../../infrastructure/accountSettingApi', () => ({
-  getAccountResetJournalCount: getJournalCount,
+  getAccountResetStatus: getResetStatus,
 }));
 vi.mock('../../hooks/useAccountSettings', () => ({
   useAccountSettings: () => ({ resetAccounts, isResetting: false }),
@@ -32,31 +32,34 @@ describe('RestoreAccountModal', () => {
   });
 
   it('blocks reset and explains the reason when journals exist', async () => {
-    getJournalCount.mockResolvedValue(9);
+    getResetStatus.mockResolvedValue({
+      canReset: false,
+      reason: 'Site ini sudah memiliki transaksi jurnal.',
+    });
     showModal();
 
-    expect(await screen.findByText(/9 transaksi jurnal/)).toBeInTheDocument();
+    expect(await screen.findByText(/Site ini sudah memiliki transaksi jurnal/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox'));
     expect(screen.getByRole('button', { name: 'Atur Ulang Sekarang' })).toBeDisabled();
     expect(resetAccounts).not.toHaveBeenCalled();
   });
 
   it('allows reset only after a zero-journal check and confirmation', async () => {
-    getJournalCount.mockResolvedValue(0);
+    getResetStatus.mockResolvedValue({ canReset: true });
     showModal();
 
     const button = screen.getByRole('button', { name: 'Atur Ulang Sekarang' });
     expect(button).toBeDisabled();
-    await waitFor(() => expect(getJournalCount).toHaveBeenCalled());
+    await waitFor(() => expect(getResetStatus).toHaveBeenCalled());
     fireEvent.click(screen.getByRole('checkbox'));
     await waitFor(() => expect(button).toBeEnabled());
   });
 
   it('keeps reset disabled when journal status cannot be checked', async () => {
-    getJournalCount.mockRejectedValue(new Error('unavailable'));
+    getResetStatus.mockRejectedValue(new Error('unavailable'));
     showModal();
 
-    expect(await screen.findByText(/Status jurnal belum dapat diperiksa/)).toBeInTheDocument();
+    expect(await screen.findByText(/Status atur ulang belum dapat diperiksa/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox'));
     expect(screen.getByRole('button', { name: 'Atur Ulang Sekarang' })).toBeDisabled();
   });

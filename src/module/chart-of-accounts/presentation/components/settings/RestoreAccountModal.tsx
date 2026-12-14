@@ -19,7 +19,7 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
-import { getAccountResetJournalCount } from '@/module/chart-of-accounts/infrastructure/accountSettingApi';
+import { getAccountResetStatus } from '@/module/chart-of-accounts/infrastructure/accountSettingApi';
 import { useAccountSettings } from '../../hooks/useAccountSettings';
 import { SettingDoneView } from './SettingDoneView';
 import { SettingHero } from './SettingHero';
@@ -46,15 +46,16 @@ export const RestoreAccountModal: React.FC<RestoreAccountModalProps> = ({
   const { resetAccounts, isResetting } = useAccountSettings();
   const [confirmed, setConfirmed] = useState(false);
   const [done, setDone] = useState(false);
-  const journalCheck = useQuery({
-    queryKey: ['accounts', 'resetJournalCount'],
-    queryFn: getAccountResetJournalCount,
+  const resetStatus = useQuery({
+    queryKey: ['accounts', 'resetStatus'],
+    queryFn: getAccountResetStatus,
     enabled: opened,
     staleTime: 0,
     refetchOnMount: 'always',
     retry: false,
   });
-  const canReset = journalCheck.data === 0 && !journalCheck.isFetching && !journalCheck.isError;
+  const canReset =
+    resetStatus.data?.canReset === true && !resetStatus.isFetching && !resetStatus.isError;
 
   const handleReset = async () => {
     if (!confirmed || !canReset) return;
@@ -112,22 +113,22 @@ export const RestoreAccountModal: React.FC<RestoreAccountModalProps> = ({
             {t('settings.restore.warnBody')}
           </Alert>
 
-          {journalCheck.isFetching && (
+          {resetStatus.isFetching && (
             <Alert color="blue" variant="light" radius="md">
               {t('settings.restore.checkingJournals')}
             </Alert>
           )}
-          {journalCheck.isError && (
+          {resetStatus.isError && (
             <Alert color="orange" variant="light" radius="md">
               {t('settings.restore.journalCheckFailed')}
-              <Button variant="subtle" size="xs" onClick={() => journalCheck.refetch()}>
+              <Button variant="subtle" size="xs" onClick={() => resetStatus.refetch()}>
                 {t('settings.restore.retryCheck')}
               </Button>
             </Alert>
           )}
-          {journalCheck.data !== undefined && journalCheck.data > 0 && (
+          {resetStatus.data?.canReset === false && (
             <Alert color="orange" variant="light" radius="md">
-              {t('settings.restore.journalsExist', { count: journalCheck.data })}
+              {resetStatus.data.reason || t('settings.restore.journalsExist')}
             </Alert>
           )}
 

@@ -4,7 +4,7 @@ import {
   commitAccountImport,
   downloadAccountExport,
   downloadAccountImportTemplate,
-  getAccountResetJournalCount,
+  getAccountResetStatus,
   resetAccountsToDefault,
   uploadAccountImportFile,
 } from './accountSettingApi';
@@ -97,15 +97,16 @@ describe('accountSettingApi', () => {
   });
 
   describe('import, commit and reset (characterization)', () => {
-    it('checks all journals before allowing a chart of accounts reset', async () => {
-      http.get.mockResolvedValueOnce({ data: { data: { totalResults: 9 } } });
-      await expect(getAccountResetJournalCount()).resolves.toBe(9);
-      expect(http.get).toHaveBeenCalledWith(`${API_ACCOUNT.GET_JOURNALS}?page=1&limit=10`);
+    it('checks server reset eligibility for this site', async () => {
+      const status = { canReset: false, reason: 'Site has journals' };
+      http.get.mockResolvedValueOnce({ data: { data: status } });
+      await expect(getAccountResetStatus()).resolves.toEqual(status);
+      expect(http.get).toHaveBeenCalledWith(API_ACCOUNT.GET_RESET_ACCOUNT_STATUS);
     });
 
-    it('rejects a reset precheck without a trustworthy journal total', async () => {
-      http.get.mockResolvedValueOnce({ data: { data: { results: [] } } });
-      await expect(getAccountResetJournalCount()).rejects.toThrow();
+    it('rejects a reset precheck without a trustworthy eligibility flag', async () => {
+      http.get.mockResolvedValueOnce({ data: { data: { reason: 'Unknown' } } });
+      await expect(getAccountResetStatus()).rejects.toThrow();
     });
 
     it('posts the file as multipart form data and normalizes an array response', async () => {
