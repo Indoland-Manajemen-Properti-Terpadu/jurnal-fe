@@ -120,7 +120,7 @@ export default function ExpenseLinesSection({
                 <Stack gap="xs">
                   {!ppnTaxOptions.length && (
                     <Alert
-                      color="yellow"
+                      color="blue"
                       title={t(
                         hasPpnTax ? 'form.ppnMissingAccountTitle' : 'form.ppnNotConfiguredTitle'
                       )}
@@ -139,7 +139,7 @@ export default function ExpenseLinesSection({
                   )}
                   {!additionalTaxOptions.length && (
                     <Alert
-                      color="yellow"
+                      color="blue"
                       title={t(
                         hasAdditionalTax
                           ? 'form.additionalTaxMissingAccountTitle'
