@@ -1,14 +1,11 @@
 import { useMemo, useState } from 'react';
 import {
-  Badge,
   Button,
   Group,
-  Menu,
   Paper,
   Select,
   Skeleton,
   Stack,
-  Table,
   Text,
   TextInput,
   ThemeIcon,
@@ -16,17 +13,11 @@ import {
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { useForm } from '@mantine/form';
-import {
-  IconDotsVertical,
-  IconPercentage,
-  IconPlus,
-  IconRefresh,
-  IconSearch,
-  IconTrash,
-} from '@tabler/icons-react';
+import { IconPercentage, IconPlus, IconRefresh, IconSearch } from '@tabler/icons-react';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';
 import { SETTINGS_PAGE_SIZE } from '@/module/settings/presentation/components/SettingsPagination';
 import { SettingsPaginationSummary } from '@/module/settings/presentation/components/SettingsPaginationSummary';
+import { TaxSettingsTable } from '@/module/settings/presentation/components/TaxSettingsTable';
 import {
   useCreateTax,
   useDeleteTax,
@@ -309,86 +300,39 @@ export default function TaxSettingPage() {
             </Button>
           </Stack>
         ) : (
-          <Table.ScrollContainer minWidth={900}>
-            <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
-              <Table.Thead bg="gray.0" fz="xs" style={{ textTransform: 'uppercase' }}>
-                <Table.Tr>
-                  <Table.Th>{st('tax.colName')}</Table.Th>
-                  <Table.Th>{st('tax.colRate')}</Table.Th>
-                  <Table.Th>{st('tax.impactColumn')}</Table.Th>
-                  <Table.Th>{st('tax.salesColumn')}</Table.Th>
-                  <Table.Th>{st('tax.purchaseColumn')}</Table.Th>
-                  <Table.Th>{st('tax.statusColumn')}</Table.Th>
-                  <Table.Th style={{ textAlign: 'center' }}>{st('common.actions')}</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {visibleTaxes.map((tax) => (
-                  <Table.Tr key={tax.id}>
-                    <Table.Td>
-                      <Text fw={600} size="sm" c="dark.8">
-                        {tax.name}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Text size="sm">{tax.rate}%</Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <Text size="sm">
-                        {isPpnTax(tax) ? st('tax.impactAdd') : st('tax.impactDeduct')}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>{accountCell(tax.salesAccount)}</Table.Td>
-                    <Table.Td>{accountCell(tax.purchaseAccount)}</Table.Td>
-                    <Table.Td>
-                      <Badge color={tax.isActive === false ? 'gray' : 'green'} variant="light">
-                        {tax.isActive === false ? st('tax.inactive') : st('tax.active')}
-                      </Badge>
-                    </Table.Td>
-                    <Table.Td style={{ textAlign: 'center' }}>
-                      <Menu position="bottom-end" withinPortal>
-                        <Menu.Target>
-                          <Button
-                            aria-label={`${st('common.actions')} ${tax.name}`}
-                            variant="subtle"
-                            size="xs"
-                            px={6}
-                          >
-                            <IconDotsVertical size={16} />
-                          </Button>
-                        </Menu.Target>
-                        <Menu.Dropdown>
-                          <Menu.Item onClick={() => handleOpenEdit(tax)}>
-                            {st('tax.edit')}
-                          </Menu.Item>
-                          <Menu.Item
-                            onClick={() =>
-                              updateMutation.mutate({
-                                id: tax.id,
-                                payload: { isActive: tax.isActive === false },
-                              })
-                            }
-                          >
-                            {tax.isActive === false ? st('tax.activate') : st('tax.deactivate')}
-                          </Menu.Item>
-                          <Menu.Item
-                            color="red"
-                            leftSection={<IconTrash size={15} />}
-                            onClick={() => {
-                              setDeletingTax(tax);
-                              openDeleteModal();
-                            }}
-                          >
-                            {st('tax.delete')}
-                          </Menu.Item>
-                        </Menu.Dropdown>
-                      </Menu>
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
+          <TaxSettingsTable
+            taxes={visibleTaxes}
+            isPpnTax={isPpnTax}
+            accountCell={accountCell}
+            labels={{
+              name: st('tax.colName'),
+              rate: st('tax.colRate'),
+              impact: st('tax.impactColumn'),
+              salesAccount: st('tax.salesColumn'),
+              purchaseAccount: st('tax.purchaseColumn'),
+              status: st('tax.statusColumn'),
+              actions: st('common.actions'),
+              active: st('tax.active'),
+              inactive: st('tax.inactive'),
+              impactAdd: st('tax.impactAdd'),
+              impactDeduct: st('tax.impactDeduct'),
+              edit: st('tax.edit'),
+              activate: st('tax.activate'),
+              deactivate: st('tax.deactivate'),
+              delete: st('tax.delete'),
+            }}
+            onEdit={handleOpenEdit}
+            onToggle={(tax) =>
+              updateMutation.mutate({
+                id: tax.id,
+                payload: { isActive: tax.isActive === false },
+              })
+            }
+            onDelete={(tax) => {
+              setDeletingTax(tax);
+              openDeleteModal();
+            }}
+          />
         )}
       </Paper>
       {taxes.length > 0 && (
