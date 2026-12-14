@@ -298,7 +298,7 @@ export const purchasesProcurement = {
     warrantyUnit: 'Warranty unit',
     warrantyUnits: { day: 'Days', month: 'Months', year: 'Years' },
     warrantyLegacy: 'Previous entry: {text}',
-    discountMode: 'Discount type',
+    discountHint: 'Vendor deduction, entered in rupiah or as a percentage of the subtotal.',
     discountModes: { nominal: 'Rp', percentage: '%' },
     shippingHint: 'Delivery costs charged by the vendor, if any.',
     summaryTitle: 'Quote value summary',
@@ -307,8 +307,6 @@ export const purchasesProcurement = {
     summaryDiscount: 'Discount',
     summaryShipping: 'Shipping',
     summaryTotal: 'Quote value',
-    summaryNote:
-      'An estimate while you fill in. The exact figure is worked out when the quote is saved.',
     descriptionLabel: 'Quote description',
     files: 'Quote files',
     filesDrop: 'Drag files here, or choose files',

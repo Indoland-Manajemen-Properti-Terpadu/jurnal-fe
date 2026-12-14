@@ -367,7 +367,6 @@ export const QuoteModal = ({
       )}
 
       <Divider />
-      {heading(t('procurement.quote.pricesTitle'))}
       <fieldset
         disabled={lockedRejectedQuote}
         style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
