@@ -37,9 +37,9 @@ export function StatementHeading({ company, title, current, compare, group }: He
         {title}
       </Text>
       <Text size="sm">
-        {group && group + ' · '}
+        {group && `${group} · `}
         {period(current)}
-        {compare && ' ' + t('profitLoss.versus') + ' ' + period(compare)}
+        {compare && ` ${t('profitLoss.versus')} ${period(compare)}`}
       </Text>
     </Stack>
   );
