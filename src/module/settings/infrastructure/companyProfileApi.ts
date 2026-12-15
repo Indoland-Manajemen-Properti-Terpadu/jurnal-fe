@@ -8,6 +8,7 @@ const PROFILE = '/v1/settings/company-profile';
 type Envelope<T> = { code?: number; message?: string; data: T };
 
 export interface CompanyProfileDto {
+  is_profit?: boolean;
   name?: string | null;
   address?: string | null;
   city?: string | null;
@@ -28,6 +29,7 @@ export interface CompanyProfileDto {
 /** Text fields come back as empty strings when blank; a logo with no path counts as none. */
 export const toCompanyProfile = (dto: CompanyProfileDto): CompanyProfile => ({
   name: dto.name ?? '',
+  ...(typeof dto.is_profit === 'boolean' ? { is_profit: dto.is_profit } : {}),
   address: dto.address ?? '',
   city: dto.city ?? '',
   postalCode: dto.postalCode ?? '',

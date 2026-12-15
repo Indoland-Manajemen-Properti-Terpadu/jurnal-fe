@@ -1,9 +1,11 @@
+import { useSearchParams } from 'react-router-dom';
 import { useMemo, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
 import { useTranslation } from '@/i18n';
 import { useMyGrants } from '@/module/user-management';
 import type {
+  FundKey,
   ProfitLossExportType,
   ProfitLossReport,
 } from '@/module/reports/domain/profitLoss.types';
@@ -29,14 +31,26 @@ export function useProfitLoss() {
   // Until the rights are known nothing is hidden; a server 403 is still handled below.
   const allowed = !isReady || can(PROFIT_LOSS_MENU_ID, 'read');
   const exportRequest = useAbortableRequest();
-  const period = useReportPeriod('this_month', exportRequest.abort);
+  const [dateParams] = useSearchParams();
+  const startDate = dateParams.get('from') ?? '';
+  const endDate = dateParams.get('to') ?? '';
+  const validDay = (day: string) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+    Number.isFinite(Date.parse(day)) &&
+    new Date(day).toISOString().slice(0, 10) === day;
+  const initialRange =
+    validDay(startDate) && validDay(endDate) && startDate <= endDate
+      ? { startDate, endDate }
+      : undefined;
+  const period = useReportPeriod('this_month', exportRequest.abort, initialRange);
+  const [selection, setFund] = useState<FundKey>('total');
   const [search, setSearch] = useState('');
   const [comparisonPreset, setComparisonPreset] = useState<ProfitLossComparisonPreset>('none');
   const [customComparePeriod, setCustomComparePeriod] = useState({ startDate: '', endDate: '' });
   const [viewMode, setViewMode] = useState<'rinci' | 'ringkas'>('rinci');
   const [hideZero, setHideZero] = useState(true);
   const comparePeriod = useMemo(
-    () => getProfitLossComparisonRange(comparisonPreset, period.period, customComparePeriod),
+    () => getProfitLossComparisonRange(comparisonPreset, period.period, customComparePeriod, true),
     [comparisonPreset, period.period, customComparePeriod]
   );
 
@@ -64,6 +78,7 @@ export function useProfitLoss() {
     placeholderData: keepPreviousData,
   });
 
+  const fund = query.data?.funds?.split && comparePeriod ? selection : 'total';
   const lines = useMemo(() => assignRoles(query.data?.rows ?? []), [query.data]);
   const shown = useMemo(() => visibleLines(lines, { search }), [lines, search]);
 
@@ -76,6 +91,7 @@ export function useProfitLoss() {
           lang: currentLanguage,
           fallbackMessage: t('common.exportRetry'),
           comparePeriod,
+          fund: query.data?.funds && comparePeriod ? fund : undefined,
           mode: viewMode,
           hideZero,
         },
@@ -112,6 +128,8 @@ export function useProfitLoss() {
     query,
     report: query.data,
     shown,
+    fund,
+    setFund,
     search,
     setSearch,
     comparisonPreset,

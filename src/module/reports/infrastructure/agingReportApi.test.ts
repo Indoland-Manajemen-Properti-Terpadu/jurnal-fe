@@ -42,6 +42,23 @@ describe('agingReportApi', () => {
     expect(report.reconciliation).toEqual(data.reconciliation);
   });
 
+  it('normalizes structured warnings to readable messages', async () => {
+    get.mockResolvedValueOnce({
+      data: {
+        data: {
+          warnings: [
+            { code: 'LEGACY', invoiceId: 'invoice-1', message: 'Periksa dokumen legacy.' },
+            'Pesan lama',
+          ],
+        },
+      },
+    });
+    expect((await agingReportApi.getReport(filters)).warnings).toEqual([
+      'Periksa dokumen legacy.',
+      'Pesan lama',
+    ]);
+  });
+
   it('uses the payable print route and keeps the server filename', async () => {
     get.mockResolvedValueOnce({
       data: new Blob(['pdf']),

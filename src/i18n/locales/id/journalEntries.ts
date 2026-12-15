@@ -104,7 +104,12 @@ export const journalEntries = {
     save: 'Simpan Transaksi Jurnal',
   },
   editor: {
+    equityMovement: 'Jenis perubahan modal',
+    unclassifiedEquity: 'Belum diklasifikasikan',
+    capitalContribution: 'Setoran modal',
+    ownerDistribution: 'Prive / dividen',
     dragLabel: 'Pegangan geser',
+    restrictedFund: 'Dana terikat',
     dragTooltip: 'Tahan dan geser untuk memindahkan posisi baris',
     accountPlaceholder: 'Pilih akun...',
     descriptionPlaceholder: 'Deskripsi (opsional)',

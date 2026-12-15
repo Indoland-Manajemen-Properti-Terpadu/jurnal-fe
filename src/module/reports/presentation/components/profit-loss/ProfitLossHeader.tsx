@@ -28,6 +28,7 @@ import type { ProfitLossExportType } from '@/module/reports/domain/profitLoss.ty
 import { routes } from '@/router/routes';
 
 interface ProfitLossHeaderProps {
+  nonprofit?: boolean;
   hasData: boolean;
   isExporting: boolean;
   onExport: (type: ProfitLossExportType) => void;
@@ -36,6 +37,7 @@ interface ProfitLossHeaderProps {
 
 /** Header and page actions for the income statement. */
 export const ProfitLossHeader: React.FC<ProfitLossHeaderProps> = ({
+  nonprofit,
   hasData,
   isExporting,
   onExport,
@@ -65,23 +67,27 @@ export const ProfitLossHeader: React.FC<ProfitLossHeaderProps> = ({
             </ThemeIcon>
             <Box style={{ minWidth: 0 }}>
               <Title order={2} fz="xl" m={0} lh={1.2} style={{ margin: 0 }}>
-                {t('catalog.incomeStatementTitle')}
+                {t(nonprofit ? 'profitLoss.nonprofitTitle' : 'catalog.incomeStatementTitle')}
               </Title>
               <Text fz="sm" c="dimmed" mt={4} maw={640}>
-                {t('profitLoss.description')}
+                {t(nonprofit ? 'profitLoss.nonprofitDescription' : 'profitLoss.description')}
               </Text>
             </Box>
           </Group>
 
           <Group gap="sm">
-            <Tooltip label={t('profitLoss.printIncomeStatement')}>
+            <Tooltip
+              label={t(nonprofit ? 'profitLoss.nonprofitPrint' : 'profitLoss.printIncomeStatement')}
+            >
               <ActionIcon
                 variant="default"
                 size="input-sm"
                 radius="md"
                 onClick={onPrint}
                 disabled={!hasData}
-                aria-label={t('profitLoss.printIncomeStatement')}
+                aria-label={t(
+                  nonprofit ? 'profitLoss.nonprofitPrint' : 'profitLoss.printIncomeStatement'
+                )}
               >
                 <IconPrinter size={17} />
               </ActionIcon>

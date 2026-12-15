@@ -1,0 +1,43 @@
+.panel {
+  overflow: hidden;
+}
+.line td:not(:first-child) {
+  font-variant-numeric: tabular-nums;
+}
+.line td:last-child {
+  font-weight: 700;
+}
+.line td {
+  color: var(--mantine-color-dark-9);
+}
+.line td[data-negative='true'] {
+  color: var(--jurnal-color-danger-strong);
+}
+.line[data-kind='review'] td {
+  background: var(--mantine-color-orange-0);
+}
+.line[data-kind='normal'] td:first-child,
+.line[data-kind='info'] td:first-child {
+  padding-left: var(--jurnal-space-8);
+}
+@media print {
+  .panel table {
+    min-width: 0;
+    font-size: var(--mantine-font-size-xs);
+  }
+  .line {
+    break-inside: avoid;
+  }
+}
+
+@media (max-width: 75em) {
+  .headerActions {
+    flex-basis: 100%;
+  }
+}
+
+@media print {
+  .page > :not(.panel) {
+    display: none;
+  }
+}

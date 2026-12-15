@@ -87,7 +87,8 @@ export const reportCatalogData: ReportItem[] = [
     route: routes.reports.equityChanges,
     category: 'financial',
     icon: IconArrowsExchange,
-    status: 'soon',
+    status: 'ready',
+    menuId: 'JP-GL-EC',
   },
   {
     id: 'cash-flow',
