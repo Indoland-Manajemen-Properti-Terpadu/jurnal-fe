@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActionIcon, Grid, NumberInput, Select, TextInput, Tooltip } from '@mantine/core';
+import { ActionIcon, Checkbox, Grid, NumberInput, Select, TextInput, Tooltip } from '@mantine/core';
 import { IconChevronDown, IconTrash } from '@tabler/icons-react';
 import { DotsSixVerticalIcon } from '@phosphor-icons/react';
 import { useSortable } from '@dnd-kit/sortable';
@@ -11,6 +11,8 @@ import { MAX_JOURNAL_AMOUNT } from '../../domain/journalRules';
 import type { DraftField } from '../store/useTransactionStore';
 
 export interface AccountOption {
+  equity?: boolean;
+  reserveIncome?: boolean;
   value: string;
   label: string;
 }
@@ -21,7 +23,7 @@ interface JournalLineRowProps {
   rowCount: number;
   minimumTransaction: number;
   accountOptions: AccountOption[];
-  updateTransaction: (index: number, field: DraftField, value: string | number) => void;
+  updateTransaction: (index: number, field: DraftField, value: string | number | boolean) => void;
   removeTransaction: (index: number) => void;
 }
 
@@ -54,6 +56,10 @@ const JournalLineRow = ({
     opacity: isDragging ? 0.9 : 1,
   };
 
+  const reserveIncome = accountOptions.find(
+    (option) => option.value === item.account
+  )?.reserveIncome;
+  const equity = accountOptions.find((option) => option.value === item.account)?.equity;
   const isDebitFilled = item.debit > 0;
   const isCreditFilled = item.credit > 0;
 
@@ -129,7 +135,11 @@ const JournalLineRow = ({
           value={item.account}
           searchable
           clearable
-          onChange={(value) => updateTransaction(index, 'account', value || '')}
+          onChange={(value) => {
+            updateTransaction(index, 'account', value || '');
+            if (item.equityMovement) updateTransaction(index, 'equityMovement', '');
+            if (item.isRestricted) updateTransaction(index, 'isRestricted', false);
+          }}
           rightSection={<IconChevronDown size={14} />}
           comboboxProps={{ width: 450, position: 'bottom-start' }}
           styles={{ input: { height: 38, fontSize: 'var(--jurnal-text-sm)' } }}
@@ -142,6 +152,31 @@ const JournalLineRow = ({
           value={item.description}
           onChange={(e) => updateTransaction(index, 'description', e.target.value)}
           styles={{ input: { height: 38, fontSize: 'var(--jurnal-text-sm)' } }}
+        />
+        {equity && (
+          <Select
+            mt="xs"
+            size="xs"
+            aria-label={t('editor.equityMovement')}
+            placeholder={t('editor.unclassifiedEquity')}
+            clearable
+            value={item.equityMovement || null}
+            data={[
+              { value: 'capital_contribution', label: t('editor.capitalContribution') },
+              { value: 'owner_distribution', label: t('editor.ownerDistribution') },
+            ]}
+            onChange={(value) => updateTransaction(index, 'equityMovement', value || '')}
+          />
+        )}
+        <Checkbox
+          mt="xs"
+          size="xs"
+          label={t('editor.restrictedFund')}
+          disabled={reserveIncome}
+          checked={reserveIncome || Boolean(item.isRestricted)}
+          onChange={(event) =>
+            updateTransaction(index, 'isRestricted', event.currentTarget.checked)
+          }
         />
       </Grid.Col>
 

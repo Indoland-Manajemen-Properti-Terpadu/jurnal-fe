@@ -2,6 +2,7 @@ import apiClient from '@/lib/http/apiClient';
 import type { ReportPeriod } from '@/module/reports/domain/generalLedger.types';
 import type { SupportedLanguage } from '@/i18n';
 import type {
+  FundKey,
   ProfitLossExportType,
   ProfitLossReport,
 } from '@/module/reports/domain/profitLoss.types';
@@ -79,6 +80,7 @@ export const profitLossApi = {
       fallbackMessage: string;
       comparePeriod?: ReportPeriod | null;
       mode?: 'rinci' | 'ringkas';
+      fund?: FundKey;
       hideZero?: boolean;
     },
     signal?: AbortSignal
@@ -89,6 +91,7 @@ export const profitLossApi = {
           startDate: period.startDate,
           endDate: period.endDate,
           lang: options.lang,
+          ...(options.fund ? { fund: options.fund } : {}),
           mode: options.mode ?? 'rinci',
           hideZero: options.hideZero ?? true,
           ...(options.comparePeriod

@@ -34,6 +34,9 @@ export const settingsCompany = {
     field: {
       name: 'Company name',
       namePlaceholder: 'Example: PT Maju Bersama',
+      commercial: 'For-profit company',
+      commercialHelp:
+        'Check for the income statement. Clear for the nonprofit statement of comprehensive income.',
       nameHelp: 'Used in the document header and in the tax invoice sentence.',
       npwp: 'Tax number (NPWP)',
       npwpPlaceholder: '16-digit tax ID',

@@ -82,6 +82,8 @@ export interface ProfitLossStatementTotals {
 }
 
 export interface ProfitLossStatement {
+  totalIncome?: number;
+  totalExpenses?: number;
   from: string;
   to: string;
   label: string;
@@ -96,7 +98,27 @@ export interface ProfitLossStatementPair {
   compare: ProfitLossStatement | null;
 }
 
+export const fundKeys = ['unrestricted', 'restricted', 'total'] as const;
+export type FundKey = (typeof fundKeys)[number];
+export interface FundRow {
+  type: 'section' | 'account' | 'total' | 'grand';
+  label: string;
+  code: string;
+  id: string;
+  category: string;
+  values: Record<FundKey, number>;
+  changes: Record<FundKey, { base: number; change: number; percent: number | null }>;
+}
+export interface FundStatement {
+  split: boolean;
+  labels: Record<FundKey, string>;
+  change: string;
+  versus: string;
+  rows: FundRow[];
+}
+
 export interface ProfitLossReport {
+  funds?: FundStatement;
   startDate: string;
   endDate: string;
   /** Decimal places the server rounded the amounts to; absent on an older server. */

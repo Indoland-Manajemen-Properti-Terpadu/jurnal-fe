@@ -103,7 +103,12 @@ export const journalEntries = {
     save: 'Save Journal Entry',
   },
   editor: {
+    equityMovement: 'Equity movement type',
+    unclassifiedEquity: 'Unclassified',
+    capitalContribution: 'Capital contribution',
+    ownerDistribution: 'Drawings / dividends',
     dragLabel: 'Drag handle',
+    restrictedFund: 'Restricted fund',
     dragTooltip: 'Hold and drag to move the row',
     accountPlaceholder: 'Select an account...',
     descriptionPlaceholder: 'Description (optional)',

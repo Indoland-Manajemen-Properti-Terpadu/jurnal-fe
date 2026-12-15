@@ -2,7 +2,7 @@ export const settingsCompany = {
   company: {
     title: 'Profil Perusahaan',
     description:
-      'Identitas perusahaan yang tercetak di kepala dokumen pembelian: logo, nama, alamat, NPWP, dan telepon.',
+      'Identitas perusahaan untuk dokumen dan laporan keuangan. Logo, nama, dan alamat digunakan pada kop PDF laporan.',
     printedTitle: 'Tampil di dokumen',
     otherContactsTitle: 'Kontak lain (belum tercetak di dokumen)',
     loadError: 'Profil perusahaan belum bisa dimuat.',
@@ -36,6 +36,9 @@ export const settingsCompany = {
     field: {
       name: 'Nama perusahaan',
       namePlaceholder: 'Contoh: PT Maju Bersama',
+      commercial: 'Perusahaan komersial',
+      commercialHelp:
+        'Centang untuk Laba Rugi. Kosongkan untuk Laporan Penghasilan Komprehensif nirlaba.',
       nameHelp: 'Dipakai di kepala dokumen dan pada kalimat faktur pajak.',
       npwp: 'NPWP',
       npwpPlaceholder: '16 digit NPWP',

@@ -1,4 +1,6 @@
 import type {
+  FundStatement,
+  FundKey,
   ProfitLossPagination,
   ProfitLossReport,
   ProfitLossRow,
@@ -75,6 +77,9 @@ const mapStatement = (raw: unknown): ProfitLossStatement | null => {
   const modules = asRecord(statement.modules);
 
   return {
+    totalIncome: statement.totalIncome == null ? undefined : safeNumber(statement.totalIncome),
+    totalExpenses:
+      statement.totalExpenses == null ? undefined : safeNumber(statement.totalExpenses),
     from: safeString(statement.from),
     to: safeString(statement.to),
     label: safeString(statement.label),
@@ -123,6 +128,45 @@ const mapStatementPair = (raw: unknown): ProfitLossStatementPair | undefined => 
   return { current, compare: mapStatement(statement.compare) };
 };
 
+function mapFunds(raw: unknown): FundStatement | undefined {
+  if (!raw) return undefined;
+  const data = asRecord(raw);
+  const copy = asRecord(data.copy);
+  const byFund = <T>(read: (key: FundKey) => T) => ({
+    unrestricted: read('unrestricted'),
+    restricted: read('restricted'),
+    total: read('total'),
+  });
+  return {
+    split: data.split === true,
+    labels: byFund((key) => safeString(asRecord(copy.funds)[key])),
+    change: safeString(copy.change),
+    versus: safeString(copy.versus),
+    rows: asArray(data.rows).map((value) => {
+      const row = asRecord(value);
+      return {
+        type:
+          row.type === 'section' || row.type === 'total' || row.type === 'grand'
+            ? row.type
+            : 'account',
+        label: safeString(row.label),
+        id: safeString(row.id),
+        code: safeString(row.code),
+        category: safeString(row.category),
+        values: byFund((key) => safeNumber(asRecord(row.values)[key])),
+        changes: byFund((key) => {
+          const diff = asRecord(asRecord(row.changes)[key]);
+          return {
+            base: safeNumber(diff.base),
+            change: safeNumber(diff.change),
+            percent: diff.percent == null ? null : safeNumber(diff.percent),
+          };
+        }),
+      };
+    }),
+  };
+}
+
 /** One page of `GET /v1/reports/profit-loss` (`{ data: { sections, summary, rows, pagination } }`). */
 export const mapProfitLossPage = (
   body: unknown
@@ -141,6 +185,7 @@ export const mapProfitLossPage = (
       sections: asArray(data.sections).map(mapSection),
       summary: mapSummary(data.summary),
       rows: asArray(data.rows).map(mapRow),
+      funds: mapFunds(data.funds),
       statement: mapStatementPair(data.statement),
     },
     pagination: {

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Box, Paper, ScrollArea, Stack, Table, Text } from '@mantine/core';
+import { ScrollArea, Stack, Table, Text } from '@mantine/core';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState';
 import type { ProfitLossStatement } from '@/module/reports/domain/profitLoss.types';
@@ -14,6 +14,7 @@ import {
   useReportNegativeFormat,
   useReportPrecision,
 } from '@/module/reports/presentation/hooks/useReportPrecision';
+import { StatementHeading, displayLongDate } from './StatementHeading';
 import classes from './ProfitLossStatementTable.module.css';
 
 interface ProfitLossStatementTableProps {
@@ -50,17 +51,6 @@ const resultTranslation: Record<string, string> = {
   operatingProfit: 'tableOperatingProfit',
   profitBeforeTax: 'tableProfitBeforeTax',
   netProfit: 'tableNetProfit',
-};
-
-const displayLongDate = (value: string, language: string) => {
-  if (!value) return '';
-  const [year, month, day] = value.split('-').map(Number);
-  const date = new Date(year, month - 1, day);
-  return date.toLocaleDateString(language === 'id' ? 'id-ID' : 'en-US', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
 };
 
 const displayPeriodLabel = (
@@ -130,27 +120,18 @@ export const ProfitLossStatementTable: React.FC<ProfitLossStatementTableProps> =
     return row.label;
   };
 
-  const periodText = `${displayLongDate(statement.from, language)} ${t('profitLoss.periodUntil')} ${displayLongDate(statement.to, language)}`;
   const sources = Object.entries(statement.modules)
     .map(([name, count]) => `${name} ${formatCount(count)}`)
     .join(' · ');
 
   return (
-    <Paper withBorder radius="lg" p={0} className={classes.frame}>
-      <Box className={classes.reportHeading}>
-        {companyName && (
-          <Text fz="sm" c="dimmed">
-            {companyName}
-          </Text>
-        )}
-        <Text fz="lg" fw={700} c="dark.9">
-          {t('catalog.incomeStatementTitle')}
-        </Text>
-        <Text fz="sm" c="dimmed" mt={2}>
-          {periodText}
-        </Text>
-      </Box>
-
+    <>
+      <StatementHeading
+        company={companyName}
+        title={t('catalog.incomeStatementTitle')}
+        current={statement}
+        compare={compare}
+      />
       <ScrollArea offsetScrollbars>
         <Table className={classes.table} verticalSpacing="sm" horizontalSpacing="md">
           <Table.Thead>
@@ -221,7 +202,7 @@ export const ProfitLossStatementTable: React.FC<ProfitLossStatementTableProps> =
                         {accountPath ? (
                           <Text
                             component={Link}
-                            to={accountPath}
+                            to={`${accountPath}?from=${statement.from}&to=${statement.to}`}
                             size="sm"
                             fw={600}
                             c="primary.7"
@@ -311,6 +292,6 @@ export const ProfitLossStatementTable: React.FC<ProfitLossStatementTableProps> =
           </Text>
         )}
       </Stack>
-    </Paper>
+    </>
   );
 };
