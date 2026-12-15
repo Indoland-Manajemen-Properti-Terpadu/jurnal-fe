@@ -1,10 +1,18 @@
 export const reportsProfitLoss = {
   profitLoss: {
+    nonprofitTitle: 'Statement of Comprehensive Income',
+    nonprofitDescription:
+      'Review income, expenses and the surplus or deficit for this period. Select an account to view its entries.',
+    nonprofitPrint: 'Print statement of comprehensive income',
+    fundGroup: 'Fund group',
+    surplus: 'Surplus for the period',
+    deficit: 'Deficit for the period',
     backToReportCenter: 'Back to Report Center',
     printIncomeStatement: 'Print profit and loss',
     description:
-      'Revenue less expenses from sales, purchase, and inventory journals. Select an account to view its source journals.',
-    searchAccounts: 'Search accounts',
+      'Trace income and expenses through profit after income tax. Select an account to view its entries.',
+    searchAccounts: 'Search by account name or code...',
+    versus: 'compared with',
     loadFailed: 'The profit and loss report cannot be shown yet',
     loadFailedMessage: 'The profit and loss report could not be loaded. Please try again shortly.',
     cardPeriod: 'Profit and loss for',
@@ -66,7 +74,7 @@ export const reportsProfitLoss = {
     summaryOtherIncome: 'Other income',
     summaryGrossProfit: 'Gross profit',
     summaryDirectCost: 'Cost of goods sold',
-    summaryExpenses: 'Expenses',
+    summaryExpenses: 'Total expenses',
     summaryOperatingExpenses: 'Operating expenses',
     summaryOtherExpenses: 'Other expenses',
     summaryNetProfit: 'Net profit',

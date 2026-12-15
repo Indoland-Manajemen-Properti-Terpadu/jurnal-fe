@@ -119,6 +119,8 @@ export const AddJournalEntryPage: React.FC = () => {
       transactionDetail: transactions.map((detail) => ({
         account: detail.account,
         description: detail.description,
+        ...(detail.equityMovement ? { equityMovement: detail.equityMovement } : {}),
+        ...(detail.isRestricted ? { isRestricted: true } : {}),
         debit: detail.debit || 0,
         credit: detail.credit || 0,
       })),

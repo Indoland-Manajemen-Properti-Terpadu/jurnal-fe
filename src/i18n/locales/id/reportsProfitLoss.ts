@@ -1,10 +1,18 @@
 export const reportsProfitLoss = {
   profitLoss: {
+    nonprofitTitle: 'Laporan Penghasilan Komprehensif',
+    nonprofitDescription:
+      'Lihat pendapatan, beban, dan surplus atau defisit periode ini. Klik akun untuk melihat jurnalnya.',
+    nonprofitPrint: 'Cetak laporan penghasilan komprehensif',
+    fundGroup: 'Kelompok dana',
+    surplus: 'Surplus periode berjalan',
+    deficit: 'Defisit periode berjalan',
     backToReportCenter: 'Kembali ke Pusat Laporan',
     printIncomeStatement: 'Cetak laba rugi',
     description:
-      'Pendapatan dikurangi beban dari jurnal Penjualan, Pembelian, dan Gudang. Klik akun untuk melihat jurnal pembentuknya.',
-    searchAccounts: 'Cari akun',
+      'Telusuri pendapatan dan beban hingga laba bersih setelah pajak. Klik akun untuk melihat jurnalnya.',
+    searchAccounts: 'Cari nama atau kode akun...',
+    versus: 'dibandingkan',
     loadFailed: 'Laporan laba rugi belum bisa ditampilkan',
     loadFailedMessage: 'Laporan laba rugi belum bisa dimuat. Coba lagi sebentar lagi.',
     cardPeriod: 'Laba rugi periode',
@@ -66,7 +74,7 @@ export const reportsProfitLoss = {
     summaryOtherIncome: 'Pendapatan lain-lain',
     summaryGrossProfit: 'Laba kotor',
     summaryDirectCost: 'Harga pokok penjualan',
-    summaryExpenses: 'Beban',
+    summaryExpenses: 'Total beban',
     summaryOperatingExpenses: 'Beban operasional',
     summaryOtherExpenses: 'Beban lain-lain',
     summaryNetProfit: 'Laba bersih',

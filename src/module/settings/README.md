@@ -81,6 +81,8 @@ Namespace `settings` is the existing hub and layout keys plus `settingsPages` (f
 
 ## Company profile (PRO-118)
 
+The commercial checkbox saves the boolean `is_profit` (default true). Clearing it selects the nonprofit statement for this site. Saving invalidates cached profit/loss reports.
+
 `CompanySettingPage` edits the identity printed in the header of the purchasing PDFs (PO/SPK, request, receipt/BAPP, purchase bill): logo, name, address, city, postal code, NPWP, phone, email and website. One profile per site; the service creates it on the first read, named after the site.
 
 - **Endpoints** (`infrastructure/companyProfileApi.ts`): `GET /v1/settings/company-profile`, `PUT` the same path (every text field, trimmed, so a cleared field is really cleared), `POST /v1/settings/company-profile/logo` (multipart, one file in the field `logo`; a new logo replaces the old one) and `PUT { logo: null }` to remove it. Every call answers the whole profile, which replaces what the page holds. The logo path is relative to the API host, so the page puts `BASE_URL` in front (`resolveLogoUrl`).

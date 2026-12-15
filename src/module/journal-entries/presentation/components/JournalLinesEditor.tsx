@@ -43,6 +43,8 @@ const JournalLinesEditor: React.FC = () => {
     .filter((account) => account.name && account.accountNumber)
     .map((account) => ({
       value: account.id,
+      equity: account.accountNumber?.startsWith('3-'),
+      reserveIncome: account.accountNumber === '4-20012',
       label: `[${account.accountNumber}] ${account.name}`,
     }));
 

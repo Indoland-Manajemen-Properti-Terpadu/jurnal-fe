@@ -33,7 +33,7 @@ export const reportsCatalog = {
     journalEnglish: 'Journal Entry Log',
     journalDescription:
       'Daftar kronologis dari seluruh pencatatan transaksi jurnal debit-kredit dengan referensi transaksi dan memo penjelasan.',
-    equityTitle: 'Perubahan Ekuitas',
+    equityTitle: 'Perubahan Modal',
     equityEnglish: 'Statement of Changes in Equity',
     equityDescription:
       'Menganalisis pergerakan modal pemilik, tambahan modal disetor, penarikan prive, serta akumulasi laba ditahan selama periode berjalan.',

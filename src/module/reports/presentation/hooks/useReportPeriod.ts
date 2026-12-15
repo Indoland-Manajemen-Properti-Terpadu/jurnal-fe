@@ -13,12 +13,18 @@ export interface ReportPeriodDates {
  * dates (`draftPeriod`) apply on `applyDraft`. `onPeriodChange` runs when the applied period
  * changes, for example to stop an export that belongs to the old one.
  */
-export function useReportPeriod(initial: PeriodPreset = 'this_month', onPeriodChange?: () => void) {
+export function useReportPeriod(
+  initial: PeriodPreset = 'this_month',
+  onPeriodChange?: () => void,
+  initialRange?: ReportPeriodDates
+) {
   const { t } = useTranslation('reports');
-  const [preset, setPreset] = useState<PeriodPreset>(initial);
-  const [period, setPeriod] = useState<ReportPeriodDates>(() => getPresetDateRange(initial));
-  const [draftPeriod, setDraftPeriod] = useState<ReportPeriodDates>(() =>
-    getPresetDateRange(initial)
+  const [preset, setPreset] = useState<PeriodPreset>(initialRange ? 'custom' : initial);
+  const [period, setPeriod] = useState<ReportPeriodDates>(
+    () => initialRange ?? getPresetDateRange(initial)
+  );
+  const [draftPeriod, setDraftPeriod] = useState<ReportPeriodDates>(
+    () => initialRange ?? getPresetDateRange(initial)
   );
 
   const selectPreset = (next: PeriodPreset) => {

@@ -88,3 +88,5 @@ Standard B page: header with the back button, then a form column (transaction in
 ## Export
 
 `useExportJournals` downloads the list as xlsx, pdf or csv from `GET /v1/journal/export/:type` (`exportJournalHistory`). The query is the list's own filters without `page` and `limit` (`toExportQuery`), so the file matches what is on screen. The server requires both dates (one year at most, else 400) and answers 400 when the result is over 20,000 journals; its message is shown as it is. The file is a blob, so a failed download carries its JSON message inside the blob, which is read back. The file name comes from `Content-Disposition` (`journal-YYYYMMDD-YYYYMMDD.ext`). The PDF can answer 500 ("Gagal generate PDF") for a long period with many journals; a short period or a filter works.
+
+Equity journal lines allow an explicit contribution or drawings/dividends classification. The backend restricts it to equity accounts. Unclassified lines remain unclassified in changes-in-equity reports. The classification is persisted with the journal, displayed in its detail and preserved on reversal.

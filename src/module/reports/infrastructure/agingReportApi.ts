@@ -8,6 +8,10 @@ import {
   statusOf,
 } from './reportRequest';
 
+type AgingReportResponse = Omit<AgingReport, 'warnings'> & {
+  warnings: Array<string | { code: string; invoiceId?: string; message: string }>;
+};
+
 const endpoint = (kind: AgingFilters['kind']) => `/v1/reports/${kind}-aging`;
 const params = ({ asOf, groupBy, search }: AgingFilters) => ({
   asOf,
@@ -18,11 +22,16 @@ const params = ({ asOf, groupBy, search }: AgingFilters) => ({
 export const agingReportApi = {
   async getReport(filters: AgingFilters, signal?: AbortSignal): Promise<AgingReport> {
     try {
-      const response = await apiClient.get<{ data: AgingReport }>(endpoint(filters.kind), {
+      const response = await apiClient.get<{ data: AgingReportResponse }>(endpoint(filters.kind), {
         params: params(filters),
         signal,
       });
-      return response.data.data;
+      return {
+        ...response.data.data,
+        warnings: (response.data.data.warnings ?? []).map((warning) =>
+          typeof warning === 'string' ? warning : warning.message
+        ),
+      };
     } catch (error) {
       throw new ReportRequestError(
         reportErrorMessage(error, 'Laporan umur gagal dimuat.'),
