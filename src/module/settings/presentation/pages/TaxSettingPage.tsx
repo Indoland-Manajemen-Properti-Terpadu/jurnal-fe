@@ -44,7 +44,7 @@ import {
   filterTaxAccountOptions,
 } from '@/module/settings/domain/accountOptions';
 import { DeleteConfirmModal } from '@/module/settings/presentation/components/DeleteConfirmModal';
-import TaxFormModal from '@/module/settings/presentation/components/TaxFormModal';
+import TaxFormDrawer from '@/module/settings/presentation/components/TaxFormDrawer';
 
 export default function TaxSettingPage() {
   const { t: st } = useTranslation('settings');
@@ -57,8 +57,8 @@ export default function TaxSettingPage() {
   const [accountFilter, setAccountFilter] = useState('all');
   const [page, setPage] = useState(1);
 
-  // Modal State
-  const [modalOpened, { open: openModal, close: closeModal }] = useDisclosure(false);
+  // Tax drawer state
+  const [drawerOpened, { open: openDrawer, close: closeDrawer }] = useDisclosure(false);
   const [editingTax, setEditingTax] = useState<Tax | null>(null);
 
   // Delete Confirmation State
@@ -127,7 +127,7 @@ export default function TaxSettingPage() {
   const handleOpenAdd = () => {
     setEditingTax(null);
     form.reset();
-    openModal();
+    openDrawer();
   };
 
   const handleOpenEdit = (tax: Tax) => {
@@ -152,7 +152,7 @@ export default function TaxSettingPage() {
           ? tax.purchaseAccount?.id
           : tax.purchaseAccount || '',
     });
-    openModal();
+    openDrawer();
   };
 
   const isPpnTax = (tax: Tax) => tax.taxType === 'ppn' || (!tax.taxType && !/pph/i.test(tax.name));
@@ -170,7 +170,7 @@ export default function TaxSettingPage() {
     } else {
       await createMutation.mutateAsync(payload);
     }
-    closeModal();
+    closeDrawer();
   };
 
   const handleConfirmDelete = async () => {
@@ -349,9 +349,9 @@ export default function TaxSettingPage() {
         )}
       </Paper>
 
-      <TaxFormModal
-        opened={modalOpened}
-        onClose={closeModal}
+      <TaxFormDrawer
+        opened={drawerOpened}
+        onClose={closeDrawer}
         editing={Boolean(editingTax)}
         loading={createMutation.isPending || updateMutation.isPending}
         form={form}

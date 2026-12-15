@@ -5,6 +5,7 @@ import {
   Grid,
   Group,
   NumberInput,
+  Radio,
   Select,
   Stack,
   Text,
@@ -15,40 +16,39 @@ import { useTranslation } from '@/i18n';
 import {
   validateTaxName,
   validateTaxRate,
+  validateTaxType,
   type TaxFormValues,
 } from '@/module/settings/domain/settingRules';
 import drawerStyles from '@/components/FixedDrawer/FixedDrawer.module.css';
 
-export type TaxFormState = Omit<TaxFormValues, 'rate'> & { rate: number | string };
-
-export function TaxFormDrawer({
-  opened,
-  onClose,
-  isEditing,
-  form,
-  onSubmit,
-  isPending,
-  salesAccounts,
-  purchaseAccounts,
-}: Readonly<{
+interface TaxFormDrawerProps {
   opened: boolean;
   onClose: () => void;
-  isEditing: boolean;
-  form: UseFormReturnType<TaxFormState>;
-  onSubmit: (values: TaxFormState) => void | Promise<void>;
-  isPending: boolean;
-  salesAccounts: Array<{ value: string; label: string; disabled?: boolean }>;
-  purchaseAccounts: Array<{ value: string; label: string; disabled?: boolean }>;
-}>) {
+  editing: boolean;
+  loading: boolean;
+  form: UseFormReturnType<TaxFormValues>;
+  salesAccounts: Array<{ value: string; label: string }>;
+  purchaseAccounts: Array<{ value: string; label: string }>;
+  onSubmit: (values: TaxFormValues) => Promise<void>;
+}
+
+export default function TaxFormDrawer({
+  opened,
+  onClose,
+  editing,
+  loading,
+  form,
+  salesAccounts,
+  purchaseAccounts,
+  onSubmit,
+}: Readonly<TaxFormDrawerProps>) {
   const { t: st } = useTranslation('settings');
-  const parsedRate =
-    form.values.rate === '' || !String(form.values.rate).trim()
-      ? undefined
-      : Number(form.values.rate);
-  const canSubmit =
+  const canSave =
     !validateTaxName(form.values.name) &&
-    Number.isFinite(parsedRate) &&
-    !validateTaxRate(parsedRate);
+    !validateTaxRate(form.values.rate) &&
+    !validateTaxType(form.values.taxType) &&
+    (form.values.dppMode !== 'other' ||
+      (Number(form.values.dppNumerator) > 0 && Number(form.values.dppDenominator) > 0));
 
   return (
     <Drawer
@@ -57,7 +57,7 @@ export function TaxFormDrawer({
       onClose={onClose}
       title={
         <Text fw={700} size="lg" c="dark.8">
-          {isEditing ? st('tax.modalEdit') : st('tax.modalAdd')}
+          {editing ? st('tax.modalEdit') : st('tax.modalAdd')}
         </Text>
       }
       size="lg"
@@ -83,45 +83,102 @@ export function TaxFormDrawer({
               <Grid.Col span={{ base: 12, sm: 8 }}>
                 <TextInput
                   label={st('tax.colName')}
-                  placeholder={st('tax.namePlaceholder')}
                   required
                   {...form.getInputProps('name')}
+                  placeholder={st('tax.namePlaceholder')}
                 />
               </Grid.Col>
               <Grid.Col span={{ base: 12, sm: 4 }}>
                 <NumberInput
                   label={st('tax.colRate')}
-                  placeholder="11"
                   min={0}
                   max={100}
                   decimalScale={2}
                   required
+                  rightSection={
+                    <Text size="sm" c="dimmed">
+                      %
+                    </Text>
+                  }
                   {...form.getInputProps('rate')}
-                  onChange={(value) => form.setFieldValue('rate', value)}
+                  placeholder={st('tax.ratePlaceholder')}
                 />
               </Grid.Col>
             </Grid>
 
+            <Radio.Group
+              label={st('tax.impactLabel')}
+              value={form.values.taxType === 'other' ? 'deduct' : 'add'}
+              onChange={(value) =>
+                form.setFieldValue('taxType', value === 'deduct' ? 'other' : 'ppn')
+              }
+              error={form.errors.taxType}
+            >
+              <Group mt="xs" gap="lg">
+                <Radio value="add" label={st('tax.impactAdd')} />
+                <Radio value="deduct" label={st('tax.impactDeduct')} />
+              </Group>
+            </Radio.Group>
+
+            <Radio.Group
+              label={st('tax.dppLabel')}
+              value={form.values.dppMode}
+              onChange={(value) => form.setFieldValue('dppMode', value as TaxFormValues['dppMode'])}
+            >
+              <Group mt="xs" gap="lg">
+                <Radio value="full" label={st('tax.dppFull')} />
+                <Radio value="other" label={st('tax.dppOther')} />
+              </Group>
+            </Radio.Group>
+
+            {form.values.dppMode === 'other' && (
+              <Stack gap="xs">
+                <Group gap="xs" wrap="nowrap">
+                  <NumberInput
+                    aria-label={st('tax.dppNumerator')}
+                    min={0.01}
+                    flex={1}
+                    {...form.getInputProps('dppNumerator')}
+                  />
+                  <Text>/</Text>
+                  <NumberInput
+                    aria-label={st('tax.dppDenominator')}
+                    min={0.01}
+                    flex={1}
+                    {...form.getInputProps('dppDenominator')}
+                  />
+                </Group>
+                <Text size="xs" c="dimmed">
+                  {st('tax.dppHint', {
+                    numerator: form.values.dppNumerator ?? '',
+                    denominator: form.values.dppDenominator ?? '',
+                  })}
+                </Text>
+              </Stack>
+            )}
+
             <Select
-              label={st('tax.salesAccountLabel')}
-              placeholder={st('tax.salesAccountPlaceholder')}
-              description={st('tax.salesAccountHint')}
+              label={st('tax.salesAccountGenericLabel')}
+              placeholder={st('tax.salesAccountGenericPlaceholder')}
               data={salesAccounts}
               searchable
               clearable
               {...form.getInputProps('salesAccount')}
-              onChange={(value) => form.setFieldValue('salesAccount', value)}
             />
 
             <Select
-              label={st('tax.purchaseAccountLabel')}
-              placeholder={st('tax.purchaseAccountPlaceholder')}
-              description={st('tax.purchaseAccountHint')}
+              label={st('tax.purchaseAccountGenericLabel')}
+              placeholder={st(
+                form.values.taxType === 'other'
+                  ? 'tax.withholdingPurchaseAccountPlaceholder'
+                  : form.values.taxType === 'ppn'
+                    ? 'tax.purchaseAccountPlaceholder'
+                    : 'tax.purchaseAccountGenericPlaceholder'
+              )}
               data={purchaseAccounts}
               searchable
               clearable
               {...form.getInputProps('purchaseAccount')}
-              onChange={(value) => form.setFieldValue('purchaseAccount', value)}
             />
           </Stack>
         </Box>
@@ -133,16 +190,11 @@ export function TaxFormDrawer({
           className={drawerStyles.footer}
           style={{ flexShrink: 0, background: 'var(--mantine-color-white)' }}
         >
-          <Button variant="default" onClick={onClose} disabled={isPending}>
+          <Button variant="default" onClick={onClose} disabled={loading}>
             {st('common.cancel')}
           </Button>
-          <Button
-            type="submit"
-            color="primary"
-            loading={isPending}
-            disabled={!canSubmit || isPending}
-          >
-            {isEditing ? st('common.saveChanges') : st('tax.create')}
+          <Button type="submit" color="primary" loading={loading} disabled={!canSave || loading}>
+            {editing ? st('common.saveChanges') : st('tax.create')}
           </Button>
         </Group>
       </form>
