@@ -78,6 +78,8 @@ export const ListActionsDialog = ({ tab }: Readonly<{ tab: ListTab }>) => {
             </Stack>
           </Group>
         }
+        classNames={{ header: classes.modalHeader }}
+        styles={{ body: { paddingTop: 'var(--mantine-spacing-md)' } }}
         size="lg"
         centered
       >

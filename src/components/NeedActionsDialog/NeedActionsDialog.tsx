@@ -146,6 +146,8 @@ export function NeedActionsDialog({
             </Stack>
           </Group>
         }
+        classNames={{ header: classes.modalHeader }}
+        styles={{ body: { paddingTop: 'var(--mantine-spacing-md)' } }}
         closeButtonProps={{ 'aria-label': t('close') }}
       >
         {showFilters && query.isSuccess && items.length > 0 && (
