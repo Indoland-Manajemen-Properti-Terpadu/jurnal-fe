@@ -41,6 +41,14 @@ describe('mapBalanceSheetResponse', () => {
     expect(result.totalAssets).toBe(0);
   });
 
+  it('uses the backend liabilities and equity total when it is present', () => {
+    const result = mapBalanceSheetResponse(
+      { data: { totalLiabilities: 12, totalEquity: 18, totalLiabilitiesAndEquity: 30.25 } },
+      params
+    );
+    expect(result.totalLiabilitiesAndEquity).toBe(30.25);
+  });
+
   it('calculates the grand total from sections when the server sends none', () => {
     const result = mapBalanceSheetResponse(
       { data: { assets: { currentAssets: [item(500)], nonCurrentAssets: [item(250)] } } },
@@ -125,5 +133,48 @@ describe('mapBalanceSheetResponse', () => {
     expect(result.isBalanced).toBe(true);
     expect(result.startDate).toBe('2026-01-01');
     expect(result.endDate).toBe('2026-01-31');
+  });
+
+  it('keeps nonprofit net assets and dated warnings from PRO-162', () => {
+    const result = mapBalanceSheetResponse(
+      {
+        data: {
+          title: 'Laporan Posisi Keuangan',
+          entityMode: 'nonprofit',
+          precision: 2,
+          assets: { currentAssets: [item(605)] },
+          equity: [
+            { accountName: 'Aset neto tanpa pembatasan', balance: 583 },
+            { accountName: 'Aset neto dengan pembatasan', balance: 22 },
+          ],
+          warnings: [
+            {
+              accountNumber: '1-99999',
+              accountName: 'Contoh akun',
+              date: '2026-01-01',
+              period: 'comparison',
+              balance: 0.25,
+              status: 'Periksa akun',
+            },
+          ],
+        },
+      },
+      params
+    );
+
+    expect(result.title).toBe('Laporan Posisi Keuangan');
+    expect(result.entityMode).toBe('nonprofit');
+    expect(result.sections[2].label).toBe('Aset neto');
+    expect(result.totalEquity).toBe(605);
+    expect(result.warnings).toEqual([
+      {
+        accountNumber: '1-99999',
+        accountName: 'Contoh akun',
+        date: '2026-01-01',
+        period: 'comparison',
+        balance: 0.25,
+        status: 'Periksa akun',
+      },
+    ]);
   });
 });

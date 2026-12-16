@@ -145,4 +145,35 @@ describe('BalanceSheetTable', () => {
     expect(screen.getByText('Penyusutan')).toBeInTheDocument();
     expect(screen.getByText(/akun tercatat/)).toBeInTheDocument();
   });
+
+  it('labels net assets and the accounting equation for a nonprofit', () => {
+    renderTable(
+      <BalanceSheetTable
+        sections={[
+          section({
+            key: 'equity',
+            title: 'Aset neto',
+            flat: true,
+            groups: [
+              group({
+                key: 'equity',
+                accounts: [
+                  { ...accounts[0], accountName: 'Aset neto tanpa pembatasan', balance: 583 },
+                  { ...accounts[1], accountName: 'Aset neto dengan pembatasan', balance: 22 },
+                ],
+                subtotal: 605,
+              }),
+            ],
+            closing: { label: 'Total Aset Neto', value: 605 },
+          }),
+        ]}
+        grandTotal={{ value: 605, compareValue: null, change: null, changePercent: null }}
+        searching={false}
+        nonprofit
+      />
+    );
+    expect(screen.getByText('Aset neto tanpa pembatasan')).toBeInTheDocument();
+    expect(screen.getByText('Aset neto dengan pembatasan')).toBeInTheDocument();
+    expect(screen.getByText('Total liabilitas + aset neto')).toBeInTheDocument();
+  });
 });

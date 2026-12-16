@@ -32,8 +32,16 @@ export interface BalanceSheetCalloutAccount {
   balance: number;
 }
 
+export interface BalanceSheetWarning extends BalanceSheetCalloutAccount {
+  date: string;
+  period: 'current' | 'comparison';
+  status: string;
+}
+
 export interface BalanceSheetSnapshot {
   endDate: string;
+  title?: string;
+  entityMode?: 'commercial' | 'nonprofit';
   precision?: number;
   negativeFormat?: NegativeNumberFormat;
   sections: BalanceSheetSectionData[];
@@ -52,6 +60,7 @@ export interface BalanceSheetSnapshot {
   priorYearProfit?: number;
   unmapped: BalanceSheetCalloutAccount[];
   overdrafts: BalanceSheetCalloutAccount[];
+  warnings: BalanceSheetWarning[];
 }
 
 export interface BalanceSheetAssets {

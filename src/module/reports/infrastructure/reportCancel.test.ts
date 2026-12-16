@@ -34,11 +34,13 @@ describe('aborting a report request', () => {
     expect(get.mock.calls[0][1]).toMatchObject({ signal: controller.signal });
   });
 
-  it('still falls back to the legacy export when the first one fails for another reason', async () => {
-    get.mockRejectedValueOnce(new Error('500')).mockResolvedValueOnce({ data: new Blob(['x']) });
+  it('does not substitute the legacy export when the PRO-162 export fails', async () => {
+    get.mockRejectedValueOnce(new Error('500'));
 
-    await balanceSheetApi.exportReport(period, 'pdf', new AbortController().signal);
-    expect(get).toHaveBeenCalledTimes(2);
+    await expect(
+      balanceSheetApi.exportReport(period, 'pdf', new AbortController().signal)
+    ).rejects.toThrow('500');
+    expect(get).toHaveBeenCalledTimes(1);
   });
 
   it('exports the same period, comparison, and display selection as the balance sheet view', async () => {
@@ -63,6 +65,56 @@ describe('aborting a report request', () => {
         },
       })
     );
+  });
+
+  it('keeps warnings from a separately requested comparison snapshot', async () => {
+    get
+      .mockResolvedValueOnce({
+        data: {
+          data: {
+            endDate: '2026-11-05',
+            assets: { currentAssets: [] },
+            warnings: [],
+          },
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          data: {
+            endDate: '2026-10-05',
+            assets: { currentAssets: [] },
+            warnings: [
+              {
+                accountNumber: '1-99999',
+                accountName: 'Unmapped',
+                date: '2026-10-05',
+                balance: -0.25,
+                status: 'Periksa akun',
+              },
+            ],
+          },
+        },
+      });
+
+    const report = await balanceSheetApi.getReport({
+      ...period,
+      comparePeriod: { startDate: '2026-10-01', endDate: '2026-10-05' },
+    });
+
+    expect(report.warnings).toEqual([
+      {
+        accountNumber: '1-99999',
+        accountName: 'Unmapped',
+        date: '2026-10-05',
+        period: 'comparison',
+        balance: -0.25,
+        status: 'Periksa akun',
+      },
+    ]);
+    expect(get.mock.calls.map((call) => call[1]?.params)).toEqual([
+      { startDate: '2026-11-01', endDate: '2026-11-05', showZero: true },
+      { startDate: '2026-10-01', endDate: '2026-10-05', showZero: true },
+    ]);
   });
 
   it('does not wrap an aborted ledger request in an error message', async () => {

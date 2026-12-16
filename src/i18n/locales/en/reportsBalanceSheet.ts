@@ -1,6 +1,9 @@
 export const reportsBalanceSheet = {
   balanceSheet: {
     pageTitle: 'Balance Sheet',
+    nonprofitTitle: 'Statement of Financial Position',
+    nonprofitDescription:
+      'View assets, liabilities, and net assets by donor restriction. Select a net asset balance to see its changes.',
     pageDescription:
       'Financial position from Sales, Purchases, and Warehouse journals. Select an account to see its source journals.',
     backToReportCenter: 'Back to Reports',
@@ -10,6 +13,12 @@ export const reportsBalanceSheet = {
     assets: 'Assets',
     liabilities: 'Liabilities',
     equity: 'Equity',
+    netAssets: 'Net assets',
+    closeNetAssets: 'Total net assets',
+    netAssetsUnrestricted: 'Without restrictions',
+    netAssetsRestricted: 'With restrictions',
+    lineLiabilitiesNetAssets: 'Liabilities + net assets',
+    closeLiabilitiesNetAssets: 'Total liabilities + net assets',
     groupCurrentAssets: 'Current assets',
     groupNonCurrentAssets: 'Non-current assets',
     groupDepreciation: 'Accumulated depreciation',
@@ -86,12 +95,17 @@ export const reportsBalanceSheet = {
     footnoteBase: 'Parentheses indicate negative values; – means zero. Data as of {{date}}.',
     noModuleCounts: 'journal counts by module are unavailable',
     unmappedTitle: '{{count}} accounts are not assigned to a balance sheet section.',
+    warningTitle: '{{count}} accounts need review',
+    checkAccount: 'Review account',
+    negativeCash: 'Negative cash balance',
+    currentPeriod: 'Current period',
+    comparisonPeriod: 'Comparison',
     openChartOfAccounts: 'Open Chart of Accounts',
     overdraftTitle: '{{count}} bank accounts with negative balances are presented as overdrafts.',
     overdraftExplanation:
       'The account balance is unchanged. Check for receipts or opening balances that have not been recorded.',
     overdraftFootnote:
-      'Negative Cash & Bank balances are presented as Bank Overdrafts in current liabilities.',
+      'Negative bank account balances are presented as Bank Overdrafts in current liabilities.',
     balanceAsOf: 'Balance as of {{date}}: {{amount}}',
     currentEarningsExplanation:
       'Profit and loss by revenue and expense account from January 1 through the report date.',
