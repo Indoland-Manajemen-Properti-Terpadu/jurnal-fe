@@ -37,7 +37,11 @@ import { ErrorAlert } from '@/components/ErrorAlert';
 import { useTranslation } from '@/i18n';
 import { useMyGrants } from '@/module/user-management';
 import { routes } from '@/router/routes';
-import { formatMoney } from '@/module/reports/domain/reportFormat';
+import {
+  formatAgingCompactMoney,
+  formatAgingPercent,
+  formatMoney,
+} from '@/module/reports/domain/reportFormat';
 import type { AgingFilters, AgingKind } from '@/module/reports/domain/agingReport.types';
 import { agingReportApi } from '@/module/reports/infrastructure/agingReportApi';
 import { ReportRequestError } from '@/module/reports/infrastructure/reportRequest';
@@ -65,7 +69,7 @@ const jakartaToday = () => {
 };
 
 export default function AgingReportPage({ kind }: { kind: AgingKind }) {
-  const { t } = useTranslation('reports');
+  const { t, currentLanguage } = useTranslation('reports');
   const { can, isReady } = useMyGrants();
   const [searchParams] = useSearchParams();
   const allowed = !isReady || can(menuId[kind], 'read');
@@ -112,6 +116,7 @@ export default function AgingReportPage({ kind }: { kind: AgingKind }) {
   });
   const prefix = `aging.${kind}`;
   const money = (value: number) => formatMoney(value, report?.precision ?? 2);
+  const shortMoney = (value: number) => formatAgingCompactMoney(value, currentLanguage);
   const workbench = kind === 'receivable' ? routes.sales.receivables : routes.purchases.payables;
   const toggle = (id: string) =>
     setExpanded((previous) =>
@@ -278,16 +283,16 @@ export default function AgingReportPage({ kind }: { kind: AgingKind }) {
             <>
               <SimpleGrid cols={{ base: 1, sm: 2 }} spacing={0} className={classes.summary}>
                 {[
-                  [t(`${prefix}.total`), money(report.summary.total), ''],
+                  [t(`${prefix}.total`), shortMoney(report.summary.total), ''],
                   [
                     t('aging.overdue'),
-                    money(report.summary.overdue.amount),
+                    shortMoney(report.summary.overdue.amount),
                     t('aging.invoiceCount', { count: report.summary.overdue.count }),
                   ],
                   [
                     t('aging.over90'),
-                    money(report.summary.over90.amount),
-                    `${report.summary.over90.percent}% ${t('aging.ofTotal')}`,
+                    shortMoney(report.summary.over90.amount),
+                    `${formatAgingPercent(report.summary.over90.percent, currentLanguage)} ${t('aging.ofTotal')}`,
                   ],
                   [
                     kind === 'receivable' ? t('aging.customer') : t('aging.vendor'),
@@ -311,14 +316,14 @@ export default function AgingReportPage({ kind }: { kind: AgingKind }) {
                 ))}
               </SimpleGrid>
 
-              <Paper withBorder radius="lg" p={0} className={classes.tableFrame}>
-                <AgingReportTable
-                  report={report}
-                  kind={kind}
-                  groupBy={groupBy}
-                  expanded={expanded}
-                  onToggle={toggle}
-                />
+              <AgingReportTable
+                report={report}
+                kind={kind}
+                groupBy={groupBy}
+                expanded={expanded}
+                onToggle={toggle}
+              />
+              <Paper withBorder radius="lg" p={0}>
                 <AgingReconciliation
                   report={report}
                   kind={kind}
