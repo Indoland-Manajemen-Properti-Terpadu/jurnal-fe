@@ -1,10 +1,15 @@
 import { Fragment, useState } from 'react';
-import { Box, Pagination, Stack, Table, Text } from '@mantine/core';
+import { Box, Pagination, Paper, Stack, Table, Text } from '@mantine/core';
 import { IconChevronDown, IconChevronRight } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
-import { displayDate, formatAmount, formatCount } from '@/module/reports/domain/reportFormat';
+import {
+  displayDate,
+  formatAgingPercent,
+  formatAmount,
+  formatCount,
+} from '@/module/reports/domain/reportFormat';
 import type {
   AgingAmounts,
   AgingBucket,
@@ -31,7 +36,7 @@ export function AgingReportTable({
   expanded: string[];
   onToggle: (id: string) => void;
 }) {
-  const { t } = useTranslation('reports');
+  const { t, currentLanguage } = useTranslation('reports');
   const [page, setPage] = useState(1);
   const pageCount = Math.max(1, Math.ceil(report.rows.length / pageSize));
   const visibleRows = report.rows.slice(
@@ -48,11 +53,11 @@ export function AgingReportTable({
   const cells = (values: AgingAmounts) => (
     <>
       {buckets.map((bucket) => (
-        <Table.Td key={bucket} ta="right">
+        <Table.Td key={bucket} ta="right" c={values[bucket] < 0 ? 'red' : undefined}>
           {amount(values[bucket])}
         </Table.Td>
       ))}
-      <Table.Td ta="right" fw={700}>
+      <Table.Td ta="right" fw={700} c={values.total < 0 ? 'red' : undefined}>
         {amount(values.total)}
       </Table.Td>
     </>
@@ -60,109 +65,136 @@ export function AgingReportTable({
 
   return (
     <Stack gap={0}>
-      <Box className={classes.tableScroll}>
-        <Table withRowBorders={false} horizontalSpacing="md" verticalSpacing="md" miw={900}>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>
-                {groupBy === 'invoice'
-                  ? t('aging.invoice')
-                  : groupBy === 'unit'
-                    ? t('aging.unit')
-                    : kind === 'receivable'
-                      ? t('aging.customer')
-                      : t('aging.vendor')}
-              </Table.Th>
-              {buckets.map((bucket) => (
-                <Table.Th key={bucket} ta="right">
-                  {t(`aging.bucket.${bucket}`)}
+      <Paper withBorder radius="lg" p={0} className={classes.tableFrame}>
+        <Box className={classes.tableScroll}>
+          <Table withRowBorders={false} horizontalSpacing="md" verticalSpacing="md" miw={900}>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>
+                  {groupBy === 'invoice'
+                    ? t('aging.invoice')
+                    : groupBy === 'unit'
+                      ? t('aging.unit')
+                      : kind === 'receivable'
+                        ? t('aging.customer')
+                        : t('aging.vendor')}
                 </Table.Th>
-              ))}
-              <Table.Th ta="right">{t('aging.total')}</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {visibleRows.map((row) => (
-              <Fragment key={row.id}>
-                <Table.Tr
-                  className={classes.groupRow}
-                  role="button"
-                  tabIndex={0}
-                  aria-expanded={expanded.includes(row.id)}
-                  aria-label={`${t('aging.details')} ${row.name}`}
-                  onClick={() => onToggle(row.id)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      onToggle(row.id);
-                    }
-                  }}
-                >
-                  <Table.Td>
-                    <Box className={classes.rowLabel}>
-                      {expanded.includes(row.id) ? (
-                        <IconChevronDown size={14} aria-hidden="true" />
-                      ) : (
-                        <IconChevronRight size={14} aria-hidden="true" />
-                      )}
-                      <Text span size="sm" fw={600} c="primary">
-                        {row.name}
+                {buckets.map((bucket) => (
+                  <Table.Th key={bucket} ta="right">
+                    {t(`aging.bucket.${bucket}`)}
+                  </Table.Th>
+                ))}
+                <Table.Th ta="right">{t('aging.total')}</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {visibleRows.map((row) => (
+                <Fragment key={row.id}>
+                  <Table.Tr
+                    className={classes.groupRow}
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={expanded.includes(row.id)}
+                    aria-label={`${t('aging.details')} ${row.name}`}
+                    onClick={() => onToggle(row.id)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onToggle(row.id);
+                      }
+                    }}
+                  >
+                    <Table.Td>
+                      <Box className={classes.rowLabel}>
+                        {expanded.includes(row.id) ? (
+                          <IconChevronDown size={14} aria-hidden="true" />
+                        ) : (
+                          <IconChevronRight size={14} aria-hidden="true" />
+                        )}
+                        {groupBy === 'party' && row.party?.id ? (
+                          <Text
+                            component={Link}
+                            to={routes.contacts.detail.replace(':idAccount', row.party.id)}
+                            size="sm"
+                            fw={600}
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            {row.name}
+                          </Text>
+                        ) : (
+                          <Text span size="sm" fw={600} c="primary">
+                            {row.name}
+                          </Text>
+                        )}
+                      </Box>
+                      <Text size="xs" c="dimmed" pl="lg">
+                        {t('aging.invoiceCount', { count: row.invoiceCount })}
                       </Text>
-                    </Box>
-                    <Text size="xs" c="dimmed" pl="lg">
-                      {t('aging.invoiceCount', { count: row.invoiceCount })}
+                    </Table.Td>
+                    {cells(row)}
+                  </Table.Tr>
+                  {expanded.includes(row.id) &&
+                    row.invoices.map((invoice) => (
+                      <Table.Tr key={`${row.id}-${invoice.id}`} className={classes.invoiceRow}>
+                        <Table.Td pl="xl">
+                          <Text component={Link} to={invoiceRoute(invoice)} size="sm" fw={600}>
+                            {invoice.transactionNumber}
+                          </Text>
+                          <Text size="xs" c="dimmed">
+                            {displayDate(invoice.transactionDate)} · {t('aging.due')}{' '}
+                            {displayDate(invoice.dueDate)}
+                          </Text>
+                          <Text size="xs" c="dimmed">
+                            {invoice.daysPastDue > 0
+                              ? t('aging.daysOverdue', { count: formatCount(invoice.daysPastDue) })
+                              : t('aging.notOverdue')}
+                          </Text>
+                        </Table.Td>
+                        {buckets.map((bucket) => (
+                          <Table.Td
+                            key={bucket}
+                            ta="right"
+                            c={invoice.remainingAmount < 0 ? 'red' : undefined}
+                          >
+                            {invoice.agingBucket === bucket ? amount(invoice.remainingAmount) : '–'}
+                          </Table.Td>
+                        ))}
+                        <Table.Td ta="right" c={invoice.remainingAmount < 0 ? 'red' : undefined}>
+                          {amount(invoice.remainingAmount)}
+                        </Table.Td>
+                      </Table.Tr>
+                    ))}
+                </Fragment>
+              ))}
+              {report.rows.length === 0 && (
+                <Table.Tr>
+                  <Table.Td colSpan={7} ta="center" py="xl">
+                    <Text fw={600}>{t('aging.empty')}</Text>
+                    <Text size="sm" c="dimmed">
+                      {t('aging.emptyHint')}
                     </Text>
                   </Table.Td>
-                  {cells(row)}
                 </Table.Tr>
-                {expanded.includes(row.id) &&
-                  row.invoices.map((invoice) => (
-                    <Table.Tr key={`${row.id}-${invoice.id}`} className={classes.invoiceRow}>
-                      <Table.Td pl="xl">
-                        <Text component={Link} to={invoiceRoute(invoice)} size="sm" fw={600}>
-                          {invoice.transactionNumber}
-                        </Text>
-                        <Text size="xs" c="dimmed">
-                          {displayDate(invoice.transactionDate)} · {t('aging.due')}{' '}
-                          {displayDate(invoice.dueDate)}
-                        </Text>
-                      </Table.Td>
-                      {buckets.map((bucket) => (
-                        <Table.Td key={bucket} ta="right">
-                          {invoice.agingBucket === bucket ? amount(invoice.remainingAmount) : '–'}
-                        </Table.Td>
-                      ))}
-                      <Table.Td ta="right">{amount(invoice.remainingAmount)}</Table.Td>
-                    </Table.Tr>
-                  ))}
-              </Fragment>
-            ))}
-            {report.rows.length === 0 && (
-              <Table.Tr>
-                <Table.Td colSpan={7} ta="center" py="xl">
-                  <Text fw={600}>{t('aging.empty')}</Text>
-                  <Text size="sm" c="dimmed">
-                    {t('aging.emptyHint')}
-                  </Text>
+              )}
+              <Table.Tr className={classes.totalRow}>
+                <Table.Td fw={700}>{t('aging.total')}</Table.Td>
+                {cells(report.totals)}
+              </Table.Tr>
+              <Table.Tr className={classes.percentRow}>
+                <Table.Td>{t('aging.percentTotal')}</Table.Td>
+                {buckets.map((bucket) => (
+                  <Table.Td key={bucket} ta="right">
+                    {formatAgingPercent(report.percentages[bucket], currentLanguage)}
+                  </Table.Td>
+                ))}
+                <Table.Td ta="right">
+                  {formatAgingPercent(report.percentages.total, currentLanguage)}
                 </Table.Td>
               </Table.Tr>
-            )}
-            <Table.Tr className={classes.totalRow}>
-              <Table.Td fw={700}>{t('aging.total')}</Table.Td>
-              {cells(report.totals)}
-            </Table.Tr>
-            <Table.Tr className={classes.percentRow}>
-              <Table.Td>{t('aging.percentTotal')}</Table.Td>
-              {buckets.map((bucket) => (
-                <Table.Td key={bucket} ta="right">
-                  {report.percentages[bucket]}%
-                </Table.Td>
-              ))}
-              <Table.Td ta="right">{report.percentages.total}%</Table.Td>
-            </Table.Tr>
-          </Table.Tbody>
-        </Table>
-      </Box>
+            </Table.Tbody>
+          </Table>
+        </Box>
+      </Paper>
       {pageCount > 1 && (
         <Box className={classes.pagination}>
           <Text size="xs" c="dimmed">
