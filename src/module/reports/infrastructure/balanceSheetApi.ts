@@ -31,9 +31,9 @@ export const balanceSheetApi = {
         mapBalanceSheetResponse(
           (
             await apiClient.get<unknown>('/v1/reports/balance-sheet', {
-              // The balance sheet is a point-in-time report; comparison snapshots
-              // use the same endpoint with a different cut-off date.
-              params: { date: range.endDate },
+              // Keep zero-balance accounts available for the local visibility switch.
+              // Each snapshot is still calculated by the server at its own cut-off.
+              params: { startDate: range.startDate, endDate: range.endDate, showZero: true },
               signal,
             })
           ).data,
@@ -47,6 +47,24 @@ export const balanceSheetApi = {
         ...current,
         compare: compare ?? current.compare ?? null,
         compareAsOf: compare?.endDate ?? current.compareAsOf,
+        warnings: [
+          ...current.warnings,
+          ...(compare?.warnings ?? []).map((warning) => ({
+            ...warning,
+            period: 'comparison' as const,
+          })),
+        ].filter(
+          (warning, index, warnings) =>
+            warnings.findIndex(
+              (item) =>
+                item.accountNumber === warning.accountNumber &&
+                item.accountName === warning.accountName &&
+                item.date === warning.date &&
+                item.period === warning.period &&
+                item.status === warning.status &&
+                item.balance === warning.balance
+            ) === index
+        ),
       };
     } catch (error) {
       if (isRequestCanceled(error)) throw error;
@@ -61,7 +79,6 @@ export const balanceSheetApi = {
     options: { summary?: boolean; showZero?: boolean } = {}
   ): Promise<Blob> {
     try {
-      // Try dedicated export endpoint
       const response = await apiClient.get<Blob>(`/v1/reports/balance-sheet/export/${type}`, {
         params: {
           startDate: params.startDate,
@@ -81,24 +98,8 @@ export const balanceSheetApi = {
       });
       return response.data;
     } catch (error) {
-      // An aborted export must not start the legacy request.
       if (isRequestCanceled(error)) throw error;
-      // Fallback to legacy endpoint if available
-      try {
-        const fallback = await apiClient.get<Blob>('/v1/report/balance/download', {
-          params: {
-            date: params.startDate,
-            endDate: params.endDate,
-            type,
-          },
-          responseType: 'blob',
-          signal,
-        });
-        return fallback.data;
-      } catch (fallbackError) {
-        if (isRequestCanceled(fallbackError)) throw fallbackError;
-        throw new Error(parseErrorMessage(error));
-      }
+      throw new Error(parseErrorMessage(error));
     }
   },
 };
