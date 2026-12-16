@@ -39,6 +39,10 @@ export const getSalesKpis = (sales: SaleSummary[], now = new Date()) => {
   const totalInvoiced = sum(sales.filter((s) => s.status !== 'DRAFT').map((s) => s.finalAmount));
   const totalCollected = sum(sales.filter((s) => s.status !== 'DRAFT').map((s) => s.paidAmount));
   return {
+    open,
+    overdue,
+    drafts,
+    thisMonth,
     outstanding: sum(open.map((s) => s.remainingAmount)),
     openCount: open.length,
     overdueAmount: sum(overdue.map((s) => s.remainingAmount)),

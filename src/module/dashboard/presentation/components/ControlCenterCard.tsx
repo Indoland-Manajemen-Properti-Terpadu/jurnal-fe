@@ -1,10 +1,10 @@
-import { Badge, Box, Button, Grid, Group, Stack, Text, UnstyledButton } from '@mantine/core';
+import { Box, Button, Grid, Stack, Text, UnstyledButton } from '@mantine/core';
 import {
   IconBuildingBank,
-  IconCalendarStats,
+  IconClockExclamation,
+  IconChevronRight,
   IconCoin,
   IconFileInvoice,
-  IconNotebook,
   IconShieldCheck,
   IconWallet,
 } from '@tabler/icons-react';
@@ -20,7 +20,9 @@ type ControlCenterCardProps = {
   draftError: boolean;
   draftCount: number;
   draftLoading: boolean;
-  activePeriodName?: string;
+  overdueCount: number;
+  onOverdue: () => void;
+  onDrafts: () => void;
 };
 
 export function ControlCenterCard({
@@ -30,142 +32,109 @@ export function ControlCenterCard({
   draftError,
   draftCount,
   draftLoading,
-  activePeriodName,
+  overdueCount,
+  onOverdue,
+  onDrafts,
 }: Readonly<ControlCenterCardProps>) {
   const navigate = useNavigate();
-  const { t } = useTranslation('dashboard');
+  const { t, currentLanguage } = useTranslation('dashboard');
 
   return (
-    <Grid.Col span={{ base: 12, lg: 4 }}>
+    <Grid.Col span={{ base: 12, md: 4 }}>
       <Box className={classes.workPanel} h="100%">
-        <Text size="lg" fw={600} c="white">
+        <Text component="h2" fw={700} size="md">
           {t('controlTitle')}
         </Text>
-        <Text size="xs" className={classes.workSubtitle} mt={4} mb="lg">
-          {t('controlSubtitle')}
-        </Text>
-
-        <Stack gap="xs">
+        <Stack gap={0}>
           {[
             {
+              icon: IconClockExclamation,
+              label: t('kpiOverdueLabel'),
+              value: overdueCount,
+              loading: draftLoading,
+              error: draftError,
+              onClick: onOverdue,
+            },
+            {
               icon: IconShieldCheck,
-              color: pendingCount > 0 ? 'orange' : 'gray',
               label: t('ctrlPendingChanges'),
-              value: pendingError ? '—' : pendingLoading ? '…' : String(pendingCount),
+              value: pendingCount,
+              loading: pendingLoading,
+              error: pendingError,
               onClick: () => navigate(routes.pendingChanges.main),
             },
             {
               icon: IconFileInvoice,
-              color: draftCount > 0 ? 'primary' : 'gray',
               label: t('ctrlDraftInvoices'),
-              value: draftError ? '—' : draftLoading ? '…' : String(draftCount),
-              onClick: () => navigate(routes.sales.main),
+              value: draftCount,
+              loading: draftLoading,
+              error: draftError,
+              onClick: onDrafts,
             },
           ].map((row) => (
-            <Group
-              component={UnstyledButton}
-              w="100%"
+            <UnstyledButton
               key={row.label}
-              justify="space-between"
-              wrap="nowrap"
-              p={8}
-              className={`${classes.workRow} ${classes.workRowInteractive}`}
+              className={classes.workRow}
               onClick={row.onClick}
+              disabled={row.loading || row.error}
             >
-              <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
-                <Box
-                  w={30}
-                  h={30}
-                  bg="transparent"
-                  c="white"
-                  style={{
-                    borderRadius: 8,
-                    display: 'grid',
-                    placeItems: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <row.icon size={16} />
-                </Box>
-                <Text size="xs" fw={600} c="white" truncate>
-                  {row.label}
-                </Text>
-              </Group>
-              <Badge variant="white" color="primary" size="sm" radius="sm">
-                {row.value}
-              </Badge>
-            </Group>
-          ))}
-
-          <Group w="100%" justify="space-between" wrap="nowrap" p={8} className={classes.workRow}>
-            <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
-              <Box
-                w={30}
-                h={30}
-                bg="transparent"
-                c="white"
-                style={{
-                  borderRadius: 8,
-                  display: 'grid',
-                  placeItems: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                <IconCalendarStats size={16} />
-              </Box>
-              <Text size="xs" fw={600} c="white" truncate>
-                {t('ctrlActivePeriod')}
+              <row.icon size={18} stroke={1.6} className={classes.metricIcon} />
+              <Text size="sm" fw={500} flex={1}>
+                {row.label}
               </Text>
-            </Group>
-            <Badge variant="white" color="primary" size="sm" radius="sm">
-              {activePeriodName ?? t('periodOpenValue')}
-            </Badge>
-          </Group>
-
-          <Text size="xs" className={classes.workSubtitle} mt="md">
-            {t('quickActionsLabel')}
-          </Text>
-          <Box className={classes.workActions}>
-            {[
-              {
-                label: t('qaGeneralJournal'),
-                icon: IconNotebook,
-                tone: 'primary',
-                onClick: () => navigate(routes.journalEntries.add),
-              },
-              {
-                label: t('qaReceiveMoney'),
-                icon: IconCoin,
-                tone: 'primary',
-                onClick: () => navigate(routes.bankCash.addReceive),
-              },
-              {
-                label: t('qaSendMoney'),
-                icon: IconWallet,
-                tone: 'primary',
-                onClick: () => navigate(routes.bankCash.addSent),
-              },
-              {
-                label: t('qaTransferCash'),
-                icon: IconBuildingBank,
-                tone: 'primary',
-                onClick: () => navigate(routes.bankCash.addTransfer),
-              },
-            ].map((action) => (
-              <Button
-                key={action.label}
-                variant="subtle"
-                className={classes.workAction}
-                size="xs"
-                justify="flex-start"
-                leftSection={<action.icon size={16} />}
-                onClick={action.onClick}
-              >
-                {action.label}
-              </Button>
-            ))}
-          </Box>
+              <Text component="span" size="sm" fw={600} className={classes.numeric} c="dark.8">
+                {row.error
+                  ? '—'
+                  : row.loading
+                    ? '…'
+                    : row.value.toLocaleString(currentLanguage === 'id' ? 'id-ID' : 'en-US')}
+              </Text>
+              <IconChevronRight size={16} />
+            </UnstyledButton>
+          ))}
         </Stack>
+        <Text size="sm" fw={700} mt="lg" mb="sm">
+          {t('quickActionsLabel')}
+        </Text>
+        <Box className={classes.workActions}>
+          {[
+            {
+              label: t('btnSalesInvoice'),
+              icon: IconFileInvoice,
+              onClick: () => navigate(routes.sales.add),
+            },
+            {
+              label: t('qaReceiveMoney'),
+              icon: IconCoin,
+
+              onClick: () => navigate(routes.bankCash.addReceive),
+            },
+            {
+              label: t('qaSendMoney'),
+              icon: IconWallet,
+
+              onClick: () => navigate(routes.bankCash.addSent),
+            },
+            {
+              label: t('qaTransferCash'),
+              icon: IconBuildingBank,
+
+              onClick: () => navigate(routes.bankCash.addTransfer),
+            },
+          ].map((action) => (
+            <Button
+              key={action.label}
+              variant="default"
+              className={classes.workAction}
+              size="xs"
+              justify="flex-start"
+              leftSection={<action.icon size={16} />}
+              onClick={action.onClick}
+            >
+              {action.label}
+            </Button>
+          ))}
+        </Box>
       </Box>
     </Grid.Col>
   );

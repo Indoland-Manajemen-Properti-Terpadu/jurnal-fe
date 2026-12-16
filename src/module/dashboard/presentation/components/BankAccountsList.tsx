@@ -1,18 +1,10 @@
-import {
-  Box,
-  Group,
-  Progress,
-  ScrollArea,
-  Skeleton,
-  Stack,
-  Text,
-  ThemeIcon,
-  UnstyledButton,
-} from '@mantine/core';
-import { IconBuildingBank } from '@tabler/icons-react';
+import { Box, Progress, Skeleton, Stack, Text, UnstyledButton } from '@mantine/core';
+import { IconChevronRight } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { sumPositive } from '@/module/dashboard/domain/dashboardTotals';
 import type { BalanceSheetLine } from '@/module/dashboard/domain/dashboardTypes';
+import styles from './Details.module.css';
+import { DashboardPager, useDashboardPage } from './DashboardPager';
 import classes from './dashboard.module.css';
 import { EmptyHint } from './EmptyHint';
 import { formatIDR } from './dashboardFormat';
@@ -28,7 +20,8 @@ export function BankAccountsList({
   loading?: boolean;
   onOpenAccount?: (account: BalanceSheetLine) => void;
 }>) {
-  const { t } = useTranslation('dashboard');
+  const { rows, pager, setPage } = useDashboardPage(accounts, 4);
+  const { t, currentLanguage } = useTranslation('dashboard');
 
   if (loading) {
     return (
@@ -46,57 +39,61 @@ export function BankAccountsList({
 
   const totalBalance = sumPositive(accounts.map((a) => a.balance));
 
+  const negative = accounts.filter((a) => a.balance < 0).length;
+  const percent = new Intl.NumberFormat(currentLanguage === 'id' ? 'id-ID' : 'en-US', {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  });
   return (
-    <Stack gap="xs">
-      <ScrollArea.Autosize mah={290} type="auto">
-        <Stack gap={8}>
-          {accounts.map((acc) => {
-            const pct = totalBalance > 0 ? (Math.max(0, acc.balance) / totalBalance) * 100 : 0;
-            const isNegative = acc.balance < 0;
-
-            return (
-              <UnstyledButton
-                key={acc.accountId ?? acc.accountName}
-                className={classes.rowHover}
-                p="sm"
-                onClick={() => onOpenAccount?.(acc)}
-              >
-                <Group justify="space-between" wrap="wrap" mb={8}>
-                  <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
-                    <ThemeIcon size={34} radius="md" color="primary" variant="light">
-                      <IconBuildingBank size={17} />
-                    </ThemeIcon>
-                    <Box style={{ minWidth: 0 }}>
-                      <Text size="sm" fw={600} c="dark.8" truncate>
-                        {acc.accountName}
-                      </Text>
-                      <Text size="xs" c="dimmed">
-                        {acc.accountNumber ?? t('bankAccountFallback')}
-                      </Text>
-                    </Box>
-                  </Group>
-
-                  <Stack gap={0} align="flex-end" style={{ flexShrink: 0 }}>
-                    <Text size="sm" fw={700} c={isNegative ? 'red.7' : 'dark.9'}>
-                      {formatIDR(acc.balance)}
-                    </Text>
-                    <Text size="xs" c="dimmed">
-                      {t('bankShareOfTotal', { pct: pct.toFixed(0) })}
-                    </Text>
-                  </Stack>
-                </Group>
+    <Stack gap="sm">
+      {negative > 0 && (
+        <Text size="xs" c="red.8">
+          {t('negativeAccounts', { count: negative })}
+        </Text>
+      )}
+      <Box>
+        {rows.map((account) => {
+          const ratio = totalBalance > 0 ? Math.max(0, account.balance) / totalBalance : 0;
+          return (
+            <UnstyledButton
+              key={account.accountId ?? account.accountNumber ?? account.accountName}
+              className={styles.account}
+              onClick={() => onOpenAccount?.(account)}
+            >
+              <Box miw={0}>
+                <Text size="sm" fw={600} truncate title={account.accountName}>
+                  {account.accountName}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {account.accountNumber ?? t('bankAccountFallback')}
+                </Text>
+              </Box>
+              <Box className={styles.share}>
                 <Progress
-                  value={pct}
-                  size={8}
-                  radius="sm"
-                  color="primary.5"
-                  aria-label={acc.accountName}
+                  size={6}
+                  value={ratio * 100}
+                  color="blue.6"
+                  aria-label={account.accountName}
                 />
-              </UnstyledButton>
-            );
-          })}
-        </Stack>
-      </ScrollArea.Autosize>
+                <Text size="xs" ta="right" c="dimmed">
+                  {ratio > 0 && ratio < 0.001 ? `<${percent.format(0.001)}` : percent.format(ratio)}
+                </Text>
+              </Box>
+              <Text
+                ta="right"
+                className={classes.numeric}
+                size="sm"
+                fw={700}
+                c={account.balance < 0 ? 'red.8' : undefined}
+              >
+                {formatIDR(account.balance)}
+              </Text>
+              <IconChevronRight size={15} />
+            </UnstyledButton>
+          );
+        })}
+      </Box>
+      <DashboardPager {...pager} onChange={setPage} />
     </Stack>
   );
 }
