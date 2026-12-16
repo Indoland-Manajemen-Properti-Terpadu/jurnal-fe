@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   ActionIcon,
   Alert,
-  Anchor,
   Box,
   Button,
   Group,
@@ -24,7 +23,6 @@ import {
   IconRefresh,
   IconScale,
 } from '@tabler/icons-react';
-import { Link } from 'react-router-dom';
 import { AppShellLayout } from '@/components/AppShellLayout';
 import { useBalanceSheet } from '@/module/reports/presentation/hooks/useBalanceSheet';
 import { ReportPageHeader } from '@/module/reports/presentation/components/shared/ReportPageHeader';
@@ -33,12 +31,12 @@ import { BalanceSheetFilterBar } from '@/module/reports/presentation/components/
 import { BalanceSheetSummary } from '@/module/reports/presentation/components/balance-sheet/BalanceSheetSummary';
 import { BalanceSheetStatement } from '@/module/reports/presentation/components/balance-sheet/BalanceSheetStatement';
 import { BalanceSheetProfitBreakdownModal } from '@/module/reports/presentation/components/balance-sheet/BalanceSheetProfitBreakdownModal';
+import { BalanceSheetWarnings } from '@/module/reports/presentation/components/balance-sheet/BalanceSheetWarnings';
 import type { BalanceSheetAccountItem } from '@/module/reports/domain/balanceSheet.types';
 import { formatMoney } from '@/module/reports/domain/reportFormat';
 import { useCompanySite } from '@/module/profile';
 import { useTranslation } from '@/i18n';
 import { ReportPrecisionProvider } from '@/module/reports/presentation/hooks/useReportPrecision';
-import { routes } from '@/router/routes';
 import classes from '@/module/reports/presentation/components/balance-sheet/BalanceSheet.module.css';
 
 type BreakdownAccount = Pick<
@@ -48,16 +46,24 @@ type BreakdownAccount = Pick<
 
 /** Route `/result-reports/business-overview/balance-sheet`: the balance sheet. */
 export default function BalanceSheetPage() {
-  const { t } = useTranslation('reports');
+  const { t, currentLanguage } = useTranslation('reports');
   const balanceSheet = useBalanceSheet();
   const { site } = useCompanySite();
   const [breakdown, setBreakdown] = useState<BreakdownAccount | null>(null);
   const [breakdownOpened, setBreakdownOpened] = useState(false);
   const { data } = balanceSheet;
+  const isNonprofit = data?.entityMode === 'nonprofit';
+  const reportTitle =
+    currentLanguage === 'id' && data?.title
+      ? data.title
+      : t(isNonprofit ? 'balanceSheet.nonprofitTitle' : 'balanceSheet.pageTitle');
 
   return (
     <AppShellLayout>
-      <ReportPrecisionProvider precision={data?.precision} negativeFormat={data?.negativeFormat}>
+      <ReportPrecisionProvider
+        precision={data?.precision == null ? undefined : Math.max(2, data.precision)}
+        negativeFormat={data?.negativeFormat}
+      >
         <Box p={0} className="balance-sheet-print">
           <Stack gap="md">
             <Box className={classes.screenOnly}>
@@ -66,8 +72,10 @@ export default function BalanceSheetPage() {
             <Box className={classes.screenOnly}>
               <ReportPageHeader
                 icon={IconScale}
-                title={t('balanceSheet.pageTitle')}
-                description={t('balanceSheet.pageDescription')}
+                title={reportTitle}
+                description={t(
+                  isNonprofit ? 'balanceSheet.nonprofitDescription' : 'balanceSheet.pageDescription'
+                )}
                 showBackButton={false}
                 compact
                 actions={
@@ -169,25 +177,11 @@ export default function BalanceSheetPage() {
 
             {data && (
               <>
-                {data.unmapped.length > 0 && (
-                  <Alert
-                    color="orange"
-                    radius="lg"
-                    icon={<IconAlertTriangle size={20} />}
-                    title={t('balanceSheet.unmappedTitle', { count: data.unmapped.length })}
-                  >
-                    <Stack gap="xs">
-                      <Text size="sm">
-                        {data.unmapped
-                          .map((item) => `${item.accountNumber ?? '–'} ${item.accountName}`)
-                          .join(' · ')}
-                      </Text>
-                      <Anchor component={Link} to={routes.chartOfAccounts.main} size="sm" fw={600}>
-                        {t('balanceSheet.openChartOfAccounts')}
-                      </Anchor>
-                    </Stack>
-                  </Alert>
-                )}
+                <BalanceSheetWarnings
+                  warnings={data.warnings}
+                  precision={Math.max(2, data.precision ?? 2)}
+                  negativeFormat={data.negativeFormat}
+                />
                 {data.overdrafts.length > 0 && (
                   <Alert
                     color="blue"
