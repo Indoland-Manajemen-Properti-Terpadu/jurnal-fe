@@ -110,7 +110,13 @@ export function AdvanceDetailDrawer({ fund, advanceId, opened, onClose }: Readon
       {advance && (
         <>
           <AmountSummary
-            label={t('advanceDrawer.outstanding')}
+            label={
+              advance.status === 'SETTLEMENT_SUBMITTED'
+                ? t('advances.waitingCustodian')
+                : advance.status === 'CUSTODIAN_VERIFIED'
+                  ? t('advances.waitingFinance')
+                  : t('advanceDrawer.outstanding')
+            }
             amount={money(advance.outstandingAmount)}
             meta={[
               t('detail.requested', { amount: money(advance.requestedAmount) }),
@@ -121,6 +127,17 @@ export function AdvanceDetailDrawer({ fund, advanceId, opened, onClose }: Readon
               .filter(Boolean)
               .join(' · ')}
           />
+
+          {advance.status === 'SETTLEMENT_SUBMITTED' && (
+            <DocumentNotice tone="info" title={t('advanceDrawer.nextAction')}>
+              {t('advanceDrawer.custodianNext')}
+            </DocumentNotice>
+          )}
+          {advance.status === 'CUSTODIAN_VERIFIED' && (
+            <DocumentNotice tone="info" title={t('advanceDrawer.nextAction')}>
+              {t('advanceDrawer.financeNext')}
+            </DocumentNotice>
+          )}
 
           {advance.rejectedReason && (
             <DocumentNotice tone="refusal" title={t('advanceDrawer.rejectedReason')}>
