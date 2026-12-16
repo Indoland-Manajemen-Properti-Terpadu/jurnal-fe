@@ -203,35 +203,37 @@ export const PaymentRequestSummaryCard = ({ doc }: Readonly<{ doc: PaymentReques
             )}
           </Stack>
         </Box>
-        <Divider />
-        <Stack p="lg" gap="sm">
-          <Text size="sm" fw={700}>
-            {t('paymentRequests.detail.summaryInvoicePosition')}
-          </Text>
-          {invoiceCount === 0 ? (
-            <Text size="sm" c="dimmed">
-              {t('paymentRequests.detail.summaryNoInvoices')}
+        {doc.kind !== 'SALE_RETURN_REFUND' && <Divider />}
+        {doc.kind !== 'SALE_RETURN_REFUND' && (
+          <Stack p="lg" gap="sm">
+            <Text size="sm" fw={700}>
+              {t('paymentRequests.detail.summaryInvoicePosition')}
             </Text>
-          ) : (
-            <Stack gap="xs">
-              {invoiceMetrics.map((metric) => (
-                <Group key={metric.label} justify="space-between" wrap="wrap" gap="xs">
-                  <Text size="xs" c="dimmed">
-                    {metric.label}
-                  </Text>
-                  <Text
-                    size="sm"
-                    fw={600}
-                    ta="right"
-                    style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
-                  >
-                    {showAmounts ? formatMinorAmount(metric.valueMinor) : '—'}
-                  </Text>
-                </Group>
-              ))}
-            </Stack>
-          )}
-        </Stack>
+            {invoiceCount === 0 ? (
+              <Text size="sm" c="dimmed">
+                {t('paymentRequests.detail.summaryNoInvoices')}
+              </Text>
+            ) : (
+              <Stack gap="xs">
+                {invoiceMetrics.map((metric) => (
+                  <Group key={metric.label} justify="space-between" wrap="wrap" gap="xs">
+                    <Text size="xs" c="dimmed">
+                      {metric.label}
+                    </Text>
+                    <Text
+                      size="sm"
+                      fw={600}
+                      ta="right"
+                      style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+                    >
+                      {showAmounts ? formatMinorAmount(metric.valueMinor) : '—'}
+                    </Text>
+                  </Group>
+                ))}
+              </Stack>
+            )}
+          </Stack>
+        )}
       </Stack>
     </SectionCard>
   );

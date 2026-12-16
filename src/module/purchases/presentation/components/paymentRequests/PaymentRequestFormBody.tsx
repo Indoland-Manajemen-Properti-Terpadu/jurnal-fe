@@ -179,7 +179,7 @@ export const PaymentRequestFormBody = ({
     }
   };
 
-  const changeKind = (kind: PaymentRequestKind) => {
+  const changeKind = (kind: PaymentRequestFormValues['kind']) => {
     setValues((current) => ({
       ...current,
       kind,

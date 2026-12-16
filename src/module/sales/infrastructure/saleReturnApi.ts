@@ -18,13 +18,13 @@ import {
 export const RETURN_ENDPOINTS = {
   returns: '/v1/sale-returns',
   detail: (id: string) => `/v1/sale-returns/${id}`,
-  post: (id: string) => `/v1/sale-returns/${id}/post`,
+  post: (id: string) => `/v1/sale-returns/${id}/submit`,
   print: (id: string) => `/v1/sale-returns/${id}/print`,
   void: (id: string) => `/v1/sale-returns/${id}/void`,
   apply: (id: string) => `/v1/sale-returns/${id}/apply`,
   voidApplication: (id: string, applicationId: string) =>
     `/v1/sale-returns/${id}/applications/${applicationId}/void`,
-  refund: (id: string) => `/v1/sale-returns/${id}/refund`,
+  refund: (id: string) => `/v1/sale-returns/${id}/refund-requests`,
   voidRefund: (id: string) => `/v1/sale-returns/${id}/refund/void`,
 } as const;
 
@@ -83,7 +83,11 @@ const transition = async (url: string, body?: object): Promise<SaleReturn> => {
   return mapReturnDto(data.data);
 };
 
-/** Issues a draft: the journal is posted and the invoice is updated. */
+/** Submits a draft to the configured approval flow without posting a journal. */
+export const approveReturn = ({ id, approvalStage }: { id: string; approvalStage: number }) =>
+  transition(`${RETURN_ENDPOINTS.detail(id)}/approve`, { note: '', approvalStage });
+export const rejectReturn = (id: string, reason: string) =>
+  transition(`${RETURN_ENDPOINTS.detail(id)}/reject`, { reason });
 export const postReturn = (id: string) => transition(RETURN_ENDPOINTS.post(id));
 export const voidReturn = (id: string, reason: string) =>
   transition(RETURN_ENDPOINTS.void(id), { reason });
@@ -91,8 +95,13 @@ export const applyReturnCredit = (id: string, input: ApplyCreditInput) =>
   transition(RETURN_ENDPOINTS.apply(id), buildApplyBody(input));
 export const voidReturnApplication = (id: string, applicationId: string) =>
   transition(RETURN_ENDPOINTS.voidApplication(id, applicationId));
-export const refundReturn = (id: string, input: RefundInput) =>
-  transition(RETURN_ENDPOINTS.refund(id), buildRefundBody(input));
+export const refundReturn = async (id: string, input: RefundInput): Promise<{ id: string; number: string }> => {
+  const { data } = await apiClient.post<Envelope<{ id: string; transactionNumber: string }>>(
+    RETURN_ENDPOINTS.refund(id),
+    buildRefundBody(input)
+  );
+  return { id: data.data.id, number: data.data.transactionNumber };
+};
 export const voidReturnRefund = (id: string) => transition(RETURN_ENDPOINTS.voidRefund(id));
 
 export const downloadReturnPdf = async (id: string): Promise<Blob> => {

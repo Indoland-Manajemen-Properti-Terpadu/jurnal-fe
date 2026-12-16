@@ -1,10 +1,15 @@
-import { Group, Paper, Radio, Stack, Text } from '@mantine/core';
+import { useEffect } from 'react';
+import { Alert, Group, Paper, Radio, Stack, Text, Tooltip } from '@mantine/core';
 import type { UseFormReturnType } from '@mantine/form';
+import { IconAlertTriangle } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { Sale } from '@/module/sales/domain/sale';
 import { formatIDR } from '@/module/sales/domain/saleFormat';
 import type { ReturnSettlement } from '@/module/sales/domain/saleReturn';
 import {
+  availableReturnSettlement,
+  canReduceInvoice,
+  canUseCustomerCredit,
   splitReturn,
   type ReturnEstimate,
   type ReturnFormValues,
@@ -32,25 +37,59 @@ export function ReturnStepSettlement({
   estimate,
 }: Readonly<ReturnStepSettlementProps>) {
   const { t } = useTranslation('salesReturns');
-  const split = splitReturn(estimate.total, sale.remainingAmount, form.values.settlement);
+  const creditAllowed = canUseCustomerCredit(sale);
+  const reduceAllowed = canReduceInvoice(sale);
+  const settlement = availableReturnSettlement(sale, form.values.settlement);
+  const disabled = (value: ReturnSettlement) =>
+    value === 'CUSTOMER_CREDIT' ? !creditAllowed : !reduceAllowed;
+  const reason = (value: ReturnSettlement) =>
+    t(
+      value === 'CUSTOMER_CREDIT'
+        ? 'settlement.creditDisabledUnpaid'
+        : 'settlement.reduceDisabledNoBalance'
+    );
+  const split = splitReturn(estimate.total, sale.remainingAmount, settlement);
+  const { setFieldValue } = form;
+  useEffect(() => {
+    if (form.values.settlement !== settlement) {
+      setFieldValue('settlement', settlement);
+    }
+  }, [settlement, form.values.settlement, setFieldValue]);
 
   return (
     <Stack gap="md">
       <Radio.Group
         label={t('form.settlement')}
         withAsterisk
-        value={form.values.settlement}
+        value={settlement}
         onChange={(value) => form.setFieldValue('settlement', value as ReturnSettlement)}
       >
         <Stack gap="xs" mt="xs">
           {(['REDUCE_INVOICE', 'CUSTOMER_CREDIT'] as const).map((value) => (
-            <Paper key={value} withBorder radius="md" p="sm">
-              <Radio
-                value={value}
-                label={t(`settlement.${value}`)}
-                description={t(`settlement.${value}_HINT`)}
-              />
-            </Paper>
+            <Tooltip
+              key={value}
+              label={reason(value)}
+              disabled={!disabled(value)}
+              withArrow
+              events={{ hover: true, focus: true, touch: false }}
+            >
+              <Paper
+                tabIndex={disabled(value) ? 0 : undefined}
+                aria-label={disabled(value) ? reason(value) : undefined}
+                withBorder
+                radius="md"
+                p="sm"
+                style={{ opacity: disabled(value) ? 0.6 : 1 }}
+              >
+                <Radio
+                  disabled={disabled(value)}
+                  styles={{ label: { fontWeight: 600 } }}
+                  value={value}
+                  label={t(`settlement.${value}`)}
+                  description={t(`settlement.${value}_HINT`)}
+                />
+              </Paper>
+            </Tooltip>
           ))}
         </Stack>
       </Radio.Group>
@@ -65,13 +104,13 @@ export function ReturnStepSettlement({
           />
           <Row label={t('form.split.becomesCredit')} value={split.becomesCredit} />
           <Text size="xs" c="dimmed" mt={4}>
-            {t('form.split.balanceAfter', { amount: formatIDR(split.balanceAfter) })}
+            {t('form.split.balanceAfter', { amount: formatIDR(sale.remainingAmount) })}
           </Text>
         </Stack>
       </Paper>
-      <Text size="sm" c="dimmed">
+      <Alert color="gray" variant="light" radius="md" icon={<IconAlertTriangle size={18} />}>
         {t('form.split.issueHint')}
-      </Text>
+      </Alert>
     </Stack>
   );
 }

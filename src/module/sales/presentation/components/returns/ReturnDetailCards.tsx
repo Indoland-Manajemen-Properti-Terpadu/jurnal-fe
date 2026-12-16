@@ -1,7 +1,12 @@
 import { Anchor, Badge, Divider, Group, Paper, Stack, Table, Text } from '@mantine/core';
+import { IconPackage } from '@tabler/icons-react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { formatDate, formatIDR } from '@/module/sales/domain/saleFormat';
+import { fromCents, toCents } from '@/module/sales/domain/saleMoney';
 import { creditAppliedOf, type SaleReturn } from '@/module/sales/domain/saleReturn';
+import { routes } from '@/router/routes';
+import { ReturnSection } from './ReturnDetailSections';
 
 const num = { fontVariantNumeric: 'tabular-nums' } as const;
 
@@ -20,13 +25,16 @@ const TotalRow = ({ label, value, strong }: { label: string; value: number; stro
 export function ReturnLinesCard({ ret }: Readonly<{ ret: SaleReturn }>) {
   const { t } = useTranslation('salesReturns');
   return (
-    <Paper withBorder radius="lg" p="lg" bg="white">
-      <Group justify="space-between" mb="md">
-        <Text fw={700}>{t('detail.linesTitle')}</Text>
-        <Text size="sm" c="dimmed">
-          {t('detail.linesCount', { count: String(ret.items.length) })}
-        </Text>
-      </Group>
+    <ReturnSection
+      title={t('detail.linesTitle')}
+      subtitle={t('detail.linesSubtitle')}
+      icon={<IconPackage size={18} />}
+      action={
+        <Badge color="gray" variant="light">
+          {t('detail.itemCount', { count: ret.items.length })}
+        </Badge>
+      }
+    >
       <Table.ScrollContainer minWidth={560}>
         <Table verticalSpacing="xs" horizontalSpacing="sm">
           <Table.Thead bg="gray.0">
@@ -77,42 +85,14 @@ export function ReturnLinesCard({ ret }: Readonly<{ ret: SaleReturn }>) {
                   )}
                 </Table.Td>
                 <Table.Td ta="right" style={num}>
-                  {formatIDR(item.amount)}
+                  {formatIDR(fromCents(toCents(item.amount) - toCents(item.discountAmount)))}
                 </Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
-      <Divider my="md" />
-      <Stack gap={6} maw={360} ml="auto">
-        <TotalRow label={t('detail.net')} value={ret.net} />
-        {ret.discountAmount > 0 && (
-          <TotalRow label={t('detail.discount')} value={ret.discountAmount} />
-        )}
-        {ret.taxBreakdown?.length ? (
-          ret.taxBreakdown.map((tax) => (
-            <TotalRow
-              key={tax.tax}
-              label={tax.name}
-              value={tax.effect === 'deduct' ? -tax.amount : tax.amount}
-            />
-          ))
-        ) : (
-          <>
-            {ret.taxAmount > 0 && <TotalRow label={t('detail.tax')} value={ret.taxAmount} />}
-            {ret.withholdingAmount > 0 && (
-              <TotalRow label={t('detail.withholding')} value={-ret.withholdingAmount} />
-            )}
-          </>
-        )}
-        <Divider />
-        <TotalRow strong label={t('detail.total')} value={ret.finalAmount} />
-        {ret.appliedToInvoice > 0 && (
-          <TotalRow label={t('detail.appliedToInvoice')} value={ret.appliedToInvoice} />
-        )}
-      </Stack>
-    </Paper>
+    </ReturnSection>
   );
 }
 
@@ -138,6 +118,9 @@ export function ReturnCreditCard({
       <Stack gap={6}>
         <TotalRow strong label={t('detail.creditRemaining')} value={ret.creditRemaining} />
         <TotalRow label={t('detail.creditUsed')} value={creditAppliedOf(ret)} />
+        {ret.refundHeld > 0 && (
+          <TotalRow label={t('detail.refundProcessing')} value={ret.refundHeld} />
+        )}
         <TotalRow label={t('detail.refunded')} value={ret.refundAmount} />
       </Stack>
       <Divider my="md" />
@@ -185,6 +168,49 @@ export function ReturnCreditCard({
             </Group>
           ))}
         </Stack>
+      )}
+      {ret.refundRequests.length > 0 && (
+        <>
+          <Divider my="md" />
+          <Text size="sm" fw={600} mb="xs">
+            {t('detail.refundRequestsTitle')}
+          </Text>
+          <Stack gap="sm">
+            {ret.refundRequests.map((request) => (
+              <Group
+                key={request.id || request.requestId}
+                justify="space-between"
+                align="flex-start"
+              >
+                <Stack gap={2}>
+                  <Anchor
+                    component={Link}
+                    to={routes.purchases.paymentRequestDetail.replace(':id', request.requestId)}
+                    size="sm"
+                    fw={700}
+                  >
+                    {request.requestNumber}
+                  </Anchor>
+                  {request.voucherId && (
+                    <Anchor
+                      component={Link}
+                      to={routes.purchases.paymentDetail.replace(':id', request.voucherId)}
+                      size="xs"
+                    >
+                      {request.voucherNumber}
+                    </Anchor>
+                  )}
+                  <Text size="xs" c="dimmed">
+                    {t(`detail.refundStatus.${request.status}`, { defaultValue: request.status })}
+                  </Text>
+                </Stack>
+                <Text size="sm" fw={600} style={num}>
+                  {formatIDR(request.amount)}
+                </Text>
+              </Group>
+            ))}
+          </Stack>
+        </>
       )}
     </Paper>
   );

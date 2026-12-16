@@ -4,7 +4,7 @@ import { usePaymentMethodOptions } from '@/module/purchases/presentation/hooks/u
 
 interface PaymentMethodFieldProps {
   value: string;
-  onChange: (id: string) => void;
+  onChange: (id: string, adminFee?: number) => void;
   required?: boolean;
   error?: string;
 }
@@ -30,7 +30,9 @@ export const PaymentMethodField = ({
       data={methods.map((method) => ({ value: method.id, label: method.name }))}
       value={value || null}
       disabled={isLoading}
-      onChange={(id) => onChange(id ?? '')}
+      onChange={(id) =>
+        onChange(id ?? '', methods.find((method) => method.id === id)?.adminFee ?? 0)
+      }
     />
   );
 };

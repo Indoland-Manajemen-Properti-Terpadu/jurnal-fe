@@ -75,7 +75,7 @@ export function SaleDetailPage() {
           <SaleDetailTabs
             sale={sale}
             display={display}
-            paymentCount={paymentsQuery.data?.pagination.total}
+            paymentCount={paymentsQuery.data ? paymentsQuery.data.pagination.total + (sale.creditApplications?.length ?? 0) : undefined}
           />
         </Stack>
       </Box>

@@ -141,6 +141,15 @@ export type Sale = {
   finalAmount: number;
   /** The part of `finalAmount` issued returns took off; 0 when the API does not send it. */
   returnedAmount?: number;
+  creditApplications?: {
+    id: string;
+    saleReturn: string;
+    returnNumber: string;
+    amount: number;
+    appliedAt: string;
+    memo: string;
+    journalId: string | null;
+  }[];
   paidAmount: number;
   remainingAmount: number;
   /** Id of the sales order this invoice was made from, if any. */

@@ -19,6 +19,8 @@ interface WizardTotalsProps {
   hint?: string;
   /** Left side of the band: a readiness note on the last step. */
   aside?: ReactNode;
+  /** A compact right-aligned summary, as used by the return form. */
+  compact?: boolean;
 }
 
 const signed = (value: number, showSign?: boolean) =>
@@ -31,10 +33,11 @@ export function WizardTotals({
   total,
   hint,
   aside,
+  compact = false,
 }: Readonly<WizardTotalsProps>) {
   return (
-    <Group justify="space-between" align="flex-end" wrap="wrap" gap="lg">
-      <div style={{ flex: '1 1 260px' }}>{aside}</div>
+    <Group justify={compact ? 'flex-end' : 'space-between'} align="flex-end" wrap="wrap" gap="lg">
+      {(!compact || aside) && <div style={{ flex: '1 1 260px' }}>{aside}</div>}
       <Stack gap={6} w="100%" maw={400}>
         {rows
           .filter((row) => !row.hidden)
@@ -62,7 +65,12 @@ export function WizardTotals({
           <Text fw={700} c="primary.9">
             {totalLabel}
           </Text>
-          <Text fw={800} fz={22} c="primary.9" style={{ fontVariantNumeric: 'tabular-nums' }}>
+          <Text
+            fw={compact ? 700 : 800}
+            fz={compact ? 'md' : 22}
+            c="primary.9"
+            style={{ fontVariantNumeric: 'tabular-nums' }}
+          >
             {formatIDR(total)}
           </Text>
         </Group>

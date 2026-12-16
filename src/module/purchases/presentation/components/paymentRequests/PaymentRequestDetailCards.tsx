@@ -82,6 +82,12 @@ export const PaymentRequestInfoCard = ({
                 },
               ]
             : []),
+          ...(doc.saleReturn ? [{ label: 'Retur penjualan',
+value: (
+            <Anchor component={Link} to={routes.sales.returnDetail.replace(':id', doc.saleReturn.id)} fw={700}>
+              {doc.saleReturn.number}
+            </Anchor>
+          ) }] : []),
           {
             label: t('paymentRequests.detail.paymentSchedule'),
             value: doc.paymentSchedule ? formatDay(doc.paymentSchedule, currentLanguage) : '—',
@@ -206,6 +212,20 @@ export const PaymentRequestItemsCard = ({
 }: Readonly<{ doc: PaymentRequest; paymentTermName?: string }>) => {
   const { t, currentLanguage } = useTranslation('purchases');
   const showAmounts = paymentRequestDetailAmountsVisible(doc.status, doc.approval);
+  if (doc.kind === 'SALE_RETURN_REFUND') {
+    return (
+      <SectionCard icon={IconReceipt2} flush title="Sumber refund" subtitle="Kredit pelanggan dari retur penjualan">
+        <Group px="lg" py="md" justify="space-between">
+          {doc.saleReturn ? (
+            <Anchor component={Link} to={routes.sales.returnDetail.replace(':id', doc.saleReturn.id)} fw={700}>
+              {doc.saleReturn.number}
+            </Anchor>
+          ) : <Text size="sm">—</Text>}
+          <Text size="sm" fw={700}>{showAmounts ? formatAmount(doc.amount) : '—'}</Text>
+        </Group>
+      </SectionCard>
+    );
+  }
   if (doc.kind === 'DP') {
     const percent =
       showAmounts && doc.order && doc.order.total > 0

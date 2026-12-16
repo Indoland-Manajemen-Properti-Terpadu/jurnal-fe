@@ -86,6 +86,33 @@ describe('mapReturnDto', () => {
   });
 });
 
+describe('return approval response', () => {
+  it('preserves pending and rejected states, stage, decision rights, and configured role names', () => {
+    const pendingApprovers = [
+      { name: 'Review', mode: 'ALL', roles: [{ id: 'r1', name: 'Reviewer', approved: false }] },
+    ];
+    expect(
+      mapReturnDto({
+        status: 'PENDING_APPROVAL',
+        approvalStage: 1,
+        canDecide: true,
+        pendingApprovers,
+      })
+    ).toMatchObject({
+      status: 'PENDING_APPROVAL',
+      displayStatus: 'PENDING_APPROVAL',
+      approvalStage: 1,
+      canDecide: true,
+      pendingApprovers,
+    });
+    expect(mapReturnDto({ status: 'REJECTED', rejectionReason: 'Revise' })).toMatchObject({
+      displayStatus: 'REJECTED',
+      rejectionReason: 'Revise',
+      canDecide: false,
+    });
+  });
+});
+
 describe('return list', () => {
   it('reads results and the three figures above the table', () => {
     const page = mapDocPage(
@@ -122,6 +149,23 @@ describe('return payloads', () => {
     lines: values.lines.map((l, i) => ({ ...l, returnQty: i === 0 ? 2 : 0 })),
   };
 
+  it('preserves free text, trims it, and sends typed return numbers on create and draft edits', () => {
+    const input = {
+      ...withQty,
+      reason: '  UJI Barang rusak — kemasan penyok  ',
+      transactionNumber: ' UJI-RTR-1 ',
+    };
+    expect(buildReturnCreateBody(input)).toMatchObject({
+      reason: 'UJI Barang rusak — kemasan penyok',
+      transactionNumber: 'UJI-RTR-1',
+    });
+    expect(buildReturnUpdateBody(input).reason).toBe('UJI Barang rusak — kemasan penyok');
+    expect(buildReturnUpdateBody(input).transactionNumber).toBe('UJI-RTR-1');
+    expect(buildReturnCreateBody({ ...input, transactionNumber: '  ' })).not.toHaveProperty(
+      'transactionNumber'
+    );
+  });
+
   it('sends only the lines that take something back', () => {
     expect(buildReturnCreateBody(withQty).items).toEqual([{ saleItem: 'i-1', quantity: 2 }]);
     expect(
@@ -136,18 +180,19 @@ describe('return payloads', () => {
     expect(buildReturnUpdateBody(withQty)).not.toHaveProperty('sale');
   });
 
-  it('rounds the credit applied to the cent and leaves an empty refund memo out', () => {
+  it('rounds credit applied and builds a refund request with its destination', () => {
     expect(buildApplyBody({ sale: 's-2', amount: 100.005, appliedAt: '2026-11-21' })).toEqual({
       sale: 's-2',
       amount: 100.01,
       appliedAt: '2026-11-21',
     });
-    expect(
-      buildRefundBody({ depositAccount: 'a-1', refundDate: '2026-11-22', memo: '  ' })
-    ).not.toHaveProperty('memo');
-    expect(
-      buildRefundBody({ depositAccount: 'a-1', refundDate: '2026-11-22', memo: ' ok ' }).memo
-    ).toBe('ok');
+    expect(buildRefundBody({ requestKey: 'key', depositAccount: 'a-1', paymentSchedule: '2026-11-22',
+      recipientBank: { bankName: ' BCA ', accountNumber: ' 123 ', accountHolder: ' Uji ' },
+      reason: ' UJI ', amount: 100.005,
+    })).toMatchObject({
+      recipientBank: { bankName: 'BCA', accountNumber: '123', accountHolder: 'Uji' },
+      reason: 'UJI', amount: 100.01,
+    });
   });
 });
 

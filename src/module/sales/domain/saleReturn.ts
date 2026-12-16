@@ -2,15 +2,28 @@ import { fromCents, toCents } from './saleMoney';
 import type { SaleTaxBreakdown } from './saleTaxBreakdown';
 import type { AmountCount, SaleDocCustomer, SaleDocListParams } from './saleDocument';
 
-export type ReturnStatus = 'DRAFT' | 'POSTED' | 'VOID';
+export type ReturnStatus = 'DRAFT' | 'PENDING_APPROVAL' | 'REJECTED' | 'POSTED' | 'VOID';
 /** What the badge shows: the server's own word for where a return stands. */
-export type ReturnDisplayStatus = 'DRAFT' | 'ISSUED' | 'COMPLETED' | 'VOID';
+export type ReturnDisplayStatus =
+  | 'DRAFT'
+  | 'PENDING_APPROVAL'
+  | 'REJECTED'
+  | 'ISSUED'
+  | 'COMPLETED'
+  | 'VOID';
 export type ReturnSettlement = 'REDUCE_INVOICE' | 'CUSTOMER_CREDIT';
 
-export const RETURN_TABS = ['draft', 'issued', 'completed', 'cancelled'] as const;
+export const RETURN_TABS = [
+  'draft',
+  'pending',
+  'rejected',
+  'issued',
+  'completed',
+  'cancelled',
+] as const;
 export type ReturnTab = (typeof RETURN_TABS)[number];
 
-/** The reasons the API accepts, sent as written. */
+/** Legacy preset reasons retained for older callers; the API now accepts free text. */
 export const RETURN_REASONS = [
   'Salah tagih',
   'Jasa tidak jadi dilaksanakan',
@@ -44,6 +57,18 @@ export interface ReturnApplication {
   voided: boolean;
 }
 
+export interface ReturnRefundRequest {
+  id: string;
+  requestId: string;
+  requestNumber: string;
+  voucherId: string | null;
+  voucherNumber: string;
+  amount: number;
+  status: string;
+  requestedAt: string | null;
+  paidAt: string | null;
+}
+
 export type ReturnActivityType =
   | 'CREATED'
   | 'POSTED'
@@ -58,6 +83,7 @@ export interface ReturnActivity {
   type: ReturnActivityType | string;
   /** The server's own wording, Indonesian. */
   label: string;
+  note?: string;
   at: string | null;
   by: string;
   /** Credit applied or refunded, when the entry moves money. */
@@ -92,6 +118,8 @@ export interface SaleReturn {
   creditUsed: number;
   creditRemaining: number;
   refundAmount: number;
+  refundHeld: number;
+  refundRequests: ReturnRefundRequest[];
   status: ReturnStatus;
   displayStatus: ReturnDisplayStatus;
   applications: ReturnApplication[];
@@ -102,6 +130,14 @@ export interface SaleReturn {
   postedAt: string | null;
   createdAt: string | null;
   updatedAt: string | null;
+  approvalStage?: number | null;
+  canDecide?: boolean;
+  rejectionReason?: string;
+  pendingApprovers?: {
+    name: string;
+    mode: string;
+    roles: { id: string; name: string; approved: boolean }[];
+  }[];
 }
 
 export interface ReturnSummary {
@@ -152,22 +188,22 @@ export const creditAppliedOf = (ret: Pick<SaleReturn, 'applications'>): number =
 export const returnActions = (
   ret: Pick<
     SaleReturn,
-    'status' | 'creditRemaining' | 'creditUsed' | 'refundAmount' | 'applications'
+    'status' | 'creditRemaining' | 'creditUsed' | 'refundAmount' | 'refundHeld' | 'refundRequests' | 'applications'
   >
 ): ReturnActionSet => {
-  const draft = ret.status === 'DRAFT';
+  const draft = ret.status === 'DRAFT' || ret.status === 'REJECTED';
   const posted = ret.status === 'POSTED';
   const refunded = ret.refundAmount > 0;
   const hasCredit = ret.creditRemaining > 0;
   return {
     edit: draft,
-    issue: draft,
+    issue: ret.status === 'DRAFT',
     remove: draft,
     cancel: posted,
-    cancelBlocked: posted && (ret.creditUsed > 0 || refunded),
+    cancelBlocked: posted && (ret.creditUsed > 0 || refunded || ret.refundHeld > 0),
     applyCredit: posted && hasCredit,
     refund: posted && hasCredit,
-    cancelRefund: posted && refunded,
+    cancelRefund: posted && refunded && ret.refundRequests.length === 0,
     cancelApplication: posted && ret.applications.some((application) => !application.voided),
   };
 };

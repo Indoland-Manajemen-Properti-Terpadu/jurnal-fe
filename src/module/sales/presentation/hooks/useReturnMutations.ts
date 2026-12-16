@@ -3,6 +3,8 @@ import type { SaleReturn } from '../../domain/saleReturn';
 import type { ReturnFormValues } from '../../domain/saleReturnForm';
 import {
   applyReturnCredit,
+  approveReturn,
+  rejectReturn,
   createReturn,
   deleteReturn,
   downloadReturnPdf,
@@ -67,7 +69,7 @@ const useReturnTransition = (run: (id: string) => Promise<SaleReturn>, successKe
   });
 };
 
-export const useIssueReturn = () => useReturnTransition(postReturn, 'issued');
+export const useIssueReturn = () => useReturnTransition(postReturn, 'submitted');
 export const useCancelReturnRefund = () => useReturnTransition(voidReturnRefund, 'refundCancelled');
 
 export const useCancelReturn = () => {
@@ -110,7 +112,7 @@ export const useRefundReturn = () => {
   const refresh = useRefreshReturns();
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: RefundInput }) => refundReturn(id, input),
-    onSuccess: (ret) => notify.success('refunded', ret.transactionNumber),
+    onSuccess: (request) => notify.success('refundRequested', request.number),
     onError: notify.failure,
     onSettled: refresh,
   });
@@ -138,5 +140,26 @@ export const useDownloadReturnPdf = () => {
     mutationFn: async ({ id, filename }: { id: string; filename: string }) =>
       downloadBlob(await downloadReturnPdf(id), filename),
     onError: notify.failure,
+  });
+};
+
+export const useApproveReturn = () => {
+  const notify = useDocNotifier('salesReturns');
+  const refresh = useRefreshReturns();
+  return useMutation({
+    mutationFn: approveReturn,
+    onSuccess: (ret) => notify.success('approved', ret.transactionNumber),
+    onError: notify.failure,
+    onSettled: refresh,
+  });
+};
+export const useRejectReturn = () => {
+  const notify = useDocNotifier('salesReturns');
+  const refresh = useRefreshReturns();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => rejectReturn(id, reason),
+    onSuccess: (ret) => notify.success('rejected', ret.transactionNumber),
+    onError: notify.failure,
+    onSettled: refresh,
   });
 };

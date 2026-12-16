@@ -1,0 +1,18 @@
+export const salesReturnsApply = {
+  title: 'Bayar faktur dengan kredit retur {number}',
+  intro: 'Kredit melunasi faktur lain milik pelanggan yang sama. Sisa kredit: {credit}.',
+  invoice: 'Faktur yang dibayar',
+  invoicePlaceholder: 'Pilih faktur',
+  invoiceEmpty: 'Pelanggan ini tidak punya faktur yang belum lunas.',
+  invoiceOption: '{number} · sisa {remaining}',
+  amount: 'Jumlah',
+  amountHint: 'Paling banyak sisa kredit dan sisa tagihan faktur.',
+  date: 'Tanggal pemakaian',
+  invoiceSummary: 'Total faktur {total} · sisa tagihan {remaining}',
+  balanceBefore: 'Sisa tagihan sebelumnya',
+  creditUsed: 'Dibayar dengan kredit',
+  balanceAfter: 'Sisa tagihan setelahnya',
+  memo: 'Catatan pembayaran',
+  submit: 'Bayar faktur',
+  cancel: 'Batal',
+};
