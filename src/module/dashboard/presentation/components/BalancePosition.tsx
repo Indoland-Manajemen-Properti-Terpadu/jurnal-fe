@@ -1,7 +1,7 @@
-import { Badge, Box, Group, Progress, Skeleton, Stack, Text } from '@mantine/core';
+import { Box, Group, Progress, Skeleton, Stack, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
 import { formatIDR } from './dashboardFormat';
-import classes from './dashboard.module.css';
+import styles from './Details.module.css';
 
 type BalancePositionProps = {
   hasData: boolean;
@@ -13,6 +13,8 @@ type BalancePositionProps = {
   liabilityRatio: number;
   equityRatio: number;
   workingCapital: number;
+  currentAssets?: number;
+  currentLiabilities?: number;
 };
 
 export function BalancePosition({
@@ -25,8 +27,10 @@ export function BalancePosition({
   liabilityRatio,
   equityRatio,
   workingCapital,
+  currentAssets,
+  currentLiabilities,
 }: Readonly<BalancePositionProps>) {
-  const { t } = useTranslation('dashboard');
+  const { t, currentLanguage } = useTranslation('dashboard');
   if (loading) return <Skeleton h={240} radius="md" />;
   if (!hasData) {
     return (
@@ -37,73 +41,88 @@ export function BalancePosition({
   }
   const canShowShares = isBalanced && assets > 0 && liabilities >= 0 && equity >= 0;
 
+  const pct = new Intl.NumberFormat(currentLanguage === 'id' ? 'id-ID' : 'en-US', {
+    maximumFractionDigits: 1,
+    style: 'percent',
+  });
   return (
-    <Stack gap="lg">
-      <Group justify="space-between">
-        <Text size="sm" fw={600}>
-          {t('equationTitle')}
-        </Text>
-        <Badge variant="light" color={isBalanced ? 'gray' : 'orange'}>
-          {t(isBalanced ? 'equationBalanced' : 'equationUnbalanced')}
-        </Badge>
-      </Group>
-      <Box className={classes.equation}>
-        {[
-          { label: t('totalAssets'), value: assets, operator: '=' },
-          { label: t('totalLiabilities'), value: liabilities, operator: '+' },
-          { label: t('totalEquity'), value: equity, operator: '' },
-        ].map((item) => (
-          <Box key={item.label} className={classes.equationItem}>
-            <Text size="xs" c="dimmed">
-              {item.label}
-            </Text>
-            <Text size="lg" fw={700} className={classes.numeric}>
-              {formatIDR(item.value)}
-            </Text>
-            {item.operator && (
-              <span className={classes.equationOperator} aria-hidden="true">
-                {item.operator}
-              </span>
-            )}
-          </Box>
-        ))}
-      </Box>
-      {canShowShares && (
-        <Stack gap="xs">
-          <Text size="xs" c="dimmed">
-            {t('fundingLabel')}
-          </Text>
-          <Progress.Root size={12} radius="sm" aria-label={t('fundingLabel')}>
-            <Progress.Section
-              value={liabilityRatio}
-              color="primary.3"
-              aria-label={t('totalLiabilities')}
-            />
-            <Progress.Section value={equityRatio} color="primary.6" aria-label={t('totalEquity')} />
-          </Progress.Root>
-          <Group justify="space-between" gap="xs">
-            <Text size="xs" c="dimmed">
-              {t('totalLiabilities')} {liabilityRatio.toFixed(1)}%
-            </Text>
-            <Text size="xs" c="primary">
-              {t('totalEquity')} {equityRatio.toFixed(1)}%
-            </Text>
-          </Group>
-        </Stack>
-      )}
-      <Group justify="space-between" className={classes.summaryDivider}>
+    <Stack gap="md">
+      <Group justify="space-between" gap="xs">
         <Box>
-          <Text size="sm" fw={600}>
-            {t('netWorkingCapital')}
-          </Text>
           <Text size="xs" c="dimmed">
-            {t('insightWorkingCapitalDesc')}
+            {t('totalAssets')}
+          </Text>
+          <Text size="xl" fw={700} className={styles.money}>
+            {formatIDR(assets)}
           </Text>
         </Box>
-        <Text fw={700} c={workingCapital < 0 ? 'red.7' : 'primary'} className={classes.numeric}>
-          {formatIDR(workingCapital)}
+        <Text size="xs" fw={500} c={isBalanced ? 'dimmed' : 'orange.9'}>
+          {t(isBalanced ? 'equationBalanced' : 'equationUnbalanced')}
         </Text>
       </Group>
+      <Stack gap="xs">
+        {canShowShares && (
+          <Progress.Root size={10} radius="sm" aria-label={t('fundingLabel')}>
+            <Progress.Section
+              value={liabilityRatio}
+              color="blue.6"
+              aria-label={t('totalLiabilities')}
+            />
+            <Progress.Section value={equityRatio} color="violet.4" aria-label={t('totalEquity')} />
+          </Progress.Root>
+        )}
+        {[
+          {
+            label: t('totalLiabilities'),
+            amount: liabilities,
+            share: liabilityRatio,
+            color: 'blue.6',
+          },
+          { label: t('totalEquity'), amount: equity, share: equityRatio, color: 'violet.4' },
+        ].map((item) => (
+          <Group key={item.label} justify="space-between" gap="xs">
+            <Group gap="xs">
+              {canShowShares && <Box w={10} h={10} bg={item.color} style={{ borderRadius: 3 }} />}
+              <Text size="sm">{item.label}</Text>
+              {canShowShares && (
+                <Text size="xs" c="dimmed">
+                  {pct.format(item.share / 100)}
+                </Text>
+              )}
+            </Group>
+            <Text size="sm" fw={600} className={styles.money}>
+              {formatIDR(item.amount)}
+            </Text>
+          </Group>
+        ))}
+      </Stack>
+      <Box className={styles.capital}>
+        {currentAssets !== undefined && currentLiabilities !== undefined && (
+          <>
+            {[
+              [t('sliceCurrentAssets'), formatIDR(currentAssets)],
+              [t('currentLiabilities'), formatIDR(currentLiabilities)],
+            ].map(([label, value]) => (
+              <Group key={label} justify="space-between" gap="xs" mb="xs">
+                <Text size="sm" c="dimmed">
+                  {label}
+                </Text>
+                <Text size="sm" className={styles.money}>
+                  {value}
+                </Text>
+              </Group>
+            ))}
+          </>
+        )}
+        <Group justify="space-between" gap="xs" className={styles.capitalTotal}>
+          <Text fw={600} size="sm">
+            {t('netWorkingCapital')}
+          </Text>
+          <Text fw={700} c={workingCapital < 0 ? 'red.7' : 'primary'} className={styles.money}>
+            {formatIDR(workingCapital)}
+          </Text>
+        </Group>
+      </Box>
     </Stack>
   );
 }

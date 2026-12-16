@@ -1,15 +1,5 @@
-import {
-  Badge,
-  Box,
-  Group,
-  ScrollArea,
-  Skeleton,
-  Stack,
-  Text,
-  ThemeIcon,
-  UnstyledButton,
-} from '@mantine/core';
-import { IconUserExclamation } from '@tabler/icons-react';
+import { Box, Group, ScrollArea, Skeleton, Stack, Text, UnstyledButton } from '@mantine/core';
+import { IconClock } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { TopDebtor } from '@/module/dashboard/domain/dashboardMetrics';
 import classes from './dashboard.module.css';
@@ -44,8 +34,8 @@ export function TopDebtorsList({
   }
 
   return (
-    <ScrollArea.Autosize mah={310} type="auto">
-      <Stack gap={6}>
+    <ScrollArea.Autosize mah={360} type="auto">
+      <Stack gap={0}>
         {debtors.map((d) => (
           <UnstyledButton
             key={d.customerName}
@@ -55,20 +45,17 @@ export function TopDebtorsList({
           >
             <Group justify="space-between" wrap="wrap">
               <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
-                <ThemeIcon size={34} radius="md" color="gray" variant="light">
-                  <IconUserExclamation size={17} />
-                </ThemeIcon>
                 <Box style={{ minWidth: 0 }}>
                   <Text size="sm" fw={600} c="dark.8" truncate>
                     {d.customerName}
                   </Text>
                   <Group gap={6}>
-                    <Badge size="xs" variant="light" color="gray">
+                    <Text size="xs" c="dimmed">
                       {d.invoiceCount} {t('invoiceUnit')}
-                    </Badge>
+                    </Text>
                     {d.oldestDueDate && (
                       <Text size="xs" c="dimmed">
-                        {t('dueDateLabel')} {formatDate(d.oldestDueDate, currentLanguage)}
+                        · {t('dueDateLabel')} {formatDate(d.oldestDueDate, currentLanguage)}
                       </Text>
                     )}
                   </Group>
@@ -76,13 +63,16 @@ export function TopDebtorsList({
               </Group>
 
               <Stack gap={2} align="flex-end" style={{ flexShrink: 0 }}>
-                <Text size="sm" fw={700} c="dark.9">
+                <Text size="sm" fw={600} c="dark.9">
                   {formatIDR(d.totalOutstanding)}
                 </Text>
                 {d.isOverdue && (
-                  <Badge size="xs" color="orange" variant="light">
-                    {t('overdueBadge')}
-                  </Badge>
+                  <Group gap={4}>
+                    <IconClock size={13} color="var(--mantine-color-orange-6)" />
+                    <Text size="xs" c="dimmed">
+                      {t('overdueBadge')}
+                    </Text>
+                  </Group>
                 )}
               </Stack>
             </Group>
