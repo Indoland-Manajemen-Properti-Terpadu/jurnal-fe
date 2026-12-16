@@ -33,7 +33,7 @@ describe('tax hooks', () => {
     const { wrapper, invalidate } = setup();
     const { result } = renderHook(() => useCreateTax(), { wrapper });
 
-    act(() => result.current.mutate({ name: 'PPN', rate: 11 }));
+    act(() => result.current.mutate({ name: 'PPN', taxType: 'ppn', rate: 11 }));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['settings', 'taxes'] });

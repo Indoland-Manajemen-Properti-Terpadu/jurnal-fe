@@ -150,7 +150,6 @@
 }
 
 .reconciliation {
-  border-top: 1px solid var(--mantine-color-gray-3);
   padding: var(--mantine-spacing-md);
 }
 

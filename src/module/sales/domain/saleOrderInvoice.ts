@@ -44,6 +44,7 @@ export const orderToSaleFormValues = (order: SaleOrder, today: string): CreateSa
       quantity: leftOn(item),
       unitPrice: item.unitPrice,
       taxId: item.tax?.id ?? '',
+      taxIds: item.taxes?.length ? item.taxes : item.tax ? [item.tax.id] : [],
       saleOrderItem: item.id || undefined,
       maxQuantity: item.remainingQty,
     })),

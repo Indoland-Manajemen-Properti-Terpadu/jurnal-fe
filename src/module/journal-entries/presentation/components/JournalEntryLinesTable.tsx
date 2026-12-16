@@ -162,6 +162,23 @@ const JournalEntryLinesTable: React.FC<Props> = ({
                   <Table.Td>
                     <Text size="sm" c={txn.description ? 'dark.7' : 'dimmed'}>
                       {txn.description || '—'}
+                      {txn.equityMovement && (
+                        <Text component="span" size="xs" c="dimmed">
+                          {' '}
+                          ·{' '}
+                          {t(
+                            txn.equityMovement === 'capital_contribution'
+                              ? 'editor.capitalContribution'
+                              : 'editor.ownerDistribution'
+                          )}
+                        </Text>
+                      )}
+                      {txn.isRestricted && (
+                        <Text component="span" size="xs" c="dimmed">
+                          {' '}
+                          · {t('editor.restrictedFund')}
+                        </Text>
+                      )}
                     </Text>
                     {txn.notes && txn.notes !== '-' && (
                       <Text size="xs" c="dimmed" mt={2}>

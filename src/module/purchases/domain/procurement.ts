@@ -51,6 +51,21 @@ export interface QuoteLine {
   specification: string;
   taxId: string;
   taxName: string;
+  /** The new per-item selection; taxId/taxName remain for older quotes. */
+  taxIds?: string[];
+  taxNames?: string[];
+}
+
+export interface PurchaseTaxDetail {
+  id: string;
+  name: string;
+  rate: number;
+  dppNumerator: number | null;
+  dppDenominator: number | null;
+  dppAmount: number;
+  impact: 'add' | 'deduct';
+  /** Signed amount returned by the service. */
+  amount: number;
 }
 
 /** A quote's discount is a rupiah amount (`nominal`) or a percent of the items (`percentage`). */
@@ -121,6 +136,7 @@ export interface QuoteTotals {
   subtotal: number;
   discountAmount: number;
   taxAmount: number;
+  taxDetails?: PurchaseTaxDetail[];
   shippingAmount: number;
   total: number;
   /** Weighted score from 1 to 5; null while the quote is not scored. */
@@ -200,7 +216,7 @@ export interface QuoteLineInput {
   unitPrice: number;
   finalPrice: number | null;
   specification: string;
-  tax: string | null;
+  taxes: string[];
 }
 
 export interface TermOverridesInput {
@@ -303,7 +319,7 @@ export const quoteToInput = (quote: Quote): QuoteInput => ({
     unitPrice: line.unitPrice,
     finalPrice: line.finalPrice,
     specification: line.specification,
-    tax: line.taxId || null,
+    taxes: line.taxIds ?? (line.taxId ? [line.taxId] : []),
   })),
   scores: scoresOf(quote.scores),
 });

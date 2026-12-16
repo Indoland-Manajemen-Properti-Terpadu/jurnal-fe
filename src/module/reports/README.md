@@ -7,6 +7,9 @@ totals, percentages and site-wide reconciliation come from the server. Their
 PDF, XLSX, CSV and print actions use the matching backend routes. The report
 catalog and pages use `JP-GL-AR-AGING` or `JP-GL-AP-AGING` read respectively,
 and each page links to its current-day workbench.
+The summary uses compact display amounts; table amounts retain the server's
+precision. The reconciliation detail lists the server's control accounts,
+related journal movements, adjustments and explained or unexplained difference.
 
 Financial reports: a catalog page and nine report pages (balance sheet, general ledger, trial balance, income statement, income statement vs budget, cash flow, equity changes, business summary, budget management). Formerly `ResultReport`.
 
@@ -31,7 +34,10 @@ Financial reports: a catalog page and nine report pages (balance sheet, general 
 ## Endpoints
 
 - `REPORT_ENDPOINTS` in `infrastructure/reportEndpoints.ts`: `/v1/report/{balance,income-statement,equity-changes}` (absolute with `BASE_URL`), plus `/download` variants for income statement and equity changes (`REPORT_EXPORT_ENDPOINTS`).
-- `balanceSheetApi`: `/v1/reports/balance-sheet` with `date` set to the selected period's end date; comparisons use a second point-in-time request. The current backend also accepts `as_of` and `compare_as_of` aliases. Exports send `startDate`, `endDate`, custom comparison dates, `summary`, and `showZero` to `/export/:type`, falling back to `/v1/report/balance/download` when needed.
+- `balanceSheetApi`: `/v1/reports/balance-sheet` with `startDate`, `endDate`, and `showZero=true` so the local zero-balance switch can reveal all accounts. Comparisons use a second point-in-time request; its warnings are tagged as comparison warnings. Exports send `startDate`, `endDate`, custom comparison dates, `summary`, and `showZero` to `/export/:type`. A failed export stays failed so the older download route cannot silently produce a report without PRO-162 warnings.
+- PRO-164. Optional `breakdown=month|year` returns individual `periods` for up to 12 calendar months or 5 calendar years. Commercial summary shows periods as columns. Nonprofit, matrix and account views retain their component columns in period blocks. Exports follow the selected breakdown.
+- PRO-164. `/v1/reports/equity-change` returns the equity summary, commercial matrix or nonprofit fund split, account movements and reconciliation differences. The matching `/export/{pdf,xlsx,csv}` endpoint uses the selected view, dates, language and comparison range. Opening equity includes previous unclosed results. Closing entries transfer results to equity accounts without creating new income. The result link opens the income statement for the same dates.
+- PRO-163. The server reads the site profile for both the report and its exports. For nonprofit sites, `funds` contains income, expenses and surplus/deficit. Single periods show both funds and the total when restricted balances or activity exist. Otherwise only Total is shown, as required by the PRO-163 Space guide. Comparisons default to total and offer a fund selector when restricted balances or activity exist. Account 4-20012 is reserve income, 3-10001 is reserve equity, and other restricted postings use the journal line flag `isRestricted`. Unmarked historical interest and tax lines remain unrestricted.
 - `profitLossApi` (the income statement page): `GET /v1/reports/profit-loss` and `/export/:type` (pdf, xlsx, csv). Needs `startDate` and `endDate` (one year at most); optional `compareStartDate` and `compareEndDate` request the comparison period. `lang` (`id` or `en`) is sent with it and with every export; `limit` is 500 at most, so the statement is one request (`getReport` still reads further pages if there are any). The response includes the paged legacy `rows` and `summary`, plus `statement.current` and optional `statement.compare` with section accounts, totals, journal counts and module counts. Exports also accept `mode` (`rinci` or `ringkas`) and `hideZero`. A failed request throws `ProfitLossRequestError` with the status: 400 is a refusal and shows as a calm warning, 403 means the role lacks the menu. The old `/v1/report/income-statement` (`businessOverviewApi`, `IncomeStatementTable`, `useIncomeStatementReport`) now serves only `IncomeStatementBudgetPage`.
 - `trialBalanceApi`: `GET /v1/reports/trial-balance` accepts `startDate`, `endDate`, optional `allAccounts`, `page` and `limit` (100 at most); it must not send `lang`. `getReport` reads every account page and takes totals, balancing, profit, and the three-pair `statement` from page one. The legacy account rows retain their five groups (`opening`, `movement`, `closing`, `profitLoss`, `balanceSheet`). Exports accept `mode` and `hideZero`, and include the company name. The server response includes `precision` and `negativeFormat`. Errors are `ReportRequestError` (`infrastructure/reportRequest.ts`, shared with profit and loss): 400 a refusal, 403 no right.
 - `generalLedgerApi`: `/v1/general-ledger`, `/v1/general-ledger/export/:type`. The ledger endpoint pages the accounts (`page`, `limit`: 20 by default, 100 at most; `pagination.totalAccounts` and `totalPages` come back) and accepts nothing else (no search or filter). `periodDebitTotal` and `periodCreditTotal` cover the whole ledger, while the per-account `periodDebit` and `periodCredit` of a parent account (`isHead`) already include its sub accounts, so never add the accounts up. Heavy periods can answer 504; keep the page size small.
@@ -45,7 +51,7 @@ Financial reports: a catalog page and nine report pages (balance sheet, general 
 ## Domain rules
 
 - `safeNumber` reads numbers and numeric strings (`parseFloat`); anything else is 0.
-- Balance sheet: a section or grand total from the server is used whenever the field is present, including `0`; missing totals are calculated from the available items. A flat liabilities list is split by category name: names containing "panjang" are long-term, the rest current. The sheet is balanced when assets and liabilities plus equity differ by less than 0.01.
+- Balance sheet: a section or grand total from the server is used whenever the field is present, including `0`; missing totals are calculated from the available items. A flat liabilities list is split by category name: names containing "panjang" are long-term, the rest current. The sheet is balanced when assets and liabilities plus equity or net assets differ by less than 0.01. PRO-162 `entityMode` and `title` select the commercial or nonprofit presentation. The two nonprofit `equity` rows are shown as unrestricted and restricted net assets. Dated `warnings` show account, balance, status, and current or comparison period in the screen and print view. Financial reclassification and subtotals remain server-owned.
 - Journal entry totals (`calcJournalEntryTotals`, also used for the PDF export) round each line half up to the cent and add whole cents with `@/lib/money`.
 - Period presets (`getPresetDateRange`): this month, last month, this quarter, this year, custom (defaults to this month).
 
@@ -69,7 +75,7 @@ The default switch hides accounts with no period transactions. PDF, XLSX and CSV
 
 ## State
 
-TanStack Query. Keys: `balance-sheet-report`, `general-ledger`, `balance_sheet_report`, `income_statement_report`, `trial-balance`, `equity_change_report`, . Filters are local component state; nothing is persisted.
+TanStack Query. Keys: `balance-sheet-report`, `general-ledger`, `balance_sheet_report`, `income_statement_report`, `trial-balance`, `equity-change`, . Filters are local component state; nothing is persisted.
 
 ## i18n
 
@@ -77,11 +83,15 @@ Namespace `reports` (`id` and `en`), composed from `reportsCommon`, `reportsCata
 
 ## Known gaps
 
-- The live API has no `/v1/report/{income-statement,equity-changes}` (they answer 404), so those two pages always show `ReportUnavailable`. Their tables and exports are untouched and need the endpoints before they can be checked against real data.
 - Cash flow, business summary, income statement budget and budget management are placeholder pages: their tables show fixed sample numbers and sample dates (`19 Sept 2021`, `Budget Testing 1`), and `BusinessSummaryTable` and `CashFlowTable` call `useJournalAccounts()` without using the result (kept to preserve the request). The "Business Sumary Report" title keeps its typo because it is visible text.
-- English-only legacy text (cash flow and summary rows, journal, equity and budget tables) has the same English value in `id` and `en`; real Indonesian copy is a product decision.
-- Export failures on the income statement and equity changes pages still use `alert` (3 `no-alert` and 1 `new-cap` for `jsPDF` remain in the lint baseline).
+- English-only legacy text (cash flow and summary rows, journal and budget tables) has the same English value in `id` and `en`; real Indonesian copy is a product decision.
 - `GeneralLedgerPage` (report, `/v1/general-ledger`) and `account-ledger` (per account, M3) show overlapping data from different endpoints.
 - No component tests; pages need a session and a live API.
 - Profit and loss: the page uses the statement response for a four-card summary, margin indicators, period and comparison filters, and a sectioned statement table. Comparison can use the previous period, the same period last year, or custom dates. Detailed/summary view, zero-balance visibility and account search filter the table; export sends the selected view and zero-balance setting. Account labels link to the account ledger. Older API responses still use `assignRoles` and `visibleLines` as a fallback. Negative balances display in parentheses.
 - Rights: the page needs read on menu `JP-GL-PL` (`useProfitLoss`, `PROFIT_LOSS_MENU_ID`), and the catalog hides the card without it, but never before the rights are known. A 403 shows a message to ask an admin to set it in Settings > Roles, not the server's text. After a deploy a role may still lack the menu until the server syncs its menus.
+
+Equity owner movements use the journal line `equityMovement` classification (`capital_contribution` or `owner_distribution`). Account names, description keywords and debit/credit direction never establish that classification. Untagged non-internal equity movements are shown separately as unclassified, with a warning and source journal lines. Historical journals are not backfilled. Reversals preserve the classification and reverse the amounts. Every period and export includes source lines for direct equity activity.
+
+PDF financial reports use the shared backend report theme and the current Company Profile logo, name and formatted address. PDF download and server print paths resolve identity for each export. No report hardcodes a logo or substitutes the site name when the profile name is filled. XLSX and CSV formatting is unchanged by the PDF theme.
+
+Every PDF page repeats the complete Company Profile letterhead, report title and period, including landscape reports and invoice appendices. The print engine reserves the header area and repeats the table headings and numbered footer; financial rows and amounts are preserved.

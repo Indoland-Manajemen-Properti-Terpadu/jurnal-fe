@@ -105,7 +105,20 @@ export function SaleItemsCard({ sale, display }: Readonly<{ sale: Sale; display:
                       {money(item.unitPrice)}
                     </Table.Td>
                     <Table.Td>
-                      <Text size="sm">{item.tax?.name || '—'}</Text>
+                      {item.taxBreakdown?.length ? (
+                        item.taxBreakdown.map((tax) => (
+                          <Text
+                            key={tax.tax}
+                            size="sm"
+                            c={tax.effect === 'deduct' ? 'red.7' : undefined}
+                          >
+                            {tax.name} ({tax.effect === 'deduct' ? '−' : '+'}
+                            {money(tax.amount)})
+                          </Text>
+                        ))
+                      ) : (
+                        <Text size="sm">{item.tax?.name || '—'}</Text>
+                      )}
                     </Table.Td>
                     {hasAdjustedAmount && (
                       <Table.Td ta="right" className={classes.amount}>
@@ -154,7 +167,11 @@ export function SaleItemsCard({ sale, display }: Readonly<{ sale: Sale; display:
                 <Stack gap={2}>
                   <Text size="xs" c="dimmed">
                     {number(item.quantity)} × {money(item.unitPrice)}
-                    {item.tax?.name ? ` · ${item.tax.name}` : ''}
+                    {item.taxBreakdown?.length
+                      ? ` · ${item.taxBreakdown.map((tax) => tax.name).join(', ')}`
+                      : item.tax?.name
+                        ? ` · ${item.tax.name}`
+                        : ''}
                     {!!item.returnedQty && item.returnedQty > 0
                       ? ` · ${t('returnedQty', { qty: number(item.returnedQty) })}`
                       : ''}
@@ -186,9 +203,17 @@ export function SaleItemsCard({ sale, display }: Readonly<{ sale: Sale; display:
             amount={`−${money(sale.discountAmount)}`}
           />
         )}
-        {!!sale.taxAmount && sale.taxAmount > 0 && (
+        {!sale.taxBreakdown?.length && !!sale.taxAmount && sale.taxAmount > 0 && (
           <AmountRow label={t('taxTotal')} amount={`+${money(sale.taxAmount)}`} />
         )}
+        {sale.taxBreakdown?.map((tax) => (
+          <AmountRow
+            key={tax.tax}
+            label={tax.name}
+            amount={`${tax.effect === 'deduct' ? '−' : '+'}${money(tax.amount)}`}
+            color={tax.effect === 'deduct' ? 'red.7' : undefined}
+          />
+        ))}
         {sale.adjustedAmount !== undefined && sale.adjustedAmount !== 0 && (
           <AmountRow
             label={t('adjustedAmountTotal')}
@@ -199,12 +224,14 @@ export function SaleItemsCard({ sale, display }: Readonly<{ sale: Sale; display:
         {!!sale.lateFeeAmount && sale.lateFeeAmount > 0 && (
           <AmountRow label={t('lateFee')} amount={`+${money(sale.lateFeeAmount)}`} />
         )}
-        {!!sale.withholdingAmount && sale.withholdingAmount > 0 && (
-          <AmountRow
-            label={`${t('withholding')}${sale.withholdingAccount?.name ? ` · ${sale.withholdingAccount.name}` : ''}`}
-            amount={`−${money(sale.withholdingAmount)}`}
-          />
-        )}
+        {!sale.taxBreakdown?.some((tax) => tax.effect === 'deduct') &&
+          !!sale.withholdingAmount &&
+          sale.withholdingAmount > 0 && (
+            <AmountRow
+              label={`${t('withholding')}${sale.withholdingAccount?.name ? ` · ${sale.withholdingAccount.name}` : ''}`}
+              amount={`−${money(sale.withholdingAmount)}`}
+            />
+          )}
         <Divider my="xs" />
         <AmountRow
           label={t('invoiceTotal')}

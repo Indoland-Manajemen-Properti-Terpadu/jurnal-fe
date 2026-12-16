@@ -29,6 +29,10 @@ export interface TaxRef {
   id: string;
   name: string;
   rate: number;
+  dppNumerator?: number | null;
+  dppDenominator?: number | null;
+  purchaseImpact?: 'add' | 'deduct';
+  isActive?: boolean;
 }
 
 export interface PaymentMethodRef {

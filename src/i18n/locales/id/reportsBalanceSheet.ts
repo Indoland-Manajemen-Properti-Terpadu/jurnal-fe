@@ -1,6 +1,9 @@
 export const reportsBalanceSheet = {
   balanceSheet: {
     pageTitle: 'Neraca',
+    nonprofitTitle: 'Laporan Posisi Keuangan',
+    nonprofitDescription:
+      'Lihat aset, liabilitas, dan aset neto menurut pembatasan dana. Klik saldo aset neto untuk melihat perubahannya.',
     pageDescription:
       'Laporan posisi keuangan dari jurnal Penjualan, Pembelian, dan Gudang. Klik akun untuk melihat jurnal pembentuknya.',
     backToReportCenter: 'Kembali ke Pusat Laporan',
@@ -10,6 +13,12 @@ export const reportsBalanceSheet = {
     assets: 'Aset (Aktiva)',
     liabilities: 'Liabilitas (Kewajiban)',
     equity: 'Ekuitas (Modal)',
+    netAssets: 'Aset neto',
+    closeNetAssets: 'Total aset neto',
+    netAssetsUnrestricted: 'Tanpa pembatasan',
+    netAssetsRestricted: 'Dengan pembatasan',
+    lineLiabilitiesNetAssets: 'Liabilitas + aset neto',
+    closeLiabilitiesNetAssets: 'Total liabilitas + aset neto',
     groupCurrentAssets: 'Aset lancar',
     groupNonCurrentAssets: 'Aset tidak lancar',
     groupDepreciation: 'Akumulasi penyusutan',
@@ -87,12 +96,17 @@ export const reportsBalanceSheet = {
       'Angka dalam kurung berarti minus; tanda – berarti nol. Data berdasarkan tanggal {{date}}.',
     noModuleCounts: 'jumlah jurnal per modul tidak tersedia',
     unmappedTitle: '{{count}} akun belum masuk pos neraca.',
+    warningTitle: '{{count}} akun perlu diperiksa',
+    checkAccount: 'Periksa akun',
+    negativeCash: 'Saldo kas negatif',
+    currentPeriod: 'Periode ini',
+    comparisonPeriod: 'Pembanding',
     openChartOfAccounts: 'Buka Daftar Akun',
     overdraftTitle: '{{count}} rekening bank bersaldo minus disajikan sebagai cerukan.',
     overdraftExplanation:
       'Saldo akun tidak berubah. Periksa penerimaan atau saldo awal yang belum dicatat.',
     overdraftFootnote:
-      'Saldo Kas & Bank negatif disajikan sebagai Cerukan Bank di liabilitas jangka pendek.',
+      'Rekening bank bersaldo negatif disajikan sebagai Cerukan Bank di liabilitas jangka pendek.',
     balanceAsOf: 'Saldo per {{date}}: {{amount}}',
     currentEarningsExplanation:
       'Rincian laba (rugi) per akun pendapatan dan beban dari 1 Januari sampai tanggal posisi.',

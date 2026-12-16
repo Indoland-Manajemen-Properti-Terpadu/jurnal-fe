@@ -87,8 +87,9 @@ export function ReturnStepLines({ form, errors, showErrors }: Readonly<ReturnSte
                     {formatIDR(estimate.netUnit)}
                   </Table.Td>
                   <Table.Td>
-                    <Text size="sm" c={line.lineTax > 0 ? undefined : 'dimmed'}>
-                      {line.lineTax > 0 ? line.taxName || formatIDR(estimate.tax) : t('form.noTax')}
+                    <Text size="sm" c={line.taxName || line.lineTax > 0 ? undefined : 'dimmed'}>
+                      {line.taxName ||
+                        (line.lineTax > 0 ? formatIDR(estimate.tax) : t('form.noTax'))}
                     </Text>
                   </Table.Td>
                   <Table.Td ta="right" fw={600} style={num}>

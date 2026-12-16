@@ -8,6 +8,9 @@ import type { ProfitLossComparisonPreset } from '@/module/reports/domain/profitL
 import type { ReportPeriodDates } from '@/module/reports/presentation/hooks/useReportPeriod';
 
 interface ProfitLossPeriodFiltersProps {
+  breakdown?: 'month' | 'year';
+  onBreakdownChange?: (value: 'month' | 'year' | undefined) => void;
+  breakdownControl?: React.ReactNode;
   preset: PeriodPreset;
   onPresetChange: (preset: PeriodPreset) => void;
   period: ReportPeriodDates;
@@ -71,6 +74,9 @@ const DateRangeFields: React.FC<{
 };
 
 export const ProfitLossPeriodFilters: React.FC<ProfitLossPeriodFiltersProps> = ({
+  breakdown,
+  onBreakdownChange,
+  breakdownControl,
   preset,
   onPresetChange,
   period,
@@ -113,13 +119,19 @@ export const ProfitLossPeriodFilters: React.FC<ProfitLossPeriodFiltersProps> = (
             label={t('profitLoss.period')}
             size="sm"
             radius="md"
+            disabled={!!breakdown}
             data={periodOptions}
             value={preset}
             onChange={(value) => value && onPresetChange(value as PeriodPreset)}
             aria-label={t('profitLoss.period')}
           />
           <div style={{ marginTop: 'var(--jurnal-space-3)' }}>
-            <DateRangeFields label="" value={period} onChange={changePeriod} />
+            <DateRangeFields
+              label=""
+              disabled={!!breakdown}
+              value={period}
+              onChange={changePeriod}
+            />
           </div>
         </div>
 
@@ -128,24 +140,46 @@ export const ProfitLossPeriodFilters: React.FC<ProfitLossPeriodFiltersProps> = (
             label={t('profitLoss.compareWith')}
             size="sm"
             radius="md"
-            data={compareOptions}
-            value={comparisonPreset}
+            data={
+              onBreakdownChange
+                ? [
+                    compareOptions[0],
+                    { group: t('equityChanges.compareGroup'), items: compareOptions.slice(1) },
+                    {
+                      group: t('equityChanges.breakdownGroup'),
+                      items: [
+                        { value: 'month', label: t('equityChanges.month') },
+                        { value: 'year', label: t('equityChanges.year') },
+                      ],
+                    },
+                  ]
+                : compareOptions
+            }
+            value={breakdown ?? comparisonPreset}
             onChange={(value) =>
-              value && onComparisonPresetChange(value as ProfitLossComparisonPreset)
+              value &&
+              (value === 'month' || value === 'year'
+                ? onBreakdownChange?.(value)
+                : (onBreakdownChange?.(undefined),
+                  onComparisonPresetChange(value as ProfitLossComparisonPreset)))
             }
             aria-label={t('profitLoss.compareWith')}
           />
           <div style={{ marginTop: 'var(--jurnal-space-3)' }}>
-            <DateRangeFields
-              label=""
-              value={
-                comparisonPreset === 'custom'
-                  ? customComparePeriod
-                  : (comparePeriod ?? { startDate: '', endDate: '' })
-              }
-              disabled={comparisonPreset !== 'custom'}
-              onChange={changeComparePeriod}
-            />
+            {breakdown ? (
+              breakdownControl
+            ) : (
+              <DateRangeFields
+                label=""
+                value={
+                  comparisonPreset === 'custom'
+                    ? customComparePeriod
+                    : (comparePeriod ?? { startDate: '', endDate: '' })
+                }
+                disabled={comparisonPreset !== 'custom'}
+                onChange={changeComparePeriod}
+              />
+            )}
           </div>
         </div>
       </SimpleGrid>

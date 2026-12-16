@@ -1,6 +1,7 @@
 import { Box, Group, Stack, Table, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
 import type { SaleQuote } from '@/module/sales/domain/saleQuote';
+import { saleDocPayable } from '@/module/sales/domain/saleDocument';
 import { formatDate } from '@/module/sales/domain/saleFormat';
 import { formatMoneyAt } from '@/utils/formatMoney';
 
@@ -64,7 +65,13 @@ export function QuoteSendPreview({ quote }: Readonly<{ quote: SaleQuote }>) {
                 </Table.Td>
                 <Table.Td ta="right">
                   <Text size="xs" style={{ whiteSpace: 'nowrap' }}>
-                    {formatMoneyAt(item.amount - item.discountAmount + item.taxAmount, 2)}
+                    {formatMoneyAt(
+                      item.amount -
+                        item.discountAmount +
+                        item.taxAmount -
+                        (item.withholdingAmount ?? 0),
+                      2
+                    )}
                   </Text>
                 </Table.Td>
               </Table.Tr>
@@ -80,13 +87,20 @@ export function QuoteSendPreview({ quote }: Readonly<{ quote: SaleQuote }>) {
               {t('detail.discount')}: −{formatMoneyAt(quote.discountAmount, 2)}
             </Text>
           )}
-          {quote.taxAmount > 0 && (
-            <Text size="xs">
-              {t('detail.tax')}: {formatMoneyAt(quote.taxAmount, 2)}
-            </Text>
-          )}
+          {quote.taxBreakdown?.length
+            ? quote.taxBreakdown.map((tax) => (
+                <Text key={tax.tax} size="xs">
+                  {tax.name}: {tax.effect === 'deduct' ? '−' : '+'}
+                  {formatMoneyAt(tax.amount, 2)}
+                </Text>
+              ))
+            : quote.taxAmount > 0 && (
+                <Text size="xs">
+                  {t('detail.tax')}: {formatMoneyAt(quote.taxAmount, 2)}
+                </Text>
+              )}
           <Text size="sm" fw={700}>
-            {t('detail.total')}: {formatMoneyAt(quote.total, 2)}
+            {t('detail.total')}: {formatMoneyAt(saleDocPayable(quote), 2)}
           </Text>
         </Stack>
       </Stack>

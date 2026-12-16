@@ -8,6 +8,7 @@ export interface WizardTotalRow {
   value: number;
   /** Rows with nothing to show are left out. */
   hidden?: boolean;
+  showSign?: boolean;
 }
 
 interface WizardTotalsProps {
@@ -20,7 +21,8 @@ interface WizardTotalsProps {
   aside?: ReactNode;
 }
 
-const signed = (value: number) => (value < 0 ? `− ${formatIDR(-value)}` : formatIDR(value));
+const signed = (value: number, showSign?: boolean) =>
+  value < 0 ? `− ${formatIDR(-value)}` : `${showSign ? '+ ' : ''}${formatIDR(value)}`;
 
 /** Subtotal rows and the total in one place, the same on every step and every sales form. */
 export function WizardTotals({
@@ -41,8 +43,13 @@ export function WizardTotals({
               <Text size="sm" c="dimmed">
                 {row.label}
               </Text>
-              <Text size="sm" fw={500} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                {signed(row.value)}
+              <Text
+                size="sm"
+                fw={500}
+                c={row.value < 0 ? 'red' : undefined}
+                style={{ fontVariantNumeric: 'tabular-nums' }}
+              >
+                {signed(row.value, row.showSign)}
               </Text>
             </Group>
           ))}

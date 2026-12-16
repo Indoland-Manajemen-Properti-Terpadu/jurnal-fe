@@ -24,6 +24,6 @@ export const buildOrderBody = (values: OrderFormValues, mode: 'create' | 'update
     description: item.description,
     quantity: item.quantity,
     unitPrice: roundToCents(item.unitPrice),
-    ...(item.taxId ? { tax: item.taxId } : {}),
+    taxes: item.taxIds ?? (item.taxId ? [item.taxId] : []),
   })),
 });

@@ -141,11 +141,21 @@ describe('navigation registry', () => {
     expect(navigationSections.some((section) => section.id === 'masterData')).toBe(false);
   });
 
-  it('has one Settings entry that stays active on every settings page', () => {
-    const settings = items.filter((item) => item.id === 'settings');
-
-    expect(settings).toHaveLength(1);
-    expect(settings[0].match).toBe(routes.settings.main);
+  it('places five settings groups directly in the main sidebar', () => {
+    const settings = navigationSections.find((section) => section.id === 'settings');
+    expect(settings?.items.map((item) => item.id)).toEqual([
+      'settings-general',
+      'settings-accounting',
+      'settings-transactions',
+      'settings-access',
+      'settings-account',
+    ]);
+    expect(settings?.items[0].children?.map((item) => item.link)).toEqual([
+      routes.settings.company,
+      routes.settings.sites,
+      routes.settings.departments,
+      routes.settings.general,
+    ]);
   });
 });
 
@@ -203,8 +213,10 @@ describe('resolveSectionTitle', () => {
 
   it('titles every settings page, including user management', () => {
     expect(resolveSectionTitle(routes.settings.taxes)?.groupKey).toBe('groupSettings');
-    expect(resolveSectionTitle(routes.userManagement.addRole)?.titleKey).toBe('userManagement');
-    expect(resolveSectionTitle(routes.userManagement.history)?.titleKey).toBe('userManagement');
+    expect(resolveSectionTitle(routes.userManagement.addRole)?.titleKey).toBe('settingsItemRoles');
+    expect(resolveSectionTitle(routes.userManagement.history)?.titleKey).toBe(
+      'settingsItemAccessHistory'
+    );
   });
 
   it('returns nothing for an unknown path', () => {

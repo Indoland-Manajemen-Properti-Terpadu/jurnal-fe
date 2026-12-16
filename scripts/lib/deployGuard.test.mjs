@@ -13,8 +13,18 @@ describe('isAllowedPromotion', () => {
     expect(isAllowedPromotion('staging', [merged('staging', 'hotfix/x')])).toBe(true);
   });
 
-  it('allows develop-frontend into staging', () => {
-    expect(isAllowedPromotion('staging', [merged('staging', 'develop-frontend')])).toBe(true);
+  it('allows dev into staging', () => {
+    expect(isAllowedPromotion('staging', [merged('staging', 'dev')])).toBe(true);
+  });
+
+  it('allows only merged pull requests into dev', () => {
+    expect(isAllowedPromotion('dev', [merged('dev', 'feat/settings')])).toBe(true);
+    expect(isAllowedPromotion('dev', [])).toBe(false);
+    expect(isAllowedPromotion('dev', [{ ...merged('dev', 'feat/settings'), merged_at: null }])).toBe(false);
+  });
+
+  it('rejects develop-frontend into staging', () => {
+    expect(isAllowedPromotion('staging', [merged('staging', 'develop-frontend')])).toBe(false);
   });
 
   it('allows the hotfix back-merge main-frontend into staging', () => {

@@ -13,6 +13,8 @@ export interface BillSourceLine {
   openQty: number;
   unitPrice: number;
   taxRate: number;
+  /** New PO/FPB sources carry the quote's tax selection, even when empty. */
+  hasItemTaxes?: boolean;
   schedule: OrderSchedule | null;
   /** The physical CBD item shown to the user; this never changes the bill input. */
   displayItem?: {

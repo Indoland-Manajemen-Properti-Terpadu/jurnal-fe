@@ -56,6 +56,8 @@ export interface JournalEntryLine {
   transactionType?: string;
   transactionDate?: Date | string;
   description?: string;
+  equityMovement?: 'capital_contribution' | 'owner_distribution';
+  isRestricted?: boolean;
   debit?: number;
   credit?: number;
   site?: JournalSite;
@@ -110,6 +112,7 @@ export interface JournalEntryDetail {
   createdAt?: Date | string;
   updatedAt?: Date | string;
   notes?: string;
+  importInfo?: { performedBy: string; performedByName?: string; importedAt: string } | null;
 }
 
 interface AccountEntryAccount {
@@ -165,6 +168,8 @@ export interface JournalEntryByAccount {
 }
 
 export interface JournalEntryLinePayload {
+  equityMovement?: 'capital_contribution' | 'owner_distribution';
+  isRestricted?: boolean;
   account: string;
   description: string;
   debit: number;
@@ -183,6 +188,8 @@ export interface JournalEntryPayload {
 
 /** A row of the entry form before it is saved. Amounts are numbers rounded to the cent. */
 export interface DraftLine {
+  equityMovement?: 'capital_contribution' | 'owner_distribution';
+  isRestricted?: boolean;
   account: string;
   description: string;
   debit: number;

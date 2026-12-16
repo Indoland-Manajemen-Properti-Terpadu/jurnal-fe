@@ -3,6 +3,7 @@ import { Alert, Button, Stack, Switch } from '@mantine/core';
 import { IconAlertCircle, IconPlus } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { CreateSaleItemForm } from '@/module/sales/domain/sale';
+import type { SaleTaxChoice } from '@/module/sales/domain/saleTax';
 import { SaleLinesTable } from '../form/SaleLinesTable';
 
 interface DocStepLinesProps {
@@ -11,7 +12,7 @@ interface DocStepLinesProps {
   isPriceIncludeTax: boolean;
   onTaxInclusiveChange: (value: boolean) => void;
   productOptions: { value: string; label: string }[];
-  taxOptions: { value: string; label: string }[];
+  taxOptions: SaleTaxChoice[];
   onProductChange: (index: number, productId: string | null) => void;
   onLineChange: (index: number, patch: Partial<CreateSaleItemForm>) => void;
   onAddLine: () => void;

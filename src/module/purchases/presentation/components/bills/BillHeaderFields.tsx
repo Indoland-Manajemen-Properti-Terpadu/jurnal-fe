@@ -12,6 +12,7 @@ import { formatDay } from '@/module/purchases/presentation/components/shared/for
 
 interface BillHeaderFieldsProps {
   source: BillSource;
+  hasItemTaxes?: boolean;
   values: BillFormValues;
   errors: BillFormErrors;
   showErrors: boolean;
@@ -30,6 +31,7 @@ const KINDS: AdjustmentKind[] = ['none', 'percentage', 'nominal'];
 
 export const BillHeaderFields = ({
   source,
+  hasItemTaxes = false,
   values,
   errors,
   showErrors,
@@ -134,28 +136,29 @@ export const BillHeaderFields = ({
       {isManual &&
         values.discountKind !== 'none' &&
         adjustment('discountKind', 'discountValue', t('bills.form.discount'))}
-      {values.withholdingKind === 'nominal' ? (
-        adjustment('withholdingKind', 'withholdingValue', t('bills.form.withholding'))
-      ) : (
-        <Grid.Col span={{ base: 12, md: 6 }}>
-          <NumberInput
-            radius="md"
-            label={t('bills.form.withholding')}
-            suffix=" %"
-            min={0}
-            max={100}
-            allowNegative={false}
-            decimalScale={2}
-            value={withholding ? values.withholdingValue : 0}
-            onChange={(value) => {
-              const percentage = value === '' ? 0 : Number(value);
-              onChange('withholdingKind', percentage > 0 ? 'percentage' : 'none');
-              onChange('withholdingValue', percentage > 0 ? percentage : '');
-            }}
-            error={error('withholdingValue')}
-          />
-        </Grid.Col>
-      )}
+      {!hasItemTaxes &&
+        (values.withholdingKind === 'nominal' ? (
+          adjustment('withholdingKind', 'withholdingValue', t('bills.form.withholding'))
+        ) : (
+          <Grid.Col span={{ base: 12, md: 6 }}>
+            <NumberInput
+              radius="md"
+              label={t('bills.form.withholding')}
+              suffix=" %"
+              min={0}
+              max={100}
+              allowNegative={false}
+              decimalScale={2}
+              value={withholding ? values.withholdingValue : 0}
+              onChange={(value) => {
+                const percentage = value === '' ? 0 : Number(value);
+                onChange('withholdingKind', percentage > 0 ? 'percentage' : 'none');
+                onChange('withholdingValue', percentage > 0 ? percentage : '');
+              }}
+              error={error('withholdingValue')}
+            />
+          </Grid.Col>
+        ))}
       <Grid.Col span={{ base: 12, md: 6 }}>
         <TextInput
           radius="md"

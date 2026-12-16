@@ -2,6 +2,10 @@
 
 Creates, lists and shows manual general journal entries (double entry). It is the core accounting module: every other ledger screen reads what is posted here.
 
+## PRO-151 Excel import
+
+Jurnal Umum offers Import Excel with `JP-GL:create`; template download requires `JP-GL:read`. The importer accepts `.xlsx`, `.xls` and `.csv` up to 5 MB. Preview groups rows by file-local `journalCode`, shows row and transaction counts and per-row errors, and keeps every journal together across pages. Save requires the server's `canImport`, zero invalid rows, an original File, and a nonempty `previewToken`. Commit sends that same File and token as multipart; the result maps each group code to its allocated system journal number. No frontend balance calculation decides validity. Successful import refreshes journal and account queries. A 400 requires preview again; 409 explains the completed import; an unknown network result asks the user to check the list. Imported journal details may include `importInfo`.
+
 ## Routes
 
 - `/result-reports/business-overview/journal-entry` (`routes.journalEntries.main`): opens from the report center (Laporan Keuangan, section Buku & Jurnal); it has no sidebar item of its own. The old `/journal-entries` address redirects here (`legacyPaths.journalEntries`). Page:: `JournalHistoryPage`, the **Jurnal Umum** (general journal): every posted journal across all accounts, in date order. Needs the read right of menu `JP-GL`. Server-side filters, sort and paging; the filters live in the address (`page`, `limit`, `sort`, `from`, `to`, `status`, `type`, `source`, `tag`, `q`) so a view can be shared and reloaded (`filtersFromParams` / `filtersToParams` in `domain/journalHistory.ts`). Row click opens the detail; the chevron expands the debit and credit lines; the row's action menu holds "view details" and, only when the entry can be voided (`voidGate`: not `VOID`, not `REVERSAL`, `canVoid` true) and the person holds the delete right of `JP-GL`, "void"; otherwise the void item is not shown (the detail page still explains `voidBlockedReason`).
@@ -84,3 +88,5 @@ Standard B page: header with the back button, then a form column (transaction in
 ## Export
 
 `useExportJournals` downloads the list as xlsx, pdf or csv from `GET /v1/journal/export/:type` (`exportJournalHistory`). The query is the list's own filters without `page` and `limit` (`toExportQuery`), so the file matches what is on screen. The server requires both dates (one year at most, else 400) and answers 400 when the result is over 20,000 journals; its message is shown as it is. The file is a blob, so a failed download carries its JSON message inside the blob, which is read back. The file name comes from `Content-Disposition` (`journal-YYYYMMDD-YYYYMMDD.ext`). The PDF can answer 500 ("Gagal generate PDF") for a long period with many journals; a short period or a filter works.
+
+Equity journal lines allow an explicit contribution or drawings/dividends classification. The backend restricts it to equity accounts. Unclassified lines remain unclassified in changes-in-equity reports. The classification is persisted with the journal, displayed in its detail and preserved on reversal.

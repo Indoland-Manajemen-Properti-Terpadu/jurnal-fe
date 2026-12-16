@@ -1,7 +1,9 @@
 import React from 'react';
-import { Group, Paper, SegmentedControl, Switch, Text } from '@mantine/core';
+import { Group, SegmentedControl, Switch } from '@mantine/core';
 import { ReportSearchInput } from '@/module/reports/presentation/components/shared/ReportSearchInput';
 import { useTranslation } from '@/i18n';
+
+import classes from './ProfitLossStatementTable.module.css';
 
 interface ProfitLossDisplayControlsProps {
   search: string;
@@ -23,41 +25,43 @@ export const ProfitLossDisplayControls: React.FC<ProfitLossDisplayControlsProps>
   const { t } = useTranslation('reports');
 
   return (
-    <Paper withBorder radius="lg" p="md" bg="white" shadow="xs">
-      <Group justify="space-between" align="center" wrap="wrap" gap="md">
-        <Group align="center" wrap="wrap" gap="md" style={{ flex: 1 }}>
-          <ReportSearchInput
-            value={search}
-            onChange={onSearchChange}
-            placeholder={t('profitLoss.searchAccounts')}
-          />
-          <Switch
-            size="sm"
-            color="primary"
-            checked={hideZero}
-            onChange={(event) => onHideZeroChange(event.currentTarget.checked)}
-            label={t('profitLoss.hideZero')}
-            aria-label={t('profitLoss.hideZero')}
-          />
-        </Group>
+    <Group
+      justify="space-between"
+      align="center"
+      wrap="wrap"
+      gap="sm"
+      px="md"
+      py="sm"
+      bg="gray.0"
+      className={classes.toolbar}
+    >
+      <ReportSearchInput
+        value={search}
+        onChange={onSearchChange}
+        placeholder={t('profitLoss.searchAccounts')}
+      />
+      <Group gap="lg" align="center">
+        <Switch
+          size="sm"
+          color="primary"
+          checked={hideZero}
+          onChange={(event) => onHideZeroChange(event.currentTarget.checked)}
+          label={t('profitLoss.hideZero')}
+          aria-label={t('profitLoss.hideZero')}
+        />
 
-        <Group gap="sm" align="center">
-          <Text fz="sm" c="dimmed">
-            {t('profitLoss.viewLabel')}
-          </Text>
-          <SegmentedControl
-            size="sm"
-            radius="md"
-            value={mode}
-            onChange={(value) => onModeChange(value as 'rinci' | 'ringkas')}
-            data={[
-              { label: t('profitLoss.viewDetailed'), value: 'rinci' },
-              { label: t('profitLoss.viewSummary'), value: 'ringkas' },
-            ]}
-            aria-label={t('profitLoss.viewLabel')}
-          />
-        </Group>
+        <SegmentedControl
+          size="sm"
+          radius="md"
+          value={mode}
+          onChange={(value) => onModeChange(value as 'rinci' | 'ringkas')}
+          data={[
+            { label: t('profitLoss.viewDetailed'), value: 'rinci' },
+            { label: t('profitLoss.viewSummary'), value: 'ringkas' },
+          ]}
+          aria-label={t('profitLoss.viewLabel')}
+        />
       </Group>
-    </Paper>
+    </Group>
   );
 };

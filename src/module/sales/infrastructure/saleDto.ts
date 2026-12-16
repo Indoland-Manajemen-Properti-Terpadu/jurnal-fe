@@ -1,4 +1,5 @@
 import type { SalePaymentDetail } from '../domain/sale';
+import type { SaleTaxBreakdownDto } from './saleTaxBreakdown';
 
 /** Raw API shapes for sales. Fields use the spellings the backend has sent (`_id`, snake_case). */
 
@@ -17,6 +18,8 @@ export type SaleItemDto = IdRefDto & {
   unit_price?: unknown;
   tax?: SaleTaxDto | null;
   taxAmount?: unknown;
+  taxes?: Array<string | SaleTaxDto>;
+  taxBreakdown?: SaleTaxBreakdownDto[];
   amount?: unknown;
   adjustedAmount?: unknown;
   paidAmount?: unknown;
@@ -88,6 +91,7 @@ export type SaleDto = IdRefDto & {
   discountValue?: unknown;
   discountAmount?: unknown;
   taxAmount?: unknown;
+  taxBreakdown?: SaleTaxBreakdownDto[];
   total?: unknown;
   adjustedAmount?: unknown;
   lateFeeAmount?: unknown;

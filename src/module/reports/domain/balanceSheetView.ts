@@ -80,8 +80,9 @@ export function selectBalanceSheetSections(
       label: section.label,
       total: section.total,
       flat:
-        /equity|ekuitas|modal/.test(`${section.key} ${section.label}`.toLowerCase()) ||
-        section.groups.length === 1,
+        /equity|ekuitas|modal|aset neto|net assets/.test(
+          `${section.key} ${section.label}`.toLowerCase()
+        ) || section.groups.length === 1,
       compareTotal: compareSection?.total ?? null,
       changeAmount: compareSection ? amountChange(section.total, compareSection.total) : null,
       changePercent: compareSection ? changePercent(section.total, compareSection.total) : null,

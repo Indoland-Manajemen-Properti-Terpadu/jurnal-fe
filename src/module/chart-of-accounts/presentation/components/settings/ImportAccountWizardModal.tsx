@@ -1,7 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Stack, Stepper } from '@mantine/core';
 import { IconUpload } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
+import { useAuthStore } from '@/store/useAuthentications';
+import { useMyGrants } from '@/module/user-management';
 import type { AccountImportParsedData } from '@/module/chart-of-accounts/domain/settingAccount';
 import {
   buildImportPreviewRows,
@@ -30,6 +32,12 @@ export const ImportAccountWizardModal: React.FC<ImportAccountWizardModalProps> =
   const [parsedData, setParsedData] = useState<AccountImportParsedData | null>(null);
   const [filterType, setFilterType] = useState<ImportFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [resultCount, setResultCount] = useState(0);
+  const generation = useRef(0);
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const { can, isReady } = useMyGrants();
+  const canCreate = isReady && can('JP-GL', 'create');
+  const canRead = isReady && can('JP-GL', 'read');
 
   const {
     downloadTemplate,
@@ -41,39 +49,81 @@ export const ImportAccountWizardModal: React.FC<ImportAccountWizardModalProps> =
   } = useAccountSettings();
 
   const handleResetWizard = () => {
+    generation.current += 1;
     setActiveStep(0);
     setSelectedFile(null);
     setParsedData(null);
     setFilterType('all');
     setSearchQuery('');
+    setResultCount(0);
+  };
+
+  useEffect(() => {
+    generation.current += 1;
+    setActiveStep(0);
+    setSelectedFile(null);
+    setParsedData(null);
+    setFilterType('all');
+    setSearchQuery('');
+    setResultCount(0);
+  }, [accessToken]);
+
+  const handleFileChange = (file: File | null) => {
+    generation.current += 1;
+    setSelectedFile(file);
+    setParsedData(null);
   };
 
   const handleClose = () => {
+    if (isCommitting) return;
     handleResetWizard();
     onClose();
   };
 
   // Step 1: Upload & Parse
   const handleUploadAndValidate = async () => {
-    if (!selectedFile) return;
+    if (!selectedFile || !canCreate) return;
+    const { current } = generation;
     try {
       const result = await uploadImport(selectedFile);
+      if (current !== generation.current) return;
       setParsedData(result);
       setActiveStep(1);
     } catch {
-      // Error handled in hook notification
+      if (current !== generation.current) return;
+      setParsedData(null);
+      setActiveStep(0);
     }
   };
 
   // Step 2: Commit correct data
   const handleCommit = async () => {
-    if (!parsedData || parsedData.correctData.length === 0) return;
+    if (
+      !selectedFile ||
+      !parsedData ||
+      !canCreate ||
+      isCommitting ||
+      !parsedData.summary.canImport ||
+      !parsedData.summary.previewToken ||
+      parsedData.summary.invalidRows > 0 ||
+      parsedData.summary.validRows === 0
+    ) {
+      return;
+    }
+    const { current } = generation;
     try {
-      await commitImport({ correctData: parsedData.correctData });
+      const committed = await commitImport({
+        file: selectedFile,
+        previewToken: parsedData.summary.previewToken,
+      });
+      setResultCount(committed.imported);
+      setParsedData(null);
       setActiveStep(2);
       onSuccess?.();
     } catch {
-      // Error handled in hook notification
+      if (current !== generation.current) return;
+      setParsedData(null);
+      setActiveStep(0);
     }
   };
 
@@ -82,14 +132,23 @@ export const ImportAccountWizardModal: React.FC<ImportAccountWizardModalProps> =
   const wrongItems = parsedData?.wrongData || [];
 
   const combinedItems = useMemo(
-    () => buildImportPreviewRows(correctItems, wrongItems, filterType, searchQuery),
-    [correctItems, wrongItems, filterType, searchQuery]
+    () =>
+      buildImportPreviewRows(
+        correctItems,
+        wrongItems,
+        parsedData?.wrongMessages || [],
+        filterType,
+        searchQuery
+      ),
+    [correctItems, wrongItems, parsedData?.wrongMessages, filterType, searchQuery]
   );
 
   return (
     <Modal
       opened={opened}
       onClose={handleClose}
+      closeOnClickOutside={!isCommitting}
+      closeOnEscape={!isCommitting}
       title={
         <SettingModalHeader
           tone="import"
@@ -122,34 +181,42 @@ export const ImportAccountWizardModal: React.FC<ImportAccountWizardModalProps> =
         {activeStep === 0 && (
           <ImportUploadStep
             selectedFile={selectedFile}
-            onFileChange={setSelectedFile}
+            onFileChange={handleFileChange}
             onDownloadTemplate={() => downloadTemplate()}
+            canDownload={canRead}
             isDownloadingTemplate={isDownloadingTemplate}
             onCancel={handleClose}
             onValidate={handleUploadAndValidate}
             isUploading={isUploading}
+            canUpload={canCreate}
           />
         )}
 
         {activeStep === 1 && (
           <ImportPreviewStep
-            totalRows={parsedData?.totalData?.length || 0}
-            validCount={correctItems.length}
-            invalidCount={wrongItems.length}
+            totalRows={parsedData?.summary.totalRows || 0}
+            validCount={parsedData?.summary.validRows || 0}
+            invalidCount={parsedData?.summary.invalidRows || 0}
+            canImport={
+              canCreate &&
+              parsedData?.summary.canImport === true &&
+              Boolean(parsedData?.summary.previewToken)
+            }
             rows={combinedItems}
             filter={filterType}
             onFilterChange={setFilterType}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             isCommitting={isCommitting}
-            onBack={() => setActiveStep(0)}
+            onBack={() => {
+              setParsedData(null);
+              setActiveStep(0);
+            }}
             onCommit={handleCommit}
           />
         )}
 
-        {activeStep === 2 && (
-          <ImportDoneStep importedCount={correctItems.length} onClose={handleClose} />
-        )}
+        {activeStep === 2 && <ImportDoneStep importedCount={resultCount} onClose={handleClose} />}
       </Stack>
     </Modal>
   );

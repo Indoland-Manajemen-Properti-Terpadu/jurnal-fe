@@ -156,6 +156,7 @@ export default function BillDetailPage() {
                 subtotal={doc.subtotal}
                 discountAmount={doc.discountAmount}
                 taxAmount={doc.taxAmount}
+                taxDetails={doc.taxDetails}
                 retentionAmount={doc.retentionAmount}
                 withholdingAmount={doc.withholdingAmount}
                 subtotalLabel={t('amounts.taxBase')}

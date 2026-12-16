@@ -18,6 +18,7 @@ import { WizardActionBar } from '../wizard/WizardActionBar';
 import { WizardCard } from '../wizard/WizardCard';
 import { WizardStepper } from '../wizard/WizardStepper';
 import { WizardTotals } from '../wizard/WizardTotals';
+import { saleTaxTotalRows } from '../wizard/saleTaxTotalRows';
 import { OrderStepGeneral } from './OrderStepGeneral';
 
 interface OrderFormBodyProps {
@@ -101,13 +102,13 @@ export function OrderFormBody({ orderId, initial }: Readonly<OrderFormBodyProps>
                 value: -totals.discountAmount,
                 hidden: !totals.discountAmount,
               },
-              {
-                label: form.values.isPriceIncludeTax
+              ...saleTaxTotalRows(
+                totals,
+                form.values.isPriceIncludeTax
                   ? ts('form.summary.vatIncluded')
                   : ts('form.summary.vat'),
-                value: totals.taxTotal,
-                hidden: !totals.taxTotal,
-              },
+                ts('form.summary.withholding')
+              ),
             ]}
             totalLabel={t('form.summary.total')}
             total={totals.finalAmount}

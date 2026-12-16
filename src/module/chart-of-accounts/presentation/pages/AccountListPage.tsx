@@ -20,6 +20,8 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
+import { useMyGrants } from '@/module/user-management';
+import { JournalImportModal } from '@/module/journal-entries';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { ConfirmModal } from '@/components';
 import deleteModalImage from '@/assets/images/illustrations/delete-confirm.svg';
@@ -41,6 +43,8 @@ const GeneralJournalPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [journalImportOpened, setJournalImportOpened] = useState(false);
+  const { can, isReady } = useMyGrants();
 
   const { accounts, isError, isLoading, refetch } = useJournalAccounts(showArchived);
   const journalAccounts = useMemo(() => (Array.isArray(accounts) ? accounts : []), [accounts]);
@@ -106,6 +110,8 @@ const GeneralJournalPage: React.FC = () => {
                 isLoading={isLoading}
                 onRefresh={() => refetch()}
                 onOpenSettings={() => openModal('settingAccount')}
+                onOpenJournalImport={() => setJournalImportOpened(true)}
+                canImport={isReady && can('JP-GL', 'create')}
               />
             }
           />
@@ -224,6 +230,12 @@ const GeneralJournalPage: React.FC = () => {
         onClose={() => closeModal('settingAccount')}
         totalAccounts={stats.total}
       />
+      {journalImportOpened && (
+        <JournalImportModal
+          opened={journalImportOpened}
+          onClose={() => setJournalImportOpened(false)}
+        />
+      )}
       <ConfirmModal
         opened={modals.deleteConfirmation}
         onClose={() => closeModal('deleteConfirmation')}

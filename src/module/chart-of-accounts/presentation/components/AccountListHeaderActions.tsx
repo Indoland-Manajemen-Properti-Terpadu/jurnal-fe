@@ -3,6 +3,7 @@ import { ActionIcon, Button, Group, Menu, Tooltip } from '@mantine/core';
 import {
   IconChevronDown,
   IconDotsVertical,
+  IconFileSpreadsheet,
   IconPlus,
   IconRefresh,
   IconSettings,
@@ -15,6 +16,8 @@ interface AccountListHeaderActionsProps {
   isLoading: boolean;
   onRefresh: () => void;
   onOpenSettings: () => void;
+  onOpenJournalImport?: () => void;
+  canImport?: boolean;
 }
 
 /**
@@ -24,6 +27,8 @@ export const AccountListHeaderActions: React.FC<AccountListHeaderActionsProps> =
   isLoading,
   onRefresh,
   onOpenSettings,
+  onOpenJournalImport,
+  canImport = false,
 }) => {
   const navigate = useNavigate();
   const { t } = useTranslation('chartOfAccounts');
@@ -60,6 +65,17 @@ export const AccountListHeaderActions: React.FC<AccountListHeaderActionsProps> =
           <Menu.Item leftSection={<IconSettings size={16} />} onClick={onOpenSettings}>
             {t('list.standardAccounts')}
           </Menu.Item>
+          {canImport && onOpenJournalImport && (
+            <>
+              <Menu.Divider />
+              <Menu.Item
+                leftSection={<IconFileSpreadsheet size={16} />}
+                onClick={onOpenJournalImport}
+              >
+                {t('list.importJournalTransactions')}
+              </Menu.Item>
+            </>
+          )}
         </Menu.Dropdown>
       </Menu>
 

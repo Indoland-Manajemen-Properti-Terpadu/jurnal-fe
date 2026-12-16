@@ -9,6 +9,7 @@ import type {
   BalanceSheetSnapshot,
 } from '@/module/reports/domain/balanceSheet.types';
 import { asArray, asRecord, optionalPrecision, safeNumber, safeString } from './reportValue';
+import { mapWarnings } from './balanceSheetWarnings';
 
 const addMoney = (values: number[]) => Number(fromMinor(sumMinor(values.map(toMinor))));
 
@@ -86,7 +87,7 @@ function mapNewSnapshot(raw: unknown, fallbackDate: string): BalanceSheetSnapsho
   const assetSection = sections.find((section) => /aset|asset/.test(sectionName(section)));
   const liabilitySection = sections.find((section) => /liab|kewajiban/.test(sectionName(section)));
   const equitySection = sections.find((section) =>
-    /ekuitas|equity|modal/.test(sectionName(section))
+    /ekuitas|equity|modal|aset neto|net assets/.test(sectionName(section))
   );
   const assetGroups = assetSection?.groups ?? [];
   const currentGroups = assetGroups.filter(isCurrentGroup);
@@ -99,11 +100,18 @@ function mapNewSnapshot(raw: unknown, fallbackDate: string): BalanceSheetSnapsho
   const longLiabilityGroups = liabilitiesGroups.filter(
     (group) => !shortLiabilityGroups.includes(group)
   );
-  const assets = rawTotals.aset == null ? (assetSection?.total ?? 0) : safeNumber(rawTotals.aset);
+  const assets =
+    data.totalAssets == null && rawTotals.aset == null
+      ? (assetSection?.total ?? 0)
+      : safeNumber(data.totalAssets ?? rawTotals.aset);
   const liabilities =
-    rawTotals.liab == null ? (liabilitySection?.total ?? 0) : safeNumber(rawTotals.liab);
+    data.totalLiabilities == null && rawTotals.liab == null
+      ? (liabilitySection?.total ?? 0)
+      : safeNumber(data.totalLiabilities ?? rawTotals.liab);
   const equity =
-    rawTotals.ekuitas == null ? (equitySection?.total ?? 0) : safeNumber(rawTotals.ekuitas);
+    data.totalEquity == null && rawTotals.ekuitas == null
+      ? (equitySection?.total ?? 0)
+      : safeNumber(data.totalEquity ?? rawTotals.ekuitas);
   const totalCurrentAssets =
     rawTotals.aset_lancar == null ? sumGroups(currentGroups) : safeNumber(rawTotals.aset_lancar);
   const totalNonCurrentAssets =
@@ -130,6 +138,11 @@ function mapNewSnapshot(raw: unknown, fallbackDate: string): BalanceSheetSnapsho
 
   return {
     endDate: safeString(data.as_of ?? data.endDate, fallbackDate),
+    title: data.title == null ? undefined : safeString(data.title),
+    entityMode:
+      data.entityMode === 'commercial' || data.entityMode === 'nonprofit'
+        ? data.entityMode
+        : undefined,
     precision: optionalPrecision(data.precision),
     negativeFormat:
       data.negativeFormat === 'minus' || data.negativeFormat === 'parentheses'
@@ -158,7 +171,10 @@ function mapNewSnapshot(raw: unknown, fallbackDate: string): BalanceSheetSnapsho
     totalAssets: assets,
     totalLiabilities: liabilities,
     totalEquity: equity,
-    totalLiabilitiesAndEquity: addMoney([liabilities, equity]),
+    totalLiabilitiesAndEquity:
+      data.totalLiabilitiesAndEquity == null && rawTotals.liabilitiesAndEquity == null
+        ? addMoney([liabilities, equity])
+        : safeNumber(data.totalLiabilitiesAndEquity ?? rawTotals.liabilitiesAndEquity),
     isBalanced: discrepancy === 0,
     discrepancy,
     journalCount: data.journal_count == null ? undefined : safeNumber(data.journal_count),
@@ -171,6 +187,7 @@ function mapNewSnapshot(raw: unknown, fallbackDate: string): BalanceSheetSnapsho
       : undefined,
     unmapped: mapCalloutAccounts(data.unmapped),
     overdrafts: mapCalloutAccounts(data.overdrafts),
+    warnings: mapWarnings(data, safeString(data.as_of ?? data.endDate, fallbackDate)),
   };
 }
 
@@ -236,6 +253,10 @@ function mapSnapshot(raw: unknown, fallbackDate: string): BalanceSheetSnapshot {
       ? addMoney([totalCurrentLiabilities, totalNonCurrentLiabilities])
       : safeNumber(data.totalLiabilities);
   const equity = asArray(data.equity).map(mapAccountItem);
+  const entityMode =
+    data.entityMode === 'commercial' || data.entityMode === 'nonprofit'
+      ? data.entityMode
+      : undefined;
   const totalEquity =
     data.totalEquity == null
       ? addMoney(equity.map((item) => item.balance))
@@ -291,14 +312,23 @@ function mapSnapshot(raw: unknown, fallbackDate: string): BalanceSheetSnapshot {
     },
     {
       key: 'equity',
-      label: 'Ekuitas',
+      label: entityMode === 'nonprofit' ? 'Aset neto' : 'Ekuitas',
       total: totalEquity,
-      groups: [{ key: 'equity', label: 'Ekuitas', total: totalEquity, accounts: equity }],
+      groups: [
+        {
+          key: 'equity',
+          label: entityMode === 'nonprofit' ? 'Aset neto' : 'Ekuitas',
+          total: totalEquity,
+          accounts: equity,
+        },
+      ],
     },
   ];
 
   return {
     endDate: safeString(data.endDate ?? data.as_of, fallbackDate),
+    title: data.title == null ? undefined : safeString(data.title),
+    entityMode,
     precision: optionalPrecision(data.precision),
     negativeFormat:
       data.negativeFormat === 'minus' || data.negativeFormat === 'parentheses'
@@ -331,7 +361,10 @@ function mapSnapshot(raw: unknown, fallbackDate: string): BalanceSheetSnapshot {
     totalAssets,
     totalLiabilities,
     totalEquity,
-    totalLiabilitiesAndEquity: addMoney([totalLiabilities, totalEquity]),
+    totalLiabilitiesAndEquity:
+      data.totalLiabilitiesAndEquity == null
+        ? addMoney([totalLiabilities, totalEquity])
+        : safeNumber(data.totalLiabilitiesAndEquity),
     isBalanced: Math.abs(discrepancy) < 0.01,
     discrepancy,
     journalCount: data.journalCount == null ? undefined : safeNumber(data.journalCount),
@@ -345,6 +378,7 @@ function mapSnapshot(raw: unknown, fallbackDate: string): BalanceSheetSnapshot {
       : undefined,
     unmapped: mapCalloutAccounts(data.unmapped),
     overdrafts: mapCalloutAccounts(data.overdrafts),
+    warnings: mapWarnings(data, safeString(data.endDate ?? data.as_of, fallbackDate)),
   };
 }
 

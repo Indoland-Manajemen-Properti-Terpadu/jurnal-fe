@@ -1,6 +1,5 @@
 import {
   buildTaxPayload,
-  DEFAULT_TAX_RATE,
   previewNumber,
   validateAdminFee,
   validateFeeAccount,
@@ -10,6 +9,7 @@ import {
   validateTagName,
   validateTaxName,
   validateTaxRate,
+  validateTaxType,
 } from './settingRules';
 
 describe('name validators', () => {
@@ -30,7 +30,8 @@ describe('numeric validators', () => {
     expect(validateTaxRate(0)).toBeNull();
     expect(validateTaxRate(11)).toBeNull();
     expect(validateTaxRate(-0.1)).toBe('validation.taxRateMin');
-    expect(validateTaxRate(undefined)).toBe('validation.taxRateMin');
+    expect(validateTaxRate(undefined)).toBe('validation.taxRateRequired');
+    expect(validateTaxRate('')).toBe('validation.taxRateRequired');
   });
 
   it('accepts zero or more as an admin fee, rejects negatives', () => {
@@ -42,6 +43,16 @@ describe('numeric validators', () => {
     expect(validateStartNumber(1)).toBeNull();
     expect(validateStartNumber(0)).toBe('validation.startNumberMin');
     expect(validateStartNumber(undefined)).toBe('validation.startNumberMin');
+  });
+});
+
+describe('validateTaxType', () => {
+  it('requires the user to choose PPN or Other', () => {
+    expect(validateTaxType('')).toBe('validation.taxTypeRequired');
+    expect(validateTaxType(undefined)).toBe('validation.taxTypeRequired');
+    expect(validateTaxType('ppn')).toBeNull();
+    expect(validateTaxType('other')).toBeNull();
+    expect(validateTaxType('pph')).toBe('validation.taxTypeRequired');
   });
 });
 
@@ -75,16 +86,59 @@ describe('buildTaxPayload', () => {
     expect(
       buildTaxPayload({
         name: 'PPN',
-        rate: DEFAULT_TAX_RATE,
+        taxType: 'ppn',
+        rate: 11,
         salesAccount: '',
         purchaseAccount: '',
       })
-    ).toEqual({ name: 'PPN', rate: 11, salesAccount: null, purchaseAccount: null });
+    ).toEqual({
+      name: 'PPN',
+      taxType: 'ppn',
+      rate: 11,
+      salesAccount: null,
+      purchaseAccount: null,
+    });
   });
 
-  it('keeps chosen accounts', () => {
+  it('keeps chosen accounts for Other taxes', () => {
     expect(
-      buildTaxPayload({ name: 'PPN', rate: 11, salesAccount: 's1', purchaseAccount: 'p1' })
-    ).toEqual({ name: 'PPN', rate: 11, salesAccount: 's1', purchaseAccount: 'p1' });
+      buildTaxPayload({
+        name: 'PPh 23',
+        taxType: 'other',
+        rate: 2,
+        salesAccount: 's1',
+        purchaseAccount: 'p1',
+      })
+    ).toEqual({
+      name: 'PPh 23',
+      taxType: 'other',
+      rate: 2,
+      salesAccount: 's1',
+      purchaseAccount: 'p1',
+    });
+  });
+
+  it('does not silently default an unselected tax type to PPN', () => {
+    expect(() =>
+      buildTaxPayload({
+        name: 'Pajak',
+        taxType: '',
+        rate: 11,
+        salesAccount: '',
+        purchaseAccount: '',
+      })
+    ).toThrow('Jenis pajak wajib dipilih sebelum disimpan.');
+  });
+
+  it('requires a rate instead of sending an empty placeholder value', () => {
+    expect(() =>
+      buildTaxPayload({
+        name: 'PPN',
+        taxType: 'ppn',
+        rate: '',
+        salesAccount: '',
+        purchaseAccount: '',
+      })
+    ).toThrow('Tarif pajak wajib diisi dengan nilai 0 atau lebih.');
   });
 });

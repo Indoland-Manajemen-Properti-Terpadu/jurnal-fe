@@ -33,7 +33,7 @@ export const useUpdateProfile = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: profileQueryKey(subject) });
       notifications.show({
-        color: 'teal',
+        color: 'green',
         title: t('notifications.successTitle'),
         message: t('notifications.saved'),
       });

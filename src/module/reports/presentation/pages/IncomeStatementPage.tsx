@@ -1,10 +1,14 @@
-import { Alert, Box, Button, Group, Skeleton, Stack, Text } from '@mantine/core';
+import { Alert, Box, Button, Group, Paper, Skeleton, Stack, Text } from '@mantine/core';
 import { IconAlertTriangle, IconRefresh } from '@tabler/icons-react';
 import { AppShellLayout } from '@/components/AppShellLayout';
 import { ErrorAlert } from '@/components/ErrorAlert';
 import { useTranslation } from '@/i18n';
 import { useCompanySite } from '@/module/profile';
 import { ProfitLossDisplayControls } from '@/module/reports/presentation/components/profit-loss/ProfitLossDisplayControls';
+import {
+  FundSummary,
+  FundTable,
+} from '@/module/reports/presentation/components/profit-loss/FundStatement';
 import { ProfitLossHeader } from '@/module/reports/presentation/components/profit-loss/ProfitLossHeader';
 import { ProfitLossPeriodFilters } from '@/module/reports/presentation/components/profit-loss/ProfitLossPeriodFilters';
 import { ProfitLossStatementTable } from '@/module/reports/presentation/components/profit-loss/ProfitLossStatementTable';
@@ -30,7 +34,8 @@ export default function IncomeStatementPage() {
         <Box px={{ base: 'md', sm: 'sm' }} pt={0} pb="md" style={{ marginTop: -8 }}>
           <Stack gap="lg">
             <ProfitLossHeader
-              hasData={Boolean(report)}
+              nonprofit={Boolean(report?.funds)}
+              hasData={Boolean(report) && !query.isPlaceholderData}
               isExporting={profitLoss.exportMutation.isPending}
               onExport={(type) => profitLoss.exportMutation.mutate(type)}
               onPrint={() => window.print()}
@@ -98,34 +103,55 @@ export default function IncomeStatementPage() {
 
             {report && (
               <>
-                <ProfitLossSummaryPanel report={report} />
-                <ProfitLossDisplayControls
-                  search={profitLoss.search}
-                  onSearchChange={profitLoss.setSearch}
-                  hideZero={profitLoss.hideZero}
-                  onHideZeroChange={profitLoss.setHideZero}
-                  mode={profitLoss.viewMode}
-                  onModeChange={profitLoss.setViewMode}
-                />
-                {report.statement ? (
-                  <ProfitLossStatementTable
-                    statement={report.statement.current}
-                    compare={report.statement.compare}
-                    mode={profitLoss.viewMode}
-                    hideZero={profitLoss.hideZero}
-                    search={profitLoss.search}
-                    onResetSearch={() => profitLoss.setSearch('')}
-                    companyName={site?.name}
-                    language={currentLanguage}
+                {report.funds ? (
+                  <FundSummary
+                    funds={report.funds}
+                    compare={report.statement?.compare?.label}
+                    fund={profitLoss.fund}
+                    onChange={profitLoss.setFund}
                   />
                 ) : (
-                  <ProfitLossTable
-                    lines={shown.lines}
-                    accountCount={shown.accountCount}
-                    search={profitLoss.search}
-                    onResetSearch={() => profitLoss.setSearch('')}
-                  />
+                  <ProfitLossSummaryPanel report={report} />
                 )}
+                <Paper withBorder p={0} radius="md" style={{ overflow: 'hidden' }}>
+                  <ProfitLossDisplayControls
+                    search={profitLoss.search}
+                    onSearchChange={profitLoss.setSearch}
+                    hideZero={profitLoss.hideZero}
+                    onHideZeroChange={profitLoss.setHideZero}
+                    mode={profitLoss.viewMode}
+                    onModeChange={profitLoss.setViewMode}
+                  />
+                  {report.funds && report.statement ? (
+                    <FundTable
+                      funds={report.funds}
+                      statement={report.statement}
+                      company={site?.name}
+                      fund={profitLoss.fund}
+                      mode={profitLoss.viewMode}
+                      hideZero={profitLoss.hideZero}
+                      search={profitLoss.search}
+                    />
+                  ) : report.statement ? (
+                    <ProfitLossStatementTable
+                      statement={report.statement.current}
+                      compare={report.statement.compare}
+                      mode={profitLoss.viewMode}
+                      hideZero={profitLoss.hideZero}
+                      search={profitLoss.search}
+                      onResetSearch={() => profitLoss.setSearch('')}
+                      companyName={site?.name}
+                      language={currentLanguage}
+                    />
+                  ) : (
+                    <ProfitLossTable
+                      lines={shown.lines}
+                      accountCount={shown.accountCount}
+                      search={profitLoss.search}
+                      onResetSearch={() => profitLoss.setSearch('')}
+                    />
+                  )}
+                </Paper>
               </>
             )}
           </Stack>

@@ -41,6 +41,8 @@ export interface QuoteFormLine {
   finalPrice: number | '';
   specification: string;
   taxId: string;
+  taxIds?: string[];
+  taxNames?: string[];
 }
 
 export interface QuoteFormValues {
@@ -195,6 +197,8 @@ export const quoteToForm = (quote: Quote, items: RequestItem[]): QuoteFormValues
         finalPrice: line?.finalPrice ?? '',
         specification: line?.specification ?? '',
         taxId: line?.taxId ?? '',
+        taxIds: line?.taxIds ?? (line?.taxId ? [line.taxId] : []),
+        taxNames: line?.taxNames ?? (line?.taxName ? [line.taxName] : []),
       };
     }),
     scores: { ...quote.scores },
@@ -419,7 +423,7 @@ export const toQuoteInput = (
     finalPrice:
       options.allowFinalPrice !== false && isNumber(line.finalPrice) ? line.finalPrice : null,
     specification: line.specification.trim(),
-    tax: line.taxId || null,
+    taxes: line.taxIds ?? (line.taxId ? [line.taxId] : []),
   })),
   scores: optionalScores(values.scores),
 });

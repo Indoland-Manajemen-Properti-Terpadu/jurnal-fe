@@ -6,6 +6,13 @@ export interface AccountImportItem {
   category?: string;
   categoryName?: string;
   amount?: number | string;
+  rowNumber?: number;
+  isContra?: boolean;
+  isContraText?: string;
+  defaultTaxName?: string | null;
+  defaultTaxText?: string;
+  headAccountNumber?: string | null;
+  desc?: string | null;
 }
 
 export interface WrongDataItem {
@@ -18,28 +25,30 @@ export interface AccountImportParsedData {
   correctData: AccountImportItem[];
   wrongData: WrongDataItem[];
   wrongMessages: string[][];
+  summary: {
+    totalRows: number;
+    validRows: number;
+    invalidRows: number;
+    canImport: boolean;
+    previewToken: string | null;
+  };
 }
 
 export interface AccountImportApiResponse {
   code?: number;
   message?: string;
-  data?:
-    | [
-        { totalData: AccountImportItem[] },
-        { correctData: AccountImportItem[] },
-        { wrongData: WrongDataItem[] },
-        { wrongMessages: string[][] },
-      ]
-    | {
-        totalData?: AccountImportItem[];
-        correctData?: AccountImportItem[];
-        wrongData?: WrongDataItem[];
-        wrongMessages?: string[][];
-      };
+  data?: Array<Record<string, unknown>> | Record<string, unknown>;
 }
 
 export interface CommitImportPayload {
-  correctData: AccountImportItem[];
+  file: File;
+  previewToken: string;
+}
+
+export interface AccountImportResult {
+  imported: number;
+  importedLines: number;
+  failed: number;
 }
 
 export type SettingAccountAction = 'import' | 'export' | 'restore';

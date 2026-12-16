@@ -1,6 +1,6 @@
 # user-management
 
-Users and access roles under the settings layout, one page per settings menu item: Users (role cards and a people table), Roles & Permissions (built-in and custom roles), Access History, plus a user form (add and edit) and a role form (add, view and edit). Formerly `SettingMenu/UserManagement`. Everything saves to the API; there is no dummy UI left.
+Users and access roles under the shared settings layout: Users (filters and a people table), Roles & Permissions (built-in and custom roles), Access History, plus direct user and role form routes. User details and role add/edit/view open in drawers from their lists. Everything saves to the API.
 
 Contract source: the Postman collection **Jurnal Proapps** (folders Menu, Access Roles, Users). The site comes from the signed-in user's token; no header or parameter selects it.
 
@@ -17,7 +17,7 @@ Contract source: the Postman collection **Jurnal Proapps** (folders Menu, Access
 | `userManagement.roleDetail` | `/settings/user-management/roles/:id`         | `RoleFormPage mode="view"`                 |
 | `userManagement.editRole`   | `/settings/user-management/roles/:id/edit`    | `RoleFormPage mode="edit"`                 |
 
-`index.ts` exports the page components plus `useUsers` and `useRoles`; `access.ts` exports `useMyGrants` alone, for the app shell (the sidebar and the settings side menu hide what a person cannot read), because the index pulls in the pages, which render the shell, and would close an import cycle; the chart-of-accounts add and edit pages read `results[].{id,name,email}` and `[{id,name}]` from them, so keep those shapes.
+`index.ts` exports the page components plus `useUsers` and `useRoles`; `access.ts` exports `useMyGrants` alone for the app shell (the sidebar hides what a person cannot read), because the index pulls in the pages, which render the shell, and would close an import cycle; the chart-of-accounts add and edit pages read `results[].{id,name,email}` and `[{id,name}]` from them, so keep those shapes.
 
 ## Endpoints (`src/lib/http/endpoints.ts`)
 
@@ -51,9 +51,9 @@ The default client rejects on an HTTP error. `infrastructure/apiError.ts` turns 
 
 ## Users page
 
-- The user list loads up to 100 people once (`SITE_USERS_LIMIT`; the API pages by 100 at most) and filters client-side: tabs per role that has members with the count (`roleCounts`), a name or e-mail search (`filterUsers`), 10 per page (`pageOf`). Above 100 users a note says the search and the counts cover only those shown; a server-side `accessRole` filter and `q` search would remove this limit.
+- The user list loads up to 100 people once (`SITE_USERS_LIMIT`; the API pages by 100 at most) and filters client-side by name or email, role and status, 10 per page (`pageOf`). Above 100 users a note says the search and counts cover only those shown; a server-side `accessRole` filter and `q` search would remove this limit.
 - "Access level" (`accessLevelOf`, pure) is one word per person: full (Super Admin role or a legacy superadmin), view only (every granted right is a read), limited (anything else) or none. The exact rights stay in the roles.
-- The role cards above the table show the three roles with the most members and up to three members each; the Manage button needs the Role Management read right.
+- Clicking a row opens the detail drawer to change roles and status. The table shows at most two role chips and a clickable overflow count. The Roles page retains its Manage action for custom roles.
 
 ## State
 

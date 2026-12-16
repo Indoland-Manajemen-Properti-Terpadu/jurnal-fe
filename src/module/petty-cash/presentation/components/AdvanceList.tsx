@@ -70,7 +70,17 @@ export function AdvanceList({ fundId, action, onSelect }: Readonly<Props>) {
         <DocumentNumber key="number" number={item.advanceNumber} />,
         <TwoLine key="requester" primary={item.requester.name} secondary={item.purpose} />,
         formatCurrency(item.amount, false),
-        formatCurrency(item.outstandingAmount, false),
+        <TwoLine
+          key="outstanding"
+          primary={formatCurrency(item.outstandingAmount, false)}
+          secondary={
+            item.status === 'SETTLEMENT_SUBMITTED'
+              ? t('advances.waitingCustodian')
+              : item.status === 'CUSTODIAN_VERIFIED'
+                ? t('advances.waitingFinance')
+                : undefined
+          }
+        />,
         <Stack key="due" gap={0}>
           <Text size="sm">{item.dueAt ? dateFormatV1(item.dueAt) : '-'}</Text>
           {item.isOverdue && (

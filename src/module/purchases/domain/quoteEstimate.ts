@@ -1,23 +1,37 @@
 import { sumMinor } from '@/lib/money/money';
+import type { TaxRef } from '@/module/purchases/domain/purchaseCommon';
 import { isNumber, safeMinor, type QuoteFormValues } from '@/module/purchases/domain/quoteForm';
 
 export interface QuoteEstimate {
   subtotal: number;
   discount: number;
   tax: number;
+  taxDetails: { id: string; name: string; amount: number; impact: 'add' | 'deduct' }[];
   shipping: number;
   total: number;
 }
 
-/**
- * What the quote comes to, in minor units, while it is being typed: the items, the discount off
- * them (spread over the lines so each is taxed on what is left), the tax at each line's rate, and
- * the shipping. Prices that include tax carry the tax already. The service computes the amounts
- * that count once the quote is saved; this is only the figure shown beside the form.
- */
+type Fraction = { num: bigint; den: bigint };
+const add = (a: Fraction, b: Fraction): Fraction => ({
+  num: a.num * b.den + b.num * a.den,
+  den: a.den * b.den,
+});
+const round = (num: bigint, den: bigint): bigint => (num + den / 2n) / den;
+
+/** Rate and DPP ratio as an exact decimal fraction; money remains integer minor units. */
+const factor = (tax: TaxRef): Fraction => {
+  const [whole, decimal = ''] = String(tax.rate).split('.');
+  const scale = 10n ** BigInt(decimal.length);
+  const rate = BigInt(whole || '0') * scale + BigInt(decimal || '0');
+  const numerator = BigInt(tax.dppNumerator ?? 1);
+  const denominator = BigInt(tax.dppDenominator ?? 1);
+  return { num: rate * numerator, den: scale * 100n * denominator };
+};
+
+/** Live estimate only. The saved quote and its schedule use the service's totals. */
 export const estimateQuote = (
   values: QuoteFormValues,
-  rates: Record<string, number>
+  taxes: Record<string, TaxRef | number>
 ): QuoteEstimate => {
   const gross = values.lines.map((line) =>
     isNumber(line.unitPrice) ? Math.round(safeMinor(line.unitPrice) * line.quantity) : 0
@@ -29,20 +43,48 @@ export const estimateQuote = (
       ? Math.round((subtotal * entered) / 100)
       : safeMinor(entered);
   const shipping = isNumber(values.shippingAmount) ? safeMinor(values.shippingAmount) : 0;
-  let tax = 0;
+  const details = new Map<string, QuoteEstimate['taxDetails'][number]>();
   values.lines.forEach((line, index) => {
-    const share = subtotal > 0 ? (discount * gross[index]) / subtotal : 0;
-    const net = gross[index] - share;
-    const rate = (line.taxId ? rates[line.taxId] : 0) ?? 0;
-    tax += values.isPriceIncludeTax ? net - net / (1 + rate / 100) : (net * rate) / 100;
+    const share = subtotal > 0 ? Math.round((discount * gross[index]) / subtotal) : 0;
+    const enteredLine = Math.max(0, gross[index] - share);
+    const chosen = (line.taxIds ?? (line.taxId ? [line.taxId] : [])).flatMap((id) => {
+      const raw = taxes[id];
+      if (raw === undefined) return [];
+      return [{ id, tax: typeof raw === 'number' ? { id, name: id, rate: raw } : raw }];
+    });
+    const combined = chosen.reduce<Fraction>(
+      (sum, { tax }) => {
+        const part = factor(tax);
+        return add(sum, tax.purchaseImpact === 'deduct' ? { ...part, num: -part.num } : part);
+      },
+      { num: 0n, den: 1n }
+    );
+    const base =
+      values.isPriceIncludeTax && combined.den + combined.num > 0n
+        ? Number(round(BigInt(enteredLine) * combined.den, combined.den + combined.num))
+        : enteredLine;
+    chosen.forEach(({ id, tax }) => {
+      const part = factor(tax);
+      const unsigned = Number(round(BigInt(base) * part.num, part.den));
+      const amount = tax.purchaseImpact === 'deduct' ? -unsigned : unsigned;
+      const existing = details.get(id);
+      details.set(id, {
+        id,
+        name: tax.name,
+        impact: tax.purchaseImpact === 'deduct' ? 'deduct' : 'add',
+        amount: (existing?.amount ?? 0) + amount,
+      });
+    });
   });
-  const taxMinor = Math.round(tax);
+  const taxDetails = [...details.values()];
+  const tax = sumMinor(taxDetails.map((detail) => detail.amount));
   const base = subtotal - discount;
   return {
     subtotal,
     discount,
-    tax: taxMinor,
+    tax,
+    taxDetails,
     shipping,
-    total: (values.isPriceIncludeTax ? base : base + taxMinor) + shipping,
+    total: (values.isPriceIncludeTax ? base : base + tax) + shipping,
   };
 };

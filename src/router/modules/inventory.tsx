@@ -1,6 +1,5 @@
 import type { RouteObject } from 'react-router-dom';
 import {
-  OpnameAccountsPage,
   StockCardPage,
   StockMovementsPage,
   StockTakeDetailPage,
@@ -25,5 +24,4 @@ export const inventoryRoutes: RouteObject[] = [
   { path: inventory.stockTake, element: <StockTakePage /> },
   { path: inventory.stockTakeNew, element: <StockTakeFormPage /> },
   { path: inventory.stockTakeDetail, element: <StockTakeDetailPage /> },
-  { path: routes.settings.opnameAccounts, element: <OpnameAccountsPage /> },
 ];

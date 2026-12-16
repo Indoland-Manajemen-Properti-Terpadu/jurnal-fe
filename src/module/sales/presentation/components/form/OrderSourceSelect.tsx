@@ -3,6 +3,7 @@ import { Select } from '@mantine/core';
 import { IconClipboardList } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { formatIDR } from '@/module/sales/domain/saleFormat';
+import { saleDocPayable } from '@/module/sales/domain/saleDocument';
 import type { SaleOrder } from '@/module/sales/domain/saleOrder';
 import { useOrder, useOrders } from '../../hooks/useOrderQueries';
 
@@ -51,7 +52,7 @@ export function OrderSourceSelect({ customerId, value, onPick }: Readonly<OrderS
       nothingFoundMessage={t('form.general.orderSourceEmpty')}
       data={orders.map((order) => ({
         value: order.id,
-        label: `${order.transactionNumber} · ${formatIDR(order.total)}`,
+        label: `${order.transactionNumber} · ${formatIDR(saleDocPayable(order))}`,
       }))}
       value={value || null}
       onChange={(id) => onPick(orders.find((order) => order.id === id) ?? null)}

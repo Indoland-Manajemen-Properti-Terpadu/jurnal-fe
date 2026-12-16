@@ -41,6 +41,10 @@ export interface TaxDto {
   id: string;
   name: string;
   rate: number;
+  dppNumerator?: number | null;
+  dppDenominator?: number | null;
+  purchaseImpact?: 'add' | 'deduct' | null;
+  isActive?: boolean | null;
 }
 
 export interface PaymentMethodDto {
@@ -129,6 +133,7 @@ export interface AmountsDto {
   discountValue?: number | null;
   discountAmount: number;
   taxAmount: number;
+  taxDetails?: PurchaseTaxDetailDto[] | null;
   total: number;
   withholdingType?: 'percentage' | 'nominal' | null;
   withholdingValue?: number | null;
@@ -146,9 +151,22 @@ export interface LineDto {
   unit?: { name?: string | null } | null;
   unitPrice: number;
   tax?: TaxDto | null;
+  taxes?: TaxDto[] | null;
+  taxDetails?: PurchaseTaxDetailDto[] | null;
   discountAmount: number;
   taxAmount: number;
   amount: number;
+}
+
+export interface PurchaseTaxDetailDto {
+  tax?: { id?: string; name?: string | null } | string | null;
+  name?: string | null;
+  rate?: number | null;
+  dppNumerator?: number | null;
+  dppDenominator?: number | null;
+  dppAmount?: number | null;
+  impact?: 'add' | 'deduct' | null;
+  amount?: number | null;
 }
 
 export interface PurchaseOrderDto
@@ -346,6 +364,7 @@ export interface PurchaseReturnDto extends DocumentDto {
   discountAmount: number;
   net: number;
   taxAmount: number;
+  taxDetails?: PurchaseTaxDetailDto[] | null;
   withholdingAmount: number;
   finalAmount: number;
   appliedToBill?: number | null;

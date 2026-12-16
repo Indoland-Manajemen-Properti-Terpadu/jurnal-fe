@@ -1,4 +1,5 @@
 import { useTranslation } from '@/i18n';
+import type { PurchaseTaxDetail } from '@/module/purchases/domain/procurement';
 import {
   MoneyRows,
   type MoneyRow,
@@ -10,6 +11,7 @@ interface ValueFigures {
   discountAmount: number;
   net: number;
   taxAmount: number;
+  taxDetails?: PurchaseTaxDetail[];
   withholdingAmount: number;
   finalAmount: number;
 }
@@ -33,16 +35,25 @@ export const ReturnValueRows = ({
         ]
       : []),
     { label: t(`${ns}.net`), amount: formatAmount(figures.net) },
-    ...(figures.taxAmount > 0
-      ? [
-          {
-            label: t(`${ns}.tax`),
-            amount: formatAmount(figures.taxAmount),
-            emphasis: 'muted' as const,
-          },
-        ]
-      : []),
-    ...(figures.withholdingAmount > 0
+    ...(figures.taxDetails?.length
+      ? figures.taxDetails.map((detail) => ({
+          label: `${detail.name} (DPP ${formatAmount(detail.dppAmount)})`,
+          amount: formatAmount(Math.abs(detail.amount)),
+          minus: detail.amount < 0,
+          emphasis: 'muted' as const,
+        }))
+      : figures.taxAmount !== 0
+        ? [
+            {
+              label: t(`${ns}.tax`),
+              amount: formatAmount(Math.abs(figures.taxAmount)),
+              minus: figures.taxAmount < 0,
+              emphasis: 'muted' as const,
+            },
+          ]
+        : []),
+    ...(figures.withholdingAmount > 0 &&
+    !figures.taxDetails?.some((detail) => detail.impact === 'deduct')
       ? [
           {
             label: t(`${ns}.withholding`),

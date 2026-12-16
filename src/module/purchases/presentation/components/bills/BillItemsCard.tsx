@@ -53,9 +53,11 @@ export const BillItemsCard = ({ bill }: Readonly<{ bill: PurchaseBill }>) => {
                   <Text size="sm" fw={500}>
                     {item.description || item.product?.name || '-'}
                   </Text>
-                  {item.tax && (
+                  {(item.taxes?.length || item.tax) && (
                     <Text size="xs" c="dimmed">
-                      {item.tax.name}
+                      {item.taxes?.length
+                        ? item.taxes.map((tax) => tax.name).join(', ')
+                        : item.tax?.name}
                     </Text>
                   )}
                 </Table.Td>

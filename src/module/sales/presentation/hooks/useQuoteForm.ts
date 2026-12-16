@@ -9,6 +9,7 @@ import {
   type QuoteStepId,
 } from '@/module/sales/domain/saleQuoteForm';
 import { calculateSaleTotals } from '@/module/sales/domain/saleTotals';
+import { saleTaxChoices } from '@/module/sales/domain/saleTax';
 import { useSalePaymentTerms, useSaleProductOptions, useSaleTaxes } from './useSaleQueries';
 
 const localToday = (): string => new Date().toLocaleDateString('en-CA');
@@ -32,7 +33,8 @@ export function useQuoteForm(initial?: QuoteFormValues) {
     form.setFieldValue(`items.${index}.unitPrice`, product.price || 0);
     form.setFieldValue(`items.${index}.description`, product.name || '');
     form.setFieldValue(`items.${index}.unit`, product.unit || '');
-    form.setFieldValue(`items.${index}.taxId`, product.taxId || '');
+    form.setFieldValue(`items.${index}.taxId`, '');
+    form.setFieldValue(`items.${index}.taxIds`, product.taxId ? [product.taxId] : []);
   };
 
   const changeLine = (index: number, patch: Record<string, unknown>) =>
@@ -55,10 +57,8 @@ export function useQuoteForm(initial?: QuoteFormValues) {
     return Object.keys(errors).length === 0;
   };
 
-  const taxRates = useMemo(
-    () => new Map((taxesQuery.data || []).map((tax) => [tax.id, tax.rate || 0])),
-    [taxesQuery.data]
-  );
+  const taxOptions = useMemo(() => saleTaxChoices(taxesQuery.data || []), [taxesQuery.data]);
+  const taxesById = useMemo(() => new Map(taxOptions.map((tax) => [tax.value, tax])), [taxOptions]);
   const { items, discountType, discountValue, isPriceIncludeTax } = form.values;
   const totals = useMemo(
     () =>
@@ -66,7 +66,11 @@ export function useQuoteForm(initial?: QuoteFormValues) {
         lines: items.map((item) => ({
           quantity: item.quantity,
           unitPrice: item.unitPrice,
-          taxRate: item.taxId ? taxRates.get(item.taxId) || 0 : 0,
+          taxRate: item.taxId ? taxesById.get(item.taxId)?.rate || 0 : 0,
+          taxes: (item.taxIds ?? (item.taxId ? [item.taxId] : []))
+            .map((id) => taxesById.get(id))
+            .filter((tax) => tax !== undefined)
+            .map((tax) => ({ id: tax.value, name: tax.label, rate: tax.rate, effect: tax.effect })),
         })),
         discountType,
         discountValue,
@@ -74,7 +78,7 @@ export function useQuoteForm(initial?: QuoteFormValues) {
         withholdingValue: 0,
         isPriceIncludeTax,
       }),
-    [items, discountType, discountValue, isPriceIncludeTax, taxRates]
+    [items, discountType, discountValue, isPriceIncludeTax, taxesById]
   );
 
   return {
@@ -90,10 +94,7 @@ export function useQuoteForm(initial?: QuoteFormValues) {
       value: p.value,
       label: `${p.name} (${p.code || '-'})`,
     })),
-    taxOptions: (taxesQuery.data || []).map((tax) => ({
-      value: tax.id,
-      label: `${tax.name} (${tax.rate}%)`,
-    })),
+    taxOptions,
     termOptions: (termsQuery.data || []).map((term) => ({ value: term.id, label: term.name })),
   };
 }

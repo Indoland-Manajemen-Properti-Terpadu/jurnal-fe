@@ -42,14 +42,20 @@ export const ProfitLossSummaryPanel: React.FC<ProfitLossSummaryPanelProps> = ({ 
   const { summary } = report;
   const comparison = report.statement?.compare;
   const revenue = summary.netRevenue;
-  const income = revenue + summary.totalOtherIncome;
-  const expenses = summary.totalOpex + summary.totalOtherExpense;
+  const income = report.statement?.current.totalIncome ?? revenue + summary.totalOtherIncome;
+  const expenses =
+    report.statement?.current.totalExpenses ??
+    summary.totalDirectCost + summary.totalOpex + summary.totalOtherExpense + summary.totalTaxes;
   const comparisonTotals = comparison?.totals;
   const comparedValues = comparisonTotals
     ? [
-        comparisonTotals.pendapatan + comparisonTotals.lain_masuk,
+        comparison?.totalIncome ?? comparisonTotals.pendapatan + comparisonTotals.lain_masuk,
         comparisonTotals.laba_kotor,
-        comparisonTotals.beban + comparisonTotals.lain_keluar,
+        comparison?.totalExpenses ??
+          comparisonTotals.hpp +
+            comparisonTotals.beban +
+            comparisonTotals.lain_keluar +
+            comparisonTotals.pajak,
         comparisonTotals.laba_bersih,
       ]
     : null;
@@ -78,8 +84,10 @@ export const ProfitLossSummaryPanel: React.FC<ProfitLossSummaryPanelProps> = ({ 
       label: t('profitLoss.summaryExpenses'),
       value: expenses,
       rows: [
+        [t('profitLoss.summaryDirectCost'), summary.totalDirectCost],
         [t('profitLoss.summaryOperatingExpenses'), summary.totalOpex],
         [t('profitLoss.summaryOtherExpenses'), summary.totalOtherExpense],
+        [t('profitLoss.summaryIncomeTax'), summary.totalTaxes],
       ] as const,
     },
     {
