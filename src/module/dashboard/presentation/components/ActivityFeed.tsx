@@ -1,9 +1,9 @@
-import { type ComponentType } from 'react';
-import { Box, Group, ScrollArea, Skeleton, Stack, Text, ThemeIcon } from '@mantine/core';
-import { IconEdit, IconFilePlus, IconTrash } from '@tabler/icons-react';
+import { Box, Skeleton, Stack, Text, UnstyledButton } from '@mantine/core';
+import { IconChevronRight } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { AuditLogEntry } from '@/module/dashboard/domain/dashboardTypes';
-import classes from './dashboard.module.css';
+import styles from './Details.module.css';
+import { DashboardPager, useDashboardPage } from './DashboardPager';
 import { EmptyHint } from './EmptyHint';
 import { timeFmtEn, timeFmtId } from './dashboardFormat';
 
@@ -20,15 +20,13 @@ export function ActivityFeed({
 }>) {
   const { t, currentLanguage } = useTranslation('dashboard');
 
-  const actionMeta: Record<
-    string,
-    { color: string; label: string; icon: ComponentType<{ size?: number | string }> }
-  > = {
-    CREATE: { color: 'teal', label: t('actionCreate'), icon: IconFilePlus },
-    UPDATE: { color: 'blue', label: t('actionUpdate'), icon: IconEdit },
-    DELETE: { color: 'red', label: t('actionDelete'), icon: IconTrash },
+  const { rows, pager, setPage } = useDashboardPage(items, 5);
+  const actionMeta: Record<string, string> = {
+    CREATE: t('created'),
+    UPDATE: t('updated'),
+    DELETE: t('deleted'),
+    VOID: t('voided'),
   };
-
   if (loading) {
     return (
       <Stack gap="xs">
@@ -42,49 +40,40 @@ export function ActivityFeed({
   const timeFormatter = currentLanguage === 'en' ? timeFmtEn : timeFmtId;
 
   return (
-    <ScrollArea.Autosize mah={320} type="auto">
-      <Stack gap={0}>
-        {items.slice(0, 12).map((a, idx, arr) => {
-          const meta = actionMeta[a.action] ?? {
-            color: 'gray',
-            label: a.action.toLowerCase(),
-            icon: IconEdit,
-          };
-          const Icon = meta.icon;
+    <Stack gap="sm">
+      <Box>
+        <Box className={styles.auditHead}>
+          <span>{t('journalNumber')}</span>
+          <span>{t('activityAction')}</span>
+          <span>{t('activityUser')}</span>
+          <span>{t('activityTime')}</span>
+        </Box>
+        {rows.map((a) => {
+          const meta = actionMeta[a.action] ?? a.action;
+          const enabled = Boolean(a.journalId && a.action !== 'DELETE' && onOpen);
           return (
-            <Group
+            <UnstyledButton
               key={a.id}
-              gap="sm"
-              wrap="nowrap"
-              align="flex-start"
-              className={classes.rowHover}
-              p="xs"
-              onClick={() => a.action !== 'DELETE' && onOpen?.(a)}
+              disabled={!enabled}
+              onClick={() => onOpen?.(a)}
+              className={styles.auditRow}
             >
-              <Stack gap={0} align="center">
-                <ThemeIcon size={28} radius="xl" variant="light" color={meta.color}>
-                  <Icon size={14} />
-                </ThemeIcon>
-                {idx < arr.length - 1 && <Box w={2} h={18} bg="gray.2" mt={4} />}
-              </Stack>
-              <Box style={{ minWidth: 0 }}>
-                <Text size="sm" c="dark.8" lh={1.35}>
-                  <Text span fw={700}>
-                    {a.performedBy}
-                  </Text>{' '}
-                  {meta.label}{' '}
-                  <Text span ff="monospace" fw={700} c="primary.7">
-                    #{a.transactionNumber ?? '—'}
-                  </Text>
-                </Text>
-                <Text size="xs" c="dimmed" mt={2}>
-                  {a.createdAt ? timeFormatter.format(new Date(a.createdAt)) : '—'}
-                </Text>
-              </Box>
-            </Group>
+              <Text fw={600} size="sm" c={enabled ? 'primary' : undefined} truncate>
+                #{a.transactionNumber ?? '—'}
+              </Text>
+              <Text size="sm">{meta}</Text>
+              <Text size="sm" c="dimmed" truncate>
+                {a.performedBy || '—'}
+              </Text>
+              <Text size="sm" c="dimmed">
+                {a.createdAt ? timeFormatter.format(new Date(a.createdAt)) : '—'}
+              </Text>
+              {enabled && <IconChevronRight size={15} />}
+            </UnstyledButton>
           );
         })}
-      </Stack>
-    </ScrollArea.Autosize>
+      </Box>
+      <DashboardPager {...pager} onChange={setPage} />
+    </Stack>
   );
 }
