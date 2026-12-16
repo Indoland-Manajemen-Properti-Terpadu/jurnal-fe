@@ -1,10 +1,20 @@
 import { useState } from 'react';
-import { Box, Group, Text, ThemeIcon } from '@mantine/core';
+import {
+  Box,
+  Button,
+  Group,
+  Modal,
+  Pagination,
+  Stack,
+  Table,
+  Text,
+  ThemeIcon,
+} from '@mantine/core';
 import { IconAlertTriangle, IconCircleCheck } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
-import { displayDate, formatCount } from '@/module/reports/domain/reportFormat';
+import { displayDate } from '@/module/reports/domain/reportFormat';
 import type { AgingKind, AgingReport } from '@/module/reports/domain/agingReport.types';
 import classes from '../../pages/AgingReportPage.module.css';
 
@@ -20,8 +30,12 @@ export function AgingReconciliation({
   money: (value: number) => string;
 }) {
   const { t } = useTranslation('reports');
-  const matched = report.reconciliation.status === 'MATCHED';
-  const [journalsOpen, setJournalsOpen] = useState(false);
+  const { reconciliation } = report;
+  const matched = reconciliation.status === 'MATCHED';
+  const [opened, setOpened] = useState(false);
+  const [journalPage, setJournalPage] = useState(1);
+  const journalPageCount = Math.ceil(reconciliation.journals.length / 50);
+  const amount = (value?: number) => (typeof value === 'number' ? money(value) : '–');
 
   return (
     <Box className={classes.reconciliation}>
@@ -37,46 +51,161 @@ export function AgingReconciliation({
             {matched
               ? t(`aging.${kind}.matched`, {
                   date: displayDate(report.asOf),
-                  amount: money(report.reconciliation.ledgerBalance),
+                  amount: money(reconciliation.ledgerBalance),
                 })
               : t(`aging.${kind}.difference`, {
                   date: displayDate(report.asOf),
-                  amount: money(report.reconciliation.difference),
+                  amount: money(reconciliation.difference),
                 })}
           </Text>
-          {canViewLedger && !matched && report.reconciliation.journals.length > 0 && (
-            <details
-              className={classes.journals}
-              onToggle={(event) => setJournalsOpen(event.currentTarget.open)}
-            >
-              <summary>
-                {t('aging.journalCount', {
-                  count: formatCount(report.reconciliation.journals.length),
-                })}
-              </summary>
-              {journalsOpen && (
-                <Box className={classes.journalList}>
-                  {report.reconciliation.journals.map((journal, index) => {
-                    const id = journal.journalId ?? journal.id;
-                    return id ? (
-                      <Text
-                        key={id}
-                        component={Link}
-                        to={routes.journalEntries.detail.replace(':idTransaction', id)}
-                        size="sm"
-                      >
-                        {journal.transactionNumber ??
-                          journal.label ??
-                          `${t('aging.journal')} ${index + 1}`}
-                      </Text>
-                    ) : null;
-                  })}
-                </Box>
-              )}
-            </details>
+          {canViewLedger && (
+            <Button variant="subtle" size="xs" px={0} onClick={() => setOpened(true)}>
+              {t('aging.reconciliationDetails')}
+            </Button>
           )}
         </Box>
       </Group>
+      <Modal
+        opened={opened}
+        onClose={() => setOpened(false)}
+        title={t('aging.reconciliationDetails')}
+        size="xl"
+      >
+        <Stack gap="lg">
+          <Group justify="space-between">
+            <Text>{t('aging.invoiceBalance')}</Text>
+            <Text fw={600}>{money(reconciliation.invoiceBalance)}</Text>
+          </Group>
+          <Group justify="space-between">
+            <Text>{t('aging.ledgerBalance')}</Text>
+            <Text fw={600}>{money(reconciliation.ledgerBalance)}</Text>
+          </Group>
+          <Group justify="space-between">
+            <Text>{t('aging.difference')}</Text>
+            <Text fw={600}>{money(reconciliation.difference)}</Text>
+          </Group>
+          {typeof reconciliation.explainedDifference === 'number' && (
+            <Group justify="space-between">
+              <Text>{t('aging.explainedDifference')}</Text>
+              <Text>{money(reconciliation.explainedDifference)}</Text>
+            </Group>
+          )}
+          {typeof reconciliation.unexplainedDifference === 'number' && (
+            <Group justify="space-between">
+              <Text>{t('aging.unexplainedDifference')}</Text>
+              <Text>{money(reconciliation.unexplainedDifference)}</Text>
+            </Group>
+          )}
+          <Box>
+            <Text fw={600} mb="xs">
+              {t('aging.controlAccounts')}
+            </Text>
+            <Table.ScrollContainer minWidth={400}>
+              <Table striped>
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>{t('aging.accountNumber')}</Table.Th>
+                    <Table.Th>{t('aging.account')}</Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {reconciliation.accounts.map((account, index) => (
+                    <Table.Tr key={account.id ?? `${account.accountNumber}-${index}`}>
+                      <Table.Td>{account.accountNumber ?? '–'}</Table.Td>
+                      <Table.Td>{account.name ?? account.label ?? '–'}</Table.Td>
+                    </Table.Tr>
+                  ))}
+                </Table.Tbody>
+              </Table>
+            </Table.ScrollContainer>
+          </Box>
+          {reconciliation.journals.length > 0 && (
+            <Box>
+              <Text fw={600} mb="xs">
+                {t('aging.relatedJournals')}
+              </Text>
+              <Table.ScrollContainer minWidth={900}>
+                <Table striped>
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th>{t('aging.date')}</Table.Th>
+                      <Table.Th>{t('aging.journal')}</Table.Th>
+                      <Table.Th>{t('aging.accountNumber')}</Table.Th>
+                      <Table.Th ta="right">{t('aging.debit')}</Table.Th>
+                      <Table.Th ta="right">{t('aging.credit')}</Table.Th>
+                      <Table.Th ta="right">{t('aging.amount')}</Table.Th>
+                      <Table.Th ta="right">{t('aging.contribution')}</Table.Th>
+                    </Table.Tr>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {reconciliation.journals
+                      .slice((journalPage - 1) * 50, journalPage * 50)
+                      .map((journal, index) => {
+                        const id = journal.journalId ?? journal.id;
+                        return (
+                          <Table.Tr key={`${id ?? 'journal'}-${index}`}>
+                            <Table.Td>{displayDate(journal.journalDate ?? journal.date)}</Table.Td>
+                            <Table.Td>
+                              {id ? (
+                                <Text
+                                  component={Link}
+                                  to={routes.journalEntries.detail.replace(':idTransaction', id)}
+                                >
+                                  {journal.transactionNumber ?? journal.label ?? id}
+                                </Text>
+                              ) : (
+                                (journal.transactionNumber ?? journal.label ?? '–')
+                              )}
+                            </Table.Td>
+                            <Table.Td>
+                              {journal.accounts
+                                ?.map((account) => account.accountNumber)
+                                .join(', ') || '–'}
+                            </Table.Td>
+                            <Table.Td ta="right">
+                              {journal.accounts
+                                ?.map((account) => amount(account.debit))
+                                .join(' / ') || '–'}
+                            </Table.Td>
+                            <Table.Td ta="right">
+                              {journal.accounts
+                                ?.map((account) => amount(account.credit))
+                                .join(' / ') || '–'}
+                            </Table.Td>
+                            <Table.Td ta="right">{amount(journal.amount)}</Table.Td>
+                            <Table.Td ta="right">{amount(journal.differenceAmount)}</Table.Td>
+                          </Table.Tr>
+                        );
+                      })}
+                  </Table.Tbody>
+                </Table>
+              </Table.ScrollContainer>
+              {journalPageCount > 1 && (
+                <Pagination
+                  mt="sm"
+                  total={journalPageCount}
+                  value={journalPage}
+                  onChange={setJournalPage}
+                  aria-label={t('aging.pages')}
+                />
+              )}
+            </Box>
+          )}
+          {reconciliation.adjustments && reconciliation.adjustments.length > 0 && (
+            <Box>
+              <Text fw={600} mb="xs">
+                {t('aging.adjustments')}
+              </Text>
+              {reconciliation.adjustments.map((adjustment, index) => (
+                <Group key={index} justify="space-between">
+                  <Text size="sm">{adjustment.label ?? adjustment.reason ?? '–'}</Text>
+                  <Text size="sm">{amount(adjustment.differenceAmount ?? adjustment.amount)}</Text>
+                </Group>
+              ))}
+            </Box>
+          )}
+        </Stack>
+      </Modal>
     </Box>
   );
 }

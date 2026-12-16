@@ -7,6 +7,9 @@ totals, percentages and site-wide reconciliation come from the server. Their
 PDF, XLSX, CSV and print actions use the matching backend routes. The report
 catalog and pages use `JP-GL-AR-AGING` or `JP-GL-AP-AGING` read respectively,
 and each page links to its current-day workbench.
+The summary uses compact display amounts; table amounts retain the server's
+precision. The reconciliation detail lists the server's control accounts,
+related journal movements, adjustments and explained or unexplained difference.
 
 Financial reports: a catalog page and nine report pages (balance sheet, general ledger, trial balance, income statement, income statement vs budget, cash flow, equity changes, business summary, budget management). Formerly `ResultReport`.
 
