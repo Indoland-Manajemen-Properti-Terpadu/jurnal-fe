@@ -1,3 +1,4 @@
+import dialogClasses from '@/components/NeedActionsDialog/NeedActionsDialog.module.css';
 import { useState } from 'react';
 import { Badge, Button, Group, Modal, Pagination, Stack, Text, ThemeIcon } from '@mantine/core';
 import { IconBell } from '@tabler/icons-react';
@@ -90,7 +91,7 @@ export const ListActionsDialog = ({ tab }: Readonly<{ tab: ListTab }>) => {
             </Stack>
           </Group>
         }
-        classNames={{ header: classes.modalHeader }}
+        classNames={{ header: dialogClasses.modalHeader }}
         styles={{ body: { paddingTop: 'var(--mantine-spacing-md)' } }}
         size="lg"
         centered
@@ -174,8 +175,8 @@ export const ListActionsDialog = ({ tab }: Readonly<{ tab: ListTab }>) => {
               </Group>
             );
           })}
-          {items.length > PAGE_SIZE && (
-            <Group justify="space-between">
+          {items.length > 0 && (
+            <Group justify="space-between" className={dialogClasses.footer}>
               <Text size="xs" c="dimmed">
                 {t('hub.listActions.showing', {
                   from: (activePage - 1) * PAGE_SIZE + 1,
@@ -183,7 +184,9 @@ export const ListActionsDialog = ({ tab }: Readonly<{ tab: ListTab }>) => {
                   total: items.length,
                 })}
               </Text>
-              <Pagination total={pages} value={activePage} onChange={setPage} size="sm" />
+              {pages > 1 && (
+                <Pagination total={pages} value={activePage} onChange={setPage} size="sm" />
+              )}
             </Group>
           )}
         </Stack>
