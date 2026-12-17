@@ -123,7 +123,12 @@ const target: PaymentTarget = {
     { id: 'i-2', outstandingAmount: 300 },
   ],
 };
-const partial = (extra = {}) => ({ ...valid(), amount: 500, allocation: 'manual' as const, ...extra });
+const partial = (extra = {}) => ({
+  ...valid(),
+  amount: 500,
+  allocation: 'manual' as const,
+  ...extra,
+});
 
 describe('paymentKind and overpaymentOf', () => {
   it('sorts a payment against the outstanding amount in cents', () => {
