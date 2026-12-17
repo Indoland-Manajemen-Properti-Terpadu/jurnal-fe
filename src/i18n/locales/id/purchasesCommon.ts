@@ -40,6 +40,7 @@ export const purchasesCommon = {
     RETURNED: 'Dikembalikan',
     IN_PROCUREMENT: 'Dalam Pengadaan',
     COMPLETED: 'Selesai',
+    CONVERTED: 'Dikonversi',
     CANCELLED: 'Dibatalkan',
     PROCESSED: 'Menunggu pembayaran',
     SENT: 'Menunggu penerimaan',

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Stack, Text, TextInput } from '@mantine/core';
+import { Button, Group, NumberInput, Paper, Stack, Text, TextInput } from '@mantine/core';
 import { MIME_TYPES } from '@mantine/dropzone';
 import { notifications } from '@mantine/notifications';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
@@ -7,6 +7,7 @@ import CustomDropzone from '@/components/Dropzone/CustomDropzone';
 import { useTranslation } from '@/i18n';
 import {
   hasPayErrors,
+  cashOutOf,
   toPayInput,
   validatePayForm,
   type PayFormValues,
@@ -37,6 +38,7 @@ interface PayDialogProps {
 export const PayDialog = ({ doc, opened, onClose }: Readonly<PayDialogProps>) => {
   const { t } = useTranslation('purchases');
   const pay = usePayVoucher();
+  const refundVoucher = doc.items.some((item) => item.kind === 'SALE_RETURN_REFUND');
   const [showErrors, setShowErrors] = useState(false);
   const [proofFiles, setProofFiles] = useState<File[]>([]);
   const minDate = useVoucherMinDate(doc);
@@ -47,6 +49,7 @@ export const PayDialog = ({ doc, opened, onClose }: Readonly<PayDialogProps>) =>
     depositAccountId: doc.depositAccountId ?? '',
     paymentMethodId: doc.paymentMethod?.id ?? '',
     referenceNumber: doc.referenceNumber,
+    ...(refundVoucher ? { adminFee: doc.adminFee ?? doc.paymentMethod?.adminFee ?? 0 } : {}),
   });
   const errors = validatePayForm(values, doc.attachments.length > 0 || proofFiles.length > 0);
   const patch = (next: Partial<PayFormValues>) => {
@@ -118,8 +121,38 @@ export const PayDialog = ({ doc, opened, onClose }: Readonly<PayDialogProps>) =>
       />
       <PaymentMethodField
         value={values.paymentMethodId}
-        onChange={(id) => patch({ paymentMethodId: id })}
+        onChange={(id, adminFee) =>
+          patch({
+            paymentMethodId: id,
+            ...(refundVoucher ? { adminFee: adminFee ?? 0 } : {}),
+          })
+        }
       />
+      {refundVoucher && (
+        <Stack gap="xs">
+          <NumberInput
+            radius="md"
+            label={t('payments.detail.fee')}
+            description={t('payments.detail.refundFeeHint')}
+            min={0}
+            decimalScale={2}
+            thousandSeparator="."
+            decimalSeparator=","
+            value={values.adminFee ?? 0}
+            onChange={(value) => patch({ adminFee: typeof value === 'number' ? value : 0 })}
+          />
+          <Paper radius="md" p="sm" bg="gray.0">
+            <Group justify="space-between" gap="sm">
+              <Text size="sm" fw={600}>
+                {t('payments.detail.cashOut')}
+              </Text>
+              <Text size="sm" fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                {formatAmount(cashOutOf(doc.totalAmount, values.adminFee ?? 0))}
+              </Text>
+            </Group>
+          </Paper>
+        </Stack>
+      )}
       <DepositAccountField
         withAsterisk
         value={values.depositAccountId}

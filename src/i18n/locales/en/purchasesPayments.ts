@@ -76,6 +76,8 @@ export const purchasesPayments = {
     amountsTitle: 'Money Out',
     total: 'Amount paid',
     fee: 'Admin fee',
+    refundFeeHint:
+      'Enter the actual transfer fee. The voucher uses the payment method’s fee account first, then the default account mapping if the method has none.',
     cashOut: 'Total leaving the bank',
     note: {
       DRAFT: 'Not paid yet. Money only leaves after you press Pay Now.',

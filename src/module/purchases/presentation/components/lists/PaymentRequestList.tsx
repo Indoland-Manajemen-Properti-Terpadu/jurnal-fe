@@ -78,7 +78,7 @@ export const PaymentRequestList = () => {
               setKind(value as PaymentRequestKind | null);
               state.setPage(1);
             }}
-            data={(['SETTLEMENT', 'DP'] as const).map((value) => ({
+            data={(['SETTLEMENT', 'DP', 'SALE_RETURN_REFUND'] as const).map((value) => ({
               value,
               label: t(`paymentRequests.kinds.${value}`),
             }))}

@@ -24,8 +24,13 @@ export const purchasesPaymentRequests = {
     viewVoucher: 'Lihat Payment Voucher',
     issueVoucher: 'Buat Payment Voucher',
   },
-  kinds: { DP: 'Uang muka (DP)', SETTLEMENT: 'Pelunasan faktur' },
+  kinds: {
+    DP: 'Uang muka (DP)',
+    SETTLEMENT: 'Pelunasan faktur',
+    SALE_RETURN_REFUND: 'Refund kredit pelanggan',
+  },
   issue: {
+    customer: 'Pelanggan',
     title: 'Buat Payment Voucher',
     confirm: 'Buat PV',
     scope: 'Terbitkan untuk',

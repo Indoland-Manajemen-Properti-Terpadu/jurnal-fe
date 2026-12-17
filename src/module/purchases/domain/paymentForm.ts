@@ -33,7 +33,9 @@ export const toReadyRequest = (doc: PaymentRequest): ReadyRequest => ({
   target:
     doc.kind === 'DP'
       ? (doc.order?.number ?? '')
-      : doc.items.map((item) => item.bill.number).join(', '),
+      : doc.kind === 'SALE_RETURN_REFUND'
+        ? (doc.saleReturn?.number ?? '')
+        : doc.items.map((item) => item.bill.number).join(', '),
 });
 
 export type RequestCompatibilityIssue = 'vendor' | 'fundingAccount' | 'paymentSchedule';
@@ -136,6 +138,8 @@ export interface PayFormValues {
   depositAccountId: string;
   paymentMethodId: string;
   referenceNumber: string;
+  /** Explicit for customer refunds so a payment method's hidden default fee is not applied. */
+  adminFee?: number;
 }
 
 export interface PayFormErrors {
@@ -163,6 +167,7 @@ export interface PayInput {
   depositAccount: string;
   paymentMethod?: string;
   referenceNumber: string;
+  adminFee?: number;
 }
 
 export const toPayInput = (values: PayFormValues): PayInput => ({
@@ -170,6 +175,7 @@ export const toPayInput = (values: PayFormValues): PayInput => ({
   depositAccount: values.depositAccountId,
   ...(values.paymentMethodId ? { paymentMethod: values.paymentMethodId } : {}),
   referenceNumber: values.referenceNumber.trim(),
+  ...(values.adminFee === undefined ? {} : { adminFee: values.adminFee }),
 });
 
 /** What leaves the bank: the amount paid plus the admin fee, added in whole minor units. */

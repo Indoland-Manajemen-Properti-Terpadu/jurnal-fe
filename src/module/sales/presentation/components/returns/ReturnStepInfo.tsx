@@ -1,9 +1,8 @@
-import { Grid, Select, Stack, Text, Textarea, TextInput } from '@mantine/core';
+import { Grid, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import type { UseFormReturnType } from '@mantine/form';
 import { IconCalendar } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { Sale } from '@/module/sales/domain/sale';
-import { RETURN_REASONS } from '@/module/sales/domain/saleReturn';
 import type { ReturnFormValues } from '@/module/sales/domain/saleReturnForm';
 
 interface ReturnStepInfoProps {
@@ -11,6 +10,7 @@ interface ReturnStepInfoProps {
   sale: Sale;
   /** Translated message for the date, shown once the user has been past it. */
   dateError: string | null;
+  reasonError: string | null;
 }
 
 const Fact = ({ label, value }: { label: string; value: string }) => (
@@ -23,7 +23,12 @@ const Fact = ({ label, value }: { label: string; value: string }) => (
 );
 
 /** Step 1: which invoice, the date, the reason and a note. */
-export function ReturnStepInfo({ form, sale, dateError }: Readonly<ReturnStepInfoProps>) {
+export function ReturnStepInfo({
+  form,
+  sale,
+  dateError,
+  reasonError,
+}: Readonly<ReturnStepInfoProps>) {
   const { t } = useTranslation('salesReturns');
   return (
     <Grid gutter="md">
@@ -36,10 +41,8 @@ export function ReturnStepInfo({ form, sale, dateError }: Readonly<ReturnStepInf
       <Grid.Col span={{ base: 12, sm: 6 }}>
         <TextInput
           label={t('form.number')}
-          value=""
           placeholder={t('form.numberAuto')}
-          disabled
-          readOnly
+          {...form.getInputProps('transactionNumber')}
         />
       </Grid.Col>
       <Grid.Col span={{ base: 12, sm: 6 }}>
@@ -53,12 +56,12 @@ export function ReturnStepInfo({ form, sale, dateError }: Readonly<ReturnStepInf
         />
       </Grid.Col>
       <Grid.Col span={{ base: 12, sm: 6 }}>
-        <Select
+        <TextInput
           label={t('form.reason')}
           withAsterisk
-          allowDeselect={false}
-          data={RETURN_REASONS.map((value) => ({ value, label: t(`reasons.${value}`) }))}
+          placeholder={t('form.reasonPlaceholder')}
           {...form.getInputProps('reason')}
+          error={reasonError}
         />
       </Grid.Col>
       <Grid.Col span={12}>

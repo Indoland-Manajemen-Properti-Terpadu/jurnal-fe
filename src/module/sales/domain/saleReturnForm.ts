@@ -1,7 +1,6 @@
 import type { Sale } from './sale';
 import { hasIssuedReturn } from './saleLocks';
-import type { ReturnReason, ReturnSettlement, SaleReturn } from './saleReturn';
-import { RETURN_REASONS } from './saleReturn';
+import type { ReturnSettlement, SaleReturn } from './saleReturn';
 
 /** One invoice line as the return form shows it, with how much of it can still be returned. */
 export interface ReturnFormLine {
@@ -28,7 +27,8 @@ export interface ReturnFormLine {
 export interface ReturnFormValues {
   sale: string;
   transactionDate: string;
-  reason: ReturnReason;
+  transactionNumber?: string;
+  reason: string;
   settlement: ReturnSettlement;
   memo: string;
   lines: ReturnFormLine[];
@@ -61,11 +61,33 @@ export const returnLinesOf = (sale: Pick<Sale, 'items'>): ReturnFormLine[] =>
       };
     });
 
+/** Customer credit is available only after the invoice has received a payment. */
+export const canUseCustomerCredit = (sale: Pick<Sale, 'paidAmount'>): boolean =>
+  sale.paidAmount > 0;
+
+export const canReduceInvoice = (sale: Pick<Sale, 'remainingAmount'>): boolean =>
+  sale.remainingAmount > 0;
+
+/** Preserve an available choice; otherwise choose the supported settlement. */
+export const availableReturnSettlement = (
+  sale: Pick<Sale, 'paidAmount' | 'remainingAmount'>,
+  preferred: ReturnSettlement
+): ReturnSettlement => {
+  if (preferred === 'REDUCE_INVOICE' && canReduceInvoice(sale)) return preferred;
+  if (preferred === 'CUSTOMER_CREDIT' && canUseCustomerCredit(sale)) return preferred;
+  return canReduceInvoice(sale)
+    ? 'REDUCE_INVOICE'
+    : canUseCustomerCredit(sale)
+      ? 'CUSTOMER_CREDIT'
+      : preferred;
+};
+
 export const emptyReturnForm = (sale: Sale, today: string): ReturnFormValues => ({
   sale: sale.id,
   transactionDate: today,
-  reason: RETURN_REASONS[0],
-  settlement: 'REDUCE_INVOICE',
+  transactionNumber: '',
+  reason: '',
+  settlement: availableReturnSettlement(sale, 'REDUCE_INVOICE'),
   memo: '',
   lines: returnLinesOf(sale),
 });
@@ -76,10 +98,9 @@ export const returnToFormValues = (ret: SaleReturn, sale: Sale): ReturnFormValue
   return {
     sale: sale.id,
     transactionDate: (ret.transactionDate ?? '').slice(0, 10),
-    reason: (RETURN_REASONS as readonly string[]).includes(ret.reason)
-      ? (ret.reason as ReturnReason)
-      : RETURN_REASONS[0],
-    settlement: ret.settlement,
+    transactionNumber: ret.transactionNumber,
+    reason: ret.reason,
+    settlement: availableReturnSettlement(sale, ret.settlement),
     memo: ret.memo,
     lines: returnLinesOf(sale).map((line) => ({
       ...line,
@@ -164,7 +185,7 @@ export const returnStepErrors = (
   Object.fromEntries(
     Object.entries(errors).filter(([key]) =>
       step === 'info'
-        ? key === 'transactionDate'
+        ? key === 'transactionDate' || key === 'reason'
         : step === 'lines'
           ? key === 'lines' || key.startsWith('lines.')
           : false
@@ -211,6 +232,7 @@ export const validateReturnForm = (
   else if (date && values.transactionDate < date) {
     errors.transactionDate = 'validation.dateBeforeInvoice';
   }
+  if (!values.reason.trim()) errors.reason = 'validation.reasonRequired';
   values.lines.forEach((line, index) => {
     if (line.returnQty < 0) errors[`lines.${index}`] = 'validation.quantityNegative';
     else if (line.returnQty > line.remaining + QTY_EPSILON) {

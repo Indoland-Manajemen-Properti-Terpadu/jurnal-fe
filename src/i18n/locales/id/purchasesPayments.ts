@@ -76,6 +76,8 @@ export const purchasesPayments = {
     amountsTitle: 'Rincian Uang Keluar',
     total: 'Jumlah dibayar',
     fee: 'Biaya admin',
+    refundFeeHint:
+      'Masukkan biaya transfer yang benar-benar dikenakan. Akun biaya memakai pemetaan pada metode pembayaran, lalu pemetaan akun bawaan jika metode belum mengaturnya.',
     cashOut: 'Total keluar dari bank',
     note: {
       DRAFT: 'Belum dibayar. Uang baru keluar setelah Anda menekan Bayar Sekarang.',

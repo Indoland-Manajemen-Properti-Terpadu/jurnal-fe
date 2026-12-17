@@ -116,6 +116,7 @@ export const settings = {
     pvApprovalDisabled: 'Nonaktif',
     pvToggleSaveChangesFirst: 'Simpan atau batalkan perubahan tingkat sebelum mengubah status ini.',
     groups: {
+      SALES: 'Penjualan',
       BUDGET: 'Anggaran',
       PURCHASE: 'Pembelian',
       ASSET: 'Aset',

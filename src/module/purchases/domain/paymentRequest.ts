@@ -26,7 +26,7 @@ export type {
 } from '@/module/purchases/domain/paymentRequestFunding';
 
 /** `DP` asks for the advance of an order; `SETTLEMENT` asks to pay one or more bills of one vendor. */
-export type PaymentRequestKind = 'DP' | 'SETTLEMENT';
+export type PaymentRequestKind = 'DP' | 'SETTLEMENT' | 'SALE_RETURN_REFUND';
 
 /** A vendor needs a complete bank account before a payment request is submitted. */
 export const hasVendorBankAccount = (
@@ -148,6 +148,7 @@ export interface PaymentRequest extends DocumentBase {
   funding: PaymentRequestFunding | null;
   fundingTransferRefs: PaymentRequestFundingTransfer[];
   order: PaymentRequestOrder | null;
+  saleReturn: { id: string; number: string } | null;
   items: PaymentRequestItem[];
   advanceAccountId: string | null;
   advanceAppliedAmount: number;
@@ -212,7 +213,7 @@ export const requestableBills = (bills: PurchaseBill[]): RequestableBill[] =>
     .sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'));
 
 export interface PaymentRequestFormValues {
-  kind: PaymentRequestKind;
+  kind: Exclude<PaymentRequestKind, 'SALE_RETURN_REFUND'>;
   memo: string;
   /** Settlement: the vendors chosen in step one; each needs at least one bill. */
   vendorIds: string[];
@@ -227,7 +228,9 @@ export interface PaymentRequestFormValues {
   fundingTransferJournalIds: string[];
 }
 
-export const emptyPaymentRequestForm = (kind: PaymentRequestKind): PaymentRequestFormValues => ({
+export const emptyPaymentRequestForm = (
+  kind: PaymentRequestFormValues['kind']
+): PaymentRequestFormValues => ({
   kind,
   memo: '',
   vendorIds: [],
@@ -241,7 +244,7 @@ export const emptyPaymentRequestForm = (kind: PaymentRequestKind): PaymentReques
 });
 
 export const paymentRequestToForm = (doc: PaymentRequest): PaymentRequestFormValues => ({
-  kind: doc.kind,
+  kind: doc.kind === 'SALE_RETURN_REFUND' ? 'SETTLEMENT' : doc.kind,
   memo: doc.memo,
   vendorIds:
     doc.vendorTotals.length > 0
@@ -335,7 +338,7 @@ export const validatePaymentRequestForm = (
 };
 
 export interface PaymentRequestInput {
-  kind: PaymentRequestKind;
+  kind: PaymentRequestFormValues['kind'];
   transactionDate: string;
   paymentSchedule?: string;
   depositAccount?: string;

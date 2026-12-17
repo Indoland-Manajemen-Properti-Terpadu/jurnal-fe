@@ -6,13 +6,13 @@ Sales overview and invoices (accounts receivable): a dashboard for receivables a
 
 | Key               | Path                         | Page                                                                |
 | ----------------- | ---------------------------- | ------------------------------------------------------------------- |
-| `overview`        | `/sales/overview`            | `SalesOverviewPage` (receivables, actions, workflow and trends)      |
+| `overview`        | `/sales/overview`            | `SalesOverviewPage` (receivables, actions, workflow and trends)     |
 | `main`            | `/sales`                     | `SaleMainPage` (tabs Draf and Terkirim, filters, statistics)        |
 | `add`             | `/sales/new`                 | `SaleFormPage` (stepper)                                            |
 | `edit`            | `/sales/:id/edit`            | `SaleFormPage` (drafts only; any other invoice redirects to detail) |
 | `detail`          | `/sales/:id`                 | `SaleDetailPage`                                                    |
 | `payments`        | `/sales/payments`            | `SalePaymentsPage` (list of received payments)                      |
-| `receivables`     | `/sales/receivables`         | `ReceivablesPage` (customer/invoice views, aging, CSV)                |
+| `receivables`     | `/sales/receivables`         | `ReceivablesPage` (customer/invoice views, aging, CSV)              |
 | `quotations`      | `/sales/quotations`          | `QuoteListPage` (tabs, summary, search, row menu)                   |
 | `quotationAdd`    | `/sales/quotations/new`      | `QuoteFormPage` (three steps)                                       |
 | `quotationEdit`   | `/sales/quotations/:id/edit` | `QuoteFormPage` (drafts only; others open the detail)               |
@@ -97,7 +97,7 @@ Source: the backend's sales API guide and its Postman collection ("All Features"
 - **Status fields differ per document:** a quote and a return send `displayStatus` as a plain string (`DRAFT`, `SENT`, `ACCEPTED`, ...), an order sends `displayStatus` too, equal to its `status` (`DRAFT`, `WAITING_CONFIRMATION`, `CONFIRMED`, `PARTIALLY_INVOICED`, `COMPLETED`, `CANCELLED`), an invoice sends `{ code, label }`.
 - **Links are bare ids:** a quote's `order`, an order's `quote` and `sale`, a return's `sale` (plus `saleNumber`). Items carry the whole embedded product.
 - **Numbers:** `PNW-2026-00001` (quote), `SO-2026-00001` (order), `RTR-2026-00001` (return).
-- **Rules seen working:** `validUntil` before the date, an empty `items`, a percentage above 100 and a reject without `reason` are 400s; accept on a draft, edit after sending, an order from a quote that is not accepted and a void of a quote that has an active order are 400s; a second order from the same quote and a second invoice from the same order are 409s; an invoice for another customer than its order is a 400; a return above the remaining quantity ("sisa 5"), dated before the invoice, with an invalid reason or on a draft invoice is a 400. Void, apply and refund on a draft return are 400s.
+- **Rules seen working:** `validUntil` before the date, an empty `items`, a percentage above 100 and a reject without `reason` are 400s; accept on a draft, edit after sending, an order from a quote that is not accepted and a void of a quote that has an active order are 400s; a second order from the same quote and a second invoice from the same order are 409s; an invoice for another customer than its order is a 400; a return above the remaining quantity ("sisa 5"), dated before the invoice, with an empty reason or on a draft invoice is a 400. Void, apply and refund on a draft return are 400s.
 - **Invoice fields now sent:** `saleOrder`, `returnedAmount`, `creditAppliedAmount`, `items[]._id` and `items[].returnedQty`. An invoice made from an order moves the order to `COMPLETED` and the order's `sale` points back.
 - **Error text:** business messages are Indonesian and safe to show; validation messages are English and quoted (`"items" must contain at least 1 items`) and must not reach the user.
 - **Also live:** `GET /v1/sale-payments/summary` and `GET /v1/sale-payments/by-sale/:saleId`. The summary is `thisMonth { amount, count, monthStart }`, `total { amount, count }`, a plain `withholding` number and `precision`. The Pembayaran Masuk page shows the three figures in a strip above the list (`SalePaymentSummaryStrip`); the backend confirmed (2026-11-19) that `withholding` is the total PPh of every invoice that has at least one payment, all time and site-wide (only `thisMonth` is the Jakarta calendar month; voided invoices and invoices whose payments were all deleted are left out). It does not say whether withholding slips were received, so the card is labelled "Total PPh dipotong" with that hint, never "needs a slip".
@@ -214,3 +214,20 @@ Things the screens could use that the API does not offer yet (checked on the liv
 ## Receivables workbench
 
 `ReceivablesPage` keeps current receivable aging and list filters on today's open invoice balances. Customer credit is displayed separately and never subtracted from accounts receivable. Customer details show an aging bar, open invoices and recent payments. A customer with multiple overdue invoices chooses one before composing a reminder. The reminder dialog shows a data-backed invoice preview, PDF download, recipient and editable message; submitting sends the selected invoice as a PDF attachment without changing ledger state. The public invoice link is not a payment checkout link, and there is no create-late-fee-invoice endpoint yet.
+
+### Free text return reasons
+
+Return reasons are required free text (trimmed on save), not a fixed reason list. Draft editing preserves the stored reason. The invoice detail offers “Buat Retur” for issued invoices when the user has return creation permission and passes the invoice to the same three step form. A custom return number can be entered on creation; blank uses server numbering, and the number can also be corrected when editing a draft. Returns now follow the configured SALES_RETURN approval rule (Settings > Alur Persetujuan > Penjualan), with amount thresholds and ANY/ALL levels. Submit snapshots the plan; pending returns are locked. Reject records a preset reason and optional note. The maker must correct and save the return as DRAFT before submitting it again. Detail actions, information/items, summary, and oldest-first activity follow the reference; submitting and approving act immediately. Only final approval posts the journal and updates the invoice atomically. No job title is hardcoded in the UI.
+
+### Return approval contract
+
+- `POST /v1/sale-returns/:id/submit` (legacy `/post` also submits) requires return update rights and never posts a journal.
+- `POST /:id/approve` with `{ note, approvalStage }` and `POST /:id/reject` with `{ reason }` require `JP-SALES-RETURN-APPROVAL` update rights plus server role/stage and separation checks. `approvalStage` prevents stale decisions/replays advancing a different level.
+- New statuses: `PENDING_APPROVAL`, `REJECTED`; list tabs `pending`, `rejected`; detail/list include `canDecide`, `pendingApprovers`, and the frozen approval plan.
+- Final approval uses the existing journal builder and source mapping in the same transaction as invoice/return updates. Previously posted returns remain posted.
+
+### Settlement choices
+
+The customer-credit choice is disabled with an explanatory tooltip until the source invoice has received an actual payment (`paidAmount > 0`). The backend enforces this on create, update, submission and final approval. Drafts loaded against an unpaid invoice select Reduce invoice. The settlement card shows the current outstanding invoice balance, separately from the estimated allocation of the return.
+
+When the invoice has no outstanding balance, Reduce invoice is disabled and a paid invoice defaults to Customer credit. A partial payment with an outstanding balance permits both choices. The backend rejects Reduce invoice at zero balance on create/update/submit/final approval.

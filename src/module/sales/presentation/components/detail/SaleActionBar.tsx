@@ -10,6 +10,7 @@ import {
   IconSend,
   IconTrash,
   IconBan,
+  IconReceiptRefund,
 } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
@@ -21,7 +22,9 @@ import {
   saleActions,
   type HeaderMenuItem,
 } from '@/module/sales/domain/saleActions';
+import { canReturnSale } from '@/module/sales/domain/saleReturnForm';
 import { invoiceFilename } from '@/module/sales/domain/saleFormat';
+import { useReturnRights } from '../../hooks/useReturnRights';
 import {
   useCopyInvoiceLink,
   useDeleteSale,
@@ -43,8 +46,11 @@ interface SaleActionBarProps {
  */
 export function SaleActionBar({ sale, onPay }: Readonly<SaleActionBarProps>) {
   const { t } = useTranslation('sales');
+  const { t: tr } = useTranslation('salesReturns');
   const navigate = useNavigate();
   const actions = saleActions(sale);
+  const returnRights = useReturnRights();
+  const canCreateReturn = returnRights.isReady && returnRights.create && canReturnSale(sale);
   // Without an address the invoice is still issued, but nothing is emailed.
   const hasEmail = Boolean(billingEmail(sale));
   const [confirm, setConfirm] = useState<'send' | 'delete' | 'void' | null>(null);
@@ -193,7 +199,7 @@ export function SaleActionBar({ sale, onPay }: Readonly<SaleActionBarProps>) {
       <Group gap="xs" wrap="wrap">
         {primaryButton()}
         {layout.secondary.map(secondaryButton)}
-        {layout.menu.length > 0 && (
+        {(layout.menu.length > 0 || canCreateReturn) && (
           <Menu position="bottom-end" shadow="md" width={230}>
             <Menu.Target>
               <Button
@@ -206,7 +212,17 @@ export function SaleActionBar({ sale, onPay }: Readonly<SaleActionBarProps>) {
             </Menu.Target>
             <Menu.Dropdown>
               {everyday.map(menuItem)}
-              {everyday.length > 0 && destructive.length > 0 && <Menu.Divider />}
+              {canCreateReturn && (
+                <Menu.Item
+                  leftSection={<IconReceiptRefund size={16} />}
+                  onClick={() => navigate(`${routes.sales.returnAdd}?sale=${sale.id}`)}
+                >
+                  {tr('page.create')}
+                </Menu.Item>
+              )}
+              {(everyday.length > 0 || canCreateReturn) && destructive.length > 0 && (
+                <Menu.Divider />
+              )}
               {destructive.map(menuItem)}
             </Menu.Dropdown>
           </Menu>
