@@ -1,4 +1,17 @@
 export const navigation = {
+  notificationGroup: {
+    today: 'Hari ini',
+    yesterday: 'Kemarin',
+    older: 'Sebelumnya',
+  },
+  notificationUnreadEmptyDescription:
+    'Kamu sudah mengikuti semua kabar terbaru. Notifikasi baru akan muncul di sini.',
+  notificationEmptyDescription:
+    'Kabar terbaru dan permintaan persetujuan akan muncul di sini saat tersedia.',
+  notificationShowAll: 'Lihat semua notifikasi',
+  notificationOnlyUnread: 'Hanya belum dibaca',
+  notificationOptions: 'Opsi notifikasi',
+  notificationUnreadEmpty: 'Semua sudah dibaca',
   openMenu: 'Buka navigasi',
   notificationUnread: 'Notifikasi, {{count}} belum dibaca',
   notificationUnreadCount: '{{count}} belum dibaca',
