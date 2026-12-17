@@ -1,7 +1,9 @@
-import { Group, Paper, Text, Timeline } from '@mantine/core';
+import { Box, Group, Text, Timeline } from '@mantine/core';
+import { IconHistory } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { formatDateTime, formatIDR } from '@/module/sales/domain/saleFormat';
 import type { ReturnActivity, SaleReturn } from '@/module/sales/domain/saleReturn';
+import { ReturnSection } from './ReturnDetailSections';
 
 interface Entry {
   key: string;
@@ -10,10 +12,15 @@ interface Entry {
   by: string;
   amount: number | null;
   voided: boolean;
+  note?: string;
 }
 
 const KNOWN_TYPES = [
   'CREATED',
+  'UPDATED',
+  'SUBMITTED',
+  'APPROVED',
+  'REJECTED',
   'POSTED',
   'CREDIT_APPLIED',
   'CREDIT_UNAPPLIED',
@@ -32,16 +39,15 @@ export function ReturnActivityCard({ ret }: Readonly<{ ret: SaleReturn }>) {
 
   // The server's history wins; an older server sends none, so the dates tell the story.
   const entries: Entry[] = ret.activities.length
-    ? ret.activities
-        .map((activity, index) => ({
-          key: `${activity.type}-${index}`,
-          title: title(activity),
-          at: activity.at,
-          by: activity.by,
-          amount: activity.amount,
-          voided: activity.voided,
-        }))
-        .reverse()
+    ? ret.activities.map((activity, index) => ({
+        key: `${activity.type}-${index}`,
+        title: title(activity),
+        at: activity.at,
+        by: activity.by,
+        amount: activity.amount,
+        voided: activity.voided,
+        note: activity.note,
+      }))
     : [
         { key: 'created', title: t('detail.activity.CREATED'), at: ret.createdAt },
         ...(ret.postedAt
@@ -56,35 +62,39 @@ export function ReturnActivityCard({ ret }: Readonly<{ ret: SaleReturn }>) {
           })),
       ]
         .map((entry) => ({ by: '', amount: null, voided: false, ...entry }))
-        .sort((a, b) => (b.at ?? '').localeCompare(a.at ?? ''));
+        .sort((a, b) => (a.at ?? '').localeCompare(b.at ?? ''));
 
   return (
-    <Paper withBorder radius="lg" p="lg" bg="white">
-      <Text fw={700} mb="md">
-        {t('detail.activityTitle')}
-      </Text>
-      <Timeline active={entries.length} bulletSize={14} lineWidth={2} color="primary">
-        {entries.map((entry) => (
-          <Timeline.Item key={entry.key} title={entry.title}>
-            <Group gap="xs" wrap="wrap">
-              <Text size="xs" c="dimmed">
-                {formatDateTime(entry.at)}
-                {entry.by ? ` · ${entry.by}` : ''}
-              </Text>
-              {entry.amount !== null && (
-                <Text size="xs" fw={600} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {formatIDR(entry.amount)}
-                </Text>
-              )}
-              {entry.voided && (
+    <ReturnSection title={t('detail.activityTitle')} icon={<IconHistory size={18} />}>
+      <Box p="md">
+        <Timeline active={entries.length} bulletSize={14} lineWidth={2} color="primary">
+          {entries.map((entry) => (
+            <Timeline.Item key={entry.key} title={entry.title}>
+              <Group gap="xs" wrap="wrap">
                 <Text size="xs" c="dimmed">
-                  {t('detail.activityVoided')}
+                  {formatDateTime(entry.at)}
+                  {entry.by ? ` · ${entry.by}` : ''}
                 </Text>
-              )}
-            </Group>
-          </Timeline.Item>
-        ))}
-      </Timeline>
-    </Paper>
+                {entry.amount !== null && (
+                  <Text size="xs" fw={600} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                    {formatIDR(entry.amount)}
+                  </Text>
+                )}
+                {entry.note && (
+                  <Text size="xs" c="dimmed">
+                    {entry.note}
+                  </Text>
+                )}
+                {entry.voided && (
+                  <Text size="xs" c="dimmed">
+                    {t('detail.activityVoided')}
+                  </Text>
+                )}
+              </Group>
+            </Timeline.Item>
+          ))}
+        </Timeline>
+      </Box>
+    </ReturnSection>
   );
 }

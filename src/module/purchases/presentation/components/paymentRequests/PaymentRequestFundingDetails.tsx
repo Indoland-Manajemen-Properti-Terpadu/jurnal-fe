@@ -134,7 +134,9 @@ export const PaymentRequestPayeesCard = ({ doc }: Readonly<{ doc: PaymentRequest
             <Table.Tr>
               <Table.Th>
                 <Text size="xs" fw={700} c="dark.7">
-                  {t('paymentRequests.detail.payeeVendor')}
+                  {doc.kind === 'SALE_RETURN_REFUND'
+                    ? t('paymentRequests.issue.customer')
+                    : t('paymentRequests.detail.payeeVendor')}
                 </Text>
               </Table.Th>
               <Table.Th>

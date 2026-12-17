@@ -5,8 +5,7 @@ import { routes } from '@/router/routes';
 import { returnFilename } from '../../domain/saleDocFormat';
 import { formatIDR } from '../../domain/saleFormat';
 import type { ReturnApplication, SaleReturn } from '../../domain/saleReturn';
-import { ApplyCreditDialog } from '../components/returns/ApplyCreditDialog';
-import { RefundDialog } from '../components/returns/RefundDialog';
+import { UseCreditDialog } from '../components/returns/UseCreditDialog';
 import { ConfirmModal } from '../components/shared/ConfirmModal';
 import { ReasonModal } from '../components/shared/ReasonModal';
 import {
@@ -20,7 +19,7 @@ import {
   useRefundReturn,
 } from './useReturnMutations';
 
-type Kind = 'delete' | 'issue' | 'cancel' | 'apply' | 'refund' | 'cancelRefund';
+type Kind = 'delete' | 'cancel' | 'apply' | 'refund' | 'cancelRefund';
 
 export interface ReturnHandlers {
   onView: (ret: SaleReturn) => void;
@@ -77,7 +76,7 @@ export function useReturnActions(options: { onDeleted?: () => void } = {}): {
   const handlers: ReturnHandlers = {
     onView: (r) => navigate(returnDetailPath(r.id)),
     onEdit: (r) => navigate(editPath(r.id)),
-    onIssue: open('issue'),
+    onIssue: (r) => issueMutation.mutate(r.id),
     onPdf: (r) => pdfMutation.mutate({ id: r.id, filename: returnFilename(r.transactionNumber) }),
     onCancel: open('cancel'),
     onDelete: open('delete'),
@@ -106,15 +105,6 @@ export function useReturnActions(options: { onDeleted?: () => void } = {}): {
             })
           )
         }
-      />
-      <ConfirmModal
-        opened={pending?.kind === 'issue'}
-        loading={issueMutation.isPending}
-        title={t('confirm.issueTitle', { number })}
-        message={t('confirm.issueMessage')}
-        confirmLabel={t('confirm.issueConfirm')}
-        onClose={close}
-        onConfirm={() => ret && run(issueMutation.mutateAsync(ret.id))}
       />
       <ReasonModal
         opened={pending?.kind === 'cancel'}
@@ -152,26 +142,28 @@ export function useReturnActions(options: { onDeleted?: () => void } = {}): {
           setApplication(null);
         }}
       />
-      {pending?.kind === 'apply' && (
-        <ApplyCreditDialog
-          key={pending.ret.id}
+      {(pending?.kind === 'apply' || pending?.kind === 'refund') && (
+        <UseCreditDialog
+          key={`${pending.ret.id}-${pending.kind}`}
           ret={pending.ret}
-          loading={applyMutation.isPending}
+          initialMode={pending.kind === 'refund' ? 'refund' : 'invoice'}
+          applying={applyMutation.isPending}
+          refunding={refundMutation.isPending}
           onClose={close}
-          onSubmit={(input) => run(applyMutation.mutateAsync({ id: pending.ret.id, input }))}
-        />
-      )}
-      {pending?.kind === 'refund' && (
-        <RefundDialog
-          key={pending.ret.id}
-          ret={pending.ret}
-          loading={refundMutation.isPending}
-          onClose={close}
-          onSubmit={(input) => run(refundMutation.mutateAsync({ id: pending.ret.id, input }))}
+          onApply={(input) => run(applyMutation.mutateAsync({ id: pending.ret.id, input }))}
+          onRefund={async (input) => {
+            try {
+              const request = await refundMutation.mutateAsync({ id: pending.ret.id, input });
+              close();
+              navigate(routes.purchases.paymentRequestDetail.replace(':id', request.id));
+            } catch {
+              // Keep the entered request visible so it can be corrected and submitted again.
+            }
+          }}
         />
       )}
     </>
   );
 
-  return { handlers, dialogs, busy: pdfMutation.isPending };
+  return { handlers, dialogs, busy: pdfMutation.isPending || issueMutation.isPending };
 }

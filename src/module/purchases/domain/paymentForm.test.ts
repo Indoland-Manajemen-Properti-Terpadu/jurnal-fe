@@ -137,6 +137,11 @@ describe('pay form', () => {
     });
     expect(toPayInput({ ...ok, referenceNumber: ' TRF ' })).not.toHaveProperty('adminFee');
   });
+
+  it('sends an explicit admin fee for a refund voucher, including zero', () => {
+    expect(toPayInput({ ...ok, adminFee: 0 })).toMatchObject({ adminFee: 0 });
+    expect(toPayInput({ ...ok, adminFee: 2500 })).toMatchObject({ adminFee: 2500 });
+  });
 });
 
 describe('issuing vouchers for a request with several vendors', () => {

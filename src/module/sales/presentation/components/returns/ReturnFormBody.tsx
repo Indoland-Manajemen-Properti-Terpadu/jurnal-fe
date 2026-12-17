@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Stack } from '@mantine/core';
+import { Stack, Text } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { IconCheck, IconFileText, IconReceipt2, IconUser } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import type { Sale } from '@/module/sales/domain/sale';
-import { formatIDR } from '@/module/sales/domain/saleFormat';
+import { formatDate, formatIDR } from '@/module/sales/domain/saleFormat';
 import {
   RETURN_STEPS,
   estimateReturn,
@@ -97,6 +97,8 @@ export function ReturnFormBody({ sale, initial, returnId }: Readonly<ReturnFormB
         })}
       />
       <WizardStepper
+        allReachable
+        ariaLabel={t('form.stepperAria')}
         steps={RETURN_STEPS.map((id) => ({
           id,
           label: t(`form.steps.${id}`),
@@ -112,6 +114,7 @@ export function ReturnFormBody({ sale, initial, returnId }: Readonly<ReturnFormB
         description={t(`form.steps.${step}Desc`)}
         summary={
           <WizardTotals
+            compact
             rows={[
               { label: t('form.totals.subtotal'), value: estimate.subtotal },
               {
@@ -128,7 +131,6 @@ export function ReturnFormBody({ sale, initial, returnId }: Readonly<ReturnFormB
             ]}
             totalLabel={t('form.totals.total')}
             total={estimate.total}
-            hint={t('form.totals.estimateHint')}
           />
         }
         footer={
@@ -136,12 +138,14 @@ export function ReturnFormBody({ sale, initial, returnId }: Readonly<ReturnFormB
             isFirst={index === 0}
             isLast={index === RETURN_STEPS.length - 1}
             busy={busy}
+            draftVariant="default"
+            nextDisabled={Object.keys(returnStepErrors(step, errors)).length > 0}
             cancelLabel={t('form.actions.cancel')}
             onCancel={() => navigate(returnId ? detailPath(returnId) : routes.sales.returns)}
             onBack={() => setStep(RETURN_STEPS[index - 1])}
             onNext={goNext}
             draft={{
-              label: returnId ? t('form.actions.saveChanges') : t('form.actions.saveDraft'),
+              label: t('form.actions.saveDraft'),
               onClick: () => save(false),
               loading: createMutation.isPending || updateMutation.isPending,
               disabled: !ready,
@@ -158,7 +162,14 @@ export function ReturnFormBody({ sale, initial, returnId }: Readonly<ReturnFormB
           />
         }
       >
-        {step === 'info' && <ReturnStepInfo form={form} sale={sale} dateError={dateError} />}
+        {step === 'info' && (
+          <ReturnStepInfo
+            form={form}
+            sale={sale}
+            dateError={dateError}
+            reasonError={checked.has('info') && errors.reason ? t(errors.reason) : null}
+          />
+        )}
         {step === 'lines' && (
           <ReturnStepLines form={form} errors={errors} showErrors={checked.has('lines')} />
         )}
@@ -166,6 +177,12 @@ export function ReturnFormBody({ sale, initial, returnId }: Readonly<ReturnFormB
           <ReturnStepSettlement form={form} sale={sale} estimate={estimate} />
         )}
       </WizardCard>
+      <Text size="xs" c="dimmed" ta="center">
+        {t('form.footer', {
+          date: formatDate(form.values.transactionDate),
+          invoice: sale.transactionNumber,
+        })}
+      </Text>
     </Stack>
   );
 }

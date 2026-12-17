@@ -23,9 +23,21 @@ export type ReturnApplicationDto = IdRef & {
   voided?: boolean;
 };
 
+export type ReturnRefundRequestDto = IdRef & {
+  request?: string | IdRef | null;
+  requestNumber?: string;
+  voucher?: string | IdRef | null;
+  voucherNumber?: string;
+  amount?: unknown;
+  status?: string;
+  requestedAt?: string | null;
+  paidAt?: string | null;
+};
+
 export type ReturnActivityDto = {
   type?: string;
   label?: string;
+  reason?: string;
   at?: string | null;
   by?: { id?: string; name?: string } | null;
   amount?: unknown;
@@ -56,10 +68,20 @@ export type SaleReturnDto = IdRef & {
   creditUsed?: unknown;
   creditRemaining?: unknown;
   refundAmount?: unknown;
+  refundHeld?: unknown;
+  refundRequests?: ReturnRefundRequestDto[];
   status?: string;
   displayStatus?: string | null;
   applications?: ReturnApplicationDto[];
   activities?: ReturnActivityDto[];
+  approvalStage?: number | null;
+  canDecide?: boolean;
+  rejectionReason?: string;
+  pendingApprovers?: {
+    name: string;
+    mode: string;
+    roles: { id: string; name: string; approved: boolean }[];
+  }[];
   postedAt?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
@@ -71,5 +93,12 @@ export type ReturnSummaryDto = {
   thisMonth?: AmountCountDto;
   credit?: AmountCountDto;
   waiting?: AmountCountDto;
-  counts?: { draft?: unknown; issued?: unknown; completed?: unknown; cancelled?: unknown };
+  counts?: {
+    pending?: unknown;
+    rejected?: unknown;
+    draft?: unknown;
+    issued?: unknown;
+    completed?: unknown;
+    cancelled?: unknown;
+  };
 };

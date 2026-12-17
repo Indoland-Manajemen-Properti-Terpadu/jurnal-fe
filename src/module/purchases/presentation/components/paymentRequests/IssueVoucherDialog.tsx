@@ -57,6 +57,7 @@ export const IssueVoucherDialog = ({
   const [values, setValues] = useState<PaymentFormValues>(emptyPaymentForm(todayIso()));
   const picked = [toReadyRequest(request)];
   const errors = validatePaymentForm(values, picked);
+  if (request.kind === 'SALE_RETURN_REFUND') delete errors.paymentMethodId;
   const patch = (next: Partial<PaymentFormValues>) =>
     setValues((current) => ({ ...current, ...next }));
 
@@ -148,12 +149,22 @@ export const IssueVoucherDialog = ({
         </Box>
         <Group justify="space-between" px="md" py="sm">
           <Text size="sm" c="dimmed">
-            {t('paymentRequests.detail.vendor')}
+            {request.kind === 'SALE_RETURN_REFUND'
+              ? t('paymentRequests.issue.customer')
+              : t('paymentRequests.detail.vendor')}
           </Text>
           <Text size="sm" fw={700}>
             {vendorLabel(request) || '-'}
           </Text>
         </Group>
+        {request.kind === 'SALE_RETURN_REFUND' &&
+          request.vendorBankAccounts?.[0]?.bankAccounts?.[0] && (
+            <Text size="sm" px="md" pb="sm">
+              {request.vendorBankAccounts[0].bankAccounts[0].bankName} ·{' '}
+              {request.vendorBankAccounts[0].bankAccounts[0].accountNumber} ·{' '}
+              {request.vendorBankAccounts[0].bankAccounts[0].accountHolder}
+            </Text>
+          )}
         <Group
           justify="space-between"
           px="md"
@@ -191,7 +202,7 @@ export const IssueVoucherDialog = ({
       <PaymentMethodField
         value={values.paymentMethodId}
         onChange={(id) => patch({ paymentMethodId: id })}
-        required
+        required={request.kind !== 'SALE_RETURN_REFUND'}
         error={showErrors && errors.paymentMethodId ? t('payments.form.methodRequired') : undefined}
       />
       <Textarea

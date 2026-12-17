@@ -16,13 +16,21 @@ interface WizardStepperProps {
   active: number;
   /** Earlier steps can be revisited; later ones only through "Lanjut" so each is validated. */
   onStepClick: (index: number) => void;
+  allReachable?: boolean;
+  ariaLabel?: string;
 }
 
 /**
  * The shared stepper of every sales form: an icon orb per step with "LANGKAH n", the title and a
  * dimmed line. Done steps are filled, the current one is outlined, later ones are grey.
  */
-export function WizardStepper({ steps, active, onStepClick }: Readonly<WizardStepperProps>) {
+export function WizardStepper({
+  steps,
+  active,
+  onStepClick,
+  allReachable = false,
+  ariaLabel,
+}: Readonly<WizardStepperProps>) {
   const { t } = useTranslation('sales');
 
   return (
@@ -35,11 +43,11 @@ export function WizardStepper({ steps, active, onStepClick }: Readonly<WizardSte
         m={0}
         p={0}
         style={{ listStyle: 'none' }}
-        aria-label={t('form.stepperAria')}
+        aria-label={ariaLabel ?? t('form.stepperAria')}
       >
         {steps.map((step, index) => {
           const state = index < active ? 'done' : index === active ? 'current' : 'todo';
-          const reachable = index <= active;
+          const reachable = allReachable || index <= active;
           return (
             <Group
               key={step.id}

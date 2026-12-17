@@ -18,6 +18,35 @@ const baseDto = {
 };
 
 describe('mapSaleDto money (characterization)', () => {
+  it('keeps return credit allocations linked to their source return and journal', () => {
+    const sale = mapSaleDto({
+      ...baseDto,
+      creditApplications: [
+        {
+          id: 'application-1',
+          saleReturn: 'return-1',
+          returnNumber: 'PRO/RTR/202612/00001',
+          amount: 1000,
+          appliedAt: '2026-12-16T00:00:00.000Z',
+          memo: 'UJI',
+          journalTransaction: 'journal-1',
+        },
+      ],
+    });
+
+    expect(sale.creditApplications).toEqual([
+      {
+        id: 'application-1',
+        saleReturn: 'return-1',
+        returnNumber: 'PRO/RTR/202612/00001',
+        amount: 1000,
+        appliedAt: '2026-12-16T00:00:00.000Z',
+        memo: 'UJI',
+        journalId: 'journal-1',
+      },
+    ]);
+  });
+
   it('keeps decimal amounts as sent', () => {
     const sale = mapSaleDto(baseDto);
 
