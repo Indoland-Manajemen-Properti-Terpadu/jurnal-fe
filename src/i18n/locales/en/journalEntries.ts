@@ -200,6 +200,10 @@ export const journalEntries = {
       RECEIVE_MONEY: 'Receive Money',
       SEND_MONEY: 'Send Money',
     },
+    sources: {
+      SALE: 'Sales Invoice',
+      SALE_PAYMENT: 'Sales Payment',
+    },
     copyId: 'Copy System ID',
     memoSubtitle: 'Notes written when the journal was created',
     auditSubtitle: 'Date, entity and recording history of this journal',
@@ -292,6 +296,10 @@ export const journalEntries = {
     },
     sourceOption: {
       manual: 'Manual',
+    },
+    sourceTypes: {
+      SALE: 'Sales Invoice',
+      SALE_PAYMENT: 'Sales Payment',
     },
     column: {
       date: 'Date',

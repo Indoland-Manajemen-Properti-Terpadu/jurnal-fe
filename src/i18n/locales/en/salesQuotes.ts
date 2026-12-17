@@ -56,7 +56,7 @@ export const salesQuotes = {
     retry: 'Try again',
     emptyAction: 'Create Quote',
     runningEmptyTitle: 'No open quotes yet',
-    runningEmptyDescription: 'Create your first quote to start offering prices to customers.',
+    runningEmptyDescription: 'Quotes waiting for a response or not yet sent will appear here.',
     acceptedEmptyTitle: 'No accepted quotes yet',
     acceptedEmptyDescription: 'Quotes a customer has agreed to will show here.',
     finishedEmptyTitle: 'No closed quotes yet',

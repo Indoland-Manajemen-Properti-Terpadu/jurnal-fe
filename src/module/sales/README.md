@@ -23,6 +23,8 @@ Sales overview and invoices (accounts receivable): a dashboard for receivables a
 | `returnDetail`    | `/sales/returns/:id`         | `ReturnDetailPage`                                                  |
 | `publicInvoice`   | `/invoice/:token`            | `PublicInvoicePage` (no sign-in, no app shell)                      |
 
+The legacy URL `/sales/invoices` redirects to `/sales`.
+
 `index.ts` exports the pages, the `Sale` type, `mapSaleDto`, `formatIDR` and `getSaleStatusConfig`. The last three are used by the `contacts` module for a customer's sales.
 
 ## Endpoints (`infrastructure/saleApi.ts`, `saleReceivablesApi.ts`, `saleReceivablesWorkbenchApi.ts`, `salesOverviewApi.ts`)
@@ -33,7 +35,7 @@ The accounts receivable workbench reads `/v1/sales/receivables/workbench` for cu
 
 The overview reads these server aggregates without rebuilding them from the visible list page. Its open-invoice links select `status=open` on the issued invoice list, which requests `UNPAID,OVERDUE`; the awaiting-quote link selects `status=SENT` on the running quote list. The cash-received link selects the Jakarta month of `asOf` on the payments list. Unsent invoices and orders ready for invoicing remain informational in the overview because their lists cannot filter to exactly those subsets. The overdue share uses the receivables panel's floored percentage rule, and `asOf` is interpreted as a Jakarta calendar day for month labels.
 
-Other modules used: `contacts` (customers, payment terms), `products` (`fetchProducts`, `fetchTaxes`; `Product.unit` was added for the unit column), `chart-of-accounts` (`getJournalAccounts`).
+Other modules used: `contacts` (customers, payment terms), `products` (`fetchProducts`, `fetchTaxes`; `Product.unit` was added for the unit column), `chart-of-accounts` (`getSimpleAccounts` for eligible deposit accounts).
 
 ## Layers
 
@@ -44,6 +46,7 @@ Other modules used: `contacts` (customers, payment terms), `products` (`fetchPro
 ## Rules the screens follow
 
 - A void invoice owes nothing: `mapSaleDto` sets `remainingAmount` to 0 for it, whatever the server still sends, so the list, the detail and the public page agree.
+- An invoice due date cannot precede its transaction date; the form sets a minimum date and the backend validates both create and update (PRO-168).
 - An invoice whose lines bill nothing cannot be issued (`validateLines`, `validation.totalZero`); a draft of it can still be saved.
 - A failed email after issuing names the reason the server gave (`emailError`, `sendNotices`, key `emailNotSentReason`); without a reason the generic hint is shown.
 
@@ -56,7 +59,7 @@ Other modules used: `contacts` (customers, payment terms), `products` (`fetchPro
 - **Email rule**: an email can go out when the invoice has an address of its own or its customer has one (`billingEmail`, `canEmail` in the form). Without one, "Simpan & Kirim" becomes "Simpan & Terbitkan" and issues the invoice without sending it.
 - **Payment history**: the detail page of an issued invoice puts everything below the overview in one card with two pill tabs. "Rincian faktur" holds the lines, notes and the side cards (customer, link and attachments, extras); "Riwayat pembayaran (n)" holds only the payment history. The tab lives in the URL (`?tab=payments`, plus `&payment=<id>` to mark one payment), so a row of `/sales/payments` opens its invoice on the history with that payment highlighted. Pill tabs on the invoice list and detail have the same grey line and 12px gap below them as the ledger pages (`TAB_DIVIDER`). The history reads `GET /v1/sale-payments?sale=<id>` and lists date, payment number with method and account, where each payment went (invoice lines and late fee, named from the invoice's lines) and the amount received with any excess. A draft or void invoice has no tabs.
 - **Payment terms in the invoice, quote and order forms** come from `GET /v1/payment-terms/options?context=sale` (`fetchSalePaymentTerms`). With that context the server lists only active terms with no deposit, one billing and no retention, so a deactivated term or a project term cannot be picked on a new document (PRO-96, PRO-97). The list is never kept in the cache (`staleTime: 0`), because a term deactivated a moment ago would otherwise stay in the dropdown. The server also refuses a save with an inactive term (400 "Syarat pembayaran sudah nonaktif, pilih syarat pembayaran lain"); the message is shown as for any refusal. Purchase forms do not use the context.
-- **Delete a payment**: each row of the payment history has a delete button with a confirmation (`DELETE /v1/sale-payments/:id`, `useDeleteSalePayment`). The backend reverses the journal and the invoice balance is recalculated. Not tried against live data yet (PRO-99).
+- **Delete a payment**: each row of the payment history opens a reason dialog (`DELETE /v1/sale-payments/:id`, `useDeleteSalePayment`). The reason is stored on the deleted payment and added to the reversal journal; the invoice balance is recalculated. Not tried against live data yet (PRO-168).
 - **Payment date** may not be before the invoice date (`validatePayment`, `validation.paymentBeforeInvoice`); the date field also carries a `min`. The backend does not check it yet (PRO-98).
 - **Customer email and address on the invoice detail**: `GET /v1/sales/:id` names the customer only (the list also sends `emails`). `useSaleDetail` reads the contact when the invoice has neither and fills them in (`withContactDetails`), so "Email penagihan" and "Kirim Ulang Email" work. It never replaces what the invoice carries, and a failed contact read leaves the invoice as it came (PRO-99).
 - **Returns of an invoice** are listed in their own card on the detail page (`SaleReturnsCard`, `GET /v1/sale-returns?sale=<id>`), each linking to the return; the card is absent while there are none. A return's detail has "Lihat Jurnal" in its menu, and each payment in the history links to its journal (`journalId` from the answer's `journalTransaction`).
@@ -69,10 +72,10 @@ Other modules used: `contacts` (customers, payment terms), `products` (`fetchPro
 - **Saving**: Simpan sebagai Draf posts `status: DRAFT`; Simpan & Kirim posts `status: SENT, sendEmail: true`. Editing a draft sends no status; its Save & Send updates and then calls `send`. A failed email (`emailSent: false`) is a warning, never an error, and its technical text is never shown.
 - **Errors**: Indonesian business messages from the server are shown as written to Indonesian readers; English readers get a generic sentence. Validation text and status codes never show.
 - **Money** is integer cents through `@/lib/money`; amounts from the API are rounded half up to the cent in the mapper. The form total is labelled an estimate.
-- **Payments** offer only active Cash & Bank accounts (a header account is replaced by its sub-accounts), tags (`tags[]`) and up to 5 files of 5 MB (`attachments`). A payment may not be zero. The amount is compared with `remainingAmount` (`paymentKind`):
+- **Payments** offer active, postable Cash & Bank accounts; open petty-cash, clearing and transit accounts are excluded by the backend lookup. They also accept tags (`tags[]`) and up to 5 files of 5 MB (`attachments`). A payment may not be zero. The amount is compared with `remainingAmount` (`paymentKind`):
   - **Equal**: sent without `items`; the server spreads it.
   - **Above**: also sent without `items`. The excess is booked by the server to the `sales_overpayment` mapping (read from `GET /v1/settings/account-mappings` by `fetchOverpaymentAccount`). The form shows where it goes; with no mapping set it shows a link to Account Mapping and disables Save (the server would answer 400).
-  - **Below**: needs an allocation. Manual sends `items[n][saleItem]` (the line's id), `items[n][amount]` and `lateFeeAmount`; the allocation is checked as it is typed: a line above its `outstandingAmount` (or the fee above `outstandingLateFee`) shows its message at once, a live status line says "Seluruh pembayaran sudah dialokasikan" (green), "Belum teralokasi Rp X" (amber) or "Alokasi melebihi pembayaran Rp X" (red), and Save stays disabled, with a tooltip, until everything is valid (`allocationGap`). Automatic sends `autoAllocate=true` only and afterwards lists where the server put the money. `autoAllocate` is ignored by the server for equal or larger payments, so it is never sent for them.
+  - **Below**: uses automatic allocation by default and sends `autoAllocate=true`; afterwards the UI lists where the server put the money. Manual sends `items[n][saleItem]` (the line's id), `items[n][amount]` and `lateFeeAmount`; the allocation is checked as it is typed and an inline message explains any unallocated or over-allocated amount. `autoAllocate` is ignored by the server for equal or larger payments, so it is never sent for them.
   - The form reads the lines from `GET /v1/sales/:id` (not the list row) when it opens.
 - Colour: brand blue and neutrals; red only for overdue and delete, green only for paid.
 
@@ -85,7 +88,7 @@ Other modules used: `contacts` (customers, payment terms), `products` (`fetchPro
 - A product's `unit` is an object (`{ id, name }`); the form shows the name.
 - Posting an invoice fails when the product's receivable account is a petty cash account ("Akun kas kecil ... tidak boleh dipakai di jurnal manual"). The message is shown politely and the invoice stays a draft.
 - **Totals rule** (changed on the server 2026-11-11, verified live with draft invoices): the invoice discount (percentage of the subtotal, or nominal, never above the subtotal) is spread over the lines in proportion to their amount, to the cent, the leftover cents going to the largest fractions and the first line on a tie. Each line's VAT is taken on its amount after its share of the discount and rounded to the cent per line. Withholding (PPh) is a percentage of (subtotal - discount), or a nominal amount. `total = subtotal - discount + VAT`, `final = total - withholding` (no floor at zero). With tax-inclusive prices each line is first reduced to its price without tax and then follows the same rule. Example: lines 100.000 (11 %) and 50.000, 10 % discount, 2 % PPh give subtotal 150.000, discount 15.000, VAT 9.900, total 144.900, PPh 2.700, final 142.200. `calculateSaleTotals` mirrors this for the form's estimate; the screens show the server's figures everywhere else. Each item of a response also carries `discountAmount` and `withholdingAmount` (its share; 0 or missing on older invoices, read as 0 and never recomputed).
-- **Discount and withholding input**: a percentage is capped at 100 in the input and in validation, and a nominal discount is capped at the subtotal (the server would silently cut it). The withholding account is optional: without one the server uses its default mapping (`sales_withholding_receivable`), so the form sends the withholding type and value alone. A server refusal such as a missing `sales_discount` mapping or withholding account is shown as the server worded it to Indonesian readers.
+- **Discount and withholding input**: percentage values above 100 stay visible and fail step validation instead of being silently clamped; nominal discounts are capped at the subtotal (the server would silently cut them). The withholding account is optional: without one the server uses its default mapping (`sales_withholding_receivable`), so the form sends the withholding type and value alone. A server refusal such as a missing `sales_discount` mapping or withholding account is shown as the server worded it to Indonesian readers.
 
 ## Sales cycle (quotes, orders, returns): contract facts
 
@@ -110,7 +113,7 @@ Namespaces `salesQuotes` and `salesOrders` (`id` primary and `en`; parity tests 
 ## Known gaps
 
 - Out of scope: Tukar Faktur.
-- The customer picker loads the first 100 contacts only.
+- Sales customer pickers search contacts of type `Pelanggan`, 20 at a time.
 - `APP_BASE_URL` must be set per environment on the backend, or emails carry no link.
 - The public page has no PDF download (the print endpoint needs sign-in); it offers the browser print dialog.
 - The detail page cards (`SaleItemsCard`, `SaleSidebar`) still use the older `saleDetail` copy and layout.
