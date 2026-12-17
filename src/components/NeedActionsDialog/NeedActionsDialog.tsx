@@ -108,8 +108,8 @@ export function NeedActionsDialog({
   const showingFrom = filteredItems.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
   const showingTo = Math.min(currentPage * PAGE_SIZE, filteredItems.length);
   const actionColor = count > 0 ? 'red' : 'primary';
-  const refetchActionsAndCount = () => {
-    void Promise.all([query.refetch(), refreshCount?.()]);
+  const refetchActionsAndCount = async () => {
+    await Promise.all([query.refetch(), refreshCount?.()]);
   };
 
   return (
