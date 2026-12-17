@@ -1,20 +1,16 @@
 import { useMemo, useState } from 'react';
-import {
-  Badge,
-  Button,
-  Grid,
-  Group,
-  SegmentedControl,
-  SimpleGrid,
-  Stack,
-  Text,
-  Alert,
-} from '@mantine/core';
+import { Button, Grid, Group, SegmentedControl, Box, Stack, Text, Alert } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { AppShellLayout } from '@/components/AppShellLayout';
 import { routes } from '@/router/routes';
-import { useAuthStore } from '@/store/useAuthentications';
+import {
+  IconWallet,
+  IconFileInvoice,
+  IconClockExclamation,
+  IconTrendingUp,
+  IconInfoCircle,
+} from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import classes from '@/module/dashboard/presentation/components/dashboard.module.css';
 import { DashboardHero } from '@/module/dashboard/presentation/components/DashboardHero';
@@ -25,20 +21,11 @@ import { CardHeader } from '@/module/dashboard/presentation/components/CardHeade
 import { BalancePosition } from '@/module/dashboard/presentation/components/BalancePosition';
 import { GlassCard } from '@/module/dashboard/presentation/components/GlassCard';
 import { ControlCenterCard } from '@/module/dashboard/presentation/components/ControlCenterCard';
-import {
-  MiniBars,
-  CollectionRing,
-  OverdueShare,
-} from '@/module/dashboard/presentation/components/MetricVisual';
 import { KpiTile } from '@/module/dashboard/presentation/components/KpiTile';
 import { RecentInvoices } from '@/module/dashboard/presentation/components/RecentInvoices';
 import { SalesTrendChart } from '@/module/dashboard/presentation/components/SalesTrendChart';
 import { TopDebtorsList } from '@/module/dashboard/presentation/components/TopDebtorsList';
-import {
-  formatCompact,
-  formatDate,
-  formatIDR,
-} from '@/module/dashboard/presentation/components/dashboardFormat';
+import { formatDate, formatIDR } from '@/module/dashboard/presentation/components/dashboardFormat';
 import {
   dashboardKeys,
   useAccountingPeriods,
@@ -51,18 +38,19 @@ import {
   getActivePeriod,
   getBankAccounts,
   getCashBalance,
+  getCurrentLiabilities,
   getFinancialHealthSummary,
   getMonthlyTrend,
-  getMonthlyNetSalesTrend,
   getReceivableAging,
   getSalesKpis,
   getTopDebtors,
 } from '@/module/dashboard/domain/dashboardMetrics';
+import { InvoiceDrawer } from '../components/InvoiceDrawer';
 
 function DashboardPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { userName } = useAuthStore();
+
   const { t, currentLanguage } = useTranslation('dashboard');
 
   const [receivableTab, setReceivableTab] = useState<'debtors' | 'invoices'>('debtors');
@@ -79,7 +67,7 @@ function DashboardPage() {
     () => getMonthlyTrend(sales, 6, new Date(), currentLanguage),
     [sales, currentLanguage]
   );
-  const netSalesTrend = useMemo(() => getMonthlyNetSalesTrend(sales, trend), [sales, trend]);
+
   const aging = useMemo(
     () =>
       getReceivableAging(sales, new Date(), {
@@ -115,20 +103,42 @@ function DashboardPage() {
 
   const isFetching = [balanceQ, salesQ, pendingQ, periodsQ, auditQ].some((q) => q.isFetching);
 
-  const greetingText = useMemo(() => {
-    const h = new Date().getHours();
-    if (h < 11) return t('greetingMorning');
-    if (h < 15) return t('greetingAfternoon');
-    if (h < 19) return t('greetingEvening');
-    return t('greetingNight');
-  }, [currentLanguage]);
+  const [queue, setQueue] = useState<'overdue' | 'drafts' | 'open' | 'thisMonth' | null>(null);
+  const [customer, setCustomer] = useState<string>();
+  const queueTitles = {
+    overdue: t('kpiOverdueLabel'),
+    drafts: t('ctrlDraftInvoices'),
+    open: t('kpiReceivableLabel'),
+    thisMonth: t('kpiRevenueLabel'),
+  };
+  const invoices = queue
+    ? kpi[queue].filter(
+        (item) => !customer || (item.customerName || t('generalCustomer')) === customer
+      )
+    : [];
+  if (queue === 'overdue' || queue === 'open') {
+    invoices.sort((a, b) => (a.dueDate || 'z').localeCompare(b.dueDate || 'z'));
+  }
+  const openQueue = (key: NonNullable<typeof queue>, name?: string) => {
+    setCustomer(name);
+    setQueue(key);
+  };
+  const totalSales = salesQ.data?.total ?? sales.length;
+  const scope =
+    totalSales > sales.length
+      ? t('salesScopeLimited', {
+          count: sales.length,
+          total: totalSales.toLocaleString(currentLanguage === 'id' ? 'id-ID' : 'en-US'),
+        })
+      : t('salesScope', { count: sales.length });
+  const unavailable = balanceQ.isError || !bs;
+  const openInvoice = (id: string) => navigate(routes.sales.detail.replace(':id', id));
 
   return (
     <AppShellLayout withFooter>
-      <Stack className={classes.stage} gap="lg">
+      <Stack className={classes.stage} gap="md">
         <DashboardHero
-          greeting={greetingText}
-          userName={userName || t('userFallback')}
+          period={periodsQ.isError || periodsQ.isLoading ? '—' : activePeriod?.name}
           isRefreshing={isFetching}
           onRefresh={() => queryClient.invalidateQueries({ queryKey: dashboardKeys.all })}
           onCreateJournal={() => navigate(routes.journalEntries.add)}
@@ -139,103 +149,78 @@ function DashboardPage() {
             {t('dataErrorDescription')}
           </Alert>
         )}
-        <SimpleGrid className={classes.kpiStrip} cols={{ base: 1, xs: 2, xl: 4 }} spacing="sm">
+
+        <Box className={classes.kpiStrip}>
           <KpiTile
-            visual={
-              !balanceQ.isError && (
-                <MiniBars
-                  points={bankAccounts
-                    .filter((account) => account.balance > 0)
-                    .slice(0, 6)
-                    .map((account) => ({ label: account.accountName, value: account.balance }))}
-                  label={t('miniAccounts')}
-                />
-              )
-            }
+            icon={IconWallet}
             label={t('kpiCashLabel')}
-            value={balanceQ.isError ? '—' : formatIDR(cash)}
-            compactValue={balanceQ.isError ? '—' : formatCompact(cash, currentLanguage)}
+            value={unavailable ? '—' : formatIDR(cash)}
             loading={balanceQ.isLoading}
-            hint={!balanceQ.isError && t('kpiCashHint', { count: bankAccounts.length })}
+            hint={!unavailable && t('kpiCashHint', { count: bankAccounts.length })}
             onClick={() => navigate(routes.bankCash.main)}
           />
           <KpiTile
-            visual={
-              !salesQ.isError &&
-              kpi.totalInvoiced > 0 && (
-                <CollectionRing rate={kpi.collectionRate} label={t('miniCollected')} />
-              )
-            }
-            label={t('kpiReceivableLabel')}
+            icon={IconFileInvoice}
+            label={queueTitles.open}
             value={salesQ.isError ? '—' : formatIDR(kpi.outstanding)}
-            compactValue={salesQ.isError ? '—' : formatCompact(kpi.outstanding, currentLanguage)}
             loading={salesQ.isLoading}
             hint={!salesQ.isError && t('kpiReceivableHint', { count: kpi.openCount })}
-            onClick={() => navigate(routes.sales.main)}
+            onClick={() => openQueue('open')}
           />
           <KpiTile
-            visual={
-              !salesQ.isError && (
-                <OverdueShare
-                  amount={kpi.overdueAmount}
-                  total={kpi.outstanding}
-                  label={t('miniOfReceivables')}
-                />
-              )
-            }
-            label={t('kpiOverdueLabel')}
+            icon={IconClockExclamation}
+            label={queueTitles.overdue}
             value={salesQ.isError ? '—' : formatIDR(kpi.overdueAmount)}
-            compactValue={salesQ.isError ? '—' : formatCompact(kpi.overdueAmount, currentLanguage)}
-            loading={salesQ.isLoading}
-            hint={
-              salesQ.isError
-                ? null
-                : kpi.overdueCount > 0
-                  ? t('kpiOverdueHintActive', { count: kpi.overdueCount })
-                  : t('kpiOverdueHintClear')
-            }
-            onClick={() => navigate(routes.sales.main)}
-          />
-          <KpiTile
-            visual={
-              !salesQ.isError && <MiniBars points={netSalesTrend} label={t('miniSixMonths')} />
-            }
-            label={t('kpiRevenueLabel')}
-            value={salesQ.isError ? '—' : formatIDR(kpi.monthRevenue)}
-            compactValue={salesQ.isError ? '—' : formatCompact(kpi.monthRevenue, currentLanguage)}
             loading={salesQ.isLoading}
             hint={
               !salesQ.isError &&
-              t('kpiRevenueHint', { count: kpi.monthCount, draft: kpi.draftCount })
+              (kpi.overdueCount
+                ? t('overdueSummary', {
+                    count: kpi.overdueCount,
+                    rate: Math.round((kpi.overdueAmount / kpi.outstanding) * 100),
+                  })
+                : t('kpiOverdueHintClear'))
             }
-            onClick={() => navigate(routes.sales.main)}
+            onClick={() => openQueue('overdue')}
           />
-        </SimpleGrid>
-        <Text size="xs" c="dimmed" className={classes.scopeNote}>
-          {t('salesScope', { count: sales.length })}
-        </Text>
+          <KpiTile
+            icon={IconTrendingUp}
+            label={queueTitles.thisMonth}
+            value={salesQ.isError ? '—' : formatIDR(kpi.monthRevenue)}
+            loading={salesQ.isLoading}
+            hint={!salesQ.isError && t('netHint', { count: kpi.monthCount })}
+            onClick={() => openQueue('thisMonth')}
+          />
+        </Box>
+        {salesQ.isSuccess && (
+          <Group gap={6} wrap="nowrap" className={classes.scopeNote}>
+            <IconInfoCircle size={15} />
+            <Text size="xs">{scope}</Text>
+          </Group>
+        )}
+        <InvoiceDrawer
+          key={JSON.stringify([queue, customer])}
+          opened={!!queue}
+          title={customer || (queue ? queueTitles[queue] : '')}
+          onClose={() => setQueue(null)}
+          scope={scope}
+          error={salesQ.isError}
+          items={invoices}
+          mode={
+            queue === 'overdue' || queue === 'open'
+              ? 'remaining'
+              : queue === 'thisMonth'
+                ? 'net'
+                : 'total'
+          }
+          onOpen={(item) => openInvoice(item.id)}
+          onViewSales={() => navigate(routes.sales.main)}
+        />
 
-        <Grid gutter="lg">
-          <Grid.Col span={{ base: 12, lg: 8 }}>
+        <Grid gutter="md">
+          <Grid.Col span={{ base: 12, md: 8 }}>
             <GlassCard h="100%">
-              <CardHeader
-                title={t('trendTitle')}
-                subtitle={t('trendSubtitle')}
-                right={
-                  <Badge variant="light" color="primary" size="lg" radius="md">
-                    {salesQ.isError || salesQ.isLoading
-                      ? '—'
-                      : t('collectionBadge', { rate: kpi.collectionRate.toFixed(0) })}
-                  </Badge>
-                }
-              />
-              {salesQ.isError ? (
-                <Text size="sm" c="dimmed">
-                  {t('dataErrorDescription')}
-                </Text>
-              ) : (
-                <SalesTrendChart data={trend} loading={salesQ.isLoading} />
-              )}
+              <SalesTrendChart data={trend} loading={salesQ.isLoading} error={salesQ.isError} />
             </GlassCard>
           </Grid.Col>
 
@@ -246,18 +231,19 @@ function DashboardPage() {
             draftError={salesQ.isError}
             draftCount={kpi.draftCount}
             draftLoading={salesQ.isLoading}
-            activePeriodName={periodsQ.isError || periodsQ.isLoading ? '—' : activePeriod?.name}
+            overdueCount={kpi.overdueCount}
+            onOverdue={() => openQueue('overdue')}
+            onDrafts={() => openQueue('drafts')}
           />
         </Grid>
 
-        <Grid gutter="lg">
-          <Grid.Col span={{ base: 12, lg: 8 }}>
+        <Grid gutter="md">
+          <Grid.Col span={{ base: 12, md: 8 }}>
             <GlassCard h="100%">
               <Group justify="space-between" align="center" mb="md" wrap="wrap" gap="xs">
                 <SegmentedControl
                   size="xs"
                   radius="md"
-                  color="primary"
                   value={receivableTab}
                   onChange={(v) => setReceivableTab(v as 'debtors' | 'invoices')}
                   data={[
@@ -278,7 +264,7 @@ function DashboardPage() {
                 <TopDebtorsList
                   debtors={topDebtors}
                   loading={salesQ.isLoading}
-                  onOpenDebtor={() => navigate(routes.sales.main)}
+                  onOpenDebtor={(d) => openQueue('open', d.customerName)}
                 />
               ) : (
                 <RecentInvoices
@@ -290,9 +276,9 @@ function DashboardPage() {
             </GlassCard>
           </Grid.Col>
 
-          <Grid.Col span={{ base: 12, lg: 4 }}>
+          <Grid.Col span={{ base: 12, md: 4 }}>
             <GlassCard h="100%">
-              <CardHeader title={t('agingTitle')} subtitle={t('agingSubtitle')} />
+              <CardHeader title={t('agingTitle')} />
               {salesQ.isError ? (
                 <Text size="sm" c="dimmed">
                   {t('dataErrorDescription')}
@@ -304,15 +290,15 @@ function DashboardPage() {
           </Grid.Col>
         </Grid>
 
-        <Grid gutter="lg">
+        <Grid gutter="md">
           <Grid.Col span={{ base: 12, lg: 6 }}>
             <GlassCard h="100%">
               <CardHeader
                 title={t('bankTitle')}
-                subtitle={t('bankSubtitle')}
+                subtitle={t('positiveShare')}
                 right={
                   <Button
-                    variant="light"
+                    variant="subtle"
                     color="primary"
                     size="xs"
                     radius="md"
@@ -330,7 +316,13 @@ function DashboardPage() {
                 <BankAccountsList
                   accounts={bankAccounts}
                   loading={balanceQ.isLoading}
-                  onOpenAccount={() => navigate(routes.bankCash.main)}
+                  onOpenAccount={(account) =>
+                    navigate(
+                      account.accountId
+                        ? routes.accountLedger.cashBank.replace(':idAccount', account.accountId)
+                        : routes.bankCash.main
+                    )
+                  }
                 />
               )}
             </GlassCard>
@@ -348,7 +340,7 @@ function DashboardPage() {
                 }
                 right={
                   <Button
-                    variant="light"
+                    variant="subtle"
                     color="primary"
                     size="xs"
                     radius="md"
@@ -368,15 +360,28 @@ function DashboardPage() {
                 liabilityRatio={health.liabilityRatio}
                 equityRatio={health.equityRatio}
                 workingCapital={health.netWorkingCapital}
+                currentAssets={bs?.totalCurrentAssets}
+                currentLiabilities={getCurrentLiabilities(bs)}
               />
             </GlassCard>
           </Grid.Col>
         </Grid>
 
-        <Grid gutter="lg">
+        <Grid gutter="md">
           <Grid.Col span={12}>
             <GlassCard h="100%">
-              <CardHeader title={t('activityTitle')} subtitle={t('activitySubtitle')} />
+              <CardHeader
+                title={t('activityTitle')}
+                right={
+                  <Button
+                    size="xs"
+                    variant="subtle"
+                    onClick={() => navigate(routes.journalEntries.main)}
+                  >
+                    {t('viewJournal')}
+                  </Button>
+                }
+              />
               {auditQ.isError ? (
                 <Text size="sm" c="dimmed">
                   {t('dataErrorDescription')}

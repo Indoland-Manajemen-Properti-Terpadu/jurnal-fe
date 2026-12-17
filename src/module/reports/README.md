@@ -7,6 +7,9 @@ totals, percentages and site-wide reconciliation come from the server. Their
 PDF, XLSX, CSV and print actions use the matching backend routes. The report
 catalog and pages use `JP-GL-AR-AGING` or `JP-GL-AP-AGING` read respectively,
 and each page links to its current-day workbench.
+The summary uses compact display amounts; table amounts retain the server's
+precision. The reconciliation detail lists the server's control accounts,
+related journal movements, adjustments and explained or unexplained difference.
 
 Financial reports: a catalog page and nine report pages (balance sheet, general ledger, trial balance, income statement, income statement vs budget, cash flow, equity changes, business summary, budget management). Formerly `ResultReport`.
 
@@ -31,7 +34,7 @@ Financial reports: a catalog page and nine report pages (balance sheet, general 
 ## Endpoints
 
 - `REPORT_ENDPOINTS` in `infrastructure/reportEndpoints.ts`: `/v1/report/{balance,income-statement,equity-changes}` (absolute with `BASE_URL`), plus `/download` variants for income statement and equity changes (`REPORT_EXPORT_ENDPOINTS`).
-- `balanceSheetApi`: `/v1/reports/balance-sheet` with `date` set to the selected period's end date; comparisons use a second point-in-time request. The current backend also accepts `as_of` and `compare_as_of` aliases. Exports send `startDate`, `endDate`, custom comparison dates, `summary`, and `showZero` to `/export/:type`, falling back to `/v1/report/balance/download` when needed.
+- `balanceSheetApi`: `/v1/reports/balance-sheet` with `startDate`, `endDate`, and `showZero=true` so the local zero-balance switch can reveal all accounts. Comparisons use a second point-in-time request; its warnings are tagged as comparison warnings. Exports send `startDate`, `endDate`, custom comparison dates, `summary`, and `showZero` to `/export/:type`. A failed export stays failed so the older download route cannot silently produce a report without PRO-162 warnings.
 - PRO-164. Optional `breakdown=month|year` returns individual `periods` for up to 12 calendar months or 5 calendar years. Commercial summary shows periods as columns. Nonprofit, matrix and account views retain their component columns in period blocks. Exports follow the selected breakdown.
 - PRO-164. `/v1/reports/equity-change` returns the equity summary, commercial matrix or nonprofit fund split, account movements and reconciliation differences. The matching `/export/{pdf,xlsx,csv}` endpoint uses the selected view, dates, language and comparison range. Opening equity includes previous unclosed results. Closing entries transfer results to equity accounts without creating new income. The result link opens the income statement for the same dates.
 - PRO-163. The server reads the site profile for both the report and its exports. For nonprofit sites, `funds` contains income, expenses and surplus/deficit. Single periods show both funds and the total when restricted balances or activity exist. Otherwise only Total is shown, as required by the PRO-163 Space guide. Comparisons default to total and offer a fund selector when restricted balances or activity exist. Account 4-20012 is reserve income, 3-10001 is reserve equity, and other restricted postings use the journal line flag `isRestricted`. Unmarked historical interest and tax lines remain unrestricted.
@@ -48,7 +51,7 @@ Financial reports: a catalog page and nine report pages (balance sheet, general 
 ## Domain rules
 
 - `safeNumber` reads numbers and numeric strings (`parseFloat`); anything else is 0.
-- Balance sheet: a section or grand total from the server is used whenever the field is present, including `0`; missing totals are calculated from the available items. A flat liabilities list is split by category name: names containing "panjang" are long-term, the rest current. The sheet is balanced when assets and liabilities plus equity differ by less than 0.01.
+- Balance sheet: a section or grand total from the server is used whenever the field is present, including `0`; missing totals are calculated from the available items. A flat liabilities list is split by category name: names containing "panjang" are long-term, the rest current. The sheet is balanced when assets and liabilities plus equity or net assets differ by less than 0.01. PRO-162 `entityMode` and `title` select the commercial or nonprofit presentation. The two nonprofit `equity` rows are shown as unrestricted and restricted net assets. Dated `warnings` show account, balance, status, and current or comparison period in the screen and print view. Financial reclassification and subtotals remain server-owned.
 - Journal entry totals (`calcJournalEntryTotals`, also used for the PDF export) round each line half up to the cent and add whole cents with `@/lib/money`.
 - Period presets (`getPresetDateRange`): this month, last month, this quarter, this year, custom (defaults to this month).
 

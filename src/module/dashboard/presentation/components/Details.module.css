@@ -1,0 +1,166 @@
+.drawer {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.drawer .drawerHeader {
+  flex: none;
+  padding: var(--mantine-spacing-lg);
+}
+
+.drawerDivider {
+  flex: none;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--mantine-color-gray-3);
+}
+
+.drawer .drawerTitle {
+  font-size: var(--jurnal-text-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.drawer .drawerBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.tools,
+.drawerFooter {
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-lg);
+}
+
+.drawerFooter {
+  flex: none;
+}
+
+.invoiceList {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--mantine-spacing-sm) var(--mantine-spacing-md);
+}
+
+.invoiceList button {
+  border-bottom: 1px solid var(--jurnal-color-border-subtle);
+  border-radius: 0;
+  padding-block: var(--mantine-spacing-sm);
+}
+
+.money,
+.account,
+.auditRow {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.capital {
+  background: var(--jurnal-color-bg-subtle);
+  border-radius: var(--mantine-radius-md);
+  padding: var(--mantine-spacing-md);
+}
+
+.capitalTotal {
+  border-top: 1px solid var(--jurnal-color-border-subtle);
+  padding-top: var(--mantine-spacing-sm);
+}
+
+.account,
+.auditHead,
+.auditRow {
+  display: grid;
+  width: 100%;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  border-bottom: 1px solid var(--jurnal-color-border-subtle);
+  padding-block: var(--mantine-spacing-sm);
+}
+
+.account {
+  grid-template-columns: minmax(0, 1fr) 30% minmax(8rem, auto) 1rem;
+}
+
+.share {
+  display: grid;
+  grid-template-columns: 1fr 3rem;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+}
+
+.account svg,
+.auditRow svg {
+  color: var(--jurnal-color-text-secondary);
+}
+
+.account:hover,
+.auditRow:enabled:hover {
+  background: var(--jurnal-color-surface-hover);
+}
+
+.auditHead,
+.auditRow {
+  grid-template-columns: minmax(0, 1fr) minmax(7rem, 1fr) minmax(0, 1.5fr) minmax(8rem, 1fr) 1rem;
+  padding-inline: var(--mantine-spacing-sm);
+}
+
+.auditHead {
+  background: var(--jurnal-color-bg-subtle);
+  color: var(--jurnal-color-text-secondary);
+  font-size: var(--jurnal-text-xs);
+  font-weight: 600;
+}
+
+@container (max-width:32rem) {
+  .account {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) 1rem;
+    gap: var(--mantine-spacing-xs);
+  }
+
+  .share {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+}
+
+@container (max-width:38rem) {
+  .auditHead {
+    display: none;
+  }
+
+  .auditRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--mantine-spacing-xs);
+    padding-inline: 0;
+  }
+
+  .auditRow svg {
+    display: none;
+  }
+
+  .auditRow > :nth-child(even) {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 30em) {
+  .invoiceList :global(.mantine-ThemeIcon-root) {
+    display: none;
+  }
+
+  .drawer .drawerHeader,
+  .tools,
+  .drawerFooter {
+    padding: var(--mantine-spacing-sm);
+  }
+
+  .invoiceList {
+    padding-inline: var(--mantine-spacing-xs);
+  }
+}

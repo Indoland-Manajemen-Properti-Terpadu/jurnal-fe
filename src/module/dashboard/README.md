@@ -41,7 +41,10 @@ Namespace `dashboard` (`id` and `en`); `src/i18n/locales/dashboard.test.ts` chec
 
 ## Dashboard presentation (2026-11-02)
 
-- Compact greeting header, financial KPI cards with mini-charts, billing/collection chart beside the blue work queue panel, receivable priorities beside aging, account distribution and financial position, then journal activity. The active accounting period appears once as read-only information in the work queue.
+- Financial overview with full rupiah values, a three- or six-month billing and collection chart beside the work queue, receivable priorities beside aging, account distribution and financial position, then journal activity. The active accounting period appears once in the header. Receivables, overdue invoices, monthly sales, drafts and individual debtor rows open a filtered invoice drawer. Open and overdue invoices are ordered by due date and show remaining balances.
 - Sales-derived figures explicitly cover the latest loaded transactions, capped at 100. The six-month chart groups invoices and their collected amounts by invoice month; it is not a cash receipt date report.
 - Funding shares appear only for a balanced sheet with positive assets and nonnegative liabilities/equity. Negative equity stays visible numerically; missing balance data never claims balanced books.
 - Failed queries show unavailable states rather than zero balances. Charts support keyboard/touch tooltips; decorative tilt and entrance animations are removed.
+
+- Invoice drawers search the loaded sales by customer or invoice number, with 10 rows per page. The sales link opens the full sales list. When available, the API total is shown alongside the loaded count.
+- Cash accounts show four rows per page and link to their ledgers. The balance card breaks down working capital. The audit list pages through the latest loaded journal activity five rows at a time.

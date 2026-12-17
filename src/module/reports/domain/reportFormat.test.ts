@@ -1,4 +1,10 @@
-import { displayDate, formatMoney, getPresetDateRange } from './reportFormat';
+import {
+  displayDate,
+  formatAgingCompactMoney,
+  formatAgingPercent,
+  formatMoney,
+  getPresetDateRange,
+} from './reportFormat';
 
 describe('getPresetDateRange', () => {
   beforeEach(() => {
@@ -56,5 +62,13 @@ describe('formatAmount', () => {
     expect(formatAmount(1234567.5, 2)).toBe('1.234.567,50');
     expect(formatAmount(0, 0)).toBe('0');
     expect(formatAmount(-2500, 4)).toBe('(2.500,0000)');
+  });
+});
+
+describe('aging report display', () => {
+  it('uses compact money in summary cards and localized percentages without losing precision', () => {
+    expect(formatAgingCompactMoney(13_228_378, 'id').replace(/\s/g, ' ')).toMatch(/Rp 13,2 jt/);
+    expect(formatAgingPercent(81.65, 'id')).toBe('81,65%');
+    expect(formatAgingPercent(81.65, 'en')).toBe('81.65%');
   });
 });

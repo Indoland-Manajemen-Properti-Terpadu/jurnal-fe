@@ -1,54 +1,42 @@
-import { type ReactNode } from 'react';
-import { Box, Group, Skeleton, Text, UnstyledButton } from '@mantine/core';
-import { IconArrowUpRight } from '@tabler/icons-react';
+import type { ReactNode } from 'react';
+import { Group, Skeleton, Text, UnstyledButton } from '@mantine/core';
+import { IconArrowUpRight, type TablerIcon } from '@tabler/icons-react';
 import classes from './dashboard.module.css';
 
 type KpiTileProps = {
   label: string;
   value: string;
-  compactValue?: string;
-  hint?: ReactNode;
-  loading?: boolean;
-  visual?: ReactNode;
-  onClick?: () => void;
+  icon: TablerIcon;
+  hint: ReactNode;
+  loading: boolean;
+  onClick: () => void;
 };
 
 export function KpiTile({
   label,
   value,
-  compactValue,
+  icon: Icon,
   hint,
   loading,
-  visual,
   onClick,
 }: Readonly<KpiTileProps>) {
   return (
     <UnstyledButton
-      onClick={onClick}
       className={classes.kpiButton}
-      aria-label={`${label}: ${value}`}
+      onClick={onClick}
+      disabled={loading || value === '—'}
     >
-      <Group justify="space-between" wrap="nowrap" mb="sm">
-        <Text size="xs" c="dimmed" fw={500}>
+      <Group gap="xs" wrap="nowrap">
+        <Icon size={18} stroke={1.7} className={classes.metricIcon} />
+        <Text size="sm" fw={500}>
           {label}
         </Text>
-        <IconArrowUpRight size={14} className={classes.kpiArrow} />
+        <IconArrowUpRight size={16} className={classes.kpiArrow} />
       </Group>
-      <Group justify="space-between" align="center" gap="xs" wrap="nowrap">
-        <Box style={{ minWidth: 0 }}>
-          {loading ? (
-            <Skeleton h={28} w={112} />
-          ) : (
-            <Text className={classes.kpiValue} title={value}>
-              {compactValue ?? value}
-            </Text>
-          )}
-          <Text size="xs" c="dimmed" mt={6}>
-            {loading ? '…' : hint}
-          </Text>
-        </Box>
-        {!loading && visual && <Box className={classes.kpiVisual}>{visual}</Box>}
-      </Group>
+      {loading ? <Skeleton h={30} my="xs" /> : <Text className={classes.kpiValue}>{value}</Text>}
+      <Text size="xs" fw={500}>
+        {loading ? '…' : hint}
+      </Text>
     </UnstyledButton>
   );
 }

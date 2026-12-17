@@ -25,6 +25,17 @@ export const formatAmount = (
   negativeFormat?: NegativeNumberFormat
 ) => formatSignedAmountAt(value, precision, negativeFormat);
 export const formatCount = (value: number) => countFormatter.format(value ?? 0);
+export const formatAgingCompactMoney = (value: number, language: string) =>
+  new Intl.NumberFormat(language === 'en' ? 'en-US' : 'id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(value);
+export const formatAgingPercent = (value: number, language: string) =>
+  `${new Intl.NumberFormat(language === 'en' ? 'en-US' : 'id-ID', {
+    maximumFractionDigits: 2,
+  }).format(value)}%`;
 export const dateOnly = (value: Date) => format(value, 'yyyy-MM-dd');
 
 export function displayDate(value: string | undefined | null): string {
