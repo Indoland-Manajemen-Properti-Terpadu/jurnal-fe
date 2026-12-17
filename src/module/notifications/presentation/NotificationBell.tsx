@@ -274,7 +274,7 @@ export function NotificationBell() {
               onChange={(event) => setOnlyUnread(event.currentTarget.checked)}
               size="sm"
             />
-            <Menu position="bottom-end" withinPortal shadow="md">
+            <Menu position="bottom-end" withinPortal={false} shadow="md">
               <Menu.Target>
                 <ActionIcon variant="subtle" color="gray" aria-label={t('notificationOptions')}>
                   <DotsThreeVertical size={20} />
