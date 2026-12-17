@@ -201,12 +201,15 @@ export function UseCreditDialog({
               disabled={funding.isPending || refundAmount <= 0}
             />
             {funding.isError && (
-              <Text size="sm" c="red.7">{t('refund.fundingLoadFailed')}</Text>
+              <Text size="sm" c="red.7">
+                {t('refund.fundingLoadFailed')}
+              </Text>
             )}
             {selectedFunding && (
               <Text size="sm" c={selectedFunding.sufficient ? 'dimmed' : 'red.7'}>
                 {t('refund.fundingBalance', { balance: formatIDR(selectedFunding.balance) })}
-                {!selectedFunding.sufficient && ` · ${t('refund.fundingShortage', { shortage: formatIDR(selectedFunding.shortage) })}`}
+                {!selectedFunding.sufficient &&
+                  ` · ${t('refund.fundingShortage', { shortage: formatIDR(selectedFunding.shortage) })}`}
               </Text>
             )}
             <TextInput

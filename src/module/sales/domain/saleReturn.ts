@@ -188,7 +188,13 @@ export const creditAppliedOf = (ret: Pick<SaleReturn, 'applications'>): number =
 export const returnActions = (
   ret: Pick<
     SaleReturn,
-    'status' | 'creditRemaining' | 'creditUsed' | 'refundAmount' | 'refundHeld' | 'refundRequests' | 'applications'
+    | 'status'
+    | 'creditRemaining'
+    | 'creditUsed'
+    | 'refundAmount'
+    | 'refundHeld'
+    | 'refundRequests'
+    | 'applications'
   >
 ): ReturnActionSet => {
   const draft = ret.status === 'DRAFT' || ret.status === 'REJECTED';

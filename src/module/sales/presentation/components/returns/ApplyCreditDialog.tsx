@@ -102,15 +102,23 @@ export function ApplyCreditDialog({
         <Stack gap="xs">
           <Group justify="space-between">
             <Text size="sm">{t('apply.balanceBefore')}</Text>
-            <Text size="sm" fw={600}>{formatIDR(invoice.remainingAmount)}</Text>
+            <Text size="sm" fw={600}>
+              {formatIDR(invoice.remainingAmount)}
+            </Text>
           </Group>
           <Group justify="space-between">
             <Text size="sm">{t('apply.creditUsed')}</Text>
-            <Text size="sm" fw={600}>{formatIDR(value)}</Text>
+            <Text size="sm" fw={600}>
+              {formatIDR(value)}
+            </Text>
           </Group>
           <Group justify="space-between">
-            <Text size="sm" fw={700}>{t('apply.balanceAfter')}</Text>
-            <Text size="sm" fw={700}>{formatIDR(Math.max(0, invoice.remainingAmount - value))}</Text>
+            <Text size="sm" fw={700}>
+              {t('apply.balanceAfter')}
+            </Text>
+            <Text size="sm" fw={700}>
+              {formatIDR(Math.max(0, invoice.remainingAmount - value))}
+            </Text>
           </Group>
         </Stack>
       </Paper>

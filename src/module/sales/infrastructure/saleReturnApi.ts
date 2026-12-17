@@ -95,7 +95,10 @@ export const applyReturnCredit = (id: string, input: ApplyCreditInput) =>
   transition(RETURN_ENDPOINTS.apply(id), buildApplyBody(input));
 export const voidReturnApplication = (id: string, applicationId: string) =>
   transition(RETURN_ENDPOINTS.voidApplication(id, applicationId));
-export const refundReturn = async (id: string, input: RefundInput): Promise<{ id: string; number: string }> => {
+export const refundReturn = async (
+  id: string,
+  input: RefundInput
+): Promise<{ id: string; number: string }> => {
   const { data } = await apiClient.post<Envelope<{ id: string; transactionNumber: string }>>(
     RETURN_ENDPOINTS.refund(id),
     buildRefundBody(input)

@@ -169,7 +169,8 @@ export const salesReturns = {
     refund: 'Refund',
     invoiceAvailable: 'Use the credit to pay one of this customer’s open invoices.',
     invoiceEmpty: 'This customer has no open invoices. The credit can be held or refunded.',
-    refundHint: 'Refunds go through a Payment Request. Credit is held until the Payment Voucher is paid.',
+    refundHint:
+      'Refunds go through a Payment Request. Credit is held until the Payment Voucher is paid.',
     continue: 'Continue',
     cancel: 'Cancel',
   },
@@ -192,7 +193,8 @@ export const salesReturns = {
     schedule: 'Payment schedule',
     reason: 'Refund reason',
     amount: 'Refund amount',
-    processingHint: 'Credit is held when the PR is submitted. Cash and the journal move when the PV is paid.',
+    processingHint:
+      'Credit is held when the PR is submitted. Cash and the journal move when the PV is paid.',
     cancel: 'Cancel',
   },
   form: {
@@ -344,7 +346,13 @@ export const salesReturns = {
     refunded: 'Already refunded',
     refundProcessing: 'Refund processing',
     refundRequestsTitle: 'Refund history',
-    refundStatus: { PENDING_APPROVAL: 'Awaiting PR approval', APPROVED: 'Awaiting PV', PV_PROCESSING: 'PV processing', PAID: 'Paid', RELEASED: 'Released' },
+    refundStatus: {
+      PENDING_APPROVAL: 'Awaiting PR approval',
+      APPROVED: 'Awaiting PV',
+      PV_PROCESSING: 'PV processing',
+      PAID: 'Paid',
+      RELEASED: 'Released',
+    },
     applicationsTitle: 'Use of credit',
     applicationsEmpty: 'No credit has been used yet.',
     applicationVoided: 'Cancelled',

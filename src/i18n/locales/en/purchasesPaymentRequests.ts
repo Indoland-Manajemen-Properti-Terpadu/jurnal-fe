@@ -24,7 +24,11 @@ export const purchasesPaymentRequests = {
     viewVoucher: 'View Payment Voucher',
     issueVoucher: 'Create Payment Voucher',
   },
-  kinds: { DP: 'Advance (DP)', SETTLEMENT: 'Bill settlement', SALE_RETURN_REFUND: 'Customer credit refund' },
+  kinds: {
+    DP: 'Advance (DP)',
+    SETTLEMENT: 'Bill settlement',
+    SALE_RETURN_REFUND: 'Customer credit refund',
+  },
   issue: {
     customer: 'Customer',
     title: 'Create Payment Voucher',

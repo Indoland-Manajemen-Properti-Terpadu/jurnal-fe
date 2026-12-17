@@ -158,7 +158,8 @@ export const salesReturns = {
     invoiceAvailable: 'Kredit dapat dipakai untuk membayar faktur terbuka pelanggan ini.',
     invoiceEmpty:
       'Tidak ada faktur terbuka untuk pelanggan ini. Kredit bisa disimpan atau dikembalikan.',
-    refundHint: 'Refund diajukan melalui Payment Request. Saldo kredit ditahan sampai Payment Voucher dibayar.',
+    refundHint:
+      'Refund diajukan melalui Payment Request. Saldo kredit ditahan sampai Payment Voucher dibayar.',
     continue: 'Lanjutkan',
     cancel: 'Batal',
   },
@@ -181,7 +182,8 @@ export const salesReturns = {
     schedule: 'Jadwal pembayaran',
     reason: 'Alasan refund',
     amount: 'Nominal refund',
-    processingHint: 'Kredit ditahan saat PR diajukan. Dana keluar dan jurnal tercatat setelah PV dibayar.',
+    processingHint:
+      'Kredit ditahan saat PR diajukan. Dana keluar dan jurnal tercatat setelah PV dibayar.',
     cancel: 'Batal',
   },
   form: {
@@ -331,7 +333,13 @@ export const salesReturns = {
     refunded: 'Sudah dikembalikan',
     refundProcessing: 'Refund diproses',
     refundRequestsTitle: 'Riwayat refund',
-    refundStatus: { PENDING_APPROVAL: 'Menunggu persetujuan PR', APPROVED: 'Menunggu PV', PV_PROCESSING: 'PV diproses', PAID: 'Sudah dibayar', RELEASED: 'Dilepas' },
+    refundStatus: {
+      PENDING_APPROVAL: 'Menunggu persetujuan PR',
+      APPROVED: 'Menunggu PV',
+      PV_PROCESSING: 'PV diproses',
+      PAID: 'Sudah dibayar',
+      RELEASED: 'Dilepas',
+    },
     applicationsTitle: 'Pemakaian kredit',
     applicationsEmpty: 'Belum ada kredit yang dipakai.',
     applicationVoided: 'Dibatalkan',

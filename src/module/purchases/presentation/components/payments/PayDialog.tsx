@@ -49,9 +49,7 @@ export const PayDialog = ({ doc, opened, onClose }: Readonly<PayDialogProps>) =>
     depositAccountId: doc.depositAccountId ?? '',
     paymentMethodId: doc.paymentMethod?.id ?? '',
     referenceNumber: doc.referenceNumber,
-    ...(refundVoucher
-      ? { adminFee: doc.adminFee ?? doc.paymentMethod?.adminFee ?? 0 }
-      : {}),
+    ...(refundVoucher ? { adminFee: doc.adminFee ?? doc.paymentMethod?.adminFee ?? 0 } : {}),
   });
   const errors = validatePayForm(values, doc.attachments.length > 0 || proofFiles.length > 0);
   const patch = (next: Partial<PayFormValues>) => {
@@ -145,7 +143,9 @@ export const PayDialog = ({ doc, opened, onClose }: Readonly<PayDialogProps>) =>
           />
           <Paper radius="md" p="sm" bg="gray.0">
             <Group justify="space-between" gap="sm">
-              <Text size="sm" fw={600}>{t('payments.detail.cashOut')}</Text>
+              <Text size="sm" fw={600}>
+                {t('payments.detail.cashOut')}
+              </Text>
               <Text size="sm" fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
                 {formatAmount(cashOutOf(doc.totalAmount, values.adminFee ?? 0))}
               </Text>

@@ -259,7 +259,7 @@ export function SalePaymentHistoryCard({
               })
             : rows.length > 0
               ? t('paymentsSubtitle', { count: rows.length, amount: money(received) })
-            : t('paymentsSubtitleEmpty')
+              : t('paymentsSubtitleEmpty')
         }
       />
       {body}

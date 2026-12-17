@@ -268,11 +268,13 @@ export const toPaymentVoucher = (dto: PaymentVoucherDto): PaymentVoucher => ({
   journals: toDocumentJournals(dto.journals),
   statusLabel: dto.statusLabel ?? '',
   vendor: toParty(dto.vendor),
-  recipientBank: dto.recipientBank ? {
-    bankName: dto.recipientBank.bankName ?? '',
-    accountNumber: dto.recipientBank.accountNumber ?? '',
-    accountHolder: dto.recipientBank.accountHolder ?? '',
-  } : null,
+  recipientBank: dto.recipientBank
+    ? {
+        bankName: dto.recipientBank.bankName ?? '',
+        accountNumber: dto.recipientBank.accountNumber ?? '',
+        accountHolder: dto.recipientBank.accountHolder ?? '',
+      }
+    : null,
   status: dto.status as PaymentVoucher['status'],
   approvalRequired: dto.approvalRequired === true,
   approval: toApproval(dto),

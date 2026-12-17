@@ -228,7 +228,9 @@ export interface PaymentRequestFormValues {
   fundingTransferJournalIds: string[];
 }
 
-export const emptyPaymentRequestForm = (kind: PaymentRequestFormValues['kind']): PaymentRequestFormValues => ({
+export const emptyPaymentRequestForm = (
+  kind: PaymentRequestFormValues['kind']
+): PaymentRequestFormValues => ({
   kind,
   memo: '',
   vendorIds: [],
