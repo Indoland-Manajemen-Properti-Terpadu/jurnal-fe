@@ -186,12 +186,17 @@ describe('return payloads', () => {
       amount: 100.01,
       appliedAt: '2026-11-21',
     });
-    expect(buildRefundBody({ requestKey: 'key', depositAccount: 'a-1', paymentSchedule: '2026-11-22',
+    expect(buildRefundBody({
+      requestKey: 'key',
+      depositAccount: 'a-1',
+      paymentSchedule: '2026-11-22',
       recipientBank: { bankName: ' BCA ', accountNumber: ' 123 ', accountHolder: ' Uji ' },
-      reason: ' UJI ', amount: 100.005,
+      reason: ' UJI ',
+      amount: 100.005,
     })).toMatchObject({
       recipientBank: { bankName: 'BCA', accountNumber: '123', accountHolder: 'Uji' },
-      reason: 'UJI', amount: 100.01,
+      reason: 'UJI',
+      amount: 100.01,
     });
   });
 });

@@ -111,7 +111,7 @@ export const ListActionsDialog = ({ tab }: Readonly<{ tab: ListTab }>) => {
                 : prefix
                   ? t(`hub.overview.action.${prefix}`)
                   : t('hub.overview.action.other');
-            const late = lateDays(item);
+            const overdueDays = lateDays(item);
             const [number, ...details] = item.subtitle.split(' · ');
             return (
               <Group
@@ -133,17 +133,17 @@ export const ListActionsDialog = ({ tab }: Readonly<{ tab: ListTab }>) => {
                       {details.join(' · ')}
                     </Text>
                   )}
-                  {late !== null && (
+                  {overdueDays !== null && (
                     <Text size="xs" c={item.severity === 'stale' ? 'red.7' : 'orange.8'} fw={700}>
                       {item.due
                         ? t('hub.overview.lateByDate', {
-                            count: late,
+                            count: overdueDays,
                             date: formatDay(item.due.slice(0, 10), currentLanguage),
                           })
-                        : t('hub.overview.lateBy', { count: late })}
+                        : t('hub.overview.lateBy', { count: overdueDays })}
                     </Text>
                   )}
-                  {item.due && late === null && (
+                  {item.due && overdueDays === null && (
                     <Text size="xs" c="dimmed">
                       {t('hub.overview.dueOn', {
                         date: formatDay(item.due.slice(0, 10), currentLanguage),

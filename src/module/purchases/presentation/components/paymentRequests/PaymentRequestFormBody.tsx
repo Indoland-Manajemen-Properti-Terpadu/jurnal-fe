@@ -12,7 +12,6 @@ import {
   validatePaymentRequestForm,
   type PaymentRequest,
   type PaymentRequestFormValues,
-  type PaymentRequestKind,
 } from '@/module/purchases/domain/paymentRequest';
 import type { PartyRef } from '@/module/purchases/domain/purchaseCommon';
 import { canRequestAdvancePayment } from '@/module/purchases/domain/orderAdvance';
