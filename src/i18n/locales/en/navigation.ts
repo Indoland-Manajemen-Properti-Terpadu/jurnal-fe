@@ -1,4 +1,16 @@
 export const navigation = {
+  notificationGroup: {
+    today: 'Today',
+    yesterday: 'Yesterday',
+    older: 'Older',
+  },
+  notificationUnreadEmptyDescription:
+    'You’re up to date. New notifications will appear here when they arrive.',
+  notificationEmptyDescription: 'Updates and approval requests will appear here when available.',
+  notificationShowAll: 'View all notifications',
+  notificationOnlyUnread: 'Only show unread',
+  notificationOptions: 'Notification options',
+  notificationUnreadEmpty: 'You’re all caught up',
   openMenu: 'Open navigation',
   notificationUnread: 'Notifications, {{count}} unread',
   notificationUnreadCount: '{{count}} unread',
