@@ -52,7 +52,8 @@
 
 .footer::before {
   position: absolute;
-  inset-inline: calc(-1 * var(--mantine-spacing-md));
+  /* Modal.Content and Modal.Body both add horizontal padding around the footer. */
+  inset-inline: calc(-2 * var(--mantine-spacing-md));
   top: 0;
   border-top: 2px solid var(--jurnal-color-border-subtle);
   content: '';
