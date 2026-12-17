@@ -23,7 +23,7 @@ import { fromCents, toCents } from '@/module/sales/domain/saleMoney';
 import type { SaleDisplay } from '../../hooks/useSaleDisplay';
 import { useSalePaymentsOfSale } from '../../hooks/useSaleQueries';
 import { useDeleteSalePayment } from '../../hooks/useSaleMutations';
-import { ConfirmModal } from '../shared/ConfirmModal';
+import { ReasonModal } from '../shared/ReasonModal';
 import classes from './SaleDetail.module.css';
 
 type SalePaymentHistoryCardProps = {
@@ -46,10 +46,10 @@ export function SalePaymentHistoryCard({
   const [toDelete, setToDelete] = useState<SalePaymentRow | null>(null);
   const deleteMutation = useDeleteSalePayment();
 
-  const confirmDelete = async () => {
+  const confirmDelete = async (reason: string) => {
     if (!toDelete) return;
     try {
-      await deleteMutation.mutateAsync(toDelete.id);
+      await deleteMutation.mutateAsync({ id: toDelete.id, reason });
     } catch {
       // The mutation hook already told the user what went wrong.
     }
@@ -263,12 +263,11 @@ export function SalePaymentHistoryCard({
         }
       />
       {body}
-      <ConfirmModal
+      <ReasonModal
         opened={toDelete !== null}
-        tone="danger"
         loading={deleteMutation.isPending}
         title={t('deletePaymentTitle', { number: toDelete?.transactionNumber ?? '' })}
-        message={t('deletePaymentMessage')}
+        description={t('deletePaymentMessage')}
         confirmLabel={t('deletePaymentConfirm')}
         onClose={() => setToDelete(null)}
         onConfirm={confirmDelete}

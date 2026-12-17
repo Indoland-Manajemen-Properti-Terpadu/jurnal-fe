@@ -164,15 +164,17 @@ describe('general journal list', () => {
     }
   });
 
-  it('keeps the value of that column: Manual for a typed entry, the module name otherwise', async () => {
+  it('labels sales invoices and payments in the source column', async () => {
     state.data = page([
       entry({ id: 'j1', sourceType: null }),
-      entry({ id: 'j2', transactionNumber: '2', sourceType: 'SALES_INVOICE' }),
+      entry({ id: 'j2', transactionNumber: '2', sourceType: 'SALE' }),
+      entry({ id: 'j3', transactionNumber: '3', sourceType: 'SALE_PAYMENT' }),
     ]);
     renderPage();
     await screen.findByText('#31294');
     expect(screen.getByText('Manual')).toBeInTheDocument();
-    expect(screen.getByText('Sales invoice')).toBeInTheDocument();
+    expect(screen.getByText('Faktur Penjualan')).toBeInTheDocument();
+    expect(screen.getByText('Pembayaran Penjualan')).toBeInTheDocument();
   });
 
   it('has no account picker in the toolbar, only the search', async () => {

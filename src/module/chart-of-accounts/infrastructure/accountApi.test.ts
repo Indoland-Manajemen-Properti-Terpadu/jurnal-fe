@@ -139,6 +139,15 @@ describe('getSimpleAccounts', () => {
     });
   });
 
+  it('can exclude petty-cash clearing and transit accounts for customer deposits', async () => {
+    http.get.mockResolvedValue({ data: { data: [] } });
+
+    await getSimpleAccounts({ isBankAndCash: true, excludeClearingAccounts: true });
+    expect(http.get).toHaveBeenCalledWith(API_ACCOUNT.GET_SIMPLE_ACCOUNTS, {
+      params: { isBankAndCash: true, excludeClearingAccounts: true },
+    });
+  });
+
   it.each(['tax_sales', 'tax_purchase', 'tax_withholding_purchase'] as const)(
     'sends type=%s for tax accounts',
     async (type) => {
