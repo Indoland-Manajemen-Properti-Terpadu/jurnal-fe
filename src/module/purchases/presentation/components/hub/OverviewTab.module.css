@@ -1,11 +1,3 @@
-.modalHeader::after {
-  content: '';
-  position: absolute;
-  inset-inline: calc(-1 * var(--mantine-spacing-md));
-  bottom: 0;
-  border-bottom: 2px solid var(--jurnal-color-border-subtle);
-}
-
 .list {
   display: flex;
   flex-direction: column;

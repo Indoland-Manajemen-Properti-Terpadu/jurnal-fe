@@ -25,7 +25,7 @@ const NO_STORE_REQUEST = {
 
 export const fetchNotifications = async (cursor?: string): Promise<NotificationPage> => {
   const response = await apiClient.get<Envelope<NotificationPage>>(BASE, {
-    params: { limit: cursor ? 10 : 5, ...(cursor ? { cursor } : {}) },
+    params: { limit: 10, ...(cursor ? { cursor } : {}) },
     ...NO_STORE_REQUEST,
   });
   return response.data.data;

@@ -1,3 +1,4 @@
+import dialogClasses from '@/components/NeedActionsDialog/NeedActionsDialog.module.css';
 import { useState } from 'react';
 import {
   Alert,
@@ -140,7 +141,7 @@ export function InventoryNeedActionsCard({
             </Box>
           </Group>
         }
-        classNames={{ header: classes.modalHeader }}
+        classNames={{ header: dialogClasses.modalHeader }}
         styles={{ body: { paddingTop: 'var(--mantine-spacing-md)' } }}
         closeButtonProps={{ 'aria-label': copy.close }}
       >
@@ -201,7 +202,7 @@ export function InventoryNeedActionsCard({
                         : 'ok'
                   }
                   key={item.key}
-                  p={0}
+                  p="md"
                 >
                   <Group justify="space-between" align="center" gap="md" wrap="nowrap">
                     <Stack gap={4} className={classes.text}>
@@ -261,7 +262,7 @@ export function InventoryNeedActionsCard({
         </div>
 
         {!loading && !failed && items.length > 0 && (
-          <Group className={classes.footer} justify="space-between" mt="md" wrap="wrap">
+          <Group className={dialogClasses.footer} justify="space-between" mt="md" wrap="wrap">
             <Text size="xs" c="dimmed">
               {copy.showing(from, to, filteredItems.length)}
             </Text>
