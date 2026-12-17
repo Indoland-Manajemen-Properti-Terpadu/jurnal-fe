@@ -1,3 +1,4 @@
+import dialogClasses from '@/components/NeedActionsDialog/NeedActionsDialog.module.css';
 import { useState } from 'react';
 import {
   Alert,
@@ -190,6 +191,8 @@ export default function ExpenseActionsCard({
             </Box>
           </Group>
         }
+        classNames={{ header: dialogClasses.modalHeader }}
+        styles={{ body: { paddingTop: 'var(--mantine-spacing-md)' } }}
         closeButtonProps={{ 'aria-label': t('actions.close') }}
       >
         {!query.isLoading && !query.isError && items.length > 0 && (
@@ -248,7 +251,7 @@ export default function ExpenseActionsCard({
         </div>
 
         {!query.isLoading && !query.isError && (
-          <Group justify="space-between" className={classes.footer}>
+          <Group justify="space-between" className={`${classes.footer} ${dialogClasses.footer}`}>
             <Text size="xs" c="dimmed">
               {t('actions.showing', {
                 from: showingFrom,

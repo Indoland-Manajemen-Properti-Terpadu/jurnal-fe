@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActionIcon,
-  Badge,
   Box,
   Button,
   Group,
@@ -9,14 +8,16 @@ import {
   Menu,
   Skeleton,
   Stack,
+  Switch,
   Text,
   Tooltip,
   UnstyledButton,
 } from '@mantine/core';
 import {
   Bell,
-  CaretDown,
   CheckCircle,
+  DotsThreeVertical,
+  Tray,
   SpeakerHigh,
   SpeakerSlash,
   WarningCircle,
@@ -61,12 +62,23 @@ const relativeTime = (value: string, language: string): string => {
   return new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(-amount, unit);
 };
 
+const notificationDayGroup = (createdAt: string, today: Date, yesterday: Date) => {
+  const timestamp = new Date(createdAt).getTime();
+  if (timestamp >= today.getTime()) return 'today';
+  if (timestamp >= yesterday.getTime()) return 'yesterday';
+  return 'older';
+};
+
 export function NotificationBell() {
   const { t, currentLanguage } = useTranslation('navigation');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const subject = useAuthQueryScope();
   const token = useAuthStore((state) => state.accessToken);
+  const listRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const loadingRef = useRef(false);
+  const [onlyUnread, setOnlyUnread] = useState(false);
   const [opened, setOpened] = useState(false);
   const [items, setItems] = useState<AppNotification[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -81,8 +93,24 @@ export function NotificationBell() {
     retry: false,
   });
   const count = countQuery.data ?? 0;
+  const visibleItems = onlyUnread ? items.filter((item) => !item.isRead) : items;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const groups = (['today', 'yesterday', 'older'] as const)
+    .map((key) => ({
+      key,
+      items: visibleItems.filter(
+        (item) => notificationDayGroup(item.createdAt, today, yesterday) === key
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
 
   const load = async (next?: string) => {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
     setLoading(true);
     setFailed(false);
     try {
@@ -100,6 +128,7 @@ export function NotificationBell() {
     } catch {
       setFailed(true);
     } finally {
+      loadingRef.current = false;
       setLoading(false);
     }
   };
@@ -143,6 +172,18 @@ export function NotificationBell() {
     };
   }, [token, subject, queryClient]);
 
+  useEffect(() => {
+    if (!opened || !cursor || loading || failed || !moreRef.current) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) load(cursor);
+      },
+      { root: listRef.current, rootMargin: '80px' }
+    );
+    observer.observe(moreRef.current);
+    return () => observer.disconnect();
+  }, [opened, cursor, loading, failed, load]);
+
   const openLink = async (notification: AppNotification) => {
     if (!notification.isRead) {
       try {
@@ -173,7 +214,7 @@ export function NotificationBell() {
   return (
     <Menu
       shadow="md"
-      width={400}
+      width={560}
       radius="lg"
       position="bottom-end"
       opened={opened}
@@ -204,16 +245,14 @@ export function NotificationBell() {
       </Menu.Target>
       <Menu.Dropdown className={styles.dropdown}>
         <Group className={styles.header} justify="space-between" align="center" wrap="nowrap">
-          <Group gap="xs" wrap="nowrap">
+          <Stack gap={2}>
             <Text fw={700} size="md">
               {t('notifications')}
             </Text>
-            {count > 0 && (
-              <Badge size="sm" radius="sm" color="primary" variant="light">
-                {t('notificationUnreadCount', { count: count > 99 ? '99+' : count })}
-              </Badge>
-            )}
-          </Group>
+            <Text size="xs" c="dimmed">
+              {t('notificationUnreadCount', { count })}
+            </Text>
+          </Stack>
           <Group className={styles.actions} gap={4} wrap="nowrap">
             <Tooltip label={muted ? t('soundOff') : t('soundOn')} withArrow>
               <ActionIcon
@@ -229,19 +268,31 @@ export function NotificationBell() {
                 {muted ? <SpeakerSlash size={18} /> : <SpeakerHigh size={18} />}
               </ActionIcon>
             </Tooltip>
-            {count > 0 && (
-              <Button
-                variant="subtle"
-                size="compact-xs"
-                leftSection={<CheckCircle size={15} />}
-                onClick={() => markAll()}
-              >
-                {t('markAllRead')}
-              </Button>
-            )}
+            <Switch
+              label={t('notificationOnlyUnread')}
+              checked={onlyUnread}
+              onChange={(event) => setOnlyUnread(event.currentTarget.checked)}
+              size="sm"
+            />
+            <Menu position="bottom-end" withinPortal={false} shadow="md">
+              <Menu.Target>
+                <ActionIcon variant="subtle" color="gray" aria-label={t('notificationOptions')}>
+                  <DotsThreeVertical size={20} />
+                </ActionIcon>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item
+                  leftSection={<CheckCircle size={16} />}
+                  disabled={count === 0}
+                  onClick={() => markAll()}
+                >
+                  {t('markAllRead')}
+                </Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
           </Group>
         </Group>
-        <Box className={styles.list}>
+        <Box className={styles.list} ref={listRef}>
           {failed && (
             <Box className={styles.error} role="alert">
               <Group gap="xs" wrap="nowrap" align="center">
@@ -263,65 +314,91 @@ export function NotificationBell() {
               </Text>
             </Stack>
           )}
-          {!loading && !failed && items.length === 0 && (
+          {!loading && !failed && visibleItems.length === 0 && !cursor && (
             <Stack className={styles.empty} gap="xs" align="center">
-              <Box className={styles.emptyIcon}>
-                <Bell size={20} />
+              <Box className={styles.emptyIllustration} aria-hidden="true">
+                <span className={styles.emptyOrbit} />
+                <span className={styles.emptySpark} />
+                <Box className={styles.emptyCard}>
+                  <span />
+                  <span />
+                  <span />
+                </Box>
+                <Box className={styles.emptyTray}>
+                  <Tray size={104} weight="duotone" />
+                </Box>
+                <Box className={styles.emptyCheck}>
+                  <CheckCircle size={40} weight="fill" />
+                </Box>
               </Box>
-              <Text fw={600} size="sm">
-                {t('notificationEmpty')}
+              <Text fw={600} size="lg">
+                {t(onlyUnread ? 'notificationUnreadEmpty' : 'notificationEmpty')}
               </Text>
+              <Text size="sm" c="dimmed" maw={320}>
+                {t(
+                  onlyUnread ? 'notificationUnreadEmptyDescription' : 'notificationEmptyDescription'
+                )}
+              </Text>
+              {onlyUnread && (
+                <Button variant="subtle" size="sm" mt="sm" onClick={() => setOnlyUnread(false)}>
+                  {t('notificationShowAll')}
+                </Button>
+              )}
             </Stack>
           )}
-          {items.length > 0 && (
-            <Stack gap={4}>
-              {items.map((item) => (
-                <UnstyledButton
-                  key={item.id}
-                  className={`${styles.item} ${item.isRead ? '' : styles.itemUnread}`}
-                  onClick={() => openLink(item)}
-                  aria-label={`${item.title}. ${item.message}. ${relativeTime(item.createdAt, currentLanguage)}${item.isRead ? '' : `. ${t('notificationItemUnread')}`}`}
-                >
-                  <Box className={styles.itemIcon} aria-hidden="true">
-                    <Bell size={18} weight={item.isRead ? 'regular' : 'fill'} />
-                  </Box>
-                  <Box className={styles.itemContent}>
-                    <Group
-                      className={styles.itemTitleRow}
-                      justify="space-between"
-                      gap="xs"
-                      wrap="nowrap"
-                    >
-                      <Text fw={item.isRead ? 600 : 700} size="sm" lineClamp={1}>
-                        {item.title}
-                      </Text>
-                      {!item.isRead && <span className={styles.unreadDot} aria-hidden="true" />}
-                    </Group>
-                    <Text size="xs" c="dimmed" lineClamp={2}>
-                      {item.message}
-                    </Text>
-                    <Text className={styles.timestamp} size="xs" c="dimmed">
-                      {relativeTime(item.createdAt, currentLanguage)}
-                    </Text>
-                  </Box>
-                </UnstyledButton>
+          {visibleItems.length > 0 && (
+            <Stack gap="md">
+              {groups.map((group) => (
+                <Box component="section" key={group.key}>
+                  <Text component="h3" size="xs" fw={600} c="dimmed" px="sm" mt={0} mb="xs">
+                    {t(`notificationGroup.${group.key}`)}
+                  </Text>
+                  <Stack gap={4}>
+                    {group.items.map((item) => (
+                      <UnstyledButton
+                        key={item.id}
+                        className={`${styles.item} ${item.isRead ? '' : styles.itemUnread}`}
+                        onClick={() => openLink(item)}
+                        aria-label={`${item.title}. ${item.message}. ${relativeTime(item.createdAt, currentLanguage)}${item.isRead ? '' : `. ${t('notificationItemUnread')}`}`}
+                      >
+                        <Box className={styles.itemIcon} aria-hidden="true">
+                          <Bell size={18} weight={item.isRead ? 'regular' : 'fill'} />
+                        </Box>
+                        <Box className={styles.itemContent}>
+                          <Group
+                            className={styles.itemTitleRow}
+                            justify="space-between"
+                            gap="xs"
+                            wrap="nowrap"
+                          >
+                            <Text fw={item.isRead ? 600 : 700} size="sm" lineClamp={1}>
+                              {item.title}
+                            </Text>
+                            {!item.isRead && (
+                              <span className={styles.unreadDot} aria-hidden="true" />
+                            )}
+                          </Group>
+                          <Text size="xs" c="dimmed" lineClamp={2}>
+                            {item.message}
+                          </Text>
+                          <Text className={styles.timestamp} size="xs" c="dimmed">
+                            {relativeTime(item.createdAt, currentLanguage)}
+                          </Text>
+                        </Box>
+                      </UnstyledButton>
+                    ))}
+                  </Stack>
+                </Box>
               ))}
             </Stack>
           )}
+          {cursor && <div ref={moreRef} aria-hidden="true" style={{ height: 1 }} />}
+          {loading && items.length > 0 && (
+            <Text size="xs" c="dimmed" ta="center" py="sm" role="status">
+              {t('notificationLoading')}
+            </Text>
+          )}
         </Box>
-        {cursor && (
-          <Box className={styles.footer}>
-            <Button
-              fullWidth
-              variant="subtle"
-              loading={loading}
-              leftSection={<CaretDown size={16} />}
-              onClick={() => load(cursor)}
-            >
-              {t('loadMoreNotifications')}
-            </Button>
-          </Box>
-        )}
       </Menu.Dropdown>
     </Menu>
   );
