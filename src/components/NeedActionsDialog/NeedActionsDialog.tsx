@@ -151,6 +151,8 @@ export function NeedActionsDialog({
             </Stack>
           </Group>
         }
+        classNames={{ header: classes.modalHeader }}
+        styles={{ body: { paddingTop: 'var(--mantine-spacing-md)' } }}
         closeButtonProps={{ 'aria-label': t('close') }}
       >
         {showFilters && query.isSuccess && items.length > 0 && (
@@ -250,7 +252,7 @@ export function NeedActionsDialog({
             </div>
           )}
           {query.isSuccess && items.length > 0 && (
-            <Group justify="space-between">
+            <Group justify="space-between" className={classes.footer}>
               <Text size="xs" c="dimmed">
                 {t('showing', {
                   from: showingFrom,

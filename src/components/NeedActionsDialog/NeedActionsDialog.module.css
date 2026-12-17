@@ -1,27 +1,37 @@
+.modalHeader {
+  position: relative;
+}
+
+.modalHeader::after {
+  content: '';
+  position: absolute;
+  inset-inline: calc(-1 * var(--mantine-spacing-md));
+  bottom: 0;
+  border-bottom: 2px solid var(--jurnal-color-border-subtle);
+  pointer-events: none;
+}
+
 .row {
   min-height: 80px;
   padding: var(--mantine-spacing-md);
   border: 1px solid var(--jurnal-color-border-subtle);
-  border-left: 3px solid transparent;
+  border-left: 3px solid var(--mantine-color-gray-4);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-gray-0);
 }
 
 .row[data-severity='stale'] {
   background: var(--mantine-color-red-0);
-  border-color: var(--mantine-color-red-2);
   border-left-color: var(--mantine-color-red-5);
 }
 
 .row[data-severity='warn'] {
   background: var(--mantine-color-orange-0);
-  border-color: var(--mantine-color-orange-2);
   border-left-color: var(--mantine-color-orange-5);
 }
 
 .row[data-severity='overdue'] {
   background: var(--mantine-color-red-0);
-  border-color: var(--mantine-color-red-2);
   border-left-color: var(--mantine-color-red-5);
 }
 
@@ -33,6 +43,20 @@
 .list {
   max-height: min(70vh, 560px);
   overflow-y: auto;
+}
+
+.footer {
+  position: relative;
+  padding-top: var(--mantine-spacing-md);
+}
+
+.footer::before {
+  position: absolute;
+  inset-inline: calc(-1 * var(--mantine-spacing-md));
+  top: 0;
+  border-top: 2px solid var(--jurnal-color-border-subtle);
+  content: '';
+  pointer-events: none;
 }
 
 .action {
