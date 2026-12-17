@@ -15,5 +15,4 @@ describe('depositAccountOptions', () => {
     ]);
     expect(options).toEqual([{ value: 'bank', label: '1-19995 - Bank BCA' }]);
   });
-
 });

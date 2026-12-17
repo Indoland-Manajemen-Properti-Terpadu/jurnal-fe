@@ -151,13 +151,13 @@ const JournalEntrySidebar: React.FC<JournalEntrySidebarProps> = ({ entry }) => {
                 : entry.sourceType === 'SALE_PAYMENT'
                   ? t('detail.sources.SALE_PAYMENT')
                   : entry.transactionType
-                ? transactionTypeLabel(entry.transactionType, (type) => {
-                    const key = `detail.types.${type}`;
-                    const text = t(key);
-                    // A missing translation comes back as its own key.
-                    return text === key ? undefined : text;
-                  })
-                : '—'}
+                    ? transactionTypeLabel(entry.transactionType, (type) => {
+                        const key = `detail.types.${type}`;
+                        const text = t(key);
+                        // A missing translation comes back as its own key.
+                        return text === key ? undefined : text;
+                      })
+                    : '—'}
             </Value>
           </Row>
           <Row label={t('detail.transactionTag')}>

@@ -56,7 +56,8 @@ export const salesQuotes = {
     retry: 'Coba lagi',
     emptyAction: 'Buat Penawaran',
     runningEmptyTitle: 'Belum ada penawaran yang berjalan',
-    runningEmptyDescription: 'Penawaran yang masih menunggu jawaban atau belum dikirim akan muncul di sini.',
+    runningEmptyDescription:
+      'Penawaran yang masih menunggu jawaban atau belum dikirim akan muncul di sini.',
     acceptedEmptyTitle: 'Belum ada penawaran yang diterima',
     acceptedEmptyDescription: 'Penawaran yang sudah disetujui pelanggan akan muncul di sini.',
     finishedEmptyTitle: 'Belum ada penawaran yang selesai',
