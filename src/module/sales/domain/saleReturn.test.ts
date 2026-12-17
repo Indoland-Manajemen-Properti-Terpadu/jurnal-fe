@@ -7,6 +7,9 @@ import {
   type SaleReturn,
 } from './saleReturn';
 import {
+  availableReturnSettlement,
+  canReduceInvoice,
+  canUseCustomerCredit,
   canReturnSale,
   canSaveReturn,
   emptyReturnForm,
@@ -26,11 +29,27 @@ const state = (patch: Partial<State> = {}): State => ({
   creditRemaining: 0,
   creditUsed: 0,
   refundAmount: 0,
+  refundHeld: 0,
+  refundRequests: [],
   applications: [],
   ...patch,
 });
 
 describe('returnActions', () => {
+  it('locks pending returns and lets rejected returns be corrected and submitted again', () => {
+    expect(returnActions(state({ status: 'PENDING_APPROVAL' }))).toMatchObject({
+      edit: false,
+      issue: false,
+      remove: false,
+      cancel: false,
+    });
+    expect(returnActions(state({ status: 'REJECTED' }))).toMatchObject({
+      edit: true,
+      issue: false,
+      remove: true,
+      cancel: false,
+    });
+  });
   it('lets a draft be edited, issued and deleted, and nothing else', () => {
     const actions = returnActions(state({ status: 'DRAFT' }));
     expect(Object.entries(actions).filter(([, on]) => on)).toEqual([
@@ -65,6 +84,11 @@ describe('returnActions', () => {
     expect(returnActions(state({ refundAmount: 10 }))).toMatchObject({
       cancelBlocked: true,
       cancelRefund: true,
+    });
+    expect(returnActions(state({ refundHeld: 100, creditRemaining: 0 }))).toMatchObject({
+      cancelBlocked: true,
+      applyCredit: false,
+      refund: false,
     });
   });
 
@@ -200,6 +224,26 @@ describe('return steps and split', () => {
 });
 
 describe('return form', () => {
+  it('disables invoice reduction at zero balance and chooses customer credit for paid invoices', () => {
+    const paid = { paidAmount: 100, remainingAmount: 0 };
+    expect(canReduceInvoice(paid)).toBe(false);
+    expect(canReduceInvoice({ remainingAmount: 1 })).toBe(true);
+    expect(availableReturnSettlement(paid, 'REDUCE_INVOICE')).toBe('CUSTOMER_CREDIT');
+    expect(emptyReturnForm({ ...invoice, ...paid }, '2026-12-16').settlement).toBe(
+      'CUSTOMER_CREDIT'
+    );
+    expect(
+      availableReturnSettlement({ paidAmount: 50, remainingAmount: 50 }, 'REDUCE_INVOICE')
+    ).toBe('REDUCE_INVOICE');
+    expect(
+      availableReturnSettlement({ paidAmount: 0, remainingAmount: 100 }, 'CUSTOMER_CREDIT')
+    ).toBe('REDUCE_INVOICE');
+  });
+  it('only allows customer credit after an actual payment', () => {
+    expect(canUseCustomerCredit({ paidAmount: 0 })).toBe(false);
+    expect(canUseCustomerCredit({ paidAmount: 1 })).toBe(true);
+    expect(canUseCustomerCredit({ paidAmount: 100 })).toBe(true);
+  });
   it('lists the invoice lines with what is left to return', () => {
     const lines = returnLinesOf(invoice);
     expect(lines).toHaveLength(2);
@@ -225,7 +269,12 @@ describe('return form', () => {
   });
 
   it('needs a quantity, within what is left, and a date not before the invoice', () => {
-    const empty = emptyReturnForm(invoice, '2026-11-19');
+    const initial = emptyReturnForm(invoice, '2026-11-19');
+    expect(initial.reason).toBe('');
+    expect(validateReturnForm({ ...initial, reason: '   ' }, invoice.transactionDate).reason).toBe(
+      'validation.reasonRequired'
+    );
+    const empty = { ...initial, reason: 'Barang rusak saat diterima' };
     expect(validateReturnForm(empty, invoice.transactionDate)).toEqual({
       lines: 'validation.linesRequired',
     });
@@ -248,16 +297,16 @@ describe('return form', () => {
   it('fills a stored draft back in with its quantities', () => {
     const draft = {
       transactionDate: '2026-11-19T00:00:00.000Z',
-      reason: 'Komplain kualitas',
+      reason: 'UJI Barang rusak saat diterima, kemasan penyok',
       settlement: 'CUSTOMER_CREDIT',
       memo: 'm',
       items: [{ saleItem: 'i-1', quantity: 2 }],
     } as unknown as SaleReturn;
-    const values = returnToFormValues(draft, invoice);
+    const values = returnToFormValues(draft, { ...invoice, paidAmount: 100 });
     expect(values).toMatchObject({
       sale: 's-1',
       transactionDate: '2026-11-19',
-      reason: 'Komplain kualitas',
+      reason: 'UJI Barang rusak saat diterima, kemasan penyok',
       settlement: 'CUSTOMER_CREDIT',
     });
     expect(values.lines.map((l) => l.returnQty)).toEqual([2, 0]);

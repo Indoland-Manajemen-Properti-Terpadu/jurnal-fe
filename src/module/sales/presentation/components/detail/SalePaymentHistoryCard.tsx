@@ -42,6 +42,7 @@ export function SalePaymentHistoryCard({
   const { t, money, date } = display;
   const query = useSalePaymentsOfSale(sale.id);
   const rows = query.data?.items ?? [];
+  const creditApplications = sale.creditApplications ?? [];
   const [toDelete, setToDelete] = useState<SalePaymentRow | null>(null);
   const deleteMutation = useDeleteSalePayment();
 
@@ -67,6 +68,9 @@ export function SalePaymentHistoryCard({
     ])
   );
   const received = fromCents(rows.reduce((sum, row) => sum + toCents(row.amount), 0));
+  const settled = fromCents(
+    toCents(received) + creditApplications.reduce((sum, entry) => sum + toCents(entry.amount), 0)
+  );
 
   const allocation = (row: SalePaymentRow) => {
     const parts = row.items.map((item) => ({
@@ -99,7 +103,7 @@ export function SalePaymentHistoryCard({
         </Group>
       </Alert>
     );
-  } else if (rows.length === 0) {
+  } else if (rows.length === 0 && creditApplications.length === 0) {
     body = (
       <Text size="sm" c="dimmed">
         {t('paymentsEmpty')}
@@ -191,6 +195,51 @@ export function SalePaymentHistoryCard({
                 </Table.Td>
               </Table.Tr>
             ))}
+            {creditApplications.map((entry) => (
+              <Table.Tr key={`credit-${entry.id}`}>
+                <Table.Td className={classes.amount}>{date(entry.appliedAt)}</Table.Td>
+                <Table.Td>
+                  <Anchor
+                    component={Link}
+                    to={routes.sales.returnDetail.replace(':id', entry.saleReturn)}
+                    size="sm"
+                    fw={700}
+                    className={classes.inlineLink}
+                  >
+                    {entry.returnNumber}
+                  </Anchor>
+                  <Text size="xs" c="dimmed">
+                    {t('returnCreditPayment')}
+                  </Text>
+                  {entry.memo && (
+                    <Text size="xs" c="dimmed" lineClamp={1}>
+                      {entry.memo}
+                    </Text>
+                  )}
+                  {entry.journalId && (
+                    <Anchor
+                      component={Link}
+                      to={routes.journalEntries.detail.replace(':idTransaction', entry.journalId)}
+                      size="xs"
+                      fw={600}
+                      className={classes.inlineLink}
+                    >
+                      <IconNotebook size={14} aria-hidden="true" />
+                      {t('viewJournal')}
+                    </Anchor>
+                  )}
+                </Table.Td>
+                <Table.Td>
+                  <Text size="xs">{t('returnCreditAllocation')}</Text>
+                </Table.Td>
+                <Table.Td ta="right" className={classes.amount}>
+                  <Text size="sm" fw={700}>
+                    {money(entry.amount)}
+                  </Text>
+                </Table.Td>
+                <Table.Td />
+              </Table.Tr>
+            ))}
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
@@ -203,9 +252,14 @@ export function SalePaymentHistoryCard({
         icon={<IconCashBanknote size={19} />}
         title={t('paymentsTitle')}
         subtitle={
-          rows.length > 0
-            ? t('paymentsSubtitle', { count: rows.length, amount: money(received) })
-            : t('paymentsSubtitleEmpty')
+          creditApplications.length > 0
+            ? t('paymentsSettledSubtitle', {
+                count: rows.length + creditApplications.length,
+                amount: money(settled),
+              })
+            : rows.length > 0
+              ? t('paymentsSubtitle', { count: rows.length, amount: money(received) })
+              : t('paymentsSubtitleEmpty')
         }
       />
       {body}

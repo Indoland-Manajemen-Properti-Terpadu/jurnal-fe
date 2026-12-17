@@ -103,6 +103,15 @@ export type SaleDto = IdRefDto & {
   withholdingAccount?: SaleWithholdingAccountDto | null;
   finalAmount?: unknown;
   returnedAmount?: unknown;
+  creditApplications?: {
+    id?: string;
+    saleReturn?: string;
+    returnNumber?: string;
+    amount?: unknown;
+    appliedAt?: string;
+    memo?: string;
+    journalTransaction?: string | IdRefDto | null;
+  }[];
   saleOrder?: string | IdRefDto | null;
   paidAmount?: unknown;
   remainingAmount?: unknown;

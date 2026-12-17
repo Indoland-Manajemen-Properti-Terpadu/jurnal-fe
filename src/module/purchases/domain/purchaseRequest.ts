@@ -16,6 +16,7 @@ export type PurchaseRequestStatus =
   | 'RETURNED'
   | 'IN_PROCUREMENT'
   | 'COMPLETED'
+  | 'CONVERTED'
   | 'CANCELLED';
 
 export type RequestItemKind = 'GOODS' | 'SERVICE';

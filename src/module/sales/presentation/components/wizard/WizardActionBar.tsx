@@ -18,6 +18,8 @@ interface WizardActionBarProps {
   isLast: boolean;
   /** Anything is saving: every button waits. */
   busy: boolean;
+  nextDisabled?: boolean;
+  draftVariant?: 'light' | 'default';
   cancelLabel: string;
   onCancel: () => void;
   onBack: () => void;
@@ -42,6 +44,8 @@ export function WizardActionBar({
   isFirst,
   isLast,
   busy,
+  nextDisabled = false,
+  draftVariant = 'light',
   cancelLabel,
   onCancel,
   onBack,
@@ -53,7 +57,7 @@ export function WizardActionBar({
   const draftIsFinal = isLast && !finish;
   const draftButton = (
     <Button
-      variant={draftIsFinal ? 'filled' : 'light'}
+      variant={draftIsFinal ? 'filled' : draftVariant}
       color="primary"
       leftSection={draft.icon ?? <IconDeviceFloppy size={16} />}
       onClick={draft.onClick}
@@ -99,7 +103,7 @@ export function WizardActionBar({
                 color="primary"
                 rightSection={<IconArrowRight size={16} />}
                 onClick={onNext}
-                disabled={busy}
+                disabled={busy || nextDisabled}
               >
                 {t('form.actions.next')}
               </Button>

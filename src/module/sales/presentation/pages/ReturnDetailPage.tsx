@@ -3,64 +3,53 @@ import {
   Anchor,
   Box,
   Button,
+  CopyButton,
   Grid,
   Group,
   Loader,
   Menu,
+  Paper,
   Stack,
   Text,
+  ThemeIcon,
   Tooltip,
 } from '@mantine/core';
 import {
   IconArrowLeft,
-  IconBan,
-  IconCash,
+  IconArrowBackUp,
   IconCheck,
   IconCoin,
   IconDotsVertical,
-  IconDownload,
+  IconLink,
   IconNotebook,
   IconPencil,
   IconReceipt2,
-  IconReceiptRefund,
   IconTrash,
+  IconBan,
+  IconCash,
 } from '@tabler/icons-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AppShellLayout } from '@/components/AppShellLayout';
 import { EmptyState } from '@/components/EmptyState';
-import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import { formatDate } from '../../domain/saleFormat';
-import { allowedReturnActions, returnActions, type SaleReturn } from '../../domain/saleReturn';
-import type { NoteTone } from '../components/docs/DocNoteBanner';
-import { DocOverviewCard } from '../components/docs/DocOverviewCard';
+import { allowedReturnActions, returnActions } from '../../domain/saleReturn';
 import {
-  ReturnCreditCard,
-  ReturnLinesCard,
-  ReturnMemoCard,
-} from '../components/returns/ReturnDetailCards';
+  ReturnDecisionActions,
+  ReturnApprovalCard,
+} from '../components/returns/ReturnApprovalCard';
+import { ReturnCreditCard, ReturnLinesCard } from '../components/returns/ReturnDetailCards';
+import {
+  ReturnInfoCard,
+  ReturnOtherInfoCard,
+  ReturnSummaryCard,
+} from '../components/returns/ReturnDetailSections';
 import { ReturnActivityCard } from '../components/returns/ReturnActivityCard';
 import { ReturnStatusBadge } from '../components/returns/ReturnStatusBadge';
 import { useReturnActions } from '../hooks/useReturnActions';
 import { useReturn } from '../hooks/useReturnQueries';
 import { useReturnRights } from '../hooks/useReturnRights';
-
-/** The sentence under the overview; green only where the return is in good standing. */
-const noteOf = (ret: SaleReturn): { key: string; tone: NoteTone } => {
-  switch (ret.displayStatus) {
-    case 'DRAFT':
-      return { key: 'detail.draftNote', tone: 'gray' };
-    case 'COMPLETED':
-      return { key: 'detail.completedNote', tone: 'green' };
-    case 'VOID':
-      return { key: 'detail.voidNote', tone: 'gray' };
-    default:
-      return ret.creditRemaining > 0
-        ? { key: 'detail.issuedCreditNote', tone: 'blue' }
-        : { key: 'detail.issuedNote', tone: 'green' };
-  }
-};
 
 export function ReturnDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -72,15 +61,12 @@ export function ReturnDetailPage() {
     onDeleted: () => navigate(routes.sales.returns, { replace: true }),
   });
   const back = () => navigate(routes.sales.returns);
-
   if (isLoading) {
     return (
       <AppShellLayout>
-        <Stack align="center" gap="xs" py={80}>
+        <Stack align="center" py={80}>
           <Loader size="sm" />
-          <Text size="sm" c="dimmed">
-            {t('detail.loading')}
-          </Text>
+          <Text size="sm">{t('detail.loading')}</Text>
         </Stack>
       </AppShellLayout>
     );
@@ -88,196 +74,155 @@ export function ReturnDetailPage() {
   if (isError || !ret) {
     return (
       <AppShellLayout>
-        <Box p={{ base: 'md', sm: 'xl' }}>
+        <Box p="xl">
           <EmptyState
             title={t('detail.errorTitle')}
             description={t('detail.errorDescription')}
             actionLabel={t('detail.retry')}
             onAction={() => refetch()}
           />
-          <Group justify="center" mt="md">
-            <Button variant="default" leftSection={<IconArrowLeft size={16} />} onClick={back}>
-              {t('detail.backToList')}
-            </Button>
-          </Group>
+          <Button variant="subtle" onClick={back}>
+            {t('detail.backToList')}
+          </Button>
         </Box>
       </AppShellLayout>
     );
   }
-
-  const all = returnActions(ret);
-  const actions = allowedReturnActions(all, rights);
-  const note = noteOf(ret);
-
-  // One filled button: what normally happens next to this return.
-  const primary = actions.issue
-    ? { label: t('actions.issue'), icon: <IconCheck size={16} />, run: () => handlers.onIssue(ret) }
-    : actions.applyCredit
-      ? {
-          label: t('actions.applyCredit'),
-          icon: <IconCoin size={16} />,
-          run: () => handlers.onApplyCredit(ret),
-        }
-      : null;
-  const cancelBlocked = actions.cancel && all.cancelBlocked;
-  const hasMenu =
-    actions.edit ||
-    actions.refund ||
-    actions.cancelRefund ||
-    actions.cancel ||
-    actions.remove ||
-    Boolean(ret.journalId) ||
-    Boolean(ret.sale);
-
+  const actions = allowedReturnActions(returnActions(ret), rights);
+  const rejected = ret.status === 'REJECTED';
+  const showCredit =
+    ret.status === 'POSTED' &&
+    (ret.creditRemaining > 0 ||
+      ret.creditUsed > 0 ||
+      ret.refundHeld > 0 ||
+      ret.refundAmount > 0 ||
+      ret.refundRequests.length > 0 ||
+      ret.applications.length > 0);
   return (
     <AppShellLayout>
       <Box p={{ base: 'md', sm: 'xl' }}>
         <Stack gap="lg">
-          <Anchor
-            component="button"
-            type="button"
-            size="sm"
-            c="dimmed"
-            onClick={back}
-            style={{ alignSelf: 'flex-start' }}
-          >
-            <Group gap={6} wrap="nowrap">
-              <IconArrowLeft size={16} />
-              {t('detail.backToList')}
+          <Anchor component="button" type="button" size="sm" c="dimmed" onClick={back}>
+            <Group gap={6}>
+              <IconArrowLeft size={15} />
+              {t('detail.backToReturns')}
             </Group>
           </Anchor>
-          <ModuleHeader
-            icon={IconReceiptRefund}
-            title={t('detail.title')}
-            description={t('detail.description')}
-          />
-          <DocOverviewCard
-            ns="salesReturns"
-            number={ret.transactionNumber}
-            badge={<ReturnStatusBadge status={ret.displayStatus} />}
-            customerName={ret.customer?.displayName ?? ''}
-            subtitle={
-              <Text size="sm" c="dimmed">
-                {t('detail.creditNoteOf')}{' '}
-                {ret.sale ? (
-                  <Anchor
-                    component="button"
-                    type="button"
-                    size="sm"
-                    fw={600}
-                    onClick={() => handlers.onViewInvoice(ret)}
-                  >
-                    {ret.saleNumber}
-                  </Anchor>
-                ) : (
-                  ret.saleNumber
-                )}
-                {' · '}
-                {t(`reasons.${ret.reason}`)}
-              </Text>
-            }
-            stats={[
-              { label: t('detail.customer'), value: ret.customer?.displayName ?? '' },
-              { label: t('detail.date'), value: formatDate(ret.transactionDate) },
-              { label: t('detail.settlement'), value: t(`settlement.${ret.settlement}`) },
-            ]}
-            valueAmount={ret.finalAmount}
-            note={{ tone: note.tone, text: t(note.key) }}
-            actions={
+          <Paper withBorder radius="lg" p="lg">
+            <Group justify="space-between" gap="md" wrap="wrap">
+              <Group wrap="nowrap" gap="md" style={{ minWidth: 0 }}>
+                <ThemeIcon size={52} radius="md">
+                  <IconArrowBackUp size={27} />
+                </ThemeIcon>
+                <Stack gap={4} style={{ minWidth: 0 }}>
+                  <Text size="xs" tt="uppercase" fw={700}>
+                    {t('detail.documentType')}
+                  </Text>
+                  <Group gap="sm">
+                    <Text component="h1" fz={22} fw={700} style={{ overflowWrap: 'anywhere' }}>
+                      {ret.transactionNumber}
+                    </Text>
+                    <CopyButton value={window.location.href}>
+                      {({ copied, copy }) => (
+                        <Button
+                          variant="subtle"
+                          size="compact-sm"
+                          leftSection={copied ? <IconCheck size={15} /> : <IconLink size={15} />}
+                          onClick={copy}
+                        >
+                          {t(copied ? 'detail.copied' : 'detail.copyLink')}
+                        </Button>
+                      )}
+                    </CopyButton>
+                    <ReturnStatusBadge status={ret.displayStatus} />
+                  </Group>
+                  <Text size="sm" c="dimmed">
+                    {formatDate(ret.transactionDate)}
+                  </Text>
+                </Stack>
+              </Group>
               <Group gap="xs">
-                <Button
-                  variant="default"
-                  leftSection={<IconDownload size={16} />}
-                  loading={busy}
-                  onClick={() => handlers.onPdf(ret)}
-                >
-                  {t('actions.pdf')}
-                </Button>
-                {primary && (
-                  <Button color="primary" leftSection={primary.icon} onClick={primary.run}>
-                    {primary.label}
+                {rejected && actions.edit ? (
+                  <Button
+                    leftSection={<IconPencil size={16} />}
+                    onClick={() => handlers.onEdit(ret)}
+                  >
+                    {t('actions.correct')}
+                  </Button>
+                ) : (
+                  actions.issue && (
+                    <Button
+                      leftSection={<IconCheck size={16} />}
+                      loading={busy}
+                      onClick={() => handlers.onIssue(ret)}
+                    >
+                      {t('actions.issue')}
+                    </Button>
+                  )
+                )}
+                <ReturnDecisionActions ret={ret} />
+                {actions.applyCredit && (
+                  <Button
+                    leftSection={<IconCoin size={16} />}
+                    onClick={() => handlers.onApplyCredit(ret)}
+                  >
+                    {t('actions.applyCredit')}
                   </Button>
                 )}
-                {hasMenu && (
-                  <Menu position="bottom-end" shadow="md" width={260}>
-                    <Menu.Target>
-                      <ActionIcon
-                        variant="default"
-                        size={36}
-                        radius="md"
-                        aria-label={t('actions.more')}
+                <Menu position="bottom-end" width={230}>
+                  <Menu.Target>
+                    <ActionIcon variant="default" size="lg" aria-label={t('actions.more')}>
+                      <IconDotsVertical size={17} />
+                    </ActionIcon>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    {ret.sale && (
+                      <Menu.Item
+                        leftSection={<IconReceipt2 size={16} />}
+                        onClick={() => handlers.onViewInvoice(ret)}
                       >
-                        <IconDotsVertical size={18} />
-                      </ActionIcon>
-                    </Menu.Target>
-                    <Menu.Dropdown>
-                      {actions.edit && (
-                        <Menu.Item
-                          leftSection={<IconPencil size={16} />}
-                          onClick={() => handlers.onEdit(ret)}
-                        >
-                          {t('actions.edit')}
-                        </Menu.Item>
-                      )}
-                      {actions.refund && (
-                        <Menu.Item
-                          leftSection={<IconCash size={16} />}
-                          onClick={() => handlers.onRefund(ret)}
-                        >
-                          {t('actions.refund')}
-                        </Menu.Item>
-                      )}
-                      {actions.cancelRefund && (
-                        <Menu.Item
-                          leftSection={<IconBan size={16} />}
-                          onClick={() => handlers.onCancelRefund(ret)}
-                        >
-                          {t('actions.cancelRefund')}
-                        </Menu.Item>
-                      )}
-                      {ret.sale && (
-                        <Menu.Item
-                          leftSection={<IconReceipt2 size={16} />}
-                          onClick={() => handlers.onViewInvoice(ret)}
-                        >
-                          {t('actions.viewInvoice')}
-                        </Menu.Item>
-                      )}
-                      {ret.journalId && (
-                        <Menu.Item
-                          leftSection={<IconNotebook size={16} />}
-                          onClick={() =>
-                            navigate(
-                              routes.journalEntries.detail.replace(
-                                ':idTransaction',
-                                ret.journalId ?? ''
-                              )
+                        {t('actions.sourceInvoice')}
+                      </Menu.Item>
+                    )}
+                    {actions.edit && !rejected && (
+                      <Menu.Item
+                        leftSection={<IconPencil size={16} />}
+                        onClick={() => handlers.onEdit(ret)}
+                      >
+                        {t('actions.edit')}
+                      </Menu.Item>
+                    )}
+                    {ret.journalId && (
+                      <Menu.Item
+                        leftSection={<IconNotebook size={16} />}
+                        onClick={() =>
+                          navigate(
+                            routes.journalEntries.detail.replace(
+                              ':idTransaction',
+                              ret.journalId ?? ''
                             )
-                          }
-                        >
-                          {t('actions.viewJournal')}
-                        </Menu.Item>
-                      )}
-                      {(actions.cancel || actions.remove) && <Menu.Divider />}
-                      {actions.cancel && (
-                        <Tooltip
-                          label={t('actions.cancelBlocked')}
-                          disabled={!cancelBlocked}
-                          withArrow
-                          multiline
-                          w={240}
-                        >
-                          <Menu.Item
-                            color="red"
-                            disabled={cancelBlocked}
-                            leftSection={<IconBan size={16} />}
-                            onClick={() => handlers.onCancel(ret)}
-                          >
-                            {t('actions.cancel')}
-                          </Menu.Item>
-                        </Tooltip>
-                      )}
-                      {actions.remove && (
+                          )
+                        }
+                      >
+                        {t('actions.viewJournal')}
+                      </Menu.Item>
+                    )}
+                    {actions.refund && (
+                      <Menu.Item
+                        leftSection={<IconCash size={16} />}
+                        onClick={() => handlers.onRefund(ret)}
+                      >
+                        {t('actions.refund')}
+                      </Menu.Item>
+                    )}
+                    {actions.cancelRefund && (
+                      <Menu.Item onClick={() => handlers.onCancelRefund(ret)}>
+                        {t('actions.cancelRefund')}
+                      </Menu.Item>
+                    )}
+                    {actions.remove && !rejected && (
+                      <>
+                        <Menu.Divider />
                         <Menu.Item
                           color="red"
                           leftSection={<IconTrash size={16} />}
@@ -285,32 +230,60 @@ export function ReturnDetailPage() {
                         >
                           {t('actions.remove')}
                         </Menu.Item>
-                      )}
-                    </Menu.Dropdown>
-                  </Menu>
-                )}
+                      </>
+                    )}
+                    {actions.cancel && (
+                      <>
+                        <Menu.Divider />
+                        <Tooltip
+                          label={t('actions.cancelBlocked')}
+                          disabled={!actions.cancelBlocked}
+                          withArrow
+                        >
+                          <div>
+                            <Menu.Item
+                              color="red"
+                              disabled={actions.cancelBlocked}
+                              leftSection={<IconBan size={16} />}
+                              onClick={() => handlers.onCancel(ret)}
+                            >
+                              {t('actions.cancel')}
+                            </Menu.Item>
+                          </div>
+                        </Tooltip>
+                      </>
+                    )}
+                  </Menu.Dropdown>
+                </Menu>
               </Group>
-            }
-          />
+            </Group>
+          </Paper>
+          <ReturnApprovalCard ret={ret} />
           <Grid gutter="lg" align="flex-start">
-            <Grid.Col span={{ base: 12, lg: 8 }}>
+            <Grid.Col span={{ base: 12, md: 8 }}>
               <Stack gap="lg">
+                <ReturnInfoCard ret={ret} onInvoice={() => handlers.onViewInvoice(ret)} />
                 <ReturnLinesCard ret={ret} />
-                <ReturnMemoCard ret={ret} />
-                <ReturnActivityCard ret={ret} />
               </Stack>
             </Grid.Col>
-            <Grid.Col span={{ base: 12, lg: 4 }}>
-              {ret.status === 'POSTED' && (
-                <ReturnCreditCard
-                  ret={ret}
-                  canCancelApplication={actions.cancelApplication}
-                  onCancelApplication={(applicationId) => {
-                    const application = ret.applications.find((a) => a.id === applicationId);
-                    if (application) handlers.onCancelApplication(ret, application);
-                  }}
-                />
-              )}
+            <Grid.Col span={{ base: 12, md: 4 }}>
+              <Stack gap="lg">
+                <ReturnSummaryCard ret={ret} />
+                {showCredit && (
+                  <ReturnCreditCard
+                    ret={ret}
+                    canCancelApplication={actions.cancelApplication}
+                    onCancelApplication={(applicationId) => {
+                      const application = ret.applications.find(
+                        (entry) => entry.id === applicationId
+                      );
+                      if (application) handlers.onCancelApplication(ret, application);
+                    }}
+                  />
+                )}
+                <ReturnActivityCard ret={ret} />
+                <ReturnOtherInfoCard ret={ret} />
+              </Stack>
             </Grid.Col>
           </Grid>
         </Stack>
@@ -319,5 +292,4 @@ export function ReturnDetailPage() {
     </AppShellLayout>
   );
 }
-
 export default ReturnDetailPage;

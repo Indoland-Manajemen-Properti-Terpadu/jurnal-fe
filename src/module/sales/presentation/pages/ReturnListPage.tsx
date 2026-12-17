@@ -42,6 +42,8 @@ const TAB_ICONS = {
   draft: IconPencil,
   issued: IconPlayerPlay,
   completed: IconCircleCheck,
+  pending: IconArchive,
+  rejected: IconArchive,
   cancelled: IconArchive,
 };
 

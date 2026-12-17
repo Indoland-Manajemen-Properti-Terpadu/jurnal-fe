@@ -241,6 +241,15 @@ export const mapSaleDto = (dto: SaleDto | null | undefined): Sale => {
       : null,
     finalAmount: toMoney(dto.finalAmount ?? dto.total),
     returnedAmount: toMoney(dto.returnedAmount),
+    creditApplications: (dto.creditApplications ?? []).map((entry) => ({
+      id: entry.id ?? '',
+      saleReturn: entry.saleReturn ?? '',
+      returnNumber: entry.returnNumber ?? '',
+      amount: toMoney(entry.amount),
+      appliedAt: entry.appliedAt ?? '',
+      memo: entry.memo ?? '',
+      journalId: toRefId(entry.journalTransaction),
+    })),
     saleOrder: toRefId(dto.saleOrder),
     paidAmount: toMoney(dto.paidAmount),
     // A void invoice owes nothing, whatever the server still reports as its remainder.

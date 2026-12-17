@@ -140,6 +140,8 @@ export function InventoryNeedActionsCard({
             </Box>
           </Group>
         }
+        classNames={{ header: classes.modalHeader }}
+        styles={{ body: { paddingTop: 'var(--mantine-spacing-md)' } }}
         closeButtonProps={{ 'aria-label': copy.close }}
       >
         {!loading && !failed && items.length > 0 && (

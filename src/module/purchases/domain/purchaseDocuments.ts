@@ -382,13 +382,15 @@ export interface PurchaseBill extends DocumentBase, DocumentAmounts {
 export interface PaymentVoucherItem {
   requestId: string;
   requestNumber: string;
-  kind: 'DP' | 'SETTLEMENT';
+  kind: 'DP' | 'SETTLEMENT' | 'SALE_RETURN_REFUND';
   amount: number;
   billId: string | null;
   billNumber: string | null;
   vendorInvoiceNumber: string;
   orderId: string | null;
   orderNumber: string | null;
+  saleReturnId: string | null;
+  saleReturnNumber: string | null;
   paymentStages: PaymentStageLabel[];
 }
 
@@ -397,6 +399,7 @@ export interface PaymentVoucher extends DocumentBase {
   /** The server's Indonesian label of the status. */
   statusLabel: string;
   vendor: PartyRef;
+  recipientBank: { bankName: string; accountNumber: string; accountHolder: string } | null;
   status: PaymentVoucherStatus;
   approvalRequired: boolean;
   approval: ApprovalState;

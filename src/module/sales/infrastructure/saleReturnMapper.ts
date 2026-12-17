@@ -19,8 +19,15 @@ import type {
   SaleReturnDto,
 } from './saleReturnDto';
 
-const STATUSES: ReturnStatus[] = ['DRAFT', 'POSTED', 'VOID'];
-const DISPLAY: ReturnDisplayStatus[] = ['DRAFT', 'ISSUED', 'COMPLETED', 'VOID'];
+const STATUSES: ReturnStatus[] = ['DRAFT', 'PENDING_APPROVAL', 'REJECTED', 'POSTED', 'VOID'];
+const DISPLAY: ReturnDisplayStatus[] = [
+  'DRAFT',
+  'PENDING_APPROVAL',
+  'REJECTED',
+  'ISSUED',
+  'COMPLETED',
+  'VOID',
+];
 
 const fallbackDisplay = (status: ReturnStatus): ReturnDisplayStatus =>
   status === 'POSTED' ? 'ISSUED' : status;
@@ -52,6 +59,7 @@ const mapApplication = (dto: ReturnApplicationDto): ReturnApplication => ({
 const mapActivity = (dto: ReturnActivityDto): ReturnActivity => ({
   type: dto.type || '',
   label: dto.label || '',
+  ...(dto.reason ? { note: dto.reason } : {}),
   at: dto.at || null,
   by: dto.by?.name || '',
   amount: typeof dto.amount === 'number' ? toMoney(dto.amount) : null,
@@ -94,10 +102,26 @@ export const mapReturnDto = (dto: SaleReturnDto): SaleReturn => {
     creditUsed: toMoney(dto.creditUsed),
     creditRemaining: toMoney(dto.creditRemaining),
     refundAmount: toMoney(dto.refundAmount),
+    refundHeld: toMoney(dto.refundHeld),
+    refundRequests: (dto.refundRequests ?? []).map((row) => ({
+      id: row.id || row._id || '',
+      requestId: toRefId(row.request) ?? '',
+      requestNumber: row.requestNumber || '',
+      voucherId: toRefId(row.voucher),
+      voucherNumber: row.voucherNumber || '',
+      amount: toMoney(row.amount),
+      status: row.status || '',
+      requestedAt: row.requestedAt || null,
+      paidAt: row.paidAt || null,
+    })),
     status,
     displayStatus: DISPLAY.includes(shown) ? shown : fallbackDisplay(status),
     applications: (dto.applications ?? []).map(mapApplication),
     activities: (dto.activities ?? []).map(mapActivity),
+    approvalStage: dto.approvalStage ?? null,
+    canDecide: dto.canDecide === true,
+    pendingApprovers: dto.pendingApprovers ?? [],
+    rejectionReason: dto.rejectionReason ?? '',
     postedAt: dto.postedAt || null,
     createdAt: dto.createdAt || null,
     updatedAt: dto.updatedAt || null,
@@ -115,6 +139,8 @@ export const mapReturnSummary = (dto: ReturnSummaryDto | undefined): ReturnSumma
   waiting: amountCount(dto?.waiting),
   counts: {
     draft: toNumber(dto?.counts?.draft),
+    pending: toNumber(dto?.counts?.pending),
+    rejected: toNumber(dto?.counts?.rejected),
     issued: toNumber(dto?.counts?.issued),
     completed: toNumber(dto?.counts?.completed),
     cancelled: toNumber(dto?.counts?.cancelled),

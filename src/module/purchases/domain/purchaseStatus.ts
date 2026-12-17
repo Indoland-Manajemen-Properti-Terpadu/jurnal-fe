@@ -41,6 +41,7 @@ const TONES: Record<PurchaseStatus, StatusTone> = {
   RETURNED: 'warning',
   IN_PROCUREMENT: 'info',
   COMPLETED: 'success',
+  CONVERTED: 'success',
   CANCELLED: 'danger',
   SENT: 'info',
   WAITING_ADVANCE: 'warning',
