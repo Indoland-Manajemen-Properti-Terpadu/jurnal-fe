@@ -49,6 +49,8 @@ export const deleteAccounts = async (ids: { accountIds: string[] }): Promise<unk
 /** `type` narrows the list to the accounts a tax may use, suggested categories first. */
 export type SimpleAccountsParams = {
   isBankAndCash?: boolean;
+  /** Keep customer receipts out of petty-cash, clearing, and transit accounts. */
+  excludeClearingAccounts?: boolean;
   type?: 'tax_sales' | 'tax_purchase' | 'tax_withholding_purchase';
 };
 

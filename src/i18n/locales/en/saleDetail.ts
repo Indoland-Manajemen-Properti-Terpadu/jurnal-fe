@@ -86,7 +86,7 @@ export const saleDetail = {
   deletePayment: 'Delete payment',
   deletePaymentTitle: 'Delete payment {{number}}?',
   deletePaymentMessage:
-    'The payment is removed and its cash or bank journal is reversed. The invoice balance is recalculated.',
+    'Enter a reason for cancelling this payment. Its cash or bank journal will be reversed and the invoice balance recalculated.',
   deletePaymentConfirm: 'Delete Payment',
   notesTitle: 'Messages and notes',
   customerMessage: 'Message for customer',

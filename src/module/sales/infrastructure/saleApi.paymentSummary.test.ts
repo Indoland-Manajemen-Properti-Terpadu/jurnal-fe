@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import apiClient from '@/lib/http/apiClient';
-import { fetchSalePaymentSummary } from './saleApi';
+import { deleteSalePayment, fetchSalePaymentSummary } from './saleApi';
 
-vi.mock('@/lib/http/apiClient', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/lib/http/apiClient', () => ({ default: { get: vi.fn(), delete: vi.fn() } }));
 
 describe('fetchSalePaymentSummary', () => {
   beforeEach(() => {
@@ -34,6 +34,20 @@ describe('fetchSalePaymentSummary', () => {
       thisMonth: { amount: 0, count: 0 },
       total: { amount: 0, count: 0 },
       withholding: 0,
+    });
+  });
+});
+
+describe('deleteSalePayment', () => {
+  beforeEach(() => {
+    vi.mocked(apiClient.delete).mockReset();
+  });
+
+  it('sends the required cancellation reason to the backend', async () => {
+    vi.mocked(apiClient.delete).mockResolvedValue({ data: {} });
+    await deleteSalePayment('payment-1', 'Pembayaran keliru');
+    expect(apiClient.delete).toHaveBeenCalledWith('/v1/sale-payments/payment-1', {
+      data: { reason: 'Pembayaran keliru' },
     });
   });
 });

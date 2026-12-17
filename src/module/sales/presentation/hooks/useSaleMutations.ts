@@ -141,7 +141,7 @@ export const useDeleteSalePayment = () => {
   const notify = useSaleNotifier();
   const refresh = useRefreshSales();
   return useMutation({
-    mutationFn: (id: string) => deleteSalePayment(id),
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => deleteSalePayment(id, reason),
     onSuccess: () => notify.success('paymentDeleted'),
     onError: notify.failure,
     onSettled: refresh,

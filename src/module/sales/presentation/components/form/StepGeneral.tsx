@@ -67,6 +67,7 @@ export function StepGeneral({ api, canLinkOrder = false }: Readonly<StepGeneralP
             label={t('form.general.dueDate')}
             leftSection={<IconCalendar size={16} />}
             withAsterisk
+            min={form.values.transactionDate || undefined}
             {...form.getInputProps('dueDate')}
           />
         </Grid.Col>

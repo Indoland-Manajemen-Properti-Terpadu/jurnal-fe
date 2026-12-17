@@ -238,6 +238,7 @@ export const routes = {
   // Old URLs that still work: each one redirects to its current page (see router/legacy.tsx).
   legacyPaths: {
     profile: '/profile',
+    salesInvoices: '/sales/invoices',
     opnameAccounts: '/settings/opname-accounts',
     contacts: '/kontak',
     purchases: '/pembelian',

@@ -145,8 +145,12 @@ const JournalEntrySidebar: React.FC<JournalEntrySidebarProps> = ({ entry }) => {
             <Value>{entry.site?.name || t('detail.defaultSite')}</Value>
           </Row>
           <Row label={t('detail.transactionType')}>
-            <Value muted={!entry.transactionType}>
-              {entry.transactionType
+            <Value muted={!entry.transactionType && !entry.sourceType}>
+              {entry.sourceType === 'SALE'
+                ? t('detail.sources.SALE')
+                : entry.sourceType === 'SALE_PAYMENT'
+                  ? t('detail.sources.SALE_PAYMENT')
+                  : entry.transactionType
                 ? transactionTypeLabel(entry.transactionType, (type) => {
                     const key = `detail.types.${type}`;
                     const text = t(key);
