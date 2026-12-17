@@ -23,6 +23,13 @@ describe('legacy route redirects', () => {
     expect(element?.props?.replace).toBe(true);
   });
 
+  it('redirects the old invoice list URL to the current sales list', () => {
+    const element = elementOf(matchRoutes(router.routes, routes.legacyPaths.salesInvoices));
+
+    expect(element?.props?.to).toBe(routes.sales.main);
+    expect(element?.props?.replace).toBe(true);
+  });
+
   it('serves /purchases with the page, not a redirect', () => {
     const matches = matchRoutes(router.routes, '/purchases');
     const element = elementOf(matches);

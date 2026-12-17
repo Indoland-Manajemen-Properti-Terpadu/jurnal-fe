@@ -202,6 +202,10 @@ export const journalEntries = {
       RECEIVE_MONEY: 'Terima Uang',
       SEND_MONEY: 'Kirim Uang',
     },
+    sources: {
+      SALE: 'Faktur Penjualan',
+      SALE_PAYMENT: 'Pembayaran Penjualan',
+    },
     copyId: 'Salin ID Sistem',
     memoSubtitle: 'Catatan yang ditulis saat jurnal dibuat',
     auditSubtitle: 'Tanggal, entitas, dan riwayat pencatatan jurnal ini',
@@ -291,6 +295,10 @@ export const journalEntries = {
     },
     sourceOption: {
       manual: 'Manual',
+    },
+    sourceTypes: {
+      SALE: 'Faktur Penjualan',
+      SALE_PAYMENT: 'Pembayaran Penjualan',
     },
     column: {
       date: 'Tanggal',

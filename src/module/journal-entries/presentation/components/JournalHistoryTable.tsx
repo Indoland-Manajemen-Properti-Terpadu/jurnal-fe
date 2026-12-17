@@ -197,11 +197,23 @@ export function JournalHistoryTable({
         accessor: 'sourceType',
         width: 130,
         title: head(t('history.column.type')),
-        render: (row: JournalHistoryEntry) => (
-          <Text fz="var(--jurnal-text-sm)" c="dimmed">
-            {row.sourceType ? humanize(row.sourceType) : t('history.sourceOption.manual')}
-          </Text>
-        ),
+        render: (row: JournalHistoryEntry) => {
+          if (!row.sourceType) {
+            return (
+              <Text fz="var(--jurnal-text-sm)" c="dimmed">
+                {t('history.sourceOption.manual')}
+              </Text>
+            );
+          }
+
+          const key = `history.sourceTypes.${row.sourceType}`;
+          const translated = t(key);
+          return (
+            <Text fz="var(--jurnal-text-sm)" c="dimmed">
+              {translated === key ? humanize(row.sourceType) : translated}
+            </Text>
+          );
+        },
       },
       {
         accessor: 'actions',

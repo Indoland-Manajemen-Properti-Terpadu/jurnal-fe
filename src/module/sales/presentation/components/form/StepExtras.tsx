@@ -47,8 +47,7 @@ export function StepExtras({ api }: Readonly<{ api: SaleFormApi }>) {
             <NumberInput
               label={t('form.extras.discountValue')}
               min={0}
-              max={discountType === 'percentage' ? 100 : api.totals.subtotal}
-              clampBehavior="strict"
+              max={discountType === 'nominal' ? api.totals.subtotal : undefined}
               description={
                 discountType === 'percentage'
                   ? t('form.extras.discountPercentHint')

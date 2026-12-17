@@ -83,7 +83,7 @@ export const saleDetail = {
   deletePayment: 'Hapus pembayaran',
   deletePaymentTitle: 'Hapus pembayaran {{number}}?',
   deletePaymentMessage:
-    'Pembayaran dihapus dan jurnal kas atau banknya dibalik. Sisa tagihan faktur dihitung ulang.',
+    'Alasan pembatalan wajib diisi. Jurnal kas atau bank akan dibalik dan sisa tagihan faktur dihitung ulang.',
   deletePaymentConfirm: 'Hapus Pembayaran',
   notesTitle: 'Pesan dan catatan',
   customerMessage: 'Pesan untuk pelanggan',
