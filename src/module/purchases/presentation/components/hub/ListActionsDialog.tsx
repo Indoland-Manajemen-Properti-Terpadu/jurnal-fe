@@ -30,14 +30,26 @@ export const ListActionsDialog = ({ tab }: Readonly<{ tab: ListTab }>) => {
   const { t, currentLanguage } = useTranslation('purchases');
   const navigate = useNavigate();
   const hasActions = tab !== 'returns';
-  const query = useDashboardActions(hasActions, hasActions ? TARGET_TYPES[tab] : undefined);
+  const paymentTab = tab === 'payments';
+  const query = useDashboardActions(
+    hasActions,
+    hasActions && !paymentTab ? TARGET_TYPES[tab] : undefined
+  );
   const [opened, setOpened] = useState(false);
   const [page, setPage] = useState(1);
   if (!hasActions) return null;
 
-  const items = query.data?.items ?? [];
-  const total = query.data?.total ?? 0;
-  const actionColor = (query.data?.late ?? 0) > 0 ? 'red' : 'primary';
+  const actions = query.data?.items ?? [];
+  const items = paymentTab
+    ? actions.filter(
+        ({ target }) => target.type === 'paymentRequest' || target.type === 'purchasePayment'
+      )
+    : actions;
+  const total = paymentTab ? items.length : (query.data?.total ?? 0);
+  const late = paymentTab
+    ? items.filter(({ severity }) => severity === 'stale' || severity === 'warn').length
+    : (query.data?.late ?? 0);
+  const actionColor = late > 0 ? 'red' : 'primary';
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const activePage = Math.min(page, pages);
   const visible = items.slice((activePage - 1) * PAGE_SIZE, activePage * PAGE_SIZE);
@@ -73,7 +85,7 @@ export const ListActionsDialog = ({ tab }: Readonly<{ tab: ListTab }>) => {
                 {t('hub.listActions.title')}
               </Text>
               <Text size="xs" c="dimmed">
-                {t('hub.listActions.summary', { total, late: query.data?.late ?? 0 })}
+                {t('hub.listActions.summary', { total, late })}
               </Text>
             </Stack>
           </Group>
