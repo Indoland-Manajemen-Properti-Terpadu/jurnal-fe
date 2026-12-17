@@ -70,6 +70,9 @@ export const saleDetail = {
   tabPaymentsCount: 'Payment history ({{count}})',
   paymentsTitle: 'Payment history',
   paymentsSubtitle: '{{count}} payments, {{amount}} received in total',
+  paymentsSettledSubtitle: '{{count}} transactions reduced the invoice balance by {{amount}}',
+  returnCreditPayment: 'Sales return credit',
+  returnCreditAllocation: 'This invoice balance',
   paymentsSubtitleEmpty: 'Payments received will appear here',
   paymentsEmpty: 'No payments yet for this invoice.',
   paymentsError: 'The payment history could not be loaded.',
@@ -83,7 +86,7 @@ export const saleDetail = {
   deletePayment: 'Delete payment',
   deletePaymentTitle: 'Delete payment {{number}}?',
   deletePaymentMessage:
-    'The payment is removed and its cash or bank journal is reversed. The invoice balance is recalculated.',
+    'Enter a reason for cancelling this payment. Its cash or bank journal will be reversed and the invoice balance recalculated.',
   deletePaymentConfirm: 'Delete Payment',
   notesTitle: 'Messages and notes',
   customerMessage: 'Message for customer',

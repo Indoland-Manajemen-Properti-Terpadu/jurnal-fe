@@ -15,6 +15,8 @@ export const toCreateBody = (data: JournalEntryPayload): Record<string, unknown>
     transactionDetail: data.transactionDetail.map((detail) => ({
       account: detail.account,
       description: detail.description,
+      ...(detail.equityMovement ? { equityMovement: detail.equityMovement } : {}),
+      ...(detail.isRestricted ? { isRestricted: true } : {}),
       ...(detail.debit ? { debit: detail.debit } : {}),
       ...(detail.credit ? { credit: detail.credit } : {}),
     })),

@@ -104,7 +104,12 @@ export const journalEntries = {
     save: 'Simpan Transaksi Jurnal',
   },
   editor: {
+    equityMovement: 'Jenis perubahan modal',
+    unclassifiedEquity: 'Belum diklasifikasikan',
+    capitalContribution: 'Setoran modal',
+    ownerDistribution: 'Prive / dividen',
     dragLabel: 'Pegangan geser',
+    restrictedFund: 'Dana terikat',
     dragTooltip: 'Tahan dan geser untuk memindahkan posisi baris',
     accountPlaceholder: 'Pilih akun...',
     descriptionPlaceholder: 'Deskripsi (opsional)',
@@ -197,6 +202,10 @@ export const journalEntries = {
       RECEIVE_MONEY: 'Terima Uang',
       SEND_MONEY: 'Kirim Uang',
     },
+    sources: {
+      SALE: 'Faktur Penjualan',
+      SALE_PAYMENT: 'Pembayaran Penjualan',
+    },
     copyId: 'Salin ID Sistem',
     memoSubtitle: 'Catatan yang ditulis saat jurnal dibuat',
     auditSubtitle: 'Tanggal, entitas, dan riwayat pencatatan jurnal ini',
@@ -286,6 +295,10 @@ export const journalEntries = {
     },
     sourceOption: {
       manual: 'Manual',
+    },
+    sourceTypes: {
+      SALE: 'Faktur Penjualan',
+      SALE_PAYMENT: 'Pembayaran Penjualan',
     },
     column: {
       date: 'Tanggal',

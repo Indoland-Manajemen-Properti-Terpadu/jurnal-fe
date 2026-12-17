@@ -1,5 +1,4 @@
 import {
-  Badge,
   Box,
   Group,
   ScrollArea,
@@ -18,23 +17,16 @@ import { formatDate, formatIDR } from './dashboardFormat';
 
 /* ---------- Recent Invoices ---------- */
 
-const STATUS_COLOR: Record<string, string> = {
-  DRAFT: 'gray',
-  UNPAID: 'orange',
-  OPEN: 'blue',
-  PARTIAL: 'yellow',
-  PARTIALLY_PAID: 'yellow',
-  PAID: 'teal',
-  VOID: 'red',
-  OVERDUE: 'red',
-};
-
 export function RecentInvoices({
   items,
+  expanded,
+  mode,
   loading,
   onOpen,
 }: Readonly<{
   items: SaleSummary[];
+  expanded?: boolean;
+  mode?: 'remaining' | 'net' | 'total';
   loading?: boolean;
   onOpen?: (s: SaleSummary) => void;
 }>) {
@@ -50,47 +42,59 @@ export function RecentInvoices({
     );
   }
   if (items.length === 0) return <EmptyHint text={t('invoicesEmpty')} />;
-  return (
-    <ScrollArea.Autosize mah={310} type="auto">
-      <Stack gap={6}>
-        {items.map((s) => (
-          <UnstyledButton
-            key={s.id}
-            className={classes.rowHover}
-            p="xs"
-            onClick={() => onOpen?.(s)}
-            style={{
-              border: '1px solid color-mix(in srgb, var(--mantine-color-slate-9) 6%, transparent)',
-              borderRadius: 12,
-              backgroundColor: 'color-mix(in srgb, var(--mantine-color-white) 60%, transparent)',
-            }}
-          >
-            <Group justify="space-between" wrap="nowrap">
-              <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
-                <ThemeIcon variant="light" color="primary" radius="md" size={34}>
-                  <IconFilePlus size={17} />
-                </ThemeIcon>
-                <Box style={{ minWidth: 0 }}>
-                  <Text size="sm" fw={600} c="dark.8" truncate>
-                    {s.customerName}
-                  </Text>
-                  <Text size="xs" c="dimmed" ff="monospace">
-                    {s.transactionNumber} · {formatDate(s.transactionDate, currentLanguage)}
-                  </Text>
-                </Box>
-              </Group>
-              <Stack gap={2} align="flex-end" style={{ flexShrink: 0 }}>
-                <Text size="sm" fw={700} c="dark.9">
-                  {formatIDR(s.finalAmount)}
+  const content = (
+    <Stack gap={6}>
+      {items.map((s) => (
+        <UnstyledButton key={s.id} className={classes.rowHover} p="xs" onClick={() => onOpen?.(s)}>
+          <Group justify="space-between" gap="xs" wrap="nowrap">
+            <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+              <ThemeIcon variant="light" color="primary" radius="md" size={34}>
+                <IconFilePlus size={17} />
+              </ThemeIcon>
+              <Box style={{ minWidth: 0 }}>
+                <Text size="sm" fw={600} c="dark.8" truncate>
+                  {s.customerName || t('generalCustomer')}
                 </Text>
-                <Badge size="xs" variant="light" color={STATUS_COLOR[s.status] ?? 'gray'}>
-                  {s.status.replace(/_/g, ' ')}
-                </Badge>
-              </Stack>
+                <Text size="xs" c="dimmed" style={{ overflowWrap: 'anywhere' }}>
+                  {s.transactionNumber}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {mode === 'remaining' ? t('dueDateLabel') : ''}{' '}
+                  {formatDate(
+                    mode === 'remaining' ? s.dueDate : s.transactionDate,
+                    currentLanguage
+                  )}
+                </Text>
+              </Box>
             </Group>
-          </UnstyledButton>
-        ))}
-      </Stack>
+            <Stack gap={2} align="flex-end" style={{ flexShrink: 0 }}>
+              <Text size="sm" fw={700} c="dark.9">
+                {formatIDR(
+                  mode === 'remaining'
+                    ? s.remainingAmount
+                    : mode === 'net'
+                      ? (s.netSales ?? s.finalAmount)
+                      : s.finalAmount
+                )}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {mode === 'remaining'
+                  ? t('remaining')
+                  : mode === 'net'
+                    ? t('net')
+                    : s.status.replace(/_/g, ' ')}
+              </Text>
+            </Stack>
+          </Group>
+        </UnstyledButton>
+      ))}
+    </Stack>
+  );
+  return expanded ? (
+    content
+  ) : (
+    <ScrollArea.Autosize mah={310} type="auto">
+      {content}
     </ScrollArea.Autosize>
   );
 }

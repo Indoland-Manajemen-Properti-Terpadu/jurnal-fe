@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import {
   Alert,
   Button,
+  Checkbox,
   Box,
   Group,
   Paper,
@@ -62,10 +63,10 @@ export default function CompanySettingPage() {
   const errors = form ? validateCompanyForm(form) : {};
   const blocked = hasCompanyErrors(errors);
 
-  const set = (key: keyof CompanyForm, value: string) => {
+  const set = (key: keyof typeof COMPANY_LIMITS, value: string) => {
     if (form) setDraft({ ...form, [key]: value });
   };
-  const fieldError = (key: keyof CompanyForm) => {
+  const fieldError = (key: keyof typeof COMPANY_LIMITS) => {
     const found = attempted ? errors[key] : undefined;
     if (!found) return undefined;
     return t(`company.error.${found}`, { max: COMPANY_LIMITS[key] });
@@ -124,7 +125,7 @@ export default function CompanySettingPage() {
     );
   }
 
-  const field = (key: keyof CompanyForm) => ({
+  const field = (key: keyof typeof COMPANY_LIMITS) => ({
     radius: 'md' as const,
     value: form[key],
     maxLength: COMPANY_LIMITS[key],
@@ -186,6 +187,15 @@ export default function CompanySettingPage() {
                         placeholder={t('company.field.namePlaceholder')}
                         autoComplete="organization"
                         {...field('name')}
+                      />
+                      <Checkbox
+                        label={t('company.field.commercial')}
+                        description={t('company.field.commercialHelp')}
+                        checked={form.is_profit ?? true}
+                        disabled={!canEdit || save.isPending}
+                        onChange={(event) =>
+                          setDraft({ ...form, is_profit: event.currentTarget.checked })
+                        }
                       />
                       <div className={classes.fieldRow}>
                         <TextInput

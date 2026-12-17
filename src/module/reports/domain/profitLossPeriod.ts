@@ -1,4 +1,14 @@
-import { differenceInCalendarDays, format, parseISO, subDays, subYears } from 'date-fns';
+import {
+  differenceInCalendarDays,
+  format,
+  parseISO,
+  subDays,
+  subYears,
+  subMonths,
+  isSameMonth,
+  isLastDayOfMonth,
+  endOfMonth,
+} from 'date-fns';
 import type { ReportPeriod } from './generalLedger.types';
 
 export type ProfitLossComparisonPreset =
@@ -14,7 +24,8 @@ const asDateOnly = (value: Date) => format(value, 'yyyy-MM-dd');
 export const getProfitLossComparisonRange = (
   preset: ProfitLossComparisonPreset,
   period: ReportPeriod,
-  custom: ReportPeriod
+  custom: ReportPeriod,
+  alignCalendarMonth = false
 ): ReportPeriod | null => {
   if (preset === 'none') return null;
   if (preset === 'custom') {
@@ -32,6 +43,13 @@ export const getProfitLossComparisonRange = (
     };
   }
 
+  if (alignCalendarMonth && isSameMonth(start, end)) {
+    const previousEnd = subMonths(end, 1);
+    return {
+      startDate: asDateOnly(subMonths(start, 1)),
+      endDate: asDateOnly(isLastDayOfMonth(end) ? endOfMonth(previousEnd) : previousEnd),
+    };
+  }
   const compareEnd = subDays(start, 1);
   const length = differenceInCalendarDays(end, start) + 1;
   return {

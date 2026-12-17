@@ -40,6 +40,7 @@ export const purchasesCommon = {
     RETURNED: 'Sent Back',
     IN_PROCUREMENT: 'In Procurement',
     COMPLETED: 'Completed',
+    CONVERTED: 'Converted',
     CANCELLED: 'Cancelled',
     PROCESSED: 'Awaiting payment',
     SENT: 'Awaiting receipt',

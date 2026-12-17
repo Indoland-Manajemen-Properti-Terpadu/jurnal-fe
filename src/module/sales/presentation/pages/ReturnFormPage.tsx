@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
-import { Alert, Box, Button, Loader, Stack, Text } from '@mantine/core';
-import { IconArrowLeft, IconReceiptRefund } from '@tabler/icons-react';
+import { Alert, Box, Button, Loader, Stack, Text, Title } from '@mantine/core';
+import { IconArrowLeft } from '@tabler/icons-react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AppShellLayout } from '@/components/AppShellLayout';
-import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import { returnActions } from '../../domain/saleReturn';
@@ -49,16 +48,21 @@ export function ReturnFormPage() {
     <AppShellLayout>
       <Box p={{ base: 'md', sm: 'xl' }}>
         <Stack gap="lg">
-          <ModuleHeader
-            icon={IconReceiptRefund}
-            title={isEdit ? t('form.titleEdit') : t('form.titleNew')}
-            description={isEdit ? t('form.descriptionEdit') : t('form.descriptionNew')}
-            actions={
-              <Button variant="default" leftSection={<IconArrowLeft size={16} />} onClick={back}>
-                {t('detail.backToList')}
-              </Button>
-            }
-          />
+          <Stack gap="xs">
+            <Button
+              variant="subtle"
+              size="compact-sm"
+              style={{ alignSelf: 'flex-start' }}
+              leftSection={<IconArrowLeft size={16} />}
+              onClick={back}
+            >
+              {t('detail.backToList')}
+            </Button>
+            <Title order={3}>{isEdit ? t('form.titleEdit') : t('form.titleNew')}</Title>
+            <Text size="sm" c="dimmed">
+              {t('form.descriptionNew')}
+            </Text>
+          </Stack>
           {loading && (
             <Stack align="center" gap="xs" py="xl">
               <Loader size="sm" />

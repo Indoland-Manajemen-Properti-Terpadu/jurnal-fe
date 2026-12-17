@@ -25,7 +25,20 @@ export const PaymentInfoCard = ({ doc }: Readonly<{ doc: PaymentVoucher }>) => {
     >
       <InfoGrid
         items={[
-          { label: t('payments.detail.vendor'), value: doc.vendor.name },
+          {
+            label: doc.recipientBank
+              ? t('paymentRequests.issue.customer')
+              : t('payments.detail.vendor'),
+            value: doc.vendor.name,
+          },
+          ...(doc.recipientBank
+            ? [
+                {
+                  label: 'Rekening tujuan',
+                  value: `${doc.recipientBank.bankName} · ${doc.recipientBank.accountNumber} · ${doc.recipientBank.accountHolder}`,
+                },
+              ]
+            : []),
           { label: t('payments.detail.date'), value: formatDay(doc.date, currentLanguage) },
           ...(doc.depositAccountName
             ? [{ label: t('payments.detail.deposit'), value: doc.depositAccountName }]
@@ -113,6 +126,14 @@ export const PaymentItemsCard = ({ doc }: Readonly<{ doc: PaymentVoucher }>) => 
                       </Anchor>
                       <PaymentStagesList stages={item.paymentStages} />
                     </Stack>
+                  ) : item.saleReturnId ? (
+                    <Anchor
+                      component={Link}
+                      to={routes.sales.returnDetail.replace(':id', item.saleReturnId)}
+                      size="sm"
+                    >
+                      {item.saleReturnNumber}
+                    </Anchor>
                   ) : item.orderId ? (
                     <Stack gap={4}>
                       <Anchor

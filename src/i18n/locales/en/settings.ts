@@ -116,6 +116,7 @@ export const settings = {
     pvApprovalDisabled: 'Inactive',
     pvToggleSaveChangesFirst: 'Save or discard level changes before changing this setting.',
     groups: {
+      SALES: 'Sales',
       BUDGET: 'Budget',
       PURCHASE: 'Purchasing',
       ASSET: 'Assets',

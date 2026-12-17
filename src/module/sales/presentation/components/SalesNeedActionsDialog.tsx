@@ -167,7 +167,8 @@ async function loadSalesActions(kind: Kind): Promise<NeedActionItem[]> {
 }
 
 export function SalesNeedActionsDialog({ kind }: Readonly<{ kind: Kind }>) {
-  const sales = useApprovalBadgeCounts().data?.sales;
+  const badgeQuery = useApprovalBadgeCounts();
+  const sales = badgeQuery.data?.sales;
   const count =
     kind === 'all'
       ? (sales?.invoices ?? 0) + (sales?.quotes ?? 0) + (sales?.orders ?? 0) + (sales?.returns ?? 0)
@@ -177,6 +178,7 @@ export function SalesNeedActionsDialog({ kind }: Readonly<{ kind: Kind }>) {
       count={count}
       queryKey={['sales', kind]}
       load={() => loadSalesActions(kind)}
+      refreshCount={() => badgeQuery.refetch()}
       showFilters
     />
   );

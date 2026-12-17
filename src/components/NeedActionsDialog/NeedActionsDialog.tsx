@@ -59,6 +59,7 @@ interface Props {
   count: number;
   queryKey: readonly unknown[];
   load: () => Promise<NeedActionItem[]>;
+  refreshCount?: () => Promise<unknown>;
   showFilters?: boolean;
   onAction?: (item: NeedActionItem) => void;
 }
@@ -68,6 +69,7 @@ export function NeedActionsDialog({
   count,
   queryKey,
   load,
+  refreshCount,
   showFilters = false,
   onAction,
 }: Readonly<Props>) {
@@ -106,6 +108,9 @@ export function NeedActionsDialog({
   const showingFrom = filteredItems.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
   const showingTo = Math.min(currentPage * PAGE_SIZE, filteredItems.length);
   const actionColor = count > 0 ? 'red' : 'primary';
+  const refetchActionsAndCount = async () => {
+    await Promise.all([query.refetch(), refreshCount?.()]);
+  };
 
   return (
     <>
@@ -167,7 +172,7 @@ export function NeedActionsDialog({
         <Stack gap="sm">
           {query.isLoading && <Text c="dimmed">{t('loading')}</Text>}
           {query.isError && (
-            <Button variant="subtle" onClick={() => query.refetch()}>
+            <Button variant="subtle" onClick={refetchActionsAndCount}>
               {t('retry')}
             </Button>
           )}
@@ -176,7 +181,7 @@ export function NeedActionsDialog({
               <Text size="xs" c="orange.8">
                 {t('mismatch')}
               </Text>
-              <Button size="compact-xs" variant="subtle" onClick={() => query.refetch()}>
+              <Button size="compact-xs" variant="subtle" onClick={refetchActionsAndCount}>
                 {t('retry')}
               </Button>
             </Group>

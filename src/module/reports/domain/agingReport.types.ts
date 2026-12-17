@@ -60,13 +60,33 @@ export interface AgingReport {
     difference: number;
     status: string;
     ledgerUrl?: string;
-    accounts: Array<{ accountNumber?: string; label?: string; amount?: number }>;
+    accounts: Array<{
+      id?: string;
+      accountNumber?: string;
+      name?: string;
+      label?: string;
+      amount?: number;
+    }>;
     journals: Array<{
       id?: string;
       journalId?: string;
       transactionNumber?: string;
       label?: string;
+      date?: string;
+      journalDate?: string;
+      amount?: number;
+      differenceAmount?: number;
+      invoiceIds?: string[];
+      accounts?: Array<{ accountNumber: string; debit: number; credit: number }>;
     }>;
+    adjustments?: Array<{
+      label?: string;
+      reason?: string;
+      amount?: number;
+      differenceAmount?: number;
+    }>;
+    explainedDifference?: number;
+    unexplainedDifference?: number;
   };
   outsideAging: Array<{ accountNumber: string; label: string; amount: number }>;
   futureInvoices?: { count: number; amount: number; message: string };

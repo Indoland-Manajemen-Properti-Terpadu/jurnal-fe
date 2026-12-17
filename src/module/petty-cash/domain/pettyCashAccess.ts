@@ -263,6 +263,7 @@ export const allowedAdvanceActions = (
     singleUserOverride: advance.singleUserOverride,
   });
   const approver = canAccess(profile, 'JP-PC-APR', 'update');
+  const financeVerifier = canAccess(profile, 'JP-PC-APR-AVF', 'update');
   const custodianRight = canAccess(profile, 'JP-PC-CST', 'update');
   const actions: AdvanceAction[] = [];
 
@@ -282,21 +283,22 @@ export const allowedAdvanceActions = (
   if (
     (status === 'SETTLEMENT_SUBMITTED' || status === 'CUSTODIAN_VERIFIED') &&
     !isRequester &&
-    (custodianRight || approver)
+    (custodianRight || approver || financeVerifier)
   ) {
     actions.push('setAccounts');
   }
   if (status === 'SETTLEMENT_SUBMITTED' && custodianRight && custodian && !isRequester) {
-    if (advance.canVerify !== false) actions.push('custodianVerify');
+    actions.push('custodianVerify');
     actions.push('custodianReject');
   }
   if (
     status === 'CUSTODIAN_VERIFIED' &&
-    approver &&
+    financeVerifier &&
+    advance.canVerify === true &&
     !isRequester &&
     profile.userId !== advance.custodianVerifiedById
   ) {
-    if (advance.canVerify !== false) actions.push('financeVerify');
+    actions.push('financeVerify');
     actions.push('financeReject');
   }
   if (status === 'DISBURSED' && canControlRestrictions(profile) && !isRequester) {

@@ -70,6 +70,9 @@ export const saleDetail = {
   tabPaymentsCount: 'Riwayat pembayaran ({{count}})',
   paymentsTitle: 'Riwayat pembayaran',
   paymentsSubtitle: '{{count}} pembayaran, total diterima {{amount}}',
+  paymentsSettledSubtitle: '{{count}} transaksi mengurangi tagihan sebesar {{amount}}',
+  returnCreditPayment: 'Kredit dari retur penjualan',
+  returnCreditAllocation: 'Tagihan faktur ini',
   paymentsSubtitleEmpty: 'Pembayaran yang diterima akan tampil di sini',
   paymentsEmpty: 'Belum ada pembayaran untuk faktur ini.',
   paymentsError: 'Riwayat pembayaran belum dapat dimuat.',
@@ -83,7 +86,7 @@ export const saleDetail = {
   deletePayment: 'Hapus pembayaran',
   deletePaymentTitle: 'Hapus pembayaran {{number}}?',
   deletePaymentMessage:
-    'Pembayaran dihapus dan jurnal kas atau banknya dibalik. Sisa tagihan faktur dihitung ulang.',
+    'Alasan pembatalan wajib diisi. Jurnal kas atau bank akan dibalik dan sisa tagihan faktur dihitung ulang.',
   deletePaymentConfirm: 'Hapus Pembayaran',
   notesTitle: 'Pesan dan catatan',
   customerMessage: 'Pesan untuk pelanggan',

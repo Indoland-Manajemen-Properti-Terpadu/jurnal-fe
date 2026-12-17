@@ -3,6 +3,8 @@ import { useTranslation } from '@/i18n';
 import type { ReturnDisplayStatus } from '@/module/sales/domain/saleReturn';
 
 const TONES: Record<ReturnDisplayStatus, { color: string; variant: 'light' | 'outline' }> = {
+  PENDING_APPROVAL: { color: 'yellow', variant: 'light' },
+  REJECTED: { color: 'red', variant: 'light' },
   DRAFT: { color: 'gray', variant: 'light' },
   ISSUED: { color: 'primary', variant: 'light' },
   COMPLETED: { color: 'green', variant: 'light' },

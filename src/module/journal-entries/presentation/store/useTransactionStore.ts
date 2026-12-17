@@ -3,7 +3,13 @@ import { create } from 'zustand';
 import type { DraftLine } from '../../domain/journalEntry';
 import { isJournalBlocked, parseAmountInput, sumAmounts } from '../../domain/journalRules';
 
-export type DraftField = 'account' | 'description' | 'debit' | 'credit';
+export type DraftField =
+  | 'equityMovement'
+  | 'isRestricted'
+  | 'account'
+  | 'description'
+  | 'debit'
+  | 'credit';
 
 interface TransactionState {
   disableTransaction: () => boolean;
@@ -14,7 +20,7 @@ interface TransactionState {
   notes: string;
   setNotes: (notes: string) => void;
   addTransaction: () => void;
-  updateTransaction: (index: number, field: DraftField, value: string | number) => void;
+  updateTransaction: (index: number, field: DraftField, value: string | number | boolean) => void;
   removeTransaction: (index: number) => void;
   reorderTransaction: (fromIndex: number, toIndex: number) => void;
   resetTransactions: () => void;
@@ -48,7 +54,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
       const isAmount = field === 'debit' || field === 'credit';
       updatedTransactions[index] = {
         ...updatedTransactions[index],
-        [field]: isAmount ? parseAmountInput(value) : value,
+        [field]: isAmount && typeof value !== 'boolean' ? parseAmountInput(value) : value,
       };
 
       return { transactions: updatedTransactions, ...totalsOf(updatedTransactions) };

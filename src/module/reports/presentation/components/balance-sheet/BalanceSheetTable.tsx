@@ -19,6 +19,7 @@ interface BalanceSheetTableProps {
   sections: Array<BalanceSheetViewSection | BalanceSheetSection>;
   searching: boolean;
   compareAsOf?: string;
+  nonprofit?: boolean;
   period?: BalanceSheetQueryParams;
   grandTotal?:
     | {
@@ -63,6 +64,7 @@ export const BalanceSheetTable: React.FC<BalanceSheetTableProps> = ({
   sections,
   searching,
   compareAsOf,
+  nonprofit = false,
   period,
   grandTotal,
   onDerivedAccountClick,
@@ -111,7 +113,11 @@ export const BalanceSheetTable: React.FC<BalanceSheetTableProps> = ({
   const grandTotalLabel =
     grandTotal && 'label' in grandTotal
       ? grandTotal.label
-      : t('balanceSheet.closeLiabilitiesEquity');
+      : t(
+          nonprofit
+            ? 'balanceSheet.closeLiabilitiesNetAssets'
+            : 'balanceSheet.closeLiabilitiesEquity'
+        );
   const columnCount = comparison ? 6 : 3;
   const locale = currentLanguage === 'id' ? 'id-ID' : 'en-US';
 
@@ -193,7 +199,7 @@ export const BalanceSheetTable: React.FC<BalanceSheetTableProps> = ({
                     : section.key === 'liabilities'
                       ? t('balanceSheet.liabilities')
                       : section.key === 'equity'
-                        ? t('balanceSheet.equity')
+                        ? t(nonprofit ? 'balanceSheet.netAssets' : 'balanceSheet.equity')
                         : section.label}
                 </td>
               </tr>
@@ -308,7 +314,13 @@ export const BalanceSheetTable: React.FC<BalanceSheetTableProps> = ({
               })}
               <tr className={classes.closingRow}>
                 <td colSpan={2}>
-                  {section.closingLabel ?? t('balanceSheet.totalFor', { name: section.label })}
+                  {section.closingLabel ??
+                    t('balanceSheet.totalFor', {
+                      name:
+                        section.key === 'equity' && nonprofit
+                          ? t('balanceSheet.netAssets')
+                          : section.label,
+                    })}
                 </td>
                 {renderAmount(section.total)}
                 {renderChanges(section.compareTotal, section.changeAmount, section.changePercent)}

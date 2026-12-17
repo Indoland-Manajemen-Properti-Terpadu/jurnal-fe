@@ -60,8 +60,7 @@ export function DocStepExtras({
             }
             inputWrapperOrder={['label', 'input', 'description', 'error']}
             min={0}
-            max={discountType === 'percentage' ? 100 : subtotal}
-            clampBehavior="strict"
+            max={discountType === 'nominal' ? subtotal : undefined}
             decimalScale={2}
             thousandSeparator="."
             decimalSeparator=","

@@ -28,6 +28,7 @@ export interface CompanyLogo {
 }
 
 export interface CompanyProfile {
+  is_profit?: boolean;
   name: string;
   address: string;
   city: string;
@@ -59,6 +60,7 @@ export type CompanyFormErrors = Partial<Record<keyof CompanyForm, CompanyFieldEr
 
 export const toCompanyForm = (profile: CompanyProfile): CompanyForm => ({
   name: profile.name,
+  is_profit: profile.is_profit ?? true,
   address: profile.address,
   city: profile.city,
   postalCode: profile.postalCode,
@@ -87,11 +89,13 @@ export const hasCompanyErrors = (errors: CompanyFormErrors): boolean =>
 
 /** Whether what is typed differs from what is saved, ignoring spaces around the text. */
 export const isCompanyFormChanged = (form: CompanyForm, saved: CompanyForm): boolean =>
+  (form.is_profit ?? true) !== (saved.is_profit ?? true) ||
   TEXT_FIELDS.some((key) => form[key].trim() !== saved[key].trim());
 
 /** Every field is sent, trimmed, so clearing one really clears it (a blank line is simply not printed). */
 export const toCompanyBody = (form: CompanyForm): CompanyForm => ({
   name: form.name.trim(),
+  ...(form.is_profit !== undefined ? { is_profit: form.is_profit } : {}),
   address: form.address.trim(),
   city: form.city.trim(),
   postalCode: form.postalCode.trim(),

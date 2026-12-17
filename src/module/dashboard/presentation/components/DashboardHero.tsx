@@ -1,30 +1,41 @@
-import { ActionIcon, Box, Button, Group, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Box, Button, Group, Text, Title, Tooltip } from '@mantine/core';
 import { IconNotebook, IconRefresh } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import classes from './dashboard.module.css';
 
 interface DashboardHeroProps {
-  greeting: string;
-  userName: string;
+  period?: string;
   isRefreshing: boolean;
   onRefresh: () => void;
   onCreateJournal: () => void;
 }
 
 export function DashboardHero({
-  greeting,
-  userName,
+  period,
   isRefreshing,
   onRefresh,
   onCreateJournal,
 }: Readonly<DashboardHeroProps>) {
-  const { t } = useTranslation('dashboard');
+  const { t, currentLanguage } = useTranslation('dashboard');
 
   return (
     <Box component="section" className={classes.heroHeader}>
-      <Title order={1} m={0} lh={1.2} className={classes.heroTitle}>
-        {greeting}, {userName}
-      </Title>
+      <Box>
+        <Title order={1} m={0} lh={1.2} className={classes.heroTitle}>
+          {t('overview')}
+        </Title>
+        <Text size="sm" c="dimmed" mt={3}>
+          {new Date().toLocaleDateString(currentLanguage === 'id' ? 'id-ID' : 'en-US', {
+            dateStyle: 'full',
+          })}
+          {period && (
+            <>
+              {' '}
+              · {t('ctrlActivePeriod')} {period}
+            </>
+          )}
+        </Text>
+      </Box>
       <Group gap="xs" className={classes.heroActions}>
         <Tooltip label={t('btnRefresh')}>
           <ActionIcon

@@ -112,6 +112,7 @@ export const BalanceSheetSummary: React.FC<BalanceSheetSummaryProps> = ({ data }
   const negativeFormat = useReportNegativeFormat();
   const { t, currentLanguage } = useTranslation('reports');
   const { assets, liabilities } = data;
+  const isNonprofit = data.entityMode === 'nonprofit';
 
   const amountLabel = (label: string, value: number) =>
     `${label}: ${formatMoney(value, precision, negativeFormat)}`;
@@ -192,24 +193,45 @@ export const BalanceSheetSummary: React.FC<BalanceSheetSummaryProps> = ({ data }
     currentYearProfit === null
       ? null
       : balanceSheetChange(data.totalEquity, currentYearProfit).amount;
-  const equityLines: SummaryLine[] = [
-    {
-      key: 'capital-and-retained',
-      label: t('balanceSheet.capitalAndRetained'),
-      value: modalAndRetained,
-    },
-    {
-      key: 'current-year-profit',
-      label: t('balanceSheet.currentYearProfit'),
-      value: currentYearProfit,
-    },
-  ];
+  const unrestrictedNetAssets = data.equity.find((item) =>
+    /tanpa pembatasan|without restriction/i.test(item.accountName)
+  );
+  const restrictedNetAssets = data.equity.find((item) =>
+    /dengan pembatasan|with restriction/i.test(item.accountName)
+  );
+  const equityLines: SummaryLine[] = isNonprofit
+    ? [
+        {
+          key: 'unrestricted',
+          label: t('balanceSheet.netAssetsUnrestricted'),
+          value: unrestrictedNetAssets?.balance ?? data.equity[0]?.balance ?? null,
+        },
+        {
+          key: 'restricted',
+          label: t('balanceSheet.netAssetsRestricted'),
+          value: restrictedNetAssets?.balance ?? data.equity[1]?.balance ?? null,
+        },
+      ]
+    : [
+        {
+          key: 'capital-and-retained',
+          label: t('balanceSheet.capitalAndRetained'),
+          value: modalAndRetained,
+        },
+        {
+          key: 'current-year-profit',
+          label: t('balanceSheet.currentYearProfit'),
+          value: currentYearProfit,
+        },
+      ];
 
   const equationLines: SummaryLine[] = [
     { key: 'assets', label: t('balanceSheet.lineAssets'), value: data.totalAssets },
     {
       key: 'liabilitiesEquity',
-      label: t('balanceSheet.lineLiabilitiesEquity'),
+      label: t(
+        isNonprofit ? 'balanceSheet.lineLiabilitiesNetAssets' : 'balanceSheet.lineLiabilitiesEquity'
+      ),
       value: data.totalLiabilitiesAndEquity,
     },
     ...(!data.isBalanced
@@ -254,8 +276,11 @@ export const BalanceSheetSummary: React.FC<BalanceSheetSummaryProps> = ({ data }
             change={changeText(data.totalLiabilities, data.compare?.totalLiabilities)}
           />
           <SummaryColumn
-            title={t('balanceSheet.closeEquity')}
-            ariaLabel={amountLabel(t('balanceSheet.equity'), data.totalEquity)}
+            title={t(isNonprofit ? 'balanceSheet.closeNetAssets' : 'balanceSheet.closeEquity')}
+            ariaLabel={amountLabel(
+              t(isNonprofit ? 'balanceSheet.netAssets' : 'balanceSheet.equity'),
+              data.totalEquity
+            )}
             headline={headline(data.totalEquity, data.totalEquity < 0)}
             lines={equityLines}
             change={changeText(data.totalEquity, data.compare?.totalEquity)}

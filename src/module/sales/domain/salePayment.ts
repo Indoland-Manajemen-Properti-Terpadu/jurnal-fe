@@ -48,7 +48,7 @@ export const emptyPaymentForm = (today: string, remaining: number): PaymentFormV
   memo: '',
   tags: [],
   attachments: [],
-  allocation: 'manual',
+  allocation: 'auto',
   itemAmounts: {},
   lateFee: 0,
 });

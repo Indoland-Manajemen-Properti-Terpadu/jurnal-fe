@@ -110,6 +110,9 @@ export const toPaymentRequest = (dto: PaymentRequestDto): PaymentRequest => ({
         status: dto.purchaseOrderRef.status ?? '',
       }
     : null,
+  saleReturn: dto.saleReturnRef
+    ? { id: dto.saleReturnRef.id, number: dto.saleReturnRef.transactionNumber ?? '' }
+    : null,
   items: (dto.itemRefs ?? []).map((line) => ({
     amount: line.amount,
     sourceStage: line.sourceStage,

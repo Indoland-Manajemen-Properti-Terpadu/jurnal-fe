@@ -321,6 +321,7 @@ export interface PaymentVoucherDto extends DocumentDto, ApprovalFieldsDto {
   journals?: DocumentJournalDto[] | null;
   statusLabel?: string | null;
   vendor: PartyDto;
+  recipientBank?: { bankName?: string; accountNumber?: string; accountHolder?: string } | null;
   status: string;
   approvalRequired?: boolean | null;
   totalAmount: number;
@@ -334,7 +335,7 @@ export interface PaymentVoucherDto extends DocumentDto, ApprovalFieldsDto {
   voidReason?: string | null;
   itemRefs?:
     | {
-        kind: 'DP' | 'SETTLEMENT';
+        kind: 'DP' | 'SETTLEMENT' | 'SALE_RETURN_REFUND';
         amount: number;
         paymentRequest: { id: string; transactionNumber?: string | null };
         bill?: {
@@ -343,6 +344,7 @@ export interface PaymentVoucherDto extends DocumentDto, ApprovalFieldsDto {
           vendorInvoiceNumber?: string | null;
         } | null;
         purchaseOrder?: { id: string; transactionNumber?: string | null } | null;
+        saleReturn?: { id: string; transactionNumber?: string | null } | null;
         paymentStages?: { label: string }[] | null;
       }[]
     | null;

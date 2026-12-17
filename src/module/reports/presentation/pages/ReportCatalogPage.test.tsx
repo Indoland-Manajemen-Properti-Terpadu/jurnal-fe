@@ -52,7 +52,11 @@ describe('ReportCatalogPage', () => {
     expect(screen.getAllByText('Laporan Keuangan').length).toBeGreaterThan(0);
     expect(screen.getByText('Neraca')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Laba Rugi Anggaran/ })).toBeInTheDocument();
-    expect(screen.getAllByText('Segera hadir').length).toBe(3);
+    expect(screen.getAllByText('Segera hadir').length).toBe(2);
+    expect(screen.getByRole('link', { name: /Perubahan Modal/ })).toHaveAttribute(
+      'href',
+      '/result-reports/business-overview/equity-changes'
+    );
   });
 
   it('keeps the reference order within the report sections', () => {
@@ -64,7 +68,7 @@ describe('ReportCatalogPage', () => {
     const incomeIndex = titles.findIndex(
       (text) => text.includes('Laba Rugi') && !text.includes('Anggaran')
     );
-    const equityIndex = titles.findIndex((text) => text.includes('Perubahan Ekuitas'));
+    const equityIndex = titles.findIndex((text) => text.includes('Perubahan Modal'));
     const cashIndex = titles.findIndex((text) => text.includes('Arus Kas'));
     const trialIndex = titles.findIndex((text) => text.includes('Neraca Saldo'));
     const receivableIndex = titles.findIndex((text) => text.includes('Umur Piutang'));

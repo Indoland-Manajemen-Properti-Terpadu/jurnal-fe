@@ -219,6 +219,7 @@ describe('replenishment rights', () => {
 describe('employee advance rights', () => {
   const staff = profileWith('u-staff', { 'JP-PC-ADV': right(true, true, false, true) });
   const approverRight = profileWith('u-approver', { 'JP-PC-APR': right(false, true, true) });
+  const financeRight = profileWith('u-finance', { 'JP-PC-APR-AVF': right(false, true, true) });
   const custodianRight = profileWith('u-custodian', { 'JP-PC-CST': right(false, true, true) });
   const control = profileWith('u-control', { 'JP-PC-CTL': right(false, true, true) });
   const base = {
@@ -273,17 +274,30 @@ describe('employee advance rights', () => {
       'custodianVerify',
       'custodianReject',
     ]);
+    expect(
+      allowedAdvanceActions(custodianRight, ctx('SETTLEMENT_SUBMITTED', { canVerify: false }))
+    ).toContain('custodianVerify');
   });
 
   it('gives finance the last verification, not to the requester or the custodian who verified', () => {
-    const verified = ctx('CUSTODIAN_VERIFIED', { custodianVerifiedById: 'u-custodian' });
-    expect(allowedAdvanceActions(approverRight, verified)).toEqual([
+    const verified = ctx('CUSTODIAN_VERIFIED', {
+      custodianVerifiedById: 'u-custodian',
+      canVerify: true,
+    });
+    expect(allowedAdvanceActions(financeRight, verified)).toEqual([
       'setAccounts',
       'financeVerify',
       'financeReject',
     ]);
     const sameAsVerifier = profileWith('u-custodian', { 'JP-PC-APR': right(false, true, true) });
     expect(allowedAdvanceActions(sameAsVerifier, verified)).toEqual(['setAccounts']);
+    expect(allowedAdvanceActions(financeRight, { ...verified, canVerify: false })).not.toContain(
+      'financeVerify'
+    );
+    expect(
+      allowedAdvanceActions(financeRight, { ...verified, canVerify: undefined })
+    ).not.toContain('financeVerify');
+    expect(allowedAdvanceActions(approverRight, verified)).not.toContain('financeVerify');
   });
 
   it('lets the control right turn an unsettled advance into an employee receivable', () => {

@@ -46,6 +46,11 @@ export const BalanceSheetStatement: React.FC<BalanceSheetStatementProps> = ({
   onDerivedAccountClick,
 }) => {
   const { t, currentLanguage } = useTranslation('reports');
+  const isNonprofit = data.entityMode === 'nonprofit';
+  const reportTitle =
+    currentLanguage === 'id' && data.title
+      ? data.title
+      : t(isNonprofit ? 'balanceSheet.nonprofitTitle' : 'balanceSheet.pageTitle');
   const searching = searchQuery.trim() !== '';
   const sections = selectBalanceSheetSections(data.sections, data.compare?.sections, {
     search: searchQuery,
@@ -103,7 +108,7 @@ export const BalanceSheetStatement: React.FC<BalanceSheetStatementProps> = ({
             </Text>
           )}
           <Text fw={700} fz="lg">
-            {t('balanceSheet.pageTitle')}
+            {reportTitle}
           </Text>
           <Text fz="sm" c="dimmed">
             {displayLongDate(period.startDate, currentLanguage)} {t('balanceSheet.periodUntil')}{' '}
@@ -126,6 +131,7 @@ export const BalanceSheetStatement: React.FC<BalanceSheetStatementProps> = ({
             change: grandChange?.amount ?? null,
             changePercent: grandChange?.percent ?? null,
           }}
+          nonprofit={isNonprofit}
         />
         <Text fz="xs" c="dimmed" className={classes.footnote}>
           {data.journalCount == null

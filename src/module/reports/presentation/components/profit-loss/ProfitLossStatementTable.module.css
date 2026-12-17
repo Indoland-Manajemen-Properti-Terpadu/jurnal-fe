@@ -1,29 +1,28 @@
-.frame {
-  overflow: hidden;
+.toolbar {
+  border-bottom: 1px solid var(--mantine-color-gray-3);
 }
 
 .reportHeading {
-  padding: var(--jurnal-space-5);
+  padding: var(--jurnal-space-5) var(--jurnal-space-4) var(--jurnal-space-4);
   text-align: center;
 }
 
 .table {
   min-width: 42rem;
-  border-top: 1px solid var(--mantine-color-gray-3);
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
 .table thead th {
-  color: var(--mantine-color-dimmed);
+  color: var(--mantine-color-gray-8);
   font-size: var(--mantine-font-size-xs);
-  font-weight: 600;
+  font-weight: 700;
   background: var(--mantine-color-gray-0);
   border-bottom: 1px solid var(--mantine-color-gray-3);
 }
 
 .table td {
-  border-bottom: 1px solid var(--mantine-color-gray-1);
+  border-bottom: 1px solid var(--mantine-color-gray-3);
 }
 
 .table tr:last-child td {
@@ -31,6 +30,7 @@
 }
 
 .table tr[data-kind='section'] td {
+  padding-top: var(--jurnal-space-4);
   color: var(--mantine-color-dark-9);
   font-weight: 700;
   background: var(--mantine-color-white);
@@ -55,7 +55,7 @@
 }
 
 .code {
-  color: var(--mantine-color-dimmed);
+  color: var(--mantine-color-gray-8);
   font-size: var(--mantine-font-size-xs);
   white-space: nowrap;
 }
@@ -76,4 +76,46 @@
   padding: var(--jurnal-space-4) var(--jurnal-space-5);
   border-top: 1px solid var(--mantine-color-gray-2);
   background: var(--mantine-color-gray-0);
+}
+
+.table[data-funds] {
+  table-layout: fixed;
+  min-width: 54rem;
+}
+
+.codeColumn {
+  width: 10.5%;
+}
+
+.accountColumn {
+  width: 30.3%;
+}
+
+.table[data-funds='compare'] .accountColumn {
+  width: 27%;
+}
+
+.table thead tr > th:nth-child(2),
+.table tr[data-kind='account'] > td:nth-child(2),
+.table tr > :first-child[colspan='2'] {
+  border-right: 1px solid var(--mantine-color-gray-3);
+}
+
+.table[data-funds='single'] tr[data-kind='account'] td:last-child {
+  font-weight: 700;
+  background: var(--mantine-color-gray-0);
+}
+
+.table[data-funds] td {
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  .toolbar {
+    display: none;
+  }
+
+  .table[data-funds] {
+    min-width: 0;
+  }
 }

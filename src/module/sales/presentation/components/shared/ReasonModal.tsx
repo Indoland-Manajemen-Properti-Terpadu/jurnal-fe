@@ -15,7 +15,7 @@ interface ReasonModalProps {
   onConfirm: (reason: string) => void;
 }
 
-/** Voiding an invoice needs a reason of at least three characters. */
+/** Collects a meaningful reason before a destructive sales action. */
 export const ReasonModal = ({
   opened,
   title,

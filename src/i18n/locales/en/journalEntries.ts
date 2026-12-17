@@ -103,7 +103,12 @@ export const journalEntries = {
     save: 'Save Journal Entry',
   },
   editor: {
+    equityMovement: 'Equity movement type',
+    unclassifiedEquity: 'Unclassified',
+    capitalContribution: 'Capital contribution',
+    ownerDistribution: 'Drawings / dividends',
     dragLabel: 'Drag handle',
+    restrictedFund: 'Restricted fund',
     dragTooltip: 'Hold and drag to move the row',
     accountPlaceholder: 'Select an account...',
     descriptionPlaceholder: 'Description (optional)',
@@ -194,6 +199,10 @@ export const journalEntries = {
       TRANSFER_MONEY: 'Transfer Money',
       RECEIVE_MONEY: 'Receive Money',
       SEND_MONEY: 'Send Money',
+    },
+    sources: {
+      SALE: 'Sales Invoice',
+      SALE_PAYMENT: 'Sales Payment',
     },
     copyId: 'Copy System ID',
     memoSubtitle: 'Notes written when the journal was created',
@@ -287,6 +296,10 @@ export const journalEntries = {
     },
     sourceOption: {
       manual: 'Manual',
+    },
+    sourceTypes: {
+      SALE: 'Sales Invoice',
+      SALE_PAYMENT: 'Sales Payment',
     },
     column: {
       date: 'Date',

@@ -23,9 +23,10 @@ import {
 import ApprovalRuleEditor from './ApprovalRuleEditor';
 import classes from './ApprovalFlowPage.module.css';
 
-const FEATURES = ['BUDGET', 'PURCHASE', 'ASSET', 'STOCK', 'EXPENSE', 'PETTY_CASH'];
+const FEATURES = ['SALES', 'BUDGET', 'PURCHASE', 'ASSET', 'STOCK', 'EXPENSE', 'PETTY_CASH'];
 const categoryIcons = {
   all: IconBooks,
+  SALES: IconReceipt,
   BUDGET: IconChartBar,
   PURCHASE: IconShoppingCart,
   ASSET: IconBuilding,

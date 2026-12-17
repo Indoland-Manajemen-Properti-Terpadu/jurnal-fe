@@ -15,3 +15,4 @@ export { default as PaymentFormPage } from './presentation/pages/PaymentFormPage
 export { default as PaymentDetailPage } from './presentation/pages/PaymentDetailPage';
 export { default as ReturnFormPage } from './presentation/pages/ReturnFormPage';
 export { default as ReturnDetailPage } from './presentation/pages/ReturnDetailPage';
+export { usePaymentRequestFundingOptions } from './presentation/hooks/usePurchaseQueries';

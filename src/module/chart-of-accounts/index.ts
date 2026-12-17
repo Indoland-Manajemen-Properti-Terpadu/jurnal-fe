@@ -1,5 +1,5 @@
 export type { JournalAccounts } from './domain/journalAccount';
-export { getJournalAccounts } from './infrastructure/accountApi';
+export { getJournalAccounts, getSimpleAccounts } from './infrastructure/accountApi';
 export { useJournalAccounts } from './presentation/hooks/useJournalAccounts';
 export { useDeleteAccount } from './presentation/hooks/useDeleteAccount';
 export { default as CashMapping } from './presentation/components/CashMapping';

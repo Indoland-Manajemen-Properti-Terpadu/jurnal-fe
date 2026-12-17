@@ -64,7 +64,13 @@ export const useCompanyMutations = () => {
   return {
     save: useMutation({
       mutationFn: (form: CompanyForm) => saveCompanyProfile(form),
-      onSuccess: done(t('company.notify.saved')),
+      onSuccess: async (profile) => {
+        done(t('company.notify.saved'))(profile);
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['profit-loss'] }),
+          queryClient.invalidateQueries({ queryKey: ['equity-change'] }),
+        ]);
+      },
       onError: failed,
     }),
     uploadLogo: useMutation({
