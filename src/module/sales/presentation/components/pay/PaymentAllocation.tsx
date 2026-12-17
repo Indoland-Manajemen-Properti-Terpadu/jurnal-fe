@@ -203,6 +203,11 @@ export function PaymentAllocation({
             </Table.ScrollContainer>
 
             <AllocationStatus gap={gap} />
+            {errors.allocation && (
+              <Text size="sm" c="red.7" role="alert">
+                {errors.allocation}
+              </Text>
+            )}
           </>
         )}
       </Stack>

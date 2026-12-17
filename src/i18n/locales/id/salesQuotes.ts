@@ -57,7 +57,7 @@ export const salesQuotes = {
     emptyAction: 'Buat Penawaran',
     runningEmptyTitle: 'Belum ada penawaran yang berjalan',
     runningEmptyDescription:
-      'Buat penawaran pertama Anda untuk mulai menawarkan harga ke pelanggan.',
+      'Penawaran yang masih menunggu jawaban atau belum dikirim akan muncul di sini.',
     acceptedEmptyTitle: 'Belum ada penawaran yang diterima',
     acceptedEmptyDescription: 'Penawaran yang sudah disetujui pelanggan akan muncul di sini.',
     finishedEmptyTitle: 'Belum ada penawaran yang selesai',

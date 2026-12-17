@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   Alert,
   Anchor,
@@ -57,7 +57,6 @@ import {
 } from '../hooks/useSaleQueries';
 import { SaleTagField } from './shared/SaleTagField';
 import { PaymentAllocation, type AllocationLine } from './pay/PaymentAllocation';
-import { PaymentResultView } from './pay/PaymentResultView';
 
 type PaySaleModalProps = {
   opened: boolean;
@@ -102,7 +101,6 @@ export function PaySaleModal({
   const saleDetailsMissing = Boolean(sale && (!sale.items || sale.items.length === 0));
   const saleDetailsLoading = saleDetailsMissing && detailQuery.isLoading;
   const saleDetailsFailed = saleDetailsMissing && detailQuery.isError;
-  const [result, setResult] = useState<SalePaymentResult | null>(null);
 
   const remaining = invoice?.remainingAmount ?? 0;
   const form = useForm<PaymentFormValues>({ initialValues: emptyPaymentForm(localToday(), 0) });
@@ -112,7 +110,6 @@ export function PaySaleModal({
       form.setValues(emptyPaymentForm(localToday(), sale.remainingAmount));
       form.resetDirty();
       form.clearErrors();
-      setResult(null);
     }
     // The form is re-seeded only when a different invoice opens the modal.
   }, [sale?.id, opened]);
@@ -178,12 +175,10 @@ export function PaySaleModal({
     form.setErrors(Object.fromEntries(Object.entries(errors).map(([k, v]) => [k, t(v)])));
     if (Object.keys(errors).length > 0) return;
     const payload = toPaymentPayload(sale.id, form.values, remaining);
-    const saved = await onSubmit(payload);
-    if (payload.autoAllocate && saved.items.length > 0) setResult(saved);
-    else onClose();
+    await onSubmit(payload);
+    onClose();
   };
 
-  const lineNames = Object.fromEntries(lines.map((line) => [line.id, line.name]));
   const isFull = kind !== 'partial';
 
   return (
@@ -201,7 +196,7 @@ export function PaySaleModal({
       size="lg"
       scrollBody
       footer={
-        sale && !result ? (
+        sale ? (
           <>
             <Button variant="default" onClick={onClose} disabled={isSubmitting}>
               {t('pay.cancel')}
@@ -217,8 +212,7 @@ export function PaySaleModal({
                     saleDetailsLoading ||
                     saleDetailsFailed ||
                     mappingMissing ||
-                    (kind === 'partial' && !invoice) ||
-                    allocationBlocked
+                    (kind === 'partial' && !invoice)
                   }
                 >
                   {t('pay.save')}
@@ -229,10 +223,7 @@ export function PaySaleModal({
         ) : undefined
       }
     >
-      {sale && result && (
-        <PaymentResultView result={result} lineNames={lineNames} onClose={onClose} />
-      )}
-      {sale && !result && (
+      {sale && (
         <form
           id={FORM_ID}
           onSubmit={(event) => {

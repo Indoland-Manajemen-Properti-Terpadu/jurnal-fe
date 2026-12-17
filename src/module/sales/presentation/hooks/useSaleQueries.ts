@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchContact, fetchContacts } from '@/module/contacts';
 import { fetchProducts, fetchTaxes } from '@/module/products';
-import { getJournalAccounts } from '@/module/chart-of-accounts';
+import { getSimpleAccounts } from '@/module/chart-of-accounts';
 import { retryUnlessNotFound } from '../../infrastructure/saleErrors';
 import type { SaleListParams } from '../../domain/sale';
 import { withContactDetails, type CustomerSummary } from '../../domain/saleCustomer';
@@ -147,7 +147,10 @@ export const useSalePaymentTerms = () =>
 export const useDepositAccounts = () =>
   useQuery({
     queryKey: saleKeys.depositAccounts(),
-    queryFn: async () => depositAccountOptions(await getJournalAccounts()),
+    queryFn: async () =>
+      depositAccountOptions(
+        await getSimpleAccounts({ isBankAndCash: true, excludeClearingAccounts: true })
+      ),
     staleTime: 5 * 60_000,
   });
 
@@ -201,7 +204,7 @@ export const useCustomerSearch = (search: string) =>
   useQuery({
     queryKey: saleKeys.customerSearch(search),
     queryFn: async () => {
-      const res = await fetchContacts({ page: 1, limit: 20, search });
+      const res = await fetchContacts({ page: 1, limit: 20, search, contactType: 'Pelanggan' });
       return res.items.map(toCustomerSummary);
     },
     staleTime: 60_000,

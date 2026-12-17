@@ -18,6 +18,10 @@ const valid = () => ({
 });
 
 describe('validatePayment', () => {
+  it('defaults partial payments to automatic allocation', () => {
+    expect(emptyPaymentForm('2026-11-05', 1000).allocation).toBe('auto');
+  });
+
   it('accepts a payment equal to what is still owed', () => {
     expect(validatePayment(valid(), 1000)).toEqual({});
   });
@@ -119,7 +123,12 @@ const target: PaymentTarget = {
     { id: 'i-2', outstandingAmount: 300 },
   ],
 };
-const partial = (extra = {}) => ({ ...valid(), amount: 500, ...extra });
+const partial = (extra = {}) => ({
+  ...valid(),
+  amount: 500,
+  allocation: 'manual' as const,
+  ...extra,
+});
 
 describe('paymentKind and overpaymentOf', () => {
   it('sorts a payment against the outstanding amount in cents', () => {
