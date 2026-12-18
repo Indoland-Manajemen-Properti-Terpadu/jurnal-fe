@@ -161,8 +161,8 @@ export const salesQuotes = {
       extrasDesc: 'Diskon, syarat, catatan',
     },
     general: {
-      customer: 'Pelanggan',
-      customerPlaceholder: 'Cari nama pelanggan',
+      customer: 'Pelanggan / Unit',
+      customerPlaceholder: 'Cari nama pelanggan atau unit',
       number: 'Nomor penawaran',
       numberPlaceholder: 'Dibuat otomatis',
       transactionDate: 'Tanggal penawaran',

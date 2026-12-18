@@ -199,12 +199,17 @@ export const useSalePayments = (params: SalePaymentListParams) =>
     staleTime: 30_000,
   });
 
-/** Customers matching what was typed, 20 at a time; with nothing typed, the first 20. */
+/** Customers and units matching what was typed, 20 at a time; with nothing typed, the first 20. */
 export const useCustomerSearch = (search: string) =>
   useQuery({
     queryKey: saleKeys.customerSearch(search),
     queryFn: async () => {
-      const res = await fetchContacts({ page: 1, limit: 20, search, contactType: 'Pelanggan' });
+      const res = await fetchContacts({
+        page: 1,
+        limit: 20,
+        search,
+        contactType: 'Pelanggan,Unit',
+      });
       return res.items.map(toCustomerSummary);
     },
     staleTime: 60_000,

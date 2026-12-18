@@ -160,8 +160,8 @@ export const salesOrders = {
       extrasDesc: 'Diskon, potongan, catatan',
     },
     general: {
-      customer: 'Pelanggan',
-      customerPlaceholder: 'Cari nama pelanggan',
+      customer: 'Pelanggan / Unit',
+      customerPlaceholder: 'Cari nama pelanggan atau unit',
       number: 'Nomor pesanan',
       numberPlaceholder: 'Dibuat otomatis',
       transactionDate: 'Tanggal pesanan',
