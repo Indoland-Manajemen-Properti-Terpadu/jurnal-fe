@@ -21,8 +21,8 @@ export const salesForm = {
       extrasDesc: 'Discount, withholding, notes',
     },
     general: {
-      customer: 'Customer',
-      customerPlaceholder: 'Search and select a customer...',
+      customer: 'Customer / Unit',
+      customerPlaceholder: 'Search and select a customer or unit...',
       invoiceNumber: 'Invoice Number',
       invoiceNumberPlaceholder: 'Leave empty for an automatic number',
       transactionDate: 'Transaction Date',

@@ -160,8 +160,8 @@ export const salesOrders = {
       extrasDesc: 'Discount, deductions, notes',
     },
     general: {
-      customer: 'Customer',
-      customerPlaceholder: 'Search a customer name',
+      customer: 'Customer / Unit',
+      customerPlaceholder: 'Search a customer or unit name',
       number: 'Order number',
       numberPlaceholder: 'Created automatically',
       transactionDate: 'Order date',
