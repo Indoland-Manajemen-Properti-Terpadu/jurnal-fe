@@ -249,8 +249,8 @@ describe('quoteToInput', () => {
   it('sends no tax for a line without one', () => {
     const line = quote().lines[0];
     expect(
-      quoteToInput(quote({ lines: [{ ...line, taxId: '', taxIds: [] }] })).lines[0].taxes
-    ).toEqual([]);
+      quoteToInput(quote({ lines: [{ ...line, taxId: '', taxIds: [] }] })).lines[0]
+    ).not.toHaveProperty('taxes');
   });
 });
 
