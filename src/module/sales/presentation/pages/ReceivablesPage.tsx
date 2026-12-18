@@ -29,6 +29,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
+import listStyles from '../components/shared/listTables.module.css';
 import type { CreateSalePaymentPayload, Sale } from '../../domain/sale';
 import { formatCount, formatDate } from '../../domain/saleFormat';
 import type {
@@ -244,7 +245,7 @@ export default function ReceivablesPage() {
             onAgingClick={changeAging}
           />
 
-          <Paper withBorder radius="lg" p={0} bg="white">
+          <Paper withBorder radius="lg" p={0} bg="white" className={listStyles.surface}>
             <Group justify="space-between" align="center" wrap="wrap">
               <Tabs
                 value={view}
@@ -288,8 +289,7 @@ export default function ReceivablesPage() {
               gap="sm"
               align="flex-start"
               wrap="wrap"
-              bg="var(--jurnal-color-surface-hover)"
-              style={{ borderBottom: '1px solid var(--jurnal-color-border-subtle)' }}
+              bg="var(--jurnal-color-table-header)"
             >
               <TextInput
                 leftSection={<IconSearch size={16} />}

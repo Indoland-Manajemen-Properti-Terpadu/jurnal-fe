@@ -31,7 +31,7 @@ import { formatCount } from '../../domain/saleFormat';
 import { ORDER_TABS, type OrderTab } from '../../domain/saleOrder';
 import { OrderSummaryStrip } from '../components/orders/OrderSummaryStrip';
 import { OrderTable } from '../components/orders/OrderTable';
-import { TAB_DIVIDER } from '../components/shared/tabDivider';
+import listStyles from '../components/shared/listTables.module.css';
 import { useOrderActions } from '../hooks/useOrderActions';
 import { useOrders } from '../hooks/useOrderQueries';
 import { useOrderRights } from '../hooks/useOrderRights';
@@ -92,7 +92,7 @@ export function OrderListPage() {
 
           <OrderSummaryStrip summary={summary} isLoading={query.isLoading} />
 
-          <Paper withBorder radius="lg" p="md" bg="white">
+          <Paper withBorder radius="lg" p={0} bg="white" className={listStyles.surface}>
             <Tabs
               value={tab}
               onChange={(value) => setTab((value as OrderTab) || 'running')}
@@ -100,7 +100,7 @@ export function OrderListPage() {
               variant="pills"
               radius="md"
             >
-              <Tabs.List mb="md" style={TAB_DIVIDER}>
+              <Tabs.List className={listStyles.tabs}>
                 {ORDER_TABS.map((key) => {
                   const TabIcon = TAB_ICONS[key];
                   return (
@@ -111,8 +111,8 @@ export function OrderListPage() {
                 })}
               </Tabs.List>
 
-              <Stack gap="md">
-                <Group gap="sm" wrap="wrap" align="flex-end">
+              <Stack gap={0}>
+                <Group className={listStyles.filters} gap="sm" wrap="wrap" align="flex-end">
                   <TextInput
                     placeholder={t('filters.search')}
                     aria-label={t('filters.searchAria')}
@@ -132,23 +132,25 @@ export function OrderListPage() {
                     </Button>
                   )}
                 </Group>
-                <OrderTable
-                  orders={query.data?.items ?? []}
-                  tab={tab}
-                  isLoading={query.isLoading}
-                  isError={query.isError}
-                  isFiltered={isFiltered}
-                  page={page}
-                  totalPages={query.data?.pagination.totalPages || 1}
-                  total={query.data?.pagination.total || 0}
-                  limit={limit}
-                  handlers={handlers}
-                  rights={rights}
-                  onPageChange={setPage}
-                  onLimitChange={setLimit}
-                  onRetry={() => query.refetch()}
-                  onCreateNew={goCreate}
-                />
+                <div className={listStyles.content}>
+                  <OrderTable
+                    orders={query.data?.items ?? []}
+                    tab={tab}
+                    isLoading={query.isLoading}
+                    isError={query.isError}
+                    isFiltered={isFiltered}
+                    page={page}
+                    totalPages={query.data?.pagination.totalPages || 1}
+                    total={query.data?.pagination.total || 0}
+                    limit={limit}
+                    handlers={handlers}
+                    rights={rights}
+                    onPageChange={setPage}
+                    onLimitChange={setLimit}
+                    onRetry={() => query.refetch()}
+                    onCreateNew={goCreate}
+                  />
+                </div>
               </Stack>
             </Tabs>
           </Paper>
