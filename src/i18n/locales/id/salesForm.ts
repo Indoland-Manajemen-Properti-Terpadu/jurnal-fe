@@ -21,8 +21,8 @@ export const salesForm = {
       extrasDesc: 'Diskon, potongan, catatan',
     },
     general: {
-      customer: 'Pelanggan',
-      customerPlaceholder: 'Cari dan pilih pelanggan...',
+      customer: 'Pelanggan / Unit',
+      customerPlaceholder: 'Cari dan pilih pelanggan atau unit...',
       invoiceNumber: 'Nomor Faktur',
       invoiceNumberPlaceholder: 'Kosongkan untuk nomor otomatis',
       transactionDate: 'Tanggal Transaksi',
