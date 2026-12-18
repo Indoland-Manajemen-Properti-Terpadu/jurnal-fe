@@ -33,7 +33,7 @@ import { RETURN_TABS, type ReturnTab } from '../../domain/saleReturn';
 import { ReturnSummaryStrip } from '../components/returns/ReturnSummaryStrip';
 import { ReturnTable } from '../components/returns/ReturnTable';
 import { InvoicePickerDialog } from '../components/returns/InvoicePickerDialog';
-import { TAB_DIVIDER } from '../components/shared/tabDivider';
+import listStyles from '../components/shared/listTables.module.css';
 import { useReturnActions } from '../hooks/useReturnActions';
 import { useReturns } from '../hooks/useReturnQueries';
 import { useReturnRights } from '../hooks/useReturnRights';
@@ -106,7 +106,7 @@ export function ReturnListPage() {
 
           <ReturnSummaryStrip summary={summary} isLoading={query.isLoading} />
 
-          <Paper withBorder radius="lg" p="md" bg="white">
+          <Paper withBorder radius="lg" p={0} bg="white" className={listStyles.surface}>
             <Tabs
               value={tab}
               onChange={(value) => setTab((value as ReturnTab) || 'draft')}
@@ -114,7 +114,7 @@ export function ReturnListPage() {
               variant="pills"
               radius="md"
             >
-              <Tabs.List mb="md" style={TAB_DIVIDER}>
+              <Tabs.List className={listStyles.tabs}>
                 {RETURN_TABS.map((key) => {
                   const TabIcon = TAB_ICONS[key];
                   return (
@@ -125,8 +125,8 @@ export function ReturnListPage() {
                 })}
               </Tabs.List>
 
-              <Stack gap="md">
-                <Group gap="sm" wrap="wrap" align="flex-end">
+              <Stack gap={0}>
+                <Group className={listStyles.filters} gap="sm" wrap="wrap" align="flex-end">
                   <TextInput
                     placeholder={t('filters.search')}
                     aria-label={t('filters.searchAria')}
@@ -146,23 +146,25 @@ export function ReturnListPage() {
                     </Button>
                   )}
                 </Group>
-                <ReturnTable
-                  returns={query.data?.items ?? []}
-                  tab={tab}
-                  isLoading={query.isLoading}
-                  isError={query.isError}
-                  isFiltered={isFiltered}
-                  page={page}
-                  totalPages={query.data?.pagination.totalPages || 1}
-                  total={query.data?.pagination.total || 0}
-                  limit={limit}
-                  handlers={handlers}
-                  rights={rights}
-                  onPageChange={setPage}
-                  onLimitChange={setLimit}
-                  onRetry={() => query.refetch()}
-                  onCreateNew={goCreate}
-                />
+                <div className={listStyles.content}>
+                  <ReturnTable
+                    returns={query.data?.items ?? []}
+                    tab={tab}
+                    isLoading={query.isLoading}
+                    isError={query.isError}
+                    isFiltered={isFiltered}
+                    page={page}
+                    totalPages={query.data?.pagination.totalPages || 1}
+                    total={query.data?.pagination.total || 0}
+                    limit={limit}
+                    handlers={handlers}
+                    rights={rights}
+                    onPageChange={setPage}
+                    onLimitChange={setLimit}
+                    onRetry={() => query.refetch()}
+                    onCreateNew={goCreate}
+                  />
+                </div>
               </Stack>
             </Tabs>
           </Paper>

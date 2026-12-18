@@ -5,6 +5,7 @@ import { useTranslation } from '@/i18n';
 import { formatDate, formatIDR } from '@/module/sales/domain/saleFormat';
 import { saleDocPayable } from '@/module/sales/domain/saleDocument';
 import type { QuoteRights, QuoteTab, SaleQuote } from '@/module/sales/domain/saleQuote';
+import listStyles from '../shared/listTables.module.css';
 import type { QuoteHandlers } from '../../hooks/useQuoteActions';
 import { QuoteRowActions } from './QuoteRowActions';
 import { QuoteStatusBadge } from './QuoteStatusBadge';
@@ -60,9 +61,9 @@ export function QuoteTable({
 
   return (
     <Stack gap="md">
-      <Table.ScrollContainer minWidth={900}>
+      <Table.ScrollContainer className={listStyles.tableFrame} minWidth={900}>
         <Table verticalSpacing="sm" horizontalSpacing="md" highlightOnHover>
-          <Table.Thead bg="gray.0">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               {COLUMNS.map((column) => (
                 <Table.Th key={column.key} ta={column.align} w={column.width}>
