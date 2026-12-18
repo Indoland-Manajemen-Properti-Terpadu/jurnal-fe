@@ -423,7 +423,9 @@ export const toQuoteInput = (
     finalPrice:
       options.allowFinalPrice !== false && isNumber(line.finalPrice) ? line.finalPrice : null,
     specification: line.specification.trim(),
-    taxes: line.taxIds ?? (line.taxId ? [line.taxId] : []),
+    ...((line.taxIds ?? (line.taxId ? [line.taxId] : [])).length > 0 && {
+      taxes: line.taxIds ?? [line.taxId],
+    }),
   })),
   scores: optionalScores(values.scores),
 });
