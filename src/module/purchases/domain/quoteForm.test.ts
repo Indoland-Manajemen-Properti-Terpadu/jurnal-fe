@@ -276,7 +276,7 @@ describe('toQuoteInput', () => {
       discountType: 'nominal',
       discountValue: 0,
       shippingAmount: 0,
-      lines: [{ requestItem: 'i1', unitPrice: 900000, finalPrice: 850000, taxes: [] }],
+      lines: [{ requestItem: 'i1', unitPrice: 900000, finalPrice: 850000 }],
       scores: { price: 4 },
     });
     expect(toQuoteInput(valid(), term()).termOverrides).toEqual({ dueDays: 30 });
