@@ -1,0 +1,32 @@
+.surface {
+  overflow: hidden;
+}
+
+.tabs {
+  padding: var(--jurnal-space-4);
+}
+
+.filters {
+  padding: var(--jurnal-space-4);
+  background: var(--jurnal-color-table-header);
+}
+
+.content {
+  padding: var(--jurnal-space-4);
+}
+
+.tableFrame {
+  overflow: hidden;
+  border: 1px solid var(--jurnal-color-border-subtle);
+  border-radius: var(--mantine-radius-md);
+}
+
+.tableFrame :global(.mantine-Table-thead) {
+  background: var(--jurnal-color-table-header);
+}
+
+.tableFrame :global(.mantine-Table-th) {
+  color: var(--jurnal-color-text-secondary);
+  font-weight: 700;
+  text-transform: uppercase;
+}

@@ -36,7 +36,7 @@ import type { SaleRowHandlers } from '../components/list/SaleRowActions';
 import { ReceivablesPanel } from '../components/list/ReceivablesPanel';
 import { SaleTable } from '../components/SaleTable';
 import { ConfirmModal } from '../components/shared/ConfirmModal';
-import { TAB_DIVIDER } from '../components/shared/tabDivider';
+import listStyles from '../components/shared/listTables.module.css';
 import {
   useCopyInvoiceLink,
   useCreateSalePayment,
@@ -176,7 +176,7 @@ export function SaleMainPage() {
             onShowStatus={showStatus}
           />
 
-          <Paper withBorder radius="lg" p="md" bg="white">
+          <Paper withBorder radius="lg" p={0} bg="white" className={listStyles.surface}>
             <Tabs
               value={state.tab}
               onChange={(value) => dispatch({ type: 'tab', tab: (value as SaleTab) || 'draft' })}
@@ -184,7 +184,7 @@ export function SaleMainPage() {
               variant="pills"
               radius="md"
             >
-              <Tabs.List mb="md" style={TAB_DIVIDER}>
+              <Tabs.List className={listStyles.tabs}>
                 <Tabs.Tab value="draft" leftSection={<IconFileText size={16} />}>
                   {tabLabel('draft', counts?.DRAFT)}
                 </Tabs.Tab>
@@ -196,8 +196,9 @@ export function SaleMainPage() {
                 </Tabs.Tab>
               </Tabs.List>
 
-              <Stack gap="md">
+              <Stack gap={0}>
                 <SaleFilters
+                  className={listStyles.filters}
                   tab={state.tab}
                   searchInput={searchInput}
                   onSearchInput={setSearchInput}
@@ -208,22 +209,24 @@ export function SaleMainPage() {
                   isFiltered={isFiltered}
                   onReset={resetFilters}
                 />
-                <SaleTable
-                  sales={sales}
-                  tab={state.tab}
-                  isLoading={salesQuery.isLoading}
-                  isError={salesQuery.isError}
-                  isFiltered={isFiltered}
-                  page={state.page}
-                  totalPages={pagination?.totalPages || 1}
-                  total={pagination?.total || 0}
-                  limit={state.limit}
-                  handlers={handlers}
-                  onPageChange={(value) => dispatch({ type: 'page', value })}
-                  onLimitChange={(value) => dispatch({ type: 'limit', value })}
-                  onRetry={() => salesQuery.refetch()}
-                  onCreateNew={() => navigate(routes.sales.add)}
-                />
+                <div className={listStyles.content}>
+                  <SaleTable
+                    sales={sales}
+                    tab={state.tab}
+                    isLoading={salesQuery.isLoading}
+                    isError={salesQuery.isError}
+                    isFiltered={isFiltered}
+                    page={state.page}
+                    totalPages={pagination?.totalPages || 1}
+                    total={pagination?.total || 0}
+                    limit={state.limit}
+                    handlers={handlers}
+                    onPageChange={(value) => dispatch({ type: 'page', value })}
+                    onLimitChange={(value) => dispatch({ type: 'limit', value })}
+                    onRetry={() => salesQuery.refetch()}
+                    onCreateNew={() => navigate(routes.sales.add)}
+                  />
+                </div>
               </Stack>
             </Tabs>
           </Paper>

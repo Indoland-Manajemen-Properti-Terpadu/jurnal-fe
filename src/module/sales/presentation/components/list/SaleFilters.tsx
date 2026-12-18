@@ -30,6 +30,7 @@ interface SaleFiltersProps {
   onRange: (value: DateRange) => void;
   isFiltered: boolean;
   onReset: () => void;
+  className?: string;
 }
 
 export const SaleFilters = ({
@@ -42,6 +43,7 @@ export const SaleFilters = ({
   onRange,
   isFiltered,
   onReset,
+  className,
 }: Readonly<SaleFiltersProps>) => {
   const { t } = useTranslation('sales');
   const statusOptions = [
@@ -53,7 +55,7 @@ export const SaleFilters = ({
   ];
 
   return (
-    <Group gap="sm" wrap="wrap" align="flex-end">
+    <Group className={className} gap="sm" wrap="wrap" align="flex-end">
       <TextInput
         placeholder={t('page.searchPlaceholder')}
         aria-label={t('page.searchPlaceholder')}
