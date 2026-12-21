@@ -90,7 +90,7 @@ export function CustomerPicker({
       scrollAreaProps={{
         onBottomReached: () => {
           if (search === debounced && results.hasNextPage && !results.isFetchingNextPage) {
-            void results.fetchNextPage();
+            results.fetchNextPage();
           }
         },
       }}
