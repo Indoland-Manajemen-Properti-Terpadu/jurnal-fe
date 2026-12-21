@@ -7,6 +7,7 @@ import { AppShellLayout } from '@/components/AppShellLayout';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
+import listStyles from '../components/shared/listTables.module.css';
 import { monthRangeFromKey } from '../../domain/saleDateRange';
 import {
   hasActivePaymentFilters,
@@ -67,9 +68,10 @@ export function SalePaymentsPage() {
 
           <SalePaymentSummaryStrip summary={summaryQuery.data} isLoading={summaryQuery.isLoading} />
 
-          <Paper withBorder radius="lg" p="md" bg="white">
-            <Stack gap="md">
+          <Paper withBorder radius="lg" p={0} bg="white" className={listStyles.surface}>
+            <Stack gap={0}>
               <SalePaymentFilters
+                className={listStyles.filters}
                 searchInput={searchInput}
                 onSearchInput={setSearchInput}
                 range={state.range}
@@ -84,27 +86,29 @@ export function SalePaymentsPage() {
                   dispatch({ type: 'reset' });
                 }}
               />
-              <SalePaymentTable
-                rows={query.data?.items ?? []}
-                isLoading={query.isLoading}
-                isError={query.isError}
-                isFiltered={isFiltered}
-                page={state.page}
-                totalPages={pagination?.totalPages || 1}
-                total={pagination?.total || 0}
-                limit={state.limit}
-                sortBy={state.sortBy}
-                sortOrder={state.sortOrder}
-                onSort={(by) => dispatch({ type: 'sort', by })}
-                onOpenPayment={(saleId, paymentId) =>
-                  navigate(
-                    `${routes.sales.detail.replace(':id', saleId)}?tab=payments&payment=${paymentId}`
-                  )
-                }
-                onPageChange={(value) => dispatch({ type: 'page', value })}
-                onLimitChange={(value) => dispatch({ type: 'limit', value })}
-                onRetry={() => query.refetch()}
-              />
+              <div className={listStyles.content}>
+                <SalePaymentTable
+                  rows={query.data?.items ?? []}
+                  isLoading={query.isLoading}
+                  isError={query.isError}
+                  isFiltered={isFiltered}
+                  page={state.page}
+                  totalPages={pagination?.totalPages || 1}
+                  total={pagination?.total || 0}
+                  limit={state.limit}
+                  sortBy={state.sortBy}
+                  sortOrder={state.sortOrder}
+                  onSort={(by) => dispatch({ type: 'sort', by })}
+                  onOpenPayment={(saleId, paymentId) =>
+                    navigate(
+                      `${routes.sales.detail.replace(':id', saleId)}?tab=payments&payment=${paymentId}`
+                    )
+                  }
+                  onPageChange={(value) => dispatch({ type: 'page', value })}
+                  onLimitChange={(value) => dispatch({ type: 'limit', value })}
+                  onRetry={() => query.refetch()}
+                />
+              </div>
             </Stack>
           </Paper>
         </Stack>

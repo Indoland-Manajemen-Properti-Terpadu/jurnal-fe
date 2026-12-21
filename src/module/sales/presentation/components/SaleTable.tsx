@@ -2,6 +2,7 @@ import { Group, Pagination, Select, Stack, Table, Text } from '@mantine/core';
 import { IconAlertCircle, IconReceipt2, IconReceiptOff } from '@tabler/icons-react';
 import { EmptyState } from '@/components/EmptyState';
 import { useTranslation } from '@/i18n';
+import listStyles from './shared/listTables.module.css';
 import type { Sale } from '../../domain/sale';
 import type { SaleTab } from '../../domain/saleStatus';
 import type { SaleRowHandlers } from './list/SaleRowActions';
@@ -64,9 +65,9 @@ export function SaleTable({
 
   return (
     <Stack gap="md">
-      <Table.ScrollContainer minWidth={980}>
+      <Table.ScrollContainer className={listStyles.tableFrame} minWidth={980}>
         <Table verticalSpacing="sm" horizontalSpacing="md" highlightOnHover>
-          <Table.Thead bg="gray.0">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               {columns.map((column) => (
                 <Table.Th

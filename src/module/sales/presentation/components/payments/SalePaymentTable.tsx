@@ -23,6 +23,7 @@ import type {
   SalePaymentRow,
   SortOrder,
 } from '@/module/sales/domain/salePaymentList';
+import listStyles from '../shared/listTables.module.css';
 
 type SalePaymentTableProps = {
   rows: SalePaymentRow[];
@@ -79,9 +80,9 @@ export function SalePaymentTable({
 
   return (
     <Stack gap="md">
-      <Table.ScrollContainer minWidth={900}>
+      <Table.ScrollContainer className={listStyles.tableFrame} minWidth={900}>
         <Table verticalSpacing="sm" horizontalSpacing="md" highlightOnHover>
-          <Table.Thead bg="gray.0">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               {COLUMNS.map((column) => {
                 const active = column.sort === sortBy;

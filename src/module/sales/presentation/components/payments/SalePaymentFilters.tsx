@@ -17,6 +17,7 @@ type SalePaymentFiltersProps = {
   onPaymentMethod: (value: string | null) => void;
   isFiltered: boolean;
   onReset: () => void;
+  className?: string;
 };
 
 export function SalePaymentFilters({
@@ -30,11 +31,12 @@ export function SalePaymentFilters({
   onPaymentMethod,
   isFiltered,
   onReset,
+  className,
 }: Readonly<SalePaymentFiltersProps>) {
   const { t } = useTranslation('sales');
   const methodsQuery = usePaymentMethods();
   return (
-    <Group gap="sm" wrap="wrap" align="flex-end">
+    <Group className={className} gap="sm" wrap="wrap" align="flex-end">
       <TextInput
         placeholder={t('payments.searchPlaceholder')}
         aria-label={t('payments.searchPlaceholder')}

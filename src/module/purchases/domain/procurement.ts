@@ -216,7 +216,7 @@ export interface QuoteLineInput {
   unitPrice: number;
   finalPrice: number | null;
   specification: string;
-  taxes: string[];
+  taxes?: string[];
 }
 
 export interface TermOverridesInput {
@@ -319,7 +319,9 @@ export const quoteToInput = (quote: Quote): QuoteInput => ({
     unitPrice: line.unitPrice,
     finalPrice: line.finalPrice,
     specification: line.specification,
-    taxes: line.taxIds ?? (line.taxId ? [line.taxId] : []),
+    ...((line.taxIds ?? (line.taxId ? [line.taxId] : [])).length > 0 && {
+      taxes: line.taxIds ?? [line.taxId],
+    }),
   })),
   scores: scoresOf(quote.scores),
 });

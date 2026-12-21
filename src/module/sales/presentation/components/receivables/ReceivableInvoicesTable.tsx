@@ -16,6 +16,7 @@ import { useTranslation } from '@/i18n';
 import { formatMoneyAt } from '@/utils/formatMoney';
 import type { ReceivableInvoiceRow } from '@/module/sales/domain/saleReceivables';
 import { formatCount, formatDate, formatDateTime } from '@/module/sales/domain/saleFormat';
+import listStyles from '../shared/listTables.module.css';
 import { InvoiceActions, type InvoiceRowActions } from './ReceivableInvoiceActions';
 
 const PAGE_SIZES = ['10', '25', '50'].map((value) => ({ value, label: `${value} / hal` }));
@@ -129,9 +130,9 @@ export function ReceivableInvoicesTable({
   ];
   return (
     <Paper withBorder radius="md" p={0} bg="white" style={{ overflow: 'hidden' }}>
-      <Table.ScrollContainer minWidth={1500}>
+      <Table.ScrollContainer className={listStyles.tableFrame} minWidth={1500}>
         <Table verticalSpacing="sm" horizontalSpacing="md" highlightOnHover>
-          <Table.Thead bg="gray.0">
+          <Table.Thead bg="var(--jurnal-color-table-header)">
             <Table.Tr>
               {columns.map((key) => (
                 <Table.Th
