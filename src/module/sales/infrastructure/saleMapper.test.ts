@@ -95,6 +95,18 @@ describe('mapSaleDto money (characterization)', () => {
   });
 });
 
+describe('mapSaleDto payment date (PRO-178)', () => {
+  it('keeps the latest active payment date supplied by the list API', () => {
+    const paymentDate = '2026-12-18T03:00:00.000Z';
+    expect(mapSaleDto({ ...baseDto, paymentDate }).paymentDate).toBe(paymentDate);
+  });
+
+  it('shows no payment date when the API sends null or omits the field', () => {
+    expect(mapSaleDto({ ...baseDto, paymentDate: null }).paymentDate).toBeNull();
+    expect(mapSaleDto(baseDto).paymentDate).toBeNull();
+  });
+});
+
 describe('mapSaleDto rounding at the input boundary', () => {
   it('rounds money half up to the cent, symmetric for negative adjustments', () => {
     const sale = mapSaleDto({

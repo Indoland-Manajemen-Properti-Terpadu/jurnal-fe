@@ -35,6 +35,7 @@ const columnsFor = (tab: SaleTab): Column[] => [
   { key: 'colCustomer' },
   { key: 'colDate' },
   { key: 'colDue' },
+  { key: 'colPaymentDate' },
   { key: 'colTotal', align: 'right' },
   ...(tab === 'draft' ? [] : [{ key: 'colRemaining', align: 'right' as const }]),
   { key: 'colStatus', align: 'center', width: 230 },
@@ -84,7 +85,7 @@ export function SaleTable({
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {isLoading && <SaleTableSkeletonRows count={Math.min(limit, 5)} />}
+            {isLoading && <SaleTableSkeletonRows count={Math.min(limit, 5)} tab={tab} />}
 
             {!isLoading && isError && (
               <Table.Tr>
