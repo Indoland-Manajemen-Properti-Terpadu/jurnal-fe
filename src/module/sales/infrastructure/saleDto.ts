@@ -80,6 +80,7 @@ export type SaleDto = IdRefDto & {
   billingAddress?: string | null;
   transactionDate?: string | null;
   dueDate?: string | null;
+  paymentDate?: string | null;
   tags?: SaleTagDto[] | string;
   tag?: SaleTagDto[] | string;
   customerRefNumber?: string | null;

@@ -156,6 +156,7 @@ const emptySale = (): Sale => ({
   emails: [],
   transactionDate: null,
   dueDate: null,
+  paymentDate: null,
   tags: [],
   paymentTerm: null,
   isPriceIncludeTax: false,
@@ -206,6 +207,7 @@ export const mapSaleDto = (dto: SaleDto | null | undefined): Sale => {
     billingAddress: dto.billingAddress,
     transactionDate: dto.transactionDate || null,
     dueDate: dto.dueDate || null,
+    paymentDate: dto.paymentDate ?? null,
     tags: mapTags(dto.tags ?? dto.tag),
     customerRefNumber: dto.customerRefNumber || null,
     paymentTerm: dto.paymentTerm

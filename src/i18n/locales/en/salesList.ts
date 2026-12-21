@@ -61,6 +61,7 @@ export const salesList = {
     colCustomer: 'Customer',
     colDate: 'Date',
     colDue: 'Due Date',
+    colPaymentDate: 'Payment Date',
     colTotal: 'Invoice Total',
     colRemaining: 'Outstanding',
     colStatus: 'Status',

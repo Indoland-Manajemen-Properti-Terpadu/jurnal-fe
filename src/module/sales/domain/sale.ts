@@ -117,6 +117,7 @@ export type Sale = {
   billingAddress?: string | null;
   transactionDate: string | null;
   dueDate: string | null;
+  paymentDate: string | null;
   tags: SaleTag[];
   customerRefNumber?: string | null;
   paymentTerm: SalePaymentTerm | null;
