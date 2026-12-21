@@ -82,6 +82,12 @@ export function SaleTableRow({ sale, tab, handlers }: Readonly<SaleTableRowProps
         </Text>
       </Table.Td>
 
+      <Table.Td>
+        <Text size="sm" c="dark.7" style={{ whiteSpace: 'nowrap' }}>
+          {formatDate(sale.paymentDate)}
+        </Text>
+      </Table.Td>
+
       <Table.Td ta="right">
         <Text size="sm" fw={700} c="dark.8" style={{ fontVariantNumeric: 'tabular-nums' }}>
           {formatIDR(sale.finalAmount)}
