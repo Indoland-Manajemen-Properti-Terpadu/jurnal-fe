@@ -1,6 +1,7 @@
 import { Skeleton, Table } from '@mantine/core';
+import type { SaleTab } from '../../domain/saleStatus';
 
-export function SaleTableSkeletonRows({ count }: Readonly<{ count: number }>) {
+export function SaleTableSkeletonRows({ count, tab }: Readonly<{ count: number; tab: SaleTab }>) {
   return (
     <>
       {Array.from({ length: count }).map((_, idx) => (
@@ -20,12 +21,17 @@ export function SaleTableSkeletonRows({ count }: Readonly<{ count: number }>) {
           <Table.Td>
             <Skeleton height={14} width={90} />
           </Table.Td>
-          <Table.Td ta="right">
-            <Skeleton height={16} width={100} ml="auto" />
+          <Table.Td>
+            <Skeleton height={14} width={90} />
           </Table.Td>
           <Table.Td ta="right">
             <Skeleton height={16} width={100} ml="auto" />
           </Table.Td>
+          {tab !== 'draft' && (
+            <Table.Td ta="right">
+              <Skeleton height={16} width={100} ml="auto" />
+            </Table.Td>
+          )}
           <Table.Td ta="center">
             <Skeleton height={20} width={80} mx="auto" radius="sm" />
           </Table.Td>
