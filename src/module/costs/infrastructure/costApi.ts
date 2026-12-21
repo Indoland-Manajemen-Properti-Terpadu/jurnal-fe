@@ -290,6 +290,15 @@ export const getExpense = async (id: string): Promise<Expense> => {
   return toExpense(body.data);
 };
 
+export type ExpenseExportType = 'pdf' | 'xlsx' | 'csv';
+
+export const exportExpense = async (id: string, type: ExpenseExportType): Promise<Blob> => {
+  const response = await apiClient.get<Blob>(`${COSTS}/${encodeURIComponent(id)}/export/${type}`, {
+    responseType: 'blob',
+  });
+  return response.data;
+};
+
 export const createExpenseDraft = async (input: ExpenseDraftInput): Promise<Expense> => {
   const body = await call(() => apiClient.post<Envelope<ExpenseDto>>(COSTS, toDraftBody(input)));
   return toExpense(body.data);

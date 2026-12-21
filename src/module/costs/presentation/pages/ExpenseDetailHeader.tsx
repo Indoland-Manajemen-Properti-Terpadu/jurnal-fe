@@ -14,10 +14,15 @@ import {
 import {
   IconArrowLeft,
   IconCheck,
+  IconChevronDown,
   IconCopy,
   IconCoins,
   IconCornerUpLeft,
   IconDotsVertical,
+  IconDownload,
+  IconFileSpreadsheet,
+  IconFileTypeCsv,
+  IconFileTypePdf,
   IconReceipt2,
   IconShare,
 } from '@tabler/icons-react';
@@ -30,6 +35,7 @@ import {
 } from '@/module/costs/domain/expense';
 import { expenseStatusTone, formatExpenseAmount } from '@/module/costs/presentation/format';
 import { routes } from '@/router/routes';
+import type { ExpenseExportType } from '@/module/costs/infrastructure/costApi';
 
 interface ExpenseDetailHeaderProps {
   expense: Expense;
@@ -45,6 +51,8 @@ interface ExpenseDetailHeaderProps {
   onReturn: () => void;
   onSubmit: () => void;
   onCancel: () => void;
+  onExport: (type: ExpenseExportType) => void;
+  exporting: ExpenseExportType | null;
 }
 
 export default function ExpenseDetailHeader({
@@ -61,8 +69,11 @@ export default function ExpenseDetailHeader({
   onReturn,
   onSubmit,
   onCancel,
+  onExport,
+  exporting,
 }: Readonly<ExpenseDetailHeaderProps>) {
   const { t, currentLanguage } = useTranslation('costs');
+  const { t: reportText } = useTranslation('reports');
   const navigate = useNavigate();
   const statusText =
     expense.expenseStage === 'POSTED'
@@ -141,6 +152,41 @@ export default function ExpenseDetailHeader({
           </Group>
 
           <Group gap="xs" justify="flex-end" ml="auto">
+            <Menu position="bottom-end" shadow="md" width={200} withinPortal>
+              <Menu.Target>
+                <Button
+                  size="sm"
+                  variant="default"
+                  radius="md"
+                  loading={exporting !== null}
+                  leftSection={<IconDownload size={16} />}
+                  rightSection={<IconChevronDown size={14} />}
+                >
+                  {reportText('common.export')}
+                </Button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Label>{reportText('common.chooseExportFormat')}</Menu.Label>
+                <Menu.Item
+                  leftSection={<IconFileTypePdf size={16} />}
+                  onClick={() => onExport('pdf')}
+                >
+                  {reportText('common.formatPdf')}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<IconFileSpreadsheet size={16} />}
+                  onClick={() => onExport('xlsx')}
+                >
+                  {reportText('common.formatXlsx')}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<IconFileTypeCsv size={16} />}
+                  onClick={() => onExport('csv')}
+                >
+                  {reportText('common.formatCsv')}
+                </Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
             {canVerify && (
               <Button disabled={saving} leftSection={<IconCheck size={16} />} onClick={onVerify}>
                 {t('detail.verifyAction')}

@@ -6,6 +6,7 @@ import { useTranslation } from '@/i18n';
 import { describeApiError, toApiError } from '@/lib/http/apiError';
 import { latestRejectedPaymentRequest } from '@/module/costs/domain/expense';
 import { activePaymentRequest } from '@/module/costs/domain/expenseActions';
+import { exportExpense, type ExpenseExportType } from '@/module/costs/infrastructure/costApi';
 import {
   useApproveExpense,
   useCancelExpense,
@@ -49,6 +50,7 @@ export default function ExpenseDetailPage() {
   const [shareOptionsOpen, setShareOptionsOpen] = useState(false);
   const [dialogAction, setDialogAction] = useState<ExpenseDecisionAction>(null);
   const [reason, setReason] = useState('');
+  const [exporting, setExporting] = useState<ExpenseExportType | null>(null);
 
   const submitMutation = useSubmitExpense();
   const verifyMutation = useVerifyExpense();
@@ -79,6 +81,26 @@ export default function ExpenseDetailPage() {
         generic: t('errors.save'),
       }),
     });
+
+  const handleExport = async (type: ExpenseExportType) => {
+    if (!expense || exporting) return;
+    setExporting(type);
+    try {
+      const blob = await exportExpense(expense.id, type);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `biaya-${(expense.transactionNumber || expense.id).replace(/[^a-zA-Z0-9_-]/g, '-')}.${type}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      showError(error);
+    } finally {
+      setExporting(null);
+    }
+  };
 
   const handleVerify = async () => {
     if (!expense) {
@@ -272,6 +294,8 @@ export default function ExpenseDetailPage() {
         <ExpenseDetailHeader
           expense={expense}
           saving={saving}
+          exporting={exporting}
+          onExport={handleExport}
           canEdit={expense.canEdit && can(EXPENSE_MENU, 'update')}
           canSubmit={expense.canSubmit && can(EXPENSE_MENU, 'update')}
           canCreatePaymentRequest={canCreatePaymentRequest}

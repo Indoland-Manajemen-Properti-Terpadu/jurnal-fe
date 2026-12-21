@@ -12,10 +12,12 @@ Operational expenses without a purchase order. The feature records expense invoi
 | `/finance/cost/:id/edit` | Edit a draft or returned expense                                   |
 
 The detail header provides a visible “Salin tautan” action that copies the current detail URL.
+It also offers PDF, Excel, and CSV downloads of the saved expense. The PDF uses the Payment Request document layout with the logo and identity from the site's company profile; all formats use the same saved line amounts and totals.
 
 ## API
 
 - `GET /v1/purchase-bills/expenses` lists Biaya with server summaries.
+- `GET /v1/purchase-bills/expenses/:id/export/:type` downloads one expense as `pdf`, `xlsx`, or `csv` using expense read access.
 - `POST /v1/purchase-bills/expenses` creates a draft; `PUT /:id` updates a draft or returned expense.
 - `POST /v1/purchase-bills/expenses/preview` returns the server-calculated tax and payment preview without saving data.
 - `POST /:id/attachments` uploads proofs; `POST /:id/submit` submits the expense.
