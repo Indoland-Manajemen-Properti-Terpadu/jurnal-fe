@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { fetchContact, fetchContacts } from '@/module/contacts';
 import { fetchProducts, fetchTaxes } from '@/module/products';
 import { getSimpleAccounts } from '@/module/chart-of-accounts';
@@ -42,6 +42,8 @@ export const saleKeys = {
   depositAccounts: () => ['sales', 'deposit-accounts'] as const,
   tags: () => ['sales', 'tags'] as const,
   customerSearch: (search: string) => ['sales', 'customer-search', search] as const,
+  customerSearchInfinite: (search: string) =>
+    ['sales', 'customer-search-infinite', search] as const,
   customer: (id: string) => ['sales', 'customer', id] as const,
   overpaymentAccount: () => ['sales', 'overpayment-account'] as const,
   receivables: (range: ReceivablesRange) => [...saleKeys.all, 'receivables', range] as const,
@@ -214,6 +216,27 @@ export const useCustomerSearch = (search: string) =>
     },
     staleTime: 60_000,
     placeholderData: (previous) => previous,
+  });
+
+/** Customers and units for the picker, appending 10 more whenever the list reaches its end. */
+export const useCustomerSearchInfinite = (search: string) =>
+  useInfiniteQuery({
+    queryKey: saleKeys.customerSearchInfinite(search),
+    queryFn: async ({ pageParam }) => {
+      const res = await fetchContacts({
+        page: pageParam,
+        limit: 10,
+        search,
+        contactType: 'Pelanggan,Unit',
+      });
+      return { items: res.items.map(toCustomerSummary), pagination: res.pagination };
+    },
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination.page < lastPage.pagination.totalPages
+        ? lastPage.pagination.page + 1
+        : undefined,
+    staleTime: 60_000,
   });
 
 /** One customer by id, for a selection whose name is not in the search results. */
