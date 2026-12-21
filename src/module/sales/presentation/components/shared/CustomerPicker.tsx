@@ -3,7 +3,7 @@ import { Loader, Select } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { useTranslation } from '@/i18n';
 import type { CustomerSummary } from '@/module/sales/domain/saleCustomer';
-import { useCustomerById, useCustomerSearch } from '../../hooks/useSaleQueries';
+import { useCustomerById, useCustomerSearchInfinite } from '../../hooks/useSaleQueries';
 
 type CustomerPickerProps = {
   value: string | null;
@@ -20,9 +20,9 @@ type CustomerPickerProps = {
 };
 
 /**
- * Finds a customer by typing, asking the server 20 at a time, so it works with any number of
- * contacts. The chosen customer stays in the list (and is fetched by id when it is not among the
- * results, for instance when a draft is reopened).
+ * Finds a customer by typing, asking the server 10 at a time as the list is scrolled. The chosen
+ * customer stays in the list (and is fetched by id when it is not among the results, for instance
+ * when a draft is reopened).
  */
 export function CustomerPicker({
   value,
@@ -43,8 +43,12 @@ export function CustomerPicker({
   // Mantine writes the chosen name into the search box; that is not something to search for.
   const known = picked && picked.id === value ? picked : null;
   const term = known && search === known.name ? '' : debounced.trim();
-  const results = useCustomerSearch(term);
-  const found = results.data?.find((customer) => customer.id === value) ?? known;
+  const results = useCustomerSearchInfinite(term);
+  const customers = useMemo(
+    () => results.data?.pages.flatMap((page) => page.items) ?? [],
+    [results.data]
+  );
+  const found = customers.find((customer) => customer.id === value) ?? known;
   const byId = useCustomerById(value, !found);
   const selected = found ?? byId.data ?? null;
 
@@ -55,7 +59,7 @@ export function CustomerPicker({
   }, [resolvedKey]);
 
   const options = useMemo(() => {
-    const list = (results.data ?? []).map((customer) => ({
+    const list = customers.map((customer) => ({
       value: customer.id,
       label: customer.name,
     }));
@@ -63,7 +67,7 @@ export function CustomerPicker({
       list.unshift({ value: selected.id, label: selected.name });
     }
     return list;
-  }, [results.data, selected]);
+  }, [customers, selected]);
 
   const waiting = results.isFetching || search !== debounced;
 
@@ -83,10 +87,17 @@ export function CustomerPicker({
       searchValue={search}
       onSearchChange={setSearch}
       filter={({ options: all }) => all}
+      scrollAreaProps={{
+        onBottomReached: () => {
+          if (search === debounced && results.hasNextPage && !results.isFetchingNextPage) {
+            void results.fetchNextPage();
+          }
+        },
+      }}
       nothingFoundMessage={waiting ? t('customerPicker.searching') : t('customerPicker.empty')}
-      rightSection={waiting && !value ? <Loader size={14} /> : undefined}
+      rightSection={waiting ? <Loader size={14} /> : undefined}
       onChange={(id) => {
-        const customer = id ? (results.data?.find((c) => c.id === id) ?? null) : null;
+        const customer = id ? (customers.find((c) => c.id === id) ?? null) : null;
         setPicked(customer);
         onChange(id, customer);
       }}
