@@ -1,0 +1,27 @@
+.filters {
+  justify-content: flex-end;
+}
+
+.summaryMetric {
+  min-width: 0;
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+.accountingNote {
+  border-top: 1px solid var(--mantine-color-gray-2);
+  padding-block-start: var(--jurnal-space-3);
+}
+
+.noteText {
+  flex: 1 1 320px;
+}
+
+@media (max-width: $mantine-breakpoint-sm) {
+  .filters {
+    width: 100%;
+    justify-content: stretch;
+  }
+}

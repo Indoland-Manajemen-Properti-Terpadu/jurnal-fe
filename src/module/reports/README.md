@@ -11,7 +11,7 @@ The summary uses compact display amounts; table amounts retain the server's
 precision. The reconciliation detail lists the server's control accounts,
 related journal movements, adjustments and explained or unexplained difference.
 
-Financial reports: a catalog page and nine report pages (balance sheet, general ledger, trial balance, income statement, income statement vs budget, cash flow, equity changes, business summary, budget management). Formerly `ResultReport`.
+Financial reports: a catalog page and report pages for balance sheet, general ledger, trial balance, income statement, income statement vs budget, cash flow, equity changes, business summary, budget management, and receivable/payable aging. Two transaction-analysis preview pages show customer/vendor and product/service rankings together. Selecting a row opens the matching item or party breakdown and its source transaction documents, with monthly totals for the selected period. Those two pages use visibly marked local sample data and have no backend endpoint yet. Formerly `ResultReport`.
 
 ## Routes (`src/router/routes.ts`)
 
@@ -28,6 +28,8 @@ Financial reports: a catalog page and nine report pages (balance sheet, general 
 | `reports.businessSummary`                                | `.../business-summary`                                       | `BusinessSummaryPage`                                                       |
 | `reports.equityChanges`                                  | `.../equity-changes`                                         | `EquityChangesPage`                                                         |
 | `reports.budgetManagement`, `budgeting.budgetManagement` | `.../budget-management`, `/setting-budget/budget-management` | `BudgetManagementPage` (same page on both paths)                            |
+| `reports.salesAnalysis`                                  | `.../sales-analysis`                                         | `TransactionAnalysisPage` (sample data)                                     |
+| `reports.purchaseAnalysis`                               | `.../purchase-analysis`                                      | `TransactionAnalysisPage` (sample data)                                     |
 
 `legacyPaths.reportsBusinessSumary` (`.../business-sumary`, the old misspelling) redirects to `reports.businessSummary`. `index.ts` exports the eleven pages.
 
@@ -89,6 +91,7 @@ Namespace `reports` (`id` and `en`), composed from `reportsCommon`, `reportsCata
 - No component tests; pages need a session and a live API.
 - Profit and loss: the page uses the statement response for a four-card summary, margin indicators, period and comparison filters, and a sectioned statement table. Comparison can use the previous period, the same period last year, or custom dates. Detailed/summary view, zero-balance visibility and account search filter the table; export sends the selected view and zero-balance setting. Account labels link to the account ledger. Older API responses still use `assignRoles` and `visibleLines` as a fallback. Negative balances display in parentheses.
 - Rights: the page needs read on menu `JP-GL-PL` (`useProfitLoss`, `PROFIT_LOSS_MENU_ID`), and the catalog hides the card without it, but never before the rights are known. A 403 shows a message to ask an admin to set it in Settings > Roles, not the server's text. After a deploy a role may still lack the menu until the server syncs its menus.
+- Sales and purchase analysis are frontend previews only. They filter and rank explicit sample transactions by period, party or product, net value, quantity, and document count; selecting a party or product shows its related products/services or customers/vendors and matching source documents. They do not represent live company data and do not call the backend. A production report needs a verified backend contract and source-document/journal reconciliation before these sample values are replaced.
 
 Equity owner movements use the journal line `equityMovement` classification (`capital_contribution` or `owner_distribution`). Account names, description keywords and debit/credit direction never establish that classification. Untagged non-internal equity movements are shown separately as unclassified, with a warning and source journal lines. Historical journals are not backfilled. Reversals preserve the classification and reverse the amounts. Every period and export includes source lines for direct equity activity.
 

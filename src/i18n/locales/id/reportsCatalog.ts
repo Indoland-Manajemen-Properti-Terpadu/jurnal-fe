@@ -45,6 +45,14 @@ export const reportsCatalog = {
     budgetEnglish: 'Budget vs Actual Income Statement',
     budgetDescription:
       'Membandingkan realisasi laba rugi dengan target anggaran belanja untuk melihat deviasi dan efisiensi pengeluaran.',
+    salesAnalysisTitle: 'Analisis Penjualan',
+    salesAnalysisEnglish: 'Sales Analysis',
+    salesAnalysisDescription:
+      'Peringkat pelanggan dan produk berdasarkan nilai penjualan, jumlah, atau frekuensi transaksi. Data contoh.',
+    purchaseAnalysisTitle: 'Analisis Pembelian',
+    purchaseAnalysisEnglish: 'Purchase Analysis',
+    purchaseAnalysisDescription:
+      'Peringkat vendor dan produk berdasarkan nilai pembelian, jumlah, atau frekuensi transaksi. Data contoh.',
     pageTitle: 'Pusat Laporan Keuangan',
     pageSubtitle:
       'Akses seluruh ringkasan kinerja keuangan, pergerakan kas, buku besar, dan jurnal transaksi bisnis secara transparan dan terintegrasi.',

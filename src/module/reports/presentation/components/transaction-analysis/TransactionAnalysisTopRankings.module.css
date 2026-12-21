@@ -1,0 +1,29 @@
+.entry {
+  min-width: 0;
+}
+
+.rankButton {
+  display: block;
+  width: 100%;
+  padding: var(--jurnal-space-2);
+  border-radius: var(--mantine-radius-md);
+  text-align: left;
+  transition:
+    background-color var(--jurnal-duration-fast) var(--jurnal-ease-standard),
+    outline-color var(--jurnal-duration-fast) var(--jurnal-ease-standard);
+}
+
+.rankButton:hover,
+.rankButton[data-selected='true'] {
+  background: var(--mantine-color-primary-0);
+}
+
+.rankButton:focus-visible {
+  outline: 2px solid var(--mantine-color-primary-6);
+  outline-offset: 1px;
+}
+
+.numeric {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,31 @@
+.heading {
+  border-bottom: 1px solid var(--mantine-color-gray-2);
+}
+
+.tableFrame {
+  overflow-x: auto;
+}
+
+.summary {
+  justify-content: flex-end;
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+.totalRow {
+  background: var(--mantine-color-gray-0);
+  font-weight: 700;
+}
+
+.footnote {
+  border-top: 1px solid var(--mantine-color-gray-2);
+}
+
+@media (max-width: $mantine-breakpoint-sm) {
+  .summary {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

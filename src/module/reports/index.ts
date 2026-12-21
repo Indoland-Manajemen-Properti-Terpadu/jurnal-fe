@@ -22,3 +22,4 @@ export { profitLossApi } from './infrastructure/profitLossApi';
 export type { TrialBalanceAccount, TrialBalanceReport } from './domain/trialBalance.types';
 export { TRIAL_BALANCE_MENU_ID } from './presentation/hooks/useTrialBalance';
 export { default as AgingReportPage } from './presentation/pages/AgingReportPage';
+export { default as TransactionAnalysisPage } from './presentation/pages/TransactionAnalysisPage';

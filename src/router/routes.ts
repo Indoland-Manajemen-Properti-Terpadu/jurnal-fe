@@ -96,6 +96,8 @@ export const routes = {
     generalLedger: '/result-reports/business-overview/general-ledger',
     equityChanges: '/result-reports/business-overview/equity-changes',
     budgetManagement: '/result-reports/business-overview/budget-management',
+    salesAnalysis: '/result-reports/business-overview/sales-analysis',
+    purchaseAnalysis: '/result-reports/business-overview/purchase-analysis',
   },
 
   budgeting: {

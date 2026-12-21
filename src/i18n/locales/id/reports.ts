@@ -6,6 +6,7 @@ import { reportsStatements } from './reportsStatements';
 import { reportsProfitLoss } from './reportsProfitLoss';
 import { reportsTrialBalance } from './reportsTrialBalance';
 import { reportsAging } from './reportsAging';
+import { reportsTransactionAnalysis } from './reportsTransactionAnalysis';
 
 export const reports = {
   ...reportsCommon,
@@ -16,4 +17,5 @@ export const reports = {
   ...reportsProfitLoss,
   ...reportsTrialBalance,
   ...reportsAging,
+  ...reportsTransactionAnalysis,
 };

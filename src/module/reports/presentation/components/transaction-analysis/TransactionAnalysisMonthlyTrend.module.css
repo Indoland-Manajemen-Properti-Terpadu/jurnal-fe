@@ -1,0 +1,7 @@
+.metrics {
+  justify-content: flex-end;
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}

@@ -45,6 +45,14 @@ export const reportsCatalog = {
     budgetEnglish: 'Budget vs Actual Income Statement',
     budgetDescription:
       'Compares actual income statement results with the budget target to show deviations and spending efficiency.',
+    salesAnalysisTitle: 'Sales Analysis',
+    salesAnalysisEnglish: 'Sales Analysis',
+    salesAnalysisDescription:
+      'Ranks customers and products by sales value, quantity, or transaction frequency. Sample data.',
+    purchaseAnalysisTitle: 'Purchase Analysis',
+    purchaseAnalysisEnglish: 'Purchase Analysis',
+    purchaseAnalysisDescription:
+      'Ranks vendors and products by purchase value, quantity, or transaction frequency. Sample data.',
     pageTitle: 'Financial Reports Center',
     pageSubtitle:
       'Access every summary of financial performance, cash movement, general ledger and transaction journal in one transparent, integrated place.',

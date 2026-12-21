@@ -10,6 +10,7 @@ import {
   IncomeStatementPage,
   ReportCatalogPage,
   TrialBalancePage,
+  TransactionAnalysisPage,
 } from '@/module/reports';
 import { routes } from '../routes';
 
@@ -28,6 +29,8 @@ export const reportsRoutes: RouteObject[] = [
   { path: routes.reports.businessSummary, element: <BusinessSummaryPage /> },
   { path: routes.reports.generalLedger, element: <GeneralLedgerPage /> },
   { path: routes.reports.equityChanges, element: <EquityChangesPage /> },
+  { path: routes.reports.salesAnalysis, element: <TransactionAnalysisPage kind="sales" /> },
+  { path: routes.reports.purchaseAnalysis, element: <TransactionAnalysisPage kind="purchases" /> },
   {
     path: routes.reports.budgetManagement,
     element: <Navigate to={routes.budgeting.planning} replace />,

@@ -1,0 +1,11 @@
+.heading {
+  border-bottom: 1px solid var(--mantine-color-gray-2);
+}
+
+.tableFrame {
+  overflow-x: auto;
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
