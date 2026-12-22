@@ -61,6 +61,7 @@ export const salesList = {
     colCustomer: 'Pelanggan',
     colDate: 'Tanggal',
     colDue: 'Jatuh Tempo',
+    colPaymentDate: 'Tanggal Bayar',
     colTotal: 'Total Faktur',
     colRemaining: 'Sisa Tagihan',
     colStatus: 'Status',
