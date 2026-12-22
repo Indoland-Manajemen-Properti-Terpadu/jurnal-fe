@@ -40,9 +40,10 @@ export function SaleDocumentExportMenu({
   const exportFile = async (format: 'pdf' | 'xlsx' | 'csv') => {
     setBusy(true);
     try {
-      const path = format === 'pdf' && kind === 'payment'
-        ? `${base[kind]}/${id}/receipt`
-        : `${base[kind]}/${id}/export/${format}`;
+      const path =
+        format === 'pdf' && kind === 'payment'
+          ? `${base[kind]}/${id}/receipt`
+          : `${base[kind]}/${id}/export/${format}`;
       const { data } = await apiClient.get<Blob>(path, {
         responseType: 'blob',
       });
@@ -83,7 +84,10 @@ export function SaleDocumentExportMenu({
       <Menu.Dropdown onClick={(event) => event.stopPropagation()}>
         <Menu.Label>{t('documentExport.choose')}</Menu.Label>
         {(onPdf || kind === 'payment') && (
-          <Menu.Item leftSection={<IconFileTypePdf size={16} />} onClick={onPdf ?? (() => exportFile('pdf'))}>
+          <Menu.Item
+            leftSection={<IconFileTypePdf size={16} />}
+            onClick={onPdf ?? (() => exportFile('pdf'))}
+          >
             {t('documentExport.pdf')}
           </Menu.Item>
         )}

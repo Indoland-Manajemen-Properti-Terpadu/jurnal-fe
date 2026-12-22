@@ -111,7 +111,9 @@ export function SalePaymentsPage() {
                       `${routes.sales.detail.replace(':id', saleId)}?tab=payments&payment=${paymentId}`
                     )
                   }
-                  onOpenCredit={(returnId) => navigate(routes.sales.returnDetail.replace(':id', returnId))}
+                  onOpenCredit={(returnId) =>
+                    navigate(routes.sales.returnDetail.replace(':id', returnId))
+                  }
                   onPageChange={(value) => dispatch({ type: 'page', value })}
                   onLimitChange={(value) => dispatch({ type: 'limit', value })}
                   onRetry={() => query.refetch()}

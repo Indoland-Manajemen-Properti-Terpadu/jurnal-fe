@@ -188,7 +188,8 @@ export function SalePaymentTable({
                   key={row.id}
                   style={{ cursor: row.sale ? 'pointer' : undefined }}
                   onClick={() => {
-                    if (row.kind === 'credit' && row.creditReturnId) onOpenCredit(row.creditReturnId);
+                    if (row.kind === 'credit' && row.creditReturnId)
+                      onOpenCredit(row.creditReturnId);
                     else if (row.sale) onOpenPayment(row.sale.id, row.id);
                   }}
                 >
@@ -207,7 +208,9 @@ export function SalePaymentTable({
                     <Text size="sm">{row.paymentMethodName ?? '—'}</Text>
                     {row.depositAccountName && (
                       <Text size="xs" c="dimmed">
-                        {[row.depositAccountNumber, row.depositAccountName].filter(Boolean).join(' - ')}
+                        {[row.depositAccountNumber, row.depositAccountName]
+                          .filter(Boolean)
+                          .join(' - ')}
                       </Text>
                     )}
                   </Table.Td>
@@ -216,15 +219,28 @@ export function SalePaymentTable({
                       {formatIDR(row.amount)}
                     </Text>
                   </Table.Td>
-                  <Table.Td><Text size="xs">{[...row.tags, ...(row.evidenceCount ? [`${row.evidenceCount} bukti`] : [])].join(' · ') || '—'}</Text></Table.Td>
-                  <Table.Td ta="right"><Text size="sm" fw={700} c="green.7">{formatIDR(row.cashAmount)}</Text></Table.Td>
+                  <Table.Td>
+                    <Text size="xs">
+                      {[
+                        ...row.tags,
+                        ...(row.evidenceCount ? [`${row.evidenceCount} bukti`] : []),
+                      ].join(' · ') || '—'}
+                    </Text>
+                  </Table.Td>
+                  <Table.Td ta="right">
+                    <Text size="sm" fw={700} c="green.7">
+                      {formatIDR(row.cashAmount)}
+                    </Text>
+                  </Table.Td>
                   <Table.Td onClick={(event) => event.stopPropagation()}>
-                    {row.kind === 'cash' && <SaleDocumentExportMenu
-                      kind="payment"
-                      id={row.id}
-                      number={row.transactionNumber}
-                      compact
-                    />}
+                    {row.kind === 'cash' && (
+                      <SaleDocumentExportMenu
+                        kind="payment"
+                        id={row.id}
+                        number={row.transactionNumber}
+                        compact
+                      />
+                    )}
                   </Table.Td>
                 </Table.Tr>
               ))}
