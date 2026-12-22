@@ -233,3 +233,7 @@ Return reasons are required free text (trimmed on save), not a fixed reason list
 The customer-credit choice is disabled with an explanatory tooltip until the source invoice has received an actual payment (`paidAmount > 0`). The backend enforces this on create, update, submission and final approval. Drafts loaded against an unpaid invoice select Reduce invoice. The settlement card shows the current outstanding invoice balance, separately from the estimated allocation of the return.
 
 When the invoice has no outstanding balance, Reduce invoice is disabled and a paid invoice defaults to Customer credit. A partial payment with an outstanding balance permits both choices. The backend rejects Reduce invoice at zero balance on create/update/submit/final approval.
+
+## List exports (PRO-184)
+
+The invoice, quote, order, and incoming-payment lists export their current tab, search, filters, and sort through the matching `GET /v1/.../export/{pdf|xlsx|csv}` endpoint. The server collects all matching pages, so the download is independent of the visible page size. Empty results disable the export menu. Cancelled documents stay in the detail but do not contribute to the active total. Incoming-payment rows include cash receipts and customer-credit applications from `/v1/sale-payments/ledger`; credit applications show zero cash and link to their return. PPh is stored on the invoice and is labelled as an invoice reference rather than an installment allocation.

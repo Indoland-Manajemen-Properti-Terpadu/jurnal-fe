@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useState } from 'react';
-import { ActionIcon, Box, Paper, Stack, Tooltip } from '@mantine/core';
+import { ActionIcon, Box, Group, Paper, Stack, Tooltip } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconCashBanknote, IconRefresh } from '@tabler/icons-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -8,6 +8,7 @@ import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import listStyles from '../components/shared/listTables.module.css';
+import { SaleListExportMenu } from '../components/shared/SaleListExportMenu';
 import { monthRangeFromKey } from '../../domain/saleDateRange';
 import {
   hasActivePaymentFilters,
@@ -70,22 +71,28 @@ export function SalePaymentsPage() {
 
           <Paper withBorder radius="lg" p={0} bg="white" className={listStyles.surface}>
             <Stack gap={0}>
-              <SalePaymentFilters
-                className={listStyles.filters}
-                searchInput={searchInput}
-                onSearchInput={setSearchInput}
-                range={state.range}
-                onRange={(value) => dispatch({ type: 'range', value })}
-                customer={state.customer}
-                onCustomer={(value) => dispatch({ type: 'customer', value })}
-                paymentMethod={state.paymentMethod}
-                onPaymentMethod={(value) => dispatch({ type: 'paymentMethod', value })}
-                isFiltered={isFiltered}
-                onReset={() => {
-                  setSearchInput('');
-                  dispatch({ type: 'reset' });
-                }}
-              />
+              <Group className={listStyles.filters} gap="sm" wrap="wrap" align="flex-end">
+                <SalePaymentFilters
+                  searchInput={searchInput}
+                  onSearchInput={setSearchInput}
+                  range={state.range}
+                  onRange={(value) => dispatch({ type: 'range', value })}
+                  customer={state.customer}
+                  onCustomer={(value) => dispatch({ type: 'customer', value })}
+                  paymentMethod={state.paymentMethod}
+                  onPaymentMethod={(value) => dispatch({ type: 'paymentMethod', value })}
+                  isFiltered={isFiltered}
+                  onReset={() => {
+                    setSearchInput('');
+                    dispatch({ type: 'reset' });
+                  }}
+                />
+                <SaleListExportMenu
+                  kind="payments"
+                  count={pagination?.total ?? 0}
+                  params={{ ...paymentListParams(state), page: undefined, limit: undefined }}
+                />
+              </Group>
               <div className={listStyles.content}>
                 <SalePaymentTable
                   rows={query.data?.items ?? []}
@@ -104,6 +111,7 @@ export function SalePaymentsPage() {
                       `${routes.sales.detail.replace(':id', saleId)}?tab=payments&payment=${paymentId}`
                     )
                   }
+                  onOpenCredit={(returnId) => navigate(routes.sales.returnDetail.replace(':id', returnId))}
                   onPageChange={(value) => dispatch({ type: 'page', value })}
                   onLimitChange={(value) => dispatch({ type: 'limit', value })}
                   onRetry={() => query.refetch()}

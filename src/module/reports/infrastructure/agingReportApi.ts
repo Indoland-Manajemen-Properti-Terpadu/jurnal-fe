@@ -44,7 +44,7 @@ export const agingReportApi = {
     const path = type === 'print' ? '/print' : `/export/${type}`;
     try {
       const response = await apiClient.get<Blob>(`${endpoint(filters.kind)}${path}`, {
-        params: params(filters),
+        params: { asOf: filters.asOf },
         responseType: 'blob',
       });
       const extension = type === 'print' ? 'pdf' : type;

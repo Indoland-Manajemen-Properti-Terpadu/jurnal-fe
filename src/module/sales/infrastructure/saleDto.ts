@@ -165,6 +165,9 @@ export type SalePaymentResultDto = {
 };
 
 export type SalePaymentRowDto = IdRefDto & {
+  kind?: 'cash' | 'credit';
+  creditReturnId?: string;
+  cashAmount?: unknown;
   transactionNumber?: string;
   paymentDate?: string | null;
   amount?: unknown;
@@ -175,7 +178,9 @@ export type SalePaymentRowDto = IdRefDto & {
   sale?: (IdRefDto & { transactionNumber?: string; customer?: SaleCustomerDto | null }) | null;
   items?: Array<IdRefDto & { saleItem?: string | IdRefDto | null; amount?: unknown }>;
   paymentMethod?: { name?: string } | null;
-  depositAccount?: { name?: string } | null;
+  depositAccount?: { name?: string; accountNumber?: string } | null;
+  tags?: Array<{ name?: string }>;
+  attachments?: Array<{ filename?: string; name?: string }>;
 };
 
 export type SalePaymentMethodDto = IdRefDto & {

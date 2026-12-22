@@ -239,7 +239,7 @@ export const fetchSalePayments = async (
   params: SalePaymentListParams
 ): Promise<Paginated<SalePaymentRow>> => {
   const { data } = await apiClient.get<ApiEnvelope<PaginatedDto<SalePaymentRowDto>>>(
-    SALE_ENDPOINTS.salePayments,
+    `${SALE_ENDPOINTS.salePayments}/ledger`,
     { params }
   );
   return {

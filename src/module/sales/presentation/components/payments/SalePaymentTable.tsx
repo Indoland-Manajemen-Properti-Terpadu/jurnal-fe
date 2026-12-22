@@ -24,6 +24,7 @@ import type {
   SortOrder,
 } from '@/module/sales/domain/salePaymentList';
 import listStyles from '../shared/listTables.module.css';
+import { SaleDocumentExportMenu } from '../shared/SaleDocumentExportMenu';
 
 type SalePaymentTableProps = {
   rows: SalePaymentRow[];
@@ -39,6 +40,7 @@ type SalePaymentTableProps = {
   onSort: (by: PaymentSortBy) => void;
   /** Opens the invoice on its payment history, marking this payment. */
   onOpenPayment: (saleId: string, paymentId: string) => void;
+  onOpenCredit: (returnId: string) => void;
   onPageChange: (page: number) => void;
   onLimitChange: (limit: number) => void;
   onRetry: () => void;
@@ -53,7 +55,9 @@ const COLUMNS: Column[] = [
   { key: 'colInvoice' },
   { key: 'colMethod' },
   { key: 'colAmount', align: 'right', sort: 'amount' },
-  { key: 'colOverpayment', align: 'right', sort: 'overpaymentAmount' },
+  { key: 'colTags' },
+  { key: 'colCash', align: 'right' },
+  { key: 'documentExport.action' },
 ];
 
 export function SalePaymentTable({
@@ -69,6 +73,7 @@ export function SalePaymentTable({
   sortOrder,
   onSort,
   onOpenPayment,
+  onOpenCredit,
   onPageChange,
   onLimitChange,
   onRetry,
@@ -76,7 +81,7 @@ export function SalePaymentTable({
   const { t } = useTranslation('sales');
   const emptyKey = isFiltered ? 'filteredEmpty' : 'empty';
   // What the rows on screen brought in, so the line under the table adds up with what is shown.
-  const receivedOnPage = rows.reduce((sum, row) => sum + row.amount, 0);
+  const receivedOnPage = rows.reduce((sum, row) => sum + row.cashAmount, 0);
 
   return (
     <Stack gap="md">
@@ -123,7 +128,9 @@ export function SalePaymentTable({
                       </UnstyledButton>
                     ) : (
                       <Text size="xs" fw={700} c="dimmed" style={{ whiteSpace: 'nowrap' }}>
-                        {t(`payments.${column.key}`)}
+                        {column.key === 'documentExport.action'
+                          ? t(column.key)
+                          : t(`payments.${column.key}`)}
                       </Text>
                     )}
                   </Table.Th>
@@ -180,7 +187,10 @@ export function SalePaymentTable({
                 <Table.Tr
                   key={row.id}
                   style={{ cursor: row.sale ? 'pointer' : undefined }}
-                  onClick={() => row.sale && onOpenPayment(row.sale.id, row.id)}
+                  onClick={() => {
+                    if (row.kind === 'credit' && row.creditReturnId) onOpenCredit(row.creditReturnId);
+                    else if (row.sale) onOpenPayment(row.sale.id, row.id);
+                  }}
                 >
                   <Table.Td>
                     <Text size="sm">{formatDate(row.paymentDate)}</Text>
@@ -197,7 +207,7 @@ export function SalePaymentTable({
                     <Text size="sm">{row.paymentMethodName ?? '—'}</Text>
                     {row.depositAccountName && (
                       <Text size="xs" c="dimmed">
-                        {row.depositAccountName}
+                        {[row.depositAccountNumber, row.depositAccountName].filter(Boolean).join(' - ')}
                       </Text>
                     )}
                   </Table.Td>
@@ -206,10 +216,15 @@ export function SalePaymentTable({
                       {formatIDR(row.amount)}
                     </Text>
                   </Table.Td>
-                  <Table.Td ta="right">
-                    <Text size="sm" c={row.overpaymentAmount > 0 ? undefined : 'dimmed'}>
-                      {row.overpaymentAmount > 0 ? formatIDR(row.overpaymentAmount) : '—'}
-                    </Text>
+                  <Table.Td><Text size="xs">{[...row.tags, ...(row.evidenceCount ? [`${row.evidenceCount} bukti`] : [])].join(' · ') || '—'}</Text></Table.Td>
+                  <Table.Td ta="right"><Text size="sm" fw={700} c="green.7">{formatIDR(row.cashAmount)}</Text></Table.Td>
+                  <Table.Td onClick={(event) => event.stopPropagation()}>
+                    {row.kind === 'cash' && <SaleDocumentExportMenu
+                      kind="payment"
+                      id={row.id}
+                      number={row.transactionNumber}
+                      compact
+                    />}
                   </Table.Td>
                 </Table.Tr>
               ))}

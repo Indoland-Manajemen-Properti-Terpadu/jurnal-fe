@@ -314,6 +314,9 @@ export const mapSalePaymentResult = (
 
 export const mapSalePaymentRow = (raw: SalePaymentRowDto): SalePaymentRow => ({
   id: (raw.id || raw._id) as string,
+  kind: raw.kind === 'credit' ? 'credit' : 'cash',
+  creditReturnId: raw.creditReturnId || null,
+  cashAmount: toMoney(raw.cashAmount ?? raw.amount),
   transactionNumber: raw.transactionNumber || '—',
   paymentDate: raw.paymentDate ?? null,
   amount: toMoney(raw.amount),
@@ -340,6 +343,9 @@ export const mapSalePaymentRow = (raw: SalePaymentRowDto): SalePaymentRow => ({
   })),
   paymentMethodName: raw.paymentMethod?.name || null,
   depositAccountName: raw.depositAccount?.name || null,
+  depositAccountNumber: raw.depositAccount?.accountNumber || null,
+  tags: (raw.tags || []).map((tag) => tag.name || '').filter(Boolean),
+  evidenceCount: raw.attachments?.length || 0,
 });
 
 export const mapSalePaymentMethod = (m: SalePaymentMethodDto): SalePaymentMethod => ({
