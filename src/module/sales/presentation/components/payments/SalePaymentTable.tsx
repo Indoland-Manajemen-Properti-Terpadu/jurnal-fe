@@ -188,9 +188,11 @@ export function SalePaymentTable({
                   key={row.id}
                   style={{ cursor: row.sale ? 'pointer' : undefined }}
                   onClick={() => {
-                    if (row.kind === 'credit' && row.creditReturnId)
+                    if (row.kind === 'credit' && row.creditReturnId) {
                       onOpenCredit(row.creditReturnId);
-                    else if (row.sale) onOpenPayment(row.sale.id, row.id);
+                    } else if (row.sale) {
+                      onOpenPayment(row.sale.id, row.id);
+                    }
                   }}
                 >
                   <Table.Td>
