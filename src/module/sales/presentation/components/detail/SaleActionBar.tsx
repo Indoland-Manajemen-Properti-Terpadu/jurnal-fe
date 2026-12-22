@@ -3,7 +3,6 @@ import { Button, Group, Menu, Tooltip } from '@mantine/core';
 import {
   IconChevronDown,
   IconCopy,
-  IconDownload,
   IconMailForward,
   IconPencil,
   IconReceipt2,
@@ -34,6 +33,7 @@ import {
 } from '../../hooks/useSaleMutations';
 import { ConfirmModal } from '../shared/ConfirmModal';
 import { ReasonModal } from '../shared/ReasonModal';
+import { SaleDocumentExportMenu } from '../shared/SaleDocumentExportMenu';
 
 interface SaleActionBarProps {
   sale: Sale;
@@ -106,19 +106,7 @@ export function SaleActionBar({ sale, onPay }: Readonly<SaleActionBarProps>) {
       >
         {t('actions.edit')}
       </Button>
-    ) : (
-      <Button
-        key="pdf"
-        variant="default"
-        leftSection={<IconDownload size={17} />}
-        loading={downloadPdf.isPending}
-        onClick={() =>
-          downloadPdf.mutate({ id: sale.id, filename: invoiceFilename(sale.transactionNumber) })
-        }
-      >
-        {t('actions.pdf')}
-      </Button>
-    );
+    ) : null;
 
   const voidReason = (): string => {
     if (actions.voidBlockedBy === 'return') return t('actions.voidDisabledReturn');
@@ -199,6 +187,20 @@ export function SaleActionBar({ sale, onPay }: Readonly<SaleActionBarProps>) {
       <Group gap="xs" wrap="wrap">
         {primaryButton()}
         {layout.secondary.map(secondaryButton)}
+        <SaleDocumentExportMenu
+          kind="invoice"
+          id={sale.id}
+          number={sale.transactionNumber}
+          onPdf={
+            actions.pdf
+              ? () =>
+                  downloadPdf.mutate({
+                    id: sale.id,
+                    filename: invoiceFilename(sale.transactionNumber),
+                  })
+              : undefined
+          }
+        />
         {(layout.menu.length > 0 || canCreateReturn) && (
           <Menu position="bottom-end" shadow="md" width={230}>
             <Menu.Target>

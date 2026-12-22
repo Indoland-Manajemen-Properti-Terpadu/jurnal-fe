@@ -32,6 +32,7 @@ import { ORDER_TABS, type OrderTab } from '../../domain/saleOrder';
 import { OrderSummaryStrip } from '../components/orders/OrderSummaryStrip';
 import { OrderTable } from '../components/orders/OrderTable';
 import listStyles from '../components/shared/listTables.module.css';
+import { SaleListExportMenu } from '../components/shared/SaleListExportMenu';
 import { useOrderActions } from '../hooks/useOrderActions';
 import { useOrders } from '../hooks/useOrderQueries';
 import { useOrderRights } from '../hooks/useOrderRights';
@@ -131,6 +132,11 @@ export function OrderListPage() {
                       {t('filters.reset')}
                     </Button>
                   )}
+                  <SaleListExportMenu
+                    kind="orders"
+                    count={query.data?.pagination.total ?? 0}
+                    params={{ tab, search: search.trim() || undefined }}
+                  />
                 </Group>
                 <div className={listStyles.content}>
                   <OrderTable

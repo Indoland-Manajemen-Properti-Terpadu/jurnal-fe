@@ -149,35 +149,39 @@ export default function AgingReportPage({ kind }: { kind: AgingKind }) {
                 >
                   {t('aging.print')}
                 </Button>
-                <Menu position="bottom-end" withinPortal>
+                <Menu position="bottom-end" shadow="md" width={200} withinPortal>
                   <Menu.Target>
                     <Button
+                      size="sm"
                       variant="default"
-                      rightSection={<IconChevronDown size={16} />}
+                      radius="md"
+                      rightSection={<IconChevronDown size={14} />}
                       leftSection={<IconDownload size={16} />}
+                      loading={fileMutation.isPending}
                       disabled={!report || fileMutation.isPending}
                     >
                       {t('aging.export')}
                     </Button>
                   </Menu.Target>
                   <Menu.Dropdown>
+                    <Menu.Label>{t('aging.chooseExportFormat')}</Menu.Label>
                     <Menu.Item
                       leftSection={<IconFileTypePdf size={16} />}
                       onClick={() => fileMutation.mutate('pdf')}
                     >
-                      PDF
+                      {t('aging.formatPdf')}
                     </Menu.Item>
                     <Menu.Item
                       leftSection={<IconFileSpreadsheet size={16} />}
                       onClick={() => fileMutation.mutate('xlsx')}
                     >
-                      Excel
+                      {t('aging.formatXlsx')}
                     </Menu.Item>
                     <Menu.Item
                       leftSection={<IconFileTypeCsv size={16} />}
                       onClick={() => fileMutation.mutate('csv')}
                     >
-                      CSV
+                      {t('aging.formatCsv')}
                     </Menu.Item>
                   </Menu.Dropdown>
                 </Menu>
@@ -358,15 +362,6 @@ export default function AgingReportPage({ kind }: { kind: AgingKind }) {
                   </Stack>
                 </Paper>
               )}
-              {report.warnings.map((warning, index) => (
-                <Alert
-                  key={`${index}-${warning}`}
-                  color="orange"
-                  icon={<IconAlertTriangle size={16} />}
-                >
-                  {warning}
-                </Alert>
-              ))}
             </>
           )}
         </Stack>

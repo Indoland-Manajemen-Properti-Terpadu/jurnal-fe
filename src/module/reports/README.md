@@ -7,6 +7,10 @@ totals, percentages and site-wide reconciliation come from the server. Their
 PDF, XLSX, CSV and print actions use the matching backend routes. The report
 catalog and pages use `JP-GL-AR-AGING` or `JP-GL-AP-AGING` read respectively,
 and each page links to its current-day workbench.
+Exports use the selected date for the complete site report, independent of the
+screen's search or grouping. Excel has Ringkasan and Rincian sheets; CSV places
+those sections in that order with grouped invoices and subtotals. All three
+formats include the company identity, reconciliation, and payable retention.
 The summary uses compact display amounts; table amounts retain the server's
 precision. The reconciliation detail lists the server's control accounts,
 related journal movements, adjustments and explained or unexplained difference.

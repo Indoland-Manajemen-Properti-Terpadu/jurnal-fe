@@ -69,11 +69,27 @@ describe('agingReportApi', () => {
       'print'
     );
     expect(get).toHaveBeenCalledWith('/v1/reports/payable-aging/print', {
-      params: { asOf: '2026-11-04', groupBy: 'invoice' },
+      params: { asOf: '2026-11-04' },
       responseType: 'blob',
     });
     expect(result.filename).toBe('payable-aging.pdf');
   });
+
+  it.each(['pdf', 'xlsx', 'csv'] as const)(
+    'exports the whole report on the chosen date as %s',
+    async (type) => {
+      get.mockResolvedValueOnce({
+        data: new Blob([type]),
+        headers: { 'content-disposition': `attachment; filename="aging.${type}"` },
+      });
+      const result = await agingReportApi.getFile(filters, type);
+      expect(get).toHaveBeenCalledWith(`/v1/reports/receivable-aging/export/${type}`, {
+        params: { asOf: '2026-09-30' },
+        responseType: 'blob',
+      });
+      expect(result.filename).toBe(`aging.${type}`);
+    }
+  );
 
   it('preserves 404 for an undeployed route', async () => {
     get.mockRejectedValueOnce(

@@ -50,6 +50,7 @@ import { ReturnStatusBadge } from '../components/returns/ReturnStatusBadge';
 import { useReturnActions } from '../hooks/useReturnActions';
 import { useReturn } from '../hooks/useReturnQueries';
 import { useReturnRights } from '../hooks/useReturnRights';
+import { SaleDocumentExportMenu } from '../components/shared/SaleDocumentExportMenu';
 
 export function ReturnDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -142,6 +143,12 @@ export function ReturnDetailPage() {
                 </Stack>
               </Group>
               <Group gap="xs">
+                <SaleDocumentExportMenu
+                  kind="return"
+                  id={ret.id}
+                  number={ret.transactionNumber}
+                  onPdf={() => handlers.onPdf(ret)}
+                />
                 {rejected && actions.edit ? (
                   <Button
                     leftSection={<IconPencil size={16} />}

@@ -37,6 +37,7 @@ import { ReceivablesPanel } from '../components/list/ReceivablesPanel';
 import { SaleTable } from '../components/SaleTable';
 import { ConfirmModal } from '../components/shared/ConfirmModal';
 import listStyles from '../components/shared/listTables.module.css';
+import { SaleListExportMenu } from '../components/shared/SaleListExportMenu';
 import {
   useCopyInvoiceLink,
   useCreateSalePayment,
@@ -91,6 +92,16 @@ export function SaleMainPage() {
   const pagination = salesQuery.data?.pagination;
   const counts = countsQuery.data;
   const isFiltered = hasActiveFilters(state);
+  const selectedListParams = listParams(state);
+  const exportParams = {
+    ...selectedListParams,
+    page: undefined,
+    limit: undefined,
+    paymentStatus: Array.isArray(selectedListParams.paymentStatus)
+      ? selectedListParams.paymentStatus.join(',')
+      : selectedListParams.paymentStatus,
+    status: selectedListParams.status === 'all' ? undefined : selectedListParams.status,
+  };
 
   const resetFilters = () => {
     setSearchInput('');
@@ -197,18 +208,24 @@ export function SaleMainPage() {
               </Tabs.List>
 
               <Stack gap={0}>
-                <SaleFilters
-                  className={listStyles.filters}
-                  tab={state.tab}
-                  searchInput={searchInput}
-                  onSearchInput={setSearchInput}
-                  status={state.status}
-                  onStatus={(value) => dispatch({ type: 'status', value })}
-                  range={state.range}
-                  onRange={(value) => dispatch({ type: 'range', value })}
-                  isFiltered={isFiltered}
-                  onReset={resetFilters}
-                />
+                <Group className={listStyles.filters} gap="sm" wrap="wrap" align="flex-end">
+                  <SaleFilters
+                    tab={state.tab}
+                    searchInput={searchInput}
+                    onSearchInput={setSearchInput}
+                    status={state.status}
+                    onStatus={(value) => dispatch({ type: 'status', value })}
+                    range={state.range}
+                    onRange={(value) => dispatch({ type: 'range', value })}
+                    isFiltered={isFiltered}
+                    onReset={resetFilters}
+                  />
+                  <SaleListExportMenu
+                    kind="invoices"
+                    count={pagination?.total ?? 0}
+                    params={exportParams}
+                  />
+                </Group>
                 <div className={listStyles.content}>
                   <SaleTable
                     sales={sales}

@@ -9,6 +9,9 @@ export type SalePaymentSummary = {
 
 export type SalePaymentRow = {
   id: string;
+  kind: 'cash' | 'credit';
+  creditReturnId: string | null;
+  cashAmount: number;
   transactionNumber: string;
   paymentDate: string | null;
   /** Money received in total. */
@@ -24,6 +27,9 @@ export type SalePaymentRow = {
   items: Array<{ saleItem: string | null; amount: number }>;
   paymentMethodName: string | null;
   depositAccountName: string | null;
+  depositAccountNumber: string | null;
+  tags: string[];
+  evidenceCount: number;
 };
 
 /** Columns the server can sort payments by. */
