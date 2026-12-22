@@ -17,7 +17,6 @@ import {
   IconClipboardList,
   IconCopy,
   IconDotsVertical,
-  IconDownload,
   IconMailForward,
   IconPencil,
   IconReceipt2,
@@ -43,6 +42,7 @@ import { OrderStatusBadge } from '../components/orders/OrderStatusBadge';
 import { useOrderActions } from '../hooks/useOrderActions';
 import { useOrder } from '../hooks/useOrderQueries';
 import { useOrderRights } from '../hooks/useOrderRights';
+import { SaleDocumentExportMenu } from '../components/shared/SaleDocumentExportMenu';
 
 /** The sentence under the overview and its colour: green only where the order is in good standing. */
 const NOTES: Record<SaleOrder['status'], { key: string; tone: NoteTone }> = {
@@ -63,7 +63,7 @@ export function OrderDetailPage() {
   const { t } = useTranslation('salesOrders');
   const rights = useOrderRights();
   const { data: order, isLoading, isError, refetch } = useOrder(id);
-  const { handlers, dialogs, busy } = useOrderActions({
+  const { handlers, dialogs } = useOrderActions({
     onDeleted: () => navigate(routes.sales.orders, { replace: true }),
   });
   const back = () => navigate(routes.sales.orders);
@@ -191,16 +191,12 @@ export function OrderDetailPage() {
             note={{ tone: NOTES[order.status].tone, text: t(NOTES[order.status].key) }}
             actions={
               <Group gap="xs">
-                {actions.pdf && (
-                  <Button
-                    variant="default"
-                    leftSection={<IconDownload size={16} />}
-                    loading={busy}
-                    onClick={() => handlers.onPdf(order)}
-                  >
-                    {t('actions.pdf')}
-                  </Button>
-                )}
+                <SaleDocumentExportMenu
+                  kind="order"
+                  id={order.id}
+                  number={order.transactionNumber}
+                  onPdf={actions.pdf ? () => handlers.onPdf(order) : undefined}
+                />
                 {primary && (
                   <Button color="primary" leftSection={primary.icon} onClick={primary.run}>
                     {primary.label}

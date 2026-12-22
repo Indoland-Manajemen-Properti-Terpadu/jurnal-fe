@@ -19,7 +19,6 @@ import {
   IconClipboardPlus,
   IconCopy,
   IconDotsVertical,
-  IconDownload,
   IconFileText,
   IconMailForward,
   IconPencil,
@@ -45,6 +44,7 @@ import { DocSideCards } from '../components/docs/DocSideCards';
 import { useQuoteActions } from '../hooks/useQuoteActions';
 import { useQuote } from '../hooks/useQuoteQueries';
 import { useQuoteRights } from '../hooks/useQuoteRights';
+import { SaleDocumentExportMenu } from '../components/shared/SaleDocumentExportMenu';
 
 const noteTone = (quote: SaleQuote): NoteTone => {
   if (quote.displayStatus === 'ACCEPTED') return 'green';
@@ -218,13 +218,12 @@ export function QuoteDetailPage() {
                     {t('actions.edit')}
                   </Button>
                 )}
-                <Button
-                  variant="default"
-                  leftSection={<IconDownload size={16} />}
-                  onClick={() => handlers.onPdf(quote)}
-                >
-                  {t('actions.pdf')}
-                </Button>
+                <SaleDocumentExportMenu
+                  kind="quote"
+                  id={quote.id}
+                  number={quote.transactionNumber}
+                  onPdf={() => handlers.onPdf(quote)}
+                />
                 {actions.reject && (
                   <Button
                     variant="default"
