@@ -17,6 +17,11 @@ export const products = {
     deleteHelper:
       'This action cannot be undone. Earlier journal transaction history stays on record.',
   },
+  importTitles: {
+    products: 'Import Products & Services',
+    categories: 'Import Product Categories',
+    units: 'Import Units',
+  },
   stats: {
     total: 'Total products',
     totalHint: '{categories} categories · {units} units',

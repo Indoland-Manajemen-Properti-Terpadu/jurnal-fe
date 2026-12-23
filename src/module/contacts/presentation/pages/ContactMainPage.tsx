@@ -21,11 +21,9 @@ import {
   IconDownload,
   IconDots,
   IconHome2,
-  IconPlus,
   IconRefresh,
   IconSearch,
   IconTruckDelivery,
-  IconUpload,
   IconUser,
   IconUserCheck,
   IconX,
@@ -36,21 +34,23 @@ import { useTranslation } from '@/i18n';
 import { AppShellLayout } from '@/components/AppShellLayout';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { ConfirmModal } from '@/components/ui/ConfirmModal/ConfirmModal';
+import { MasterImportMenu } from '@/components/ui/MasterImport/MasterImportMenu';
 import { routes } from '@/router/routes';
 import { ContactStatsGrid } from '@/module/contacts/presentation/components/stats/ContactStatsGrid';
 import { ContactTable } from '@/module/contacts/presentation/components/tables/ContactTable';
 import { ContactFormModal } from '@/module/contacts/presentation/components/form/ContactFormModal';
-import { ContactImportModal } from '@/module/contacts/presentation/components/form/ContactImportModal';
 import { ContactGroupsModal } from '@/module/contacts/presentation/components/form/ContactGroupsModal';
 import {
   useAccountOptions,
   useArchiveContact,
   useContactOverview,
   useContacts,
+  useContactImport,
   useExportContacts,
   useSaveContact,
   useUnarchiveContact,
 } from '@/module/contacts/presentation/hooks/useContactQueries';
+import { CONTACTS_MENU_ID, useMenuRight } from '@/module/profile';
 import {
   CONTACT_TYPES,
   type Contact,
@@ -82,8 +82,10 @@ export function ContactMainPage() {
   const [formModalOpened, setFormModalOpened] = useState(false);
   const [editingContact, setEditingContact] = useState<Contact | undefined>(undefined);
   const [archiveTarget, setArchiveTarget] = useState<Contact | null>(null);
-  const [importModalOpened, setImportModalOpened] = useState(false);
   const [groupsModalOpened, setGroupsModalOpened] = useState(false);
+  const canCreate = useMenuRight(CONTACTS_MENU_ID, 'create');
+  const canRead = useMenuRight(CONTACTS_MENU_ID, 'read');
+  const contactImport = useContactImport();
 
   // Export Mutation
   const exportContactsMutation = useExportContacts();
@@ -196,22 +198,17 @@ export function ContactMainPage() {
                     >
                       {t('main.export')}
                     </Menu.Item>
-                    <Menu.Item
-                      leftSection={<IconUpload size={16} />}
-                      onClick={() => setImportModalOpened(true)}
-                    >
-                      {t('main.import')}
-                    </Menu.Item>
                   </Menu.Dropdown>
                 </Menu>
 
-                <Button
-                  color="primary"
-                  leftSection={<IconPlus size={18} />}
-                  onClick={handleOpenCreate}
-                >
-                  {t('main.add')}
-                </Button>
+                <MasterImportMenu
+                  addLabel={t('main.add')}
+                  importTitle={t('import.title')}
+                  canCreate={canCreate}
+                  canRead={canRead}
+                  onAddOne={handleOpenCreate}
+                  {...contactImport}
+                />
               </Group>
             }
           />
@@ -336,9 +333,6 @@ export function ContactMainPage() {
         confirmLoading={archiveMutation.isPending}
         confirmButtonProps={{ color: 'red' }}
       />
-
-      {/* Import Contacts Modal */}
-      <ContactImportModal opened={importModalOpened} onClose={() => setImportModalOpened(false)} />
 
       {/* Manage Contact Groups Modal */}
       <ContactGroupsModal opened={groupsModalOpened} onClose={() => setGroupsModalOpened(false)} />

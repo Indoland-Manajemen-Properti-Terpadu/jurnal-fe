@@ -1,20 +1,11 @@
 import { useState } from 'react';
-import {
-  ActionIcon,
-  Box,
-  Button,
-  Group,
-  Paper,
-  Select,
-  Stack,
-  TextInput,
-  Tooltip,
-} from '@mantine/core';
+import { ActionIcon, Box, Group, Paper, Select, Stack, TextInput, Tooltip } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { IconBuildingWarehouse, IconPlus, IconRefresh, IconSearch } from '@tabler/icons-react';
+import { IconBuildingWarehouse, IconRefresh, IconSearch } from '@tabler/icons-react';
 import { generatePath, useNavigate } from 'react-router-dom';
 import { AppShellLayout } from '@/components/AppShellLayout';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
+import { MasterImportMenu } from '@/components/ui/MasterImport/MasterImportMenu';
 import { useTranslation } from '@/i18n';
 import { useWarehouseStockActionItems } from '@/module/approval-badges';
 import {
@@ -28,6 +19,7 @@ import { WarehouseListMetrics } from '@/module/inventory/presentation/components
 import { useWarehouseActions } from '@/module/inventory/presentation/components/warehouses/useWarehouseActions';
 import {
   ALL_ACTIVE_WAREHOUSES,
+  useWarehouseImport,
   useWarehouseList,
   useWarehouseRights,
 } from '@/module/inventory/presentation/hooks/useWarehouses';
@@ -42,6 +34,7 @@ export default function WarehousesPage() {
   const { t } = useTranslation('warehouses');
   const navigate = useNavigate();
   const rights = useWarehouseRights();
+  const warehouseImport = useWarehouseImport();
   const stockActions = useWarehouseStockActionItems(rights.read);
   const [searchInput, setSearchInput] = useState('');
   const [search] = useDebouncedValue(searchInput.trim(), SEARCH_DELAY_MS);
@@ -143,15 +136,14 @@ export default function WarehousesPage() {
                     <IconRefresh size={18} />
                   </ActionIcon>
                 </Tooltip>
-                {rights.create && (
-                  <Button
-                    color="primary"
-                    leftSection={<IconPlus size={16} />}
-                    onClick={() => openForm(null)}
-                  >
-                    {t('add')}
-                  </Button>
-                )}
+                <MasterImportMenu
+                  addLabel={t('add')}
+                  importTitle={t('importTitle')}
+                  canCreate={rights.create}
+                  canRead={rights.read}
+                  onAddOne={() => openForm(null)}
+                  {...warehouseImport}
+                />
               </Group>
             }
           />
