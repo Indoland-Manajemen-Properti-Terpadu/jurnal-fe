@@ -57,6 +57,8 @@ export const toManagedUser = (dto: UserDto): ManagedUser => ({
   accessRoleIds: (dto.accessRole ?? []).map((ref) => (typeof ref === 'string' ? ref : ref.id)),
   legacyRole: dto.role ?? 'user',
   createdAt: dto.createdAt ?? '',
+  proappsLinked: dto.proapps_linked === true,
+  externalUserId: dto.external_user_id ?? null,
 });
 
 export const toPaginated = <Dto, T>(

@@ -10,7 +10,6 @@ import {
   Stack,
   Switch,
   Text,
-  TextInput,
 } from '@mantine/core';
 import {
   IconArrowLeft,
@@ -30,15 +29,18 @@ import { combineRoles } from '@/module/user-management/domain/grantRules';
 import {
   deactivateBlockReason,
   isPasswordValid,
+  isUserEmailValid,
   removesLastSuperAdmin,
+  sameRoleIds,
 } from '@/module/user-management/domain/userRules';
-import type { ManagedUser } from '@/module/user-management/domain/userTypes';
+import type { ManagedUser, UserSource } from '@/module/user-management/domain/userTypes';
+import { toUpdateUserInput } from '@/module/user-management/domain/userPayload';
 import { DeactivateUserModal } from '@/module/user-management/presentation/components/DeactivateUserModal';
 import { FormCard } from '@/module/user-management/presentation/components/FormCard';
 import { RolePicker } from '@/module/user-management/presentation/components/RolePicker';
 import { RoleSummaryCard } from '@/module/user-management/presentation/components/RoleSummaryCard';
-import { ReadOnlyField } from '@/module/user-management/presentation/components/ReadOnlyField';
 import { StatusBadge } from '@/module/user-management/presentation/components/StatusBadge';
+import { UserSourceFields } from '@/module/user-management/presentation/components/UserSourceFields';
 import { UserPasswordCard } from '@/module/user-management/presentation/components/UserPasswordCard';
 import { UnsavedChangesGuard } from '@/components/UnsavedChangesGuard';
 import { useMyGrants, useMyId } from '@/module/user-management/presentation/hooks/useMyGrants';
@@ -50,11 +52,7 @@ import {
 } from '@/module/user-management/presentation/hooks/useUserMutations';
 import { useUsers } from '@/module/user-management/presentation/hooks/useUsers';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SITE_USERS_LIMIT = 100;
-
-const sameIds = (a: string[], b: string[]) =>
-  a.length === b.length && [...a].sort().join() === [...b].sort().join();
 
 export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' | 'view' }>) {
   const { t } = useTranslation('userManagement');
@@ -76,6 +74,8 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' |
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [source, setSource] = useState<UserSource>('manual');
+  const [proappsUserId, setProappsUserId] = useState('');
   const [roleIds, setRoleIds] = useState<string[]>([]);
   const [isActive, setIsActive] = useState(true);
   const [password, setPassword] = useState('');
@@ -91,6 +91,8 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' |
     if (loaded || !user) return;
     setName(user.name);
     setEmail(user.email);
+    setSource(user.proappsLinked ? 'proapps' : 'manual');
+    setProappsUserId(user.externalUserId ?? '');
     setRoleIds(user.accessRoleIds);
     setIsActive(user.isActive);
     setLoaded(true);
@@ -109,15 +111,21 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' |
   const effective = useMemo(() => combineRoles(selectedRoles), [selectedRoles]);
 
   const errors = {
-    name: name.trim() === '' ? t('userForm.nameRequired') : undefined,
-    email: EMAIL_PATTERN.test(email.trim()) ? undefined : t('userForm.emailInvalid'),
+    proapps: source === 'proapps' && !proappsUserId ? t('userForm.proappsRequired') : undefined,
+    name: source === 'manual' && name.trim() === '' ? t('userForm.nameRequired') : undefined,
+    email:
+      source === 'manual' && !isUserEmailValid(email.trim())
+        ? t('userForm.emailInvalid')
+        : undefined,
     roles: roleIds.length === 0 ? t('userForm.accessRequired') : undefined,
     password:
-      (mode === 'add' || resetPassword) && !isPasswordValid(password)
+      source === 'manual' && (mode === 'add' || resetPassword) && !isPasswordValid(password)
         ? t('userForm.ruleLength')
         : undefined,
   };
-  const invalid = Boolean(errors.name || errors.email || errors.roles || errors.password);
+  const invalid = Boolean(
+    errors.proapps || errors.name || errors.email || errors.roles || errors.password
+  );
   const show = (message?: string) => (touched ? message : undefined);
 
   const sitePeople = siteUsers.data?.results ?? [];
@@ -137,28 +145,39 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' |
 
   const dirty =
     mode === 'add'
-      ? name !== '' || email !== '' || roleIds.length > 0 || password !== ''
+      ? source !== 'manual' || name !== '' || email !== '' || roleIds.length > 0 || password !== ''
       : mode === 'edit' &&
         user !== undefined &&
-        (name !== user.name ||
-          email !== user.email ||
+        (source !== (user.proappsLinked ? 'proapps' : 'manual') ||
+          (source === 'proapps'
+            ? proappsUserId !== (user.externalUserId ?? '')
+            : name !== user.name || email !== user.email) ||
           isActive !== user.isActive ||
-          !sameIds(roleIds, user.accessRoleIds) ||
+          !sameRoleIds(roleIds, user.accessRoleIds) ||
           (resetPassword && password !== ''));
 
   const submit = () => {
     if (mode === 'add') {
-      create.mutate({ name: name.trim(), email: email.trim(), password, accessRoleIds: roleIds });
+      create.mutate(
+        source === 'proapps'
+          ? { source, proappsUserId, accessRoleIds: roleIds }
+          : { source, name: name.trim(), email: email.trim(), password, accessRoleIds: roleIds }
+      );
       return;
     }
     if (!user) return;
-    update.mutate({
-      ...(name !== user.name && { name: name.trim() }),
-      ...(email !== user.email && { email: email.trim() }),
-      ...(isActive !== user.isActive && { isActive }),
-      ...(!sameIds(roleIds, user.accessRoleIds) && { accessRoleIds: roleIds }),
-      ...(resetPassword && password !== '' && { password }),
-    });
+    update.mutate(
+      toUpdateUserInput(user, {
+        source,
+        proappsUserId,
+        name,
+        email,
+        isActive,
+        roleIds,
+        resetPassword,
+        password,
+      })
+    );
   };
 
   const save = () => {
@@ -170,6 +189,17 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' |
       return;
     }
     submit();
+  };
+
+  const changeSource = (next: UserSource) => {
+    if (next === source) return;
+    setSource(next);
+    setProappsUserId('');
+    setName('');
+    setEmail('');
+    setPassword('');
+    setResetPassword(false);
+    setTouched(false);
   };
 
   let body;
@@ -189,38 +219,24 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' |
       <Grid gutter="lg" align="flex-start">
         <Grid.Col span={{ base: 12, lg: 8 }}>
           <Stack gap="lg">
-            <FormCard
-              icon={IconUser}
-              title={t('userForm.detailsTitle')}
-              subtitle={t(isReadOnly ? 'userForm.detailsViewSubtitle' : 'userForm.detailsSubtitle')}
-            >
-              {isReadOnly ? (
-                <Stack gap="md">
-                  <ReadOnlyField label={t('userForm.name')} value={name} />
-                  <ReadOnlyField label={t('userForm.email')} value={email} />
-                </Stack>
-              ) : (
-                <>
-                  <TextInput
-                    label={t('userForm.name')}
-                    placeholder={t('userForm.namePlaceholder')}
-                    withAsterisk
-                    value={name}
-                    onChange={(event) => setName(event.currentTarget.value)}
-                    error={show(errors.name)}
-                  />
-                  <TextInput
-                    label={t('userForm.email')}
-                    placeholder={t('userForm.emailPlaceholder')}
-                    type="email"
-                    withAsterisk
-                    value={email}
-                    onChange={(event) => setEmail(event.currentTarget.value)}
-                    error={show(errors.email)}
-                  />
-                </>
-              )}
-            </FormCard>
+            <UserSourceFields
+              source={source}
+              proappsUserId={proappsUserId}
+              name={name}
+              email={email}
+              linkedUser={user}
+              canRead={canUsers('read')}
+              readOnly={isReadOnly}
+              errors={{
+                proapps: show(errors.proapps),
+                name: show(errors.name),
+                email: show(errors.email),
+              }}
+              onSourceChange={changeSource}
+              onProappsUserChange={setProappsUserId}
+              onNameChange={setName}
+              onEmailChange={setEmail}
+            />
 
             <FormCard
               icon={IconShieldLock}
@@ -258,7 +274,7 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' |
               )}
             </FormCard>
 
-            {mode !== 'view' && (
+            {mode !== 'view' && source === 'manual' && (
               <UserPasswordCard
                 mode={mode}
                 password={password}
@@ -353,9 +369,7 @@ export default function UserFormPage({ mode }: Readonly<{ mode: 'add' | 'edit' |
             description={t(`userForm.${descriptionKey}`)}
             breadcrumbs={[
               { label: t('userForm.crumbRoot'), to: routes.userManagement.main },
-              {
-                label: user?.name || t(`userForm.${titleKey}`),
-              },
+              { label: user?.name || t(`userForm.${titleKey}`) },
             ]}
             actions={
               <Group gap="xs">

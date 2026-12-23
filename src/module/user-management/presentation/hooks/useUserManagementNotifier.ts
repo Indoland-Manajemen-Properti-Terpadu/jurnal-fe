@@ -15,11 +15,11 @@ export const useUserManagementNotifier = () => {
       case 'conflict':
         return t('error.conflict.role');
       case 'duplicateEmail':
-        return t('error.duplicateEmail');
+        return error.detail || t('error.duplicateEmail');
       case 'network':
         return t('error.network');
       case 'invalid':
-        return t(`error.invalid.${context}`);
+        return error.detail || t(`error.invalid.${context}`);
       default:
         return t('error.unknown');
     }

@@ -38,6 +38,9 @@ export interface UserDto {
   isActive?: boolean;
   accessRole?: UserRoleRefDto[];
   createdAt?: string;
+  proapps_linked?: boolean;
+  external_user_id?: string | null;
+  external_site_id?: string | null;
 }
 
 export interface PaginatedDto<T> {

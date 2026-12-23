@@ -14,6 +14,7 @@ export const routes = {
   login: '/login',
   forgotPassword: '/forgot-password',
   oauthCallback: '/callback',
+  oauthRedirect: '/redirect',
   dashboard: '/dashboard',
   profile: '/settings/my-profile',
   profileAccount: '/settings/my-profile/account',

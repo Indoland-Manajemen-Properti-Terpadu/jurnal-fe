@@ -15,3 +15,12 @@ export const login = async (body: LoginCredentials): Promise<LoginModelResponse>
 
 export const exchangeOAuthCode = async (code: string): Promise<LoginModelResponse> =>
   (await apiClient.post<LoginModelResponse>(API_AUTH.POST_OAUTH_EXCHANGE, { code })).data;
+
+export interface OAuthConfig {
+  providerUrl: string;
+  clientId: string;
+  redirectUri: string;
+}
+
+export const fetchOAuthConfig = async (): Promise<OAuthConfig> =>
+  (await apiClient.get<{ data: OAuthConfig }>(API_AUTH.GET_OAUTH_CONFIG)).data.data;

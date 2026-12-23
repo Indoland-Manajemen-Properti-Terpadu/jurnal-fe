@@ -228,6 +228,29 @@ describe('RoleFormPage', () => {
 });
 
 describe('UserFormPage', () => {
+  it('switches to ProApps and omits manual fields from the create request', async () => {
+    vi.mocked(userApi.fetchProappsUsers).mockResolvedValue([
+      { id: '42', name: 'Aldi', email: 'aldi@example.com' },
+    ]);
+    vi.mocked(userApi.createUser).mockResolvedValue(person);
+    mountAt('/users/new', <UserFormPage mode="add" />);
+
+    fireEvent.change(await screen.findByLabelText(/Nama lengkap/), { target: { value: 'Draft' } });
+    fireEvent.click(screen.getByText('Dari ProApps'));
+    expect(screen.queryByLabelText(/Nama lengkap/)).toBeNull();
+    fireEvent.click(await screen.findByRole('textbox', { name: /Pengguna ProApps/ }));
+    fireEvent.click(await screen.findByText('Aldi (aldi@example.com)'));
+    fireEvent.click(screen.getByText('Kasir'));
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan Pengguna' }));
+
+    await waitFor(() => expect(userApi.createUser).toHaveBeenCalled());
+    expect(vi.mocked(userApi.createUser).mock.calls[0][0]).toEqual({
+      source: 'proapps',
+      proappsUserId: '42',
+      accessRoleIds: ['r1'],
+    });
+  });
+
   it('asks for the required details before creating a user', async () => {
     mountAt('/users/new', <UserFormPage mode="add" />);
 
@@ -250,6 +273,7 @@ describe('UserFormPage', () => {
 
     await waitFor(() => expect(userApi.createUser).toHaveBeenCalled());
     expect(vi.mocked(userApi.createUser).mock.calls[0][0]).toEqual({
+      source: 'manual',
       name: 'Sari',
       email: 'sari@x.id',
       password: 'abcdefg1',

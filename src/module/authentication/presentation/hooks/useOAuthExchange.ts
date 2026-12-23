@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
+import { toApiError } from '@/lib/http/apiError';
 import { routes } from '@/router/routes';
 import { useAuthStore } from '@/store/useAuthentications';
 import { useTranslation } from '@/i18n';
@@ -26,12 +27,13 @@ export const useOAuthExchange = () => {
       });
       navigate(consumePostLoginPath() ?? routes.dashboard, { replace: true });
     },
-    onError: () => {
+    onError: (error) => {
+      const backendMessage = toApiError(error).serverMessage;
       notifications.show({
         color: 'red',
         autoClose: 3000,
         title: ta('oauth.failedTitle'),
-        message: ta('oauth.failedMessage'),
+        message: backendMessage || ta('oauth.failedMessage'),
       });
       navigate(routes.login);
     },

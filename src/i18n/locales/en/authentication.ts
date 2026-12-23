@@ -27,6 +27,10 @@ export const authentication = {
     failedMessage: 'Unable to authenticate with Jurnal. Please try again.',
     invalidCode: 'Invalid OAuth Code',
     waiting: 'Authenticating, please wait...',
+    starting: 'Connecting to ProApps...',
+    startFailed: 'Could not start ProApps sign-in. Check the site address and OAuth setup.',
+    invalidState: 'The sign-in session is invalid or expired. Start again from ProApps.',
+    backToLogin: 'Back to login',
   },
   visual: {
     brand: 'ProApps Jurnal',
