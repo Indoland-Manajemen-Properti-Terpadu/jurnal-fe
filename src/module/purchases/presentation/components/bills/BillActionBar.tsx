@@ -17,8 +17,6 @@ import { billVerifyMissing } from '@/module/purchases/domain/billVerify';
 import { billActions } from '@/module/purchases/domain/purchaseActions';
 import type { PurchaseBill } from '@/module/purchases/domain/purchaseDocuments';
 import { ApplyCreditModal } from '@/module/purchases/presentation/components/bills/ApplyCreditModal';
-import { downloadBillPdf } from '@/module/purchases/infrastructure/purchaseApi';
-import { PdfDownloadButton } from '@/module/purchases/presentation/components/shared/PdfDownloadButton';
 import { ReasonModal } from '@/module/purchases/presentation/components/shared/ReasonModal';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
 import { useOrder } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
@@ -64,11 +62,6 @@ export const BillActionBar = ({ bill }: Readonly<{ bill: PurchaseBill }>) => {
 
   return (
     <>
-      <PdfDownloadButton
-        label={t('bills.detail.downloadPdf')}
-        fileName={`${bill.number}.pdf`}
-        download={() => downloadBillPdf(bill.id)}
-      />
       {showEdit && (
         <Button
           variant="default"

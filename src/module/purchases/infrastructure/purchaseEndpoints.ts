@@ -12,6 +12,9 @@ export const PURCHASE_API = {
   activity: (kind: keyof typeof ACTIVITY_BASE, id: string) =>
     `${ACTIVITY_BASE[kind]}/${id}/activity`,
   requests: PR,
+  requestsExport: `${PR}/export`,
+  requestExport: (id: string) => `${PR}/${id}/export`,
+  procurementExport: (id: string) => `${PR}/${id}/procurement/export`,
   request: (id: string) => `${PR}/${id}`,
   requestAction: (id: string, action: string) => `${PR}/${id}/${action}`,
   requestProcurement: (id: string) => `${PR}/${id}/procurement`,
@@ -21,6 +24,8 @@ export const PURCHASE_API = {
   requestAttachments: (id: string) => `${PR}/${id}/attachments`,
 
   orders: PO,
+  ordersExport: `${PO}/export`,
+  orderExport: (id: string) => `${PO}/${id}/export`,
   order: (id: string) => `${PO}/${id}`,
   orderAction: (id: string, action: string) => `${PO}/${id}/${action}`,
   orderAdvanceCancel: (orderId: string) => `${PO}/${orderId}/advance/cancel`,
@@ -37,12 +42,16 @@ export const PURCHASE_API = {
     `${PO}/price-changes/${id}/${action}`,
 
   receipts: GR,
+  receiptsExport: `${GR}/export`,
+  receiptExport: (id: string) => `${GR}/${id}/export`,
   receipt: (id: string) => `${GR}/${id}`,
   receiptPrint: (id: string) => `${GR}/${id}/print`,
   receiptVoid: (id: string) => `${GR}/${id}/void`,
   receiptAttachments: (id: string) => `${GR}/${id}/attachments`,
 
   bills: BILL,
+  billsExport: `${BILL}/export`,
+  billExport: (id: string) => `${BILL}/${id}/export`,
   bill: (id: string) => `${BILL}/${id}`,
   billPrint: (id: string) => `${BILL}/${id}/print`,
   billAction: (id: string, action: string) => `${BILL}/${id}/${action}`,
@@ -61,6 +70,8 @@ export const PURCHASE_API = {
   retentionReleasePreview: `${BILL}/retention-releases/preview`,
 
   paymentRequests: PAYREQ,
+  paymentRequestsExport: `${PAYREQ}/export`,
+  paymentRequestExport: (id: string) => `${PAYREQ}/${id}/export`,
   paymentRequest: (id: string) => `${PAYREQ}/${id}`,
   paymentRequestPrint: (id: string) => `${PAYREQ}/${id}/print`,
   paymentRequestAction: (id: string, action: string) => `${PAYREQ}/${id}/${action}`,
@@ -69,6 +80,7 @@ export const PURCHASE_API = {
   paymentRequestFundingOptions: `${PAYREQ}/funding-options`,
 
   payments: PAY,
+  paymentExport: (id: string) => `${PAY}/${id}/export`,
   paymentsByVendor: `${PAY}/by-vendor`,
   payment: (id: string) => `${PAY}/${id}`,
   paymentAction: (id: string, action: string) => `${PAY}/${id}/${action}`,
