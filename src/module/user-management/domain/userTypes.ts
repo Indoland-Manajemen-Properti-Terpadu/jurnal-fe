@@ -8,6 +8,8 @@ export interface ManagedUser {
   /** Older single role field (`user`, `admin`, `superadmin`); a `superadmin` holds every right. */
   legacyRole: string;
   createdAt: string;
+  proappsLinked?: boolean;
+  externalUserId?: string | null;
 }
 
 /** Same shape the API returns, so other features that only need `results` keep working. */
@@ -26,14 +28,31 @@ export interface UserListParams {
   limit: number;
 }
 
-export interface CreateUserInput {
+export type UserSource = 'manual' | 'proapps';
+
+export interface ProappsUserOption {
+  id: string;
   name: string;
   email: string;
-  password: string;
-  accessRoleIds: string[];
 }
 
+export type CreateUserInput =
+  | {
+      source: 'proapps';
+      proappsUserId: string;
+      accessRoleIds: string[];
+    }
+  | {
+      source: 'manual';
+      name: string;
+      email: string;
+      password: string;
+      accessRoleIds: string[];
+    };
+
 export interface UpdateUserInput {
+  source?: UserSource;
+  proappsUserId?: string;
   name?: string;
   email?: string;
   isActive?: boolean;

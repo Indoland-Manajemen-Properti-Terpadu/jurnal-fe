@@ -26,6 +26,7 @@ Contract source: the Postman collection **Jurnal Proapps** (folders Menu, Access
 | Menu catalog      | `GET /v1/menus`                                                                                  | Role Management read                                               |
 | Roles             | `GET /v1/access-role?isDefault=`, `GET/PATCH/DELETE /v1/access-role/:id`, `POST /v1/access-role` | User or Role Management read; Role Management create/update/delete |
 | Users             | `GET /v1/users?page&limit&sortBy`, `POST /v1/users`, `PATCH /v1/users/:id`                       | User Management read/create/update                                 |
+| ProApps users     | `GET /v1/users/proapps?search&page=1&limit=30`                                                   | User Management read                                               |
 | Own rights and id | `GET /v1/users/me/permissions` (no envelope), `GET /v1/users/me`                                 | signed in                                                          |
 | History           | `GET /v1/rbac-audit-logs?page&limit&action&targetType`                                           | User or Role Management read                                       |
 
@@ -47,6 +48,7 @@ The default client rejects on an HTTP error. `infrastructure/apiError.ts` turns 
 - Default roles cannot be changed or deleted. A role still held by a user cannot be deleted (409, shown as a plain sentence).
 - There is no delete-user call: **deactivate** is the only way. A person cannot deactivate themselves, and the last active Super Admin cannot be deactivated or lose the role (the screen blocks it; the API stays the judge).
 - Passwords: at least 8 characters with a letter and a number. The administrator sets the first password (no invitation e-mail exists); resetting it signs the user out of every device.
+- Create and edit can use a ProApps user from the current company's searchable list. The request sends `source: proapps` and `proapps_user_id`, without manual identity or password fields. Manual create sends `source: manual`, name, email and password. Switching sources clears the previous source's draft fields while retaining roles. A linked user's edit can switch to manual to unlink.
 - A user's effective rights on the user form are the union of the picked roles. The contract does not say this explicitly, so the screen labels it an estimate.
 
 ## Users page
