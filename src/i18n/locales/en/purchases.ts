@@ -11,6 +11,15 @@ import { purchasesRequests } from './purchasesRequests';
 import { purchasesReturns } from './purchasesReturns';
 
 export const purchases = {
+  exportMenu: {
+    label: 'Export',
+    procurement: 'Procurement',
+    pdf: 'PDF document (.pdf)',
+    xlsx: 'Excel spreadsheet (.xlsx)',
+    csv: 'CSV data (.csv)',
+    count: 'Export {count} filtered documents',
+    failed: 'The document could not be exported. Please try again.',
+  },
   signature: {
     title: 'Signature verification',
     verified: 'Signature verified',
