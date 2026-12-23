@@ -7,13 +7,13 @@ import {
 } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
 import { t } from '@/i18n';
-import { ContactImportError } from '@/module/contacts/domain/contactImport';
 import {
   archiveContact,
   createContact,
   createContactGroup,
   deleteContactGroup,
   downloadContactTemplate,
+  commitContactImport,
   exportContacts,
   exportSalesByCustomer,
   fetchAccountOptions,
@@ -24,7 +24,7 @@ import {
   fetchPaymentTerms,
   fetchSalesByCustomer,
   getApiErrorMessage,
-  importContacts,
+  previewContactImport,
   updateContact,
   updateContactGroup,
   unarchiveContact,
@@ -246,24 +246,15 @@ export const useExportContacts = () =>
     onError: (error) => notifyError(error, 'notify.exportFailed'),
   });
 
-export const useDownloadContactTemplate = () =>
-  useMutation({
-    mutationFn: () => downloadContactTemplate(),
-    onSuccess: () => notifySuccess(tr('notify.templateDownloaded')),
-    onError: (error) => notifyError(error, 'notify.templateFailed'),
-  });
-
-export const useImportContacts = () => {
+export const useContactImport = () => {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (file: File) => importContacts(file),
-    onSuccess: (res) => {
-      notifySuccess(tr('notify.imported', { count: res.imported ?? 0 }));
-      queryClient.invalidateQueries({ queryKey: contactKeys.all });
+  return {
+    downloadTemplate: () => downloadContactTemplate(),
+    preview: (file: File) => previewContactImport(file),
+    commit: async (file: File, previewToken: string) => {
+      const result = await commitContactImport(file, previewToken);
+      await queryClient.invalidateQueries({ queryKey: contactKeys.all });
+      return { imported: result.imported };
     },
-    // The modal lists the rows at fault; only an answer without row details needs a toast.
-    onError: (error) => {
-      if (!(error instanceof ContactImportError)) notifyError(error, 'notify.importFailed');
-    },
-  });
+  };
 };

@@ -1,6 +1,7 @@
 import { isAxiosError } from 'axios';
 import apiClient from '@/lib/http/apiClient';
 import { toApiError } from '@/lib/http/apiError';
+import type { MasterImportPreview, MasterImportResult } from '@/lib/http/masterImport';
 import {
   sortBlockReasons,
   stockStatus,
@@ -13,6 +14,7 @@ import {
 } from '@/module/inventory/domain/warehouse';
 
 const WAREHOUSES = '/v1/warehouses';
+const WAREHOUSE_IMPORT = `${WAREHOUSES}/import`;
 
 type Envelope<T> = { code?: number; message?: string; data: T };
 
@@ -101,6 +103,62 @@ export interface WarehousePage {
   totalResults: number;
   summary: WarehouseSummary;
 }
+
+const saveTemplate = (
+  response: { data: BlobPart; headers: Record<string, unknown> },
+  filename: string
+): void => {
+  const contentType = String(
+    response.headers['content-type'] ||
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  );
+  const blob = new Blob([response.data], { type: contentType });
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.URL.revokeObjectURL(url);
+};
+
+export const downloadWarehouseImportTemplate = async (): Promise<void> => {
+  const response = await apiClient.get(`${WAREHOUSE_IMPORT}/template`, { responseType: 'blob' });
+  saveTemplate(response, 'warehouses-template.xlsx');
+};
+
+export const previewWarehouseImport = async (file: File): Promise<MasterImportPreview> => {
+  const formData = new FormData();
+  formData.append('file', file);
+  try {
+    const { data } = await apiClient.post<{ data: MasterImportPreview }>(
+      WAREHOUSE_IMPORT,
+      formData
+    );
+    return data.data;
+  } catch (error) {
+    throw toApiError(error);
+  }
+};
+
+export const commitWarehouseImport = async (
+  file: File,
+  previewToken: string
+): Promise<MasterImportResult> => {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('previewToken', previewToken);
+  try {
+    const { data } = await apiClient.post<{ data: MasterImportResult }>(
+      `${WAREHOUSES}/commit/import`,
+      formData
+    );
+    return data.data;
+  } catch (error) {
+    throw toApiError(error);
+  }
+};
 
 const text = (value: string | null | undefined) => value ?? '';
 

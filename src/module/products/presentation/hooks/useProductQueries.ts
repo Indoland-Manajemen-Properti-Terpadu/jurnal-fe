@@ -8,6 +8,8 @@ import {
   deleteCategory,
   deleteProduct,
   deleteUnit,
+  commitProductImport,
+  downloadProductImportTemplate,
   fetchAccountOptions,
   fetchProductAccountCategories,
   type AccountListType,
@@ -18,6 +20,8 @@ import {
   fetchTaxes,
   fetchUnits,
   getApiErrorMessage,
+  previewProductImport,
+  type ProductImportResource,
   updateCategory,
   updateProduct,
   updateUnit,
@@ -40,6 +44,24 @@ export const productKeys = {
   taxes: ['taxes'] as const,
   accounts: ['product-account-options'] as const,
   accountCategories: ['product-account-categories'] as const,
+};
+
+export const useProductImport = (resource: ProductImportResource) => {
+  const queryClient = useQueryClient();
+
+  return {
+    downloadTemplate: () => downloadProductImportTemplate(resource),
+    preview: (file: File) => previewProductImport(resource, file),
+    commit: async (file: File, previewToken: string) => {
+      const result = await commitProductImport(resource, file, previewToken);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: productKeys.all }),
+        queryClient.invalidateQueries({ queryKey: productKeys.categories }),
+        queryClient.invalidateQueries({ queryKey: productKeys.units }),
+      ]);
+      return { imported: result.imported };
+    },
+  };
 };
 
 const tp = (key: string, params?: Record<string, string | number>) => t(key, params, 'products');

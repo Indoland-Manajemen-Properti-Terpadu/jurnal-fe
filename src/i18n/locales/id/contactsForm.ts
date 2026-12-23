@@ -194,7 +194,7 @@ export const contactsForm = {
     close: 'Tutup',
   },
   import: {
-    title: 'Impor Data Kontak',
+    title: 'Impor Kontak',
     notice:
       'Pastikan format file sesuai dengan template resmi sistem. Gunakan tombol di bawah untuk mengunduh template terbaru sebelum mengunggah.',
     templateTitle: 'Template Data Kontak',

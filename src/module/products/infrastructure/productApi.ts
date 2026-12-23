@@ -1,6 +1,7 @@
 import axios from 'axios';
 import apiClient from '@/lib/http/apiClient';
 import { API_ACCOUNT, BASE_URL } from '@/lib/http/endpoints';
+import type { MasterImportPreview, MasterImportResult } from '@/lib/http/masterImport';
 import type {
   AccountOption,
   MasterDataInput,
@@ -28,6 +29,14 @@ export const PRODUCT_ENDPOINTS = {
   units: '/v1/units',
   taxes: '/v1/taxes',
 } as const;
+
+export type ProductImportResource = 'products' | 'product-categories' | 'units';
+
+const PRODUCT_IMPORT_ENDPOINTS: Record<ProductImportResource, string> = {
+  products: PRODUCT_ENDPOINTS.products,
+  'product-categories': PRODUCT_ENDPOINTS.categories,
+  units: PRODUCT_ENDPOINTS.units,
+};
 
 /** Image paths are returned relative to the API host (e.g. `uploads/x.png`). */
 export const resolveProductImageUrl = (path: string | null): string | null => {
@@ -217,6 +226,67 @@ export const updateUnit = async (id: string, input: MasterDataInput): Promise<Pr
 
 export const deleteUnit = async (id: string): Promise<void> => {
   await apiClient.delete(`${PRODUCT_ENDPOINTS.units}/${id}`);
+};
+
+/* ---------- Master data import ---------- */
+
+const saveImportTemplate = (
+  response: {
+    data: BlobPart;
+    headers: Record<string, unknown>;
+  },
+  filename: string
+): void => {
+  const contentType = String(
+    response.headers['content-type'] ||
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  );
+  const blob = new Blob([response.data], { type: contentType });
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.URL.revokeObjectURL(url);
+};
+
+export const downloadProductImportTemplate = async (
+  resource: ProductImportResource
+): Promise<void> => {
+  const response = await apiClient.get(`${PRODUCT_IMPORT_ENDPOINTS[resource]}/import/template`, {
+    responseType: 'blob',
+  });
+  saveImportTemplate(response, `${resource}-template.xlsx`);
+};
+
+export const previewProductImport = async (
+  resource: ProductImportResource,
+  file: File
+): Promise<MasterImportPreview> => {
+  const formData = new FormData();
+  formData.append('file', file);
+  const { data } = await apiClient.post<{ data: MasterImportPreview }>(
+    `${PRODUCT_IMPORT_ENDPOINTS[resource]}/import`,
+    formData
+  );
+  return data.data;
+};
+
+export const commitProductImport = async (
+  resource: ProductImportResource,
+  file: File,
+  previewToken: string
+): Promise<MasterImportResult> => {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('previewToken', previewToken);
+  const { data } = await apiClient.post<{ data: MasterImportResult }>(
+    `${PRODUCT_IMPORT_ENDPOINTS[resource]}/commit/import`,
+    formData
+  );
+  return data.data;
 };
 
 /* ---------- Lookups ---------- */
