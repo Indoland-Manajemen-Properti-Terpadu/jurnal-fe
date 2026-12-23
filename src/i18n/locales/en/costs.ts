@@ -1,3 +1,5 @@
+import { costsExportMenu } from './costsExportMenu';
+
 export const costs = {
   title: 'Expenses',
   description: 'Expenses without a PO. Verification posts the bill; Payment Requests settle it.',
@@ -8,14 +10,7 @@ export const costs = {
   filterTagEmpty: 'No tags yet',
   filterTagLoading: 'Loading tags',
   filterTagLoadFailed: 'Tags could not be loaded',
-  exportMenu: {
-    label: 'Export',
-    count: 'Export {count} documents matching the filters',
-    pdf: 'PDF document (.pdf)',
-    xlsx: 'Excel spreadsheet (.xlsx)',
-    csv: 'CSV data (.csv)',
-    failed: 'Expense export failed. Try again.',
-  },
+  exportMenu: costsExportMenu,
   summary: {
     pendingVerification: 'Pending Verification',
     pendingApproval: 'Pending Approval',
