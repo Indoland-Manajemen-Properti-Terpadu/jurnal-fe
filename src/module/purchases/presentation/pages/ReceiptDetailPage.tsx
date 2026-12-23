@@ -22,10 +22,7 @@ import { AttachmentsCard } from '@/module/purchases/presentation/components/shar
 import { DocumentJournalsCard } from '@/module/purchases/presentation/components/shared/DocumentJournalsCard';
 import { DocumentJourney } from '@/module/purchases/presentation/components/shared/DocumentJourney';
 import { DocumentFrame } from '@/module/purchases/presentation/components/shared/DocumentFrame';
-import {
-  formatAmount,
-  formatDay,
-} from '@/module/purchases/presentation/components/shared/format';
+import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { BillsTableCard } from '@/module/purchases/presentation/components/shared/BillsTableCard';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import { PaymentStagesCard } from '@/module/purchases/presentation/components/shared/PaymentStagesCard';

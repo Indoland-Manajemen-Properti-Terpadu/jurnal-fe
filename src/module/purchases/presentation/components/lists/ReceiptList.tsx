@@ -12,9 +12,7 @@ import { NumberCell, TextCell } from '@/module/purchases/presentation/components
 import { ListShell } from '@/module/purchases/presentation/components/shared/ListShell';
 import { PurchaseExportMenu } from '@/module/purchases/presentation/components/shared/PurchaseExportMenu';
 import { exportPurchaseList } from '@/module/purchases/infrastructure/purchaseExportApi';
-import {
-  formatDay,
-} from '@/module/purchases/presentation/components/shared/format';
+import { formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { ReceiptStatusBadge } from '@/module/purchases/presentation/components/receipts/ReceiptStatusBadge';
 import { useListState } from '@/module/purchases/presentation/components/shared/useListState';
 import { useReceipts } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
