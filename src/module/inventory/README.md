@@ -31,6 +31,7 @@ A warehouse is a master record of a place. It never holds a stock figure of its 
 | Switch on or off              | `PATCH /v1/warehouses/:id/status` with `{ status: 'active'                                                     | 'inactive' }` |
 | Minimum stock                 | `PUT /v1/warehouses/:id/min-stock` with `{ items: [{ productId, minQty }] }`                                   |
 | Delete                        | `DELETE /v1/warehouses/:id`                                                                                    |
+| Import                        | `GET /v1/warehouses/import/template`, `POST /v1/warehouses/import` (preview), `POST /v1/warehouses/commit/import` (file plus preview token) |
 | Stock of one product          | `GET /v1/products/:id/stock` (quantity, `minQty`, status, `lastOpname` per warehouse; no money)                |
 | Rights                        | `GET /v1/users/me/permissions`, menu `JP-STOCK` (create, read, update, delete)                                 |
 
@@ -48,6 +49,8 @@ A warehouse is a master record of a place. It never holds a stock figure of its 
 **Tables:** every table sits in `DataTableFrame` (a plain scroller, no gutter under the rows, no line after the last row). The scroll-area table container leaves a 12px gutter under the table, so it is not used here.
 
 **State:** server data in TanStack Query (keys start with the signed-in user, `presentation/hooks/inventoryKeys.ts`); every write invalidates the warehouse queries. Switching off shows a toast with "Batalkan" that switches the warehouse back on.
+
+Warehouse imports use the shared master-data preview dialog. Read access downloads the template; create access previews and commits. Commit is enabled only when the preview token is present and every row is valid. Successful imports invalidate warehouse lists and stock action counts.
 
 ## Stock movements
 

@@ -192,7 +192,7 @@ export const contactsForm = {
     close: 'Close',
   },
   import: {
-    title: 'Import Contact Data',
+    title: 'Import Contacts',
     notice:
       'Make sure the file follows the official system template. Use the button below to download the latest template before uploading.',
     templateTitle: 'Contact Data Template',
