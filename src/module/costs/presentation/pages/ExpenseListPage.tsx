@@ -24,8 +24,10 @@ import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
-import { type ExpenseStatusFilter } from '@/module/costs/domain/expense';
+import { type ExpenseListParams, type ExpenseStatusFilter } from '@/module/costs/domain/expense';
+import { exportExpenseList } from '@/module/costs/infrastructure/expenseExportApi';
 import ExpenseActionsCard from '@/module/costs/presentation/components/ExpenseActionsCard';
+import ExpenseExportMenu from '@/module/costs/presentation/components/ExpenseExportMenu';
 import { useExpenses, useExpenseTags } from '@/module/costs/presentation/hooks/useCostQueries';
 import {
   formatExpenseAmount,
@@ -63,13 +65,16 @@ export default function ExpenseListPage() {
   const [bookedMonthFilter, setBookedMonthFilter] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState('10');
-  const query = useExpenses({
-    page,
-    limit: Number(pageSize),
+  const filters: ExpenseListParams = {
     search: search.trim() || undefined,
     status: (status || undefined) as ExpenseStatusFilter | undefined,
     tag: tag || undefined,
     bookedThisMonth: bookedMonthFilter || undefined,
+  };
+  const query = useExpenses({
+    ...filters,
+    page,
+    limit: Number(pageSize),
   });
   const summary = query.data?.summary;
   const statusOptions = STATUS_FILTERS.map((value) => ({ value, label: t(`status.${value}`) }));
@@ -182,62 +187,82 @@ export default function ExpenseListPage() {
           ))}
         </SimpleGrid>
 
-        <Paper withBorder radius="lg" p="md" bg="white">
-          <Stack gap="md">
-            <Box>
-              <Group gap="sm" align="center" wrap="wrap">
-                <TextInput
-                  aria-label={t('search')}
-                  placeholder={t('search')}
-                  leftSection={<IconSearch size={16} />}
-                  value={searchInput}
-                  style={{ width: 320, maxWidth: '100%' }}
-                  onChange={(event) => {
-                    setSearchInput(event.currentTarget.value);
-                    setBookedMonthFilter(false);
-                    setPage(1);
-                  }}
-                />
-                <Select
-                  aria-label={t('table.status')}
-                  placeholder={t('filterStatus')}
-                  data={statusOptions}
-                  clearable
-                  value={status}
-                  style={{ width: 208, maxWidth: '100%' }}
-                  onChange={(value) => {
-                    setStatus(value);
-                    setBookedMonthFilter(false);
-                    setPage(1);
-                  }}
-                />
-                <Select
-                  aria-label={t('filterTag')}
-                  placeholder={
-                    tags.isLoading
-                      ? t('filterTagLoading')
-                      : tags.isError
-                        ? t('filterTagLoadFailed')
-                        : tags.data?.length
-                          ? t('filterTag')
-                          : t('filterTagEmpty')
+        <Paper withBorder radius="lg" p={0} bg="white" style={{ overflow: 'hidden' }}>
+          <Group
+            gap="sm"
+            align="center"
+            wrap="wrap"
+            p="md"
+            bg="var(--jurnal-color-table-header)"
+            style={{ borderBottom: '1px solid var(--jurnal-color-border-subtle)' }}
+          >
+            <TextInput
+              aria-label={t('search')}
+              placeholder={t('search')}
+              leftSection={<IconSearch size={16} />}
+              value={searchInput}
+              style={{ flex: '1 1 260px', maxWidth: 420 }}
+              onChange={(event) => {
+                setSearchInput(event.currentTarget.value);
+                setBookedMonthFilter(false);
+                setPage(1);
+              }}
+            />
+            <Select
+              aria-label={t('table.status')}
+              placeholder={t('filterStatus')}
+              data={statusOptions}
+              clearable
+              value={status}
+              w={220}
+              onChange={(value) => {
+                setStatus(value);
+                setBookedMonthFilter(false);
+                setPage(1);
+              }}
+            />
+            <Select
+              aria-label={t('filterTag')}
+              placeholder={
+                tags.isLoading
+                  ? t('filterTagLoading')
+                  : tags.isError
+                    ? t('filterTagLoadFailed')
+                    : tags.data?.length
+                      ? t('filterTag')
+                      : t('filterTagEmpty')
+              }
+              leftSection={<IconTag size={16} />}
+              data={(tags.data ?? []).map(({ id, name }) => ({ value: id, label: name }))}
+              value={tag}
+              clearable
+              searchable
+              disabled={tags.isLoading || tags.isError || !tags.data?.length}
+              style={{ width: 216, maxWidth: '100%' }}
+              onChange={(value) => {
+                setTag(value);
+                setBookedMonthFilter(false);
+                setPage(1);
+              }}
+            />
+            {canRead && (
+              <Box ml="auto">
+                <ExpenseExportMenu
+                  fileName="Biaya"
+                  count={query.data?.totalResults ?? 0}
+                  disabled={
+                    query.isFetching ||
+                    query.isError ||
+                    !query.data?.totalResults ||
+                    searchInput.trim() !== search.trim()
                   }
-                  leftSection={<IconTag size={16} />}
-                  data={(tags.data ?? []).map(({ id, name }) => ({ value: id, label: name }))}
-                  value={tag}
-                  clearable
-                  searchable
-                  disabled={tags.isLoading || tags.isError || !tags.data?.length}
-                  style={{ width: 216, maxWidth: '100%' }}
-                  onChange={(value) => {
-                    setTag(value);
-                    setBookedMonthFilter(false);
-                    setPage(1);
-                  }}
+                  download={(format) => exportExpenseList(format, filters)}
                 />
-              </Group>
-            </Box>
+              </Box>
+            )}
+          </Group>
 
+          <Box p="md">
             <ExpenseTable
               data={query.data}
               loading={query.isLoading}
@@ -262,7 +287,7 @@ export default function ExpenseListPage() {
                 navigate(`${routes.purchases.paymentRequestAdd}?bill=${encodeURIComponent(id)}`)
               }
             />
-          </Stack>
+          </Box>
         </Paper>
       </Stack>
     </Box>
