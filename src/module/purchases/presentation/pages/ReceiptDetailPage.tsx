@@ -9,23 +9,20 @@ import {
 } from '@tabler/icons-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
+import { receiptQuantities } from '@/module/purchases/domain/receiptQuantities';
+import { PurchaseExportMenu } from '@/module/purchases/presentation/components/shared/PurchaseExportMenu';
+import { exportPurchaseDetail } from '@/module/purchases/infrastructure/purchaseExportApi';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { receiptActions } from '@/module/purchases/domain/purchaseActions';
 import { OpnameBlockAlert } from '@/module/purchases/presentation/components/receipts/OpnameBlockAlert';
 import { ReceiptSummaryCard } from '@/module/purchases/presentation/components/receipts/ReceiptSummaryCard';
-import { downloadReceiptPdf } from '@/module/purchases/infrastructure/purchaseApi';
-import { PdfDownloadButton } from '@/module/purchases/presentation/components/shared/PdfDownloadButton';
 import { StateFrame } from '@/module/purchases/presentation/components/requests/StateFrame';
 import { ApprovalCard } from '@/module/purchases/presentation/components/shared/ApprovalCard';
 import { AttachmentsCard } from '@/module/purchases/presentation/components/shared/AttachmentsCard';
 import { DocumentJournalsCard } from '@/module/purchases/presentation/components/shared/DocumentJournalsCard';
 import { DocumentJourney } from '@/module/purchases/presentation/components/shared/DocumentJourney';
 import { DocumentFrame } from '@/module/purchases/presentation/components/shared/DocumentFrame';
-import {
-  formatAmount,
-  formatDay,
-  formatQuantity,
-} from '@/module/purchases/presentation/components/shared/format';
+import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { BillsTableCard } from '@/module/purchases/presentation/components/shared/BillsTableCard';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import { PaymentStagesCard } from '@/module/purchases/presentation/components/shared/PaymentStagesCard';
@@ -103,8 +100,8 @@ export default function ReceiptDetailPage() {
   const canBill = actions.bill && can(PURCHASE_MENU.documents, 'create');
   const canResubmit = actions.resubmit && can(PURCHASE_MENU.receipts, 'update');
 
-  const totalReceived = doc.items.reduce((sum, item) => sum + item.receivedQty, 0);
-  const totalRejected = doc.items.reduce((sum, item) => sum + item.rejectedQty, 0);
+  const totalReceived = receiptQuantities(doc.items, 'receivedQty');
+  const totalRejected = receiptQuantities(doc.items, 'rejectedQty');
 
   return (
     <DocumentFrame
@@ -116,10 +113,10 @@ export default function ReceiptDetailPage() {
       backLabel={cameFrom?.backLabel ?? t('receipts.detail.backToList')}
       actions={
         <>
-          <PdfDownloadButton
-            label={t('receipts.detail.downloadPdf')}
-            fileName={`${doc.number}.pdf`}
-            download={() => downloadReceiptPdf(doc.id)}
+          <PurchaseExportMenu
+            fileName={doc.number}
+            description={doc.number}
+            download={(format) => exportPurchaseDetail('receipt', doc.id, format)}
           />
           {canBill && (
             <Button
@@ -190,13 +187,13 @@ export default function ReceiptDetailPage() {
                     { label: t('receipts.detail.totalItems'), value: String(doc.items.length) },
                     {
                       label: t('receipts.detail.totalReceived'),
-                      value: formatQuantity(totalReceived),
+                      value: totalReceived,
                     },
                     ...(doc.kind === 'GOODS'
                       ? [
                           {
                             label: t('receipts.detail.totalRejected'),
-                            value: formatQuantity(totalRejected),
+                            value: totalRejected,
                           },
                         ]
                       : []),
