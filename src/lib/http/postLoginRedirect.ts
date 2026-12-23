@@ -1,7 +1,12 @@
 import { routes } from '@/router/routes';
 
 const POST_LOGIN_PATH_KEY = 'jurnal.post-login-path';
-const AUTH_PATHS = [routes.login, routes.forgotPassword, routes.oauthCallback];
+const AUTH_PATHS = [
+  routes.login,
+  routes.forgotPassword,
+  routes.oauthCallback,
+  routes.oauthRedirect,
+];
 
 const isAuthenticationPath = (pathname: string) =>
   AUTH_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));

@@ -8,12 +8,13 @@ Sign-in: the login page (email and password, with a forgot-password view and a b
 | ---------------------- | ----------- | ---------------------------------------------------------------------------------- |
 | `routes.login`         | `/login`    | `LoginPage` (also the forgot-password view for paths containing `forgot-password`) |
 | `routes.oauthCallback` | `/callback` | `OAuthCallbackPage` (exchanges the `?code=` for tokens)                            |
+| `routes.oauthRedirect` | `/redirect` | Starts ProApps OAuth with a browser state tied to the current frontend origin      |
 
 `index.ts` exports the two pages.
 
 ## Endpoints
 
-`POST API_AUTH.POST_LOGIN` (email and password) and `POST API_AUTH.POST_OAUTH_EXCHANGE` (`{ code }`) in `infrastructure/authApi.ts`, through the default client (an HTTP error rejects). Both answer `{ user, tokens }`.
+`POST API_AUTH.POST_LOGIN` (email and password), `GET API_AUTH.GET_OAUTH_CONFIG`, and `POST API_AUTH.POST_OAUTH_EXCHANGE` (`{ code }`) in `infrastructure/authApi.ts`, through the default client (an HTTP error rejects). Login and exchange answer `{ user, tokens }`.
 
 ## Layers
 
@@ -23,7 +24,7 @@ Sign-in: the login page (email and password, with a forgot-password view and a b
 
 ## Flow
 
-A successful login or OAuth exchange stores the access and refresh tokens and the user name in the auth store, shows a welcome notification, and returns to the internal page that triggered an expired-session redirect. If there is no saved page, it goes to the dashboard. A failed login shows "Access Denied" and stays; a failed OAuth exchange shows a message and goes back to the login page. The OAuth exchange runs once per page load even if the effect re-runs.
+A ProApps login starts at `/redirect?id_site=...`. It fetches OAuth config, requires the configured callback origin to match the current frontend origin, and stores a random state with its creation time in `sessionStorage`. `/callback` consumes and checks the state once (maximum age ten minutes) before exchanging the code. A successful login or OAuth exchange stores the access and refresh tokens and the user name in the auth store, shows a welcome notification, and returns to the internal page that triggered an expired-session redirect. If there is no saved page, it goes to the dashboard. A failed login shows "Access Denied" and stays; a failed OAuth exchange shows a message and goes back to the login page.
 
 ## i18n
 

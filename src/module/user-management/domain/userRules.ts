@@ -4,6 +4,12 @@ import type { ManagedUser } from './userTypes';
 
 export const MIN_PASSWORD_LENGTH = 8;
 
+export const isUserEmailValid = (email: string): boolean =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+export const sameRoleIds = (a: string[], b: string[]): boolean =>
+  a.length === b.length && [...a].sort().join() === [...b].sort().join();
+
 export interface PasswordChecks {
   longEnough: boolean;
   hasLetter: boolean;

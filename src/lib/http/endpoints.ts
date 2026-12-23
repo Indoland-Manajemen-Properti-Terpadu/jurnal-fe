@@ -1,6 +1,7 @@
 export const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 
 export const API_AUTH = {
+  GET_OAUTH_CONFIG: `/v1/auth/oauth/config`,
   POST_OAUTH_EXCHANGE: `/v1/auth/oauth/exchange`,
   POST_LOGIN: `/v1/auth/login`,
   POST_REGISTER: `/v1/auth/register`,
@@ -8,6 +9,7 @@ export const API_AUTH = {
 };
 
 export const API_USERS = {
+  GET_PROAPPS_USERS: `/v1/users/proapps`,
   GET_ALL_USER: `/v1/users`,
   GET_USER_DETAIL: `/v1/users/get-id`,
   USER: (userId: string) => `/v1/users/${userId}`,
