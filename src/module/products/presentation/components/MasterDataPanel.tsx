@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ActionIcon,
   Button,
@@ -32,6 +32,8 @@ type MasterDataPanelProps = {
   onCreate: (input: MasterDataInput) => Promise<unknown>;
   onUpdate: (id: string, input: MasterDataInput) => Promise<unknown>;
   onDelete: (id: string) => Promise<unknown>;
+  canCreate?: boolean;
+  renderCreateAction?: (openCreate: () => void) => ReactNode;
 };
 
 /** List + create/edit/delete for simple product master data (categories, units). */
@@ -48,6 +50,8 @@ export function MasterDataPanel({
   onCreate,
   onUpdate,
   onDelete,
+  canCreate = true,
+  renderCreateAction,
 }: Readonly<MasterDataPanelProps>) {
   const { t } = useTranslation('products');
   const [search, setSearch] = useState('');
@@ -92,9 +96,13 @@ export function MasterDataPanel({
             {helperText}
           </Text>
         </Group>
-        <Button color="primary" leftSection={<IconPlus size={16} />} onClick={openCreate}>
-          {t('masterData.add', { entity: entityLabel })}
-        </Button>
+        {renderCreateAction
+          ? renderCreateAction(openCreate)
+          : canCreate && (
+              <Button color="primary" leftSection={<IconPlus size={16} />} onClick={openCreate}>
+                {t('masterData.add', { entity: entityLabel })}
+              </Button>
+            )}
       </Group>
 
       <Paper withBorder radius="md" bg="white" p={0} style={{ overflow: 'hidden' }}>
@@ -187,10 +195,12 @@ export function MasterDataPanel({
                           : t('masterData.emptyDescription', { entity })
                       }
                       actionLabel={
-                        keyword ? undefined : t('masterData.add', { entity: entityLabel })
+                        keyword || !canCreate
+                          ? undefined
+                          : t('masterData.add', { entity: entityLabel })
                       }
-                      onAction={keyword ? undefined : openCreate}
-                      actionIcon={<IconPlus size={16} />}
+                      onAction={keyword || !canCreate ? undefined : openCreate}
+                      actionIcon={canCreate ? <IconPlus size={16} /> : undefined}
                     />
                   </Table.Td>
                 </Table.Tr>

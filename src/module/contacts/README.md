@@ -6,7 +6,7 @@ Contact master data (customers, vendors, employees and other parties): list with
 
 | Constant                       | Path                                     | Page                                                                              |
 | ------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------------- |
-| `routes.contacts.main`         | `/contact`                               | `ContactMainPage` (list, form modal, groups modal, import modal, archive confirm) |
+| `routes.contacts.main`         | `/contact`                               | `ContactMainPage` (list, form modal, groups modal, shared import modal, archive confirm) |
 | `routes.contacts.add`          | `/contact/add`                           | `AddContactPage`                                                                  |
 | `routes.contacts.detail`       | `/contact/:idAccount`                    | `DetailContactPage` (view and edit)                                               |
 | `routes.contacts.transactions` | `/contact/:idAccount/transaction-detail` | `TransactionDetailByContactPage`                                                  |
@@ -15,7 +15,7 @@ Contact master data (customers, vendors, employees and other parties): list with
 
 ## Endpoints (`CONTACT_ENDPOINTS` in `infrastructure/contactApi.ts`)
 
-`/v1/contacts` (list, create), `/v1/contacts/:id` (read, update), `/v1/contacts/:id/archive` and `/v1/contacts/:id/unarchive`, `/v1/contacts/groups` and `/groups/:id`, `/v1/contacts/export`, `/v1/contacts/template/download`, `/v1/contacts/import`, `/v1/payment-terms`, `/v1/accounts/filtered?category=AP|AR`, `/v1/sales/customer/:id` and `/export`. Chart-of-accounts options come from `@/module/chart-of-accounts` (`getJournalAccounts`). `contactSync` is declared but unused.
+`/v1/contacts` (list, create), `/v1/contacts/:id` (read, update), `/v1/contacts/:id/archive` and `/v1/contacts/:id/unarchive`, `/v1/contacts/groups` and `/groups/:id`, `/v1/contacts/export`, `/v1/contacts/import/template`, `/v1/contacts/import` (preview only), `/v1/contacts/commit/import`, `/v1/payment-terms`, `/v1/accounts/filtered?category=AP|AR`, `/v1/sales/customer/:id` and `/export`. Chart-of-accounts options come from `@/module/chart-of-accounts` (`getJournalAccounts`). `contactSync` is declared but unused.
 
 ## Layers
 
@@ -41,9 +41,9 @@ TanStack Query. Keys are in `contactKeys` (`useContactQueries.ts`); all contact 
 
 Namespaces `contacts` (spread from `contactsForm.ts` in each locale) and `contactDetail`, both `id` and `en`, with key-parity tests under `src/i18n/locales`.
 
-## Import errors, void invoices and group delete
+## Import, void invoices and group delete
 
-- A refused import answers 400 with `message` (the summary) and `data: [{ row, field, message }]` (one entry per problem, several per row possible, `field` is the template column or null). `importContacts` turns that into a `ContactImportError` (`domain/contactImport.ts`, `parseImportFailure`); `ContactImportModal` shows the summary and a Baris / Kolom / Alasan table and the mutation shows no toast for it. An answer without row details stays a plain error and a toast.
+- The shared master-data import modal accepts `.xlsx` and UTF-8 CSV files up to 5 MB and 5,000 rows. Menu `JP-CNTCT` read access downloads the template; create access previews and commits. It displays row-level errors and allows commit only when the preview is valid and carries a token. Commit posts the same file and preview token; on success all contact queries are invalidated. A preview never reports success or changes data.
 - The invoice tab of a contact labels an invoice by the server's `displayStatus` (the plain status also comes as `SENT` or `PARTIAL_PAID`). A void invoice appears only in the full list, not under Belum lunas, Lunas, Jatuh tempo or Draf (`filterSalesByStatus`).
 - Deleting a contact group asks first (`ConfirmModal` in `ContactGroupsModal`).
 
@@ -54,6 +54,6 @@ Four imports reach into `@/module/sales` internals and trip `import/no-restricte
 
 ## Known gaps
 
-- The empty `catch {}` blocks around `mutateAsync` swallow the rejection on purpose, because the mutation hooks already show an error notification: `ContactGroupsModal` (create, update, delete) and `ContactImportModal`. Note that `ContactMainPage` (save, archive), `DetailContactPage` (save, archive) and `AddContactPage` call `mutateAsync` with no catch, so a failure there is an unhandled rejection (the notification still shows and the modal stays open). Left unchanged to keep behavior.
-- Groups and import modals are covered at hook level only (`useContactQueries.test.tsx`); there are no component tests.
+- The empty `catch {}` blocks around `mutateAsync` in `ContactGroupsModal` swallow the rejection on purpose because the mutation hooks show an error notification. `ContactMainPage` (save, archive), `DetailContactPage` (save, archive) and `AddContactPage` call `mutateAsync` with no catch, so failures there are unhandled rejections (the notification still shows and the modal stays open). Left unchanged to keep behavior.
+- Contact import has API, hook and modal coverage (`contactApi.test.ts`, `useContactQueries.test.tsx`, `ContactImportModal.test.tsx`); group modal component tests are still absent.
 - `contactSync` endpoint constant is unused.

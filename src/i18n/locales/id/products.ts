@@ -17,6 +17,11 @@ export const products = {
     deleteHelper:
       'Tindakan ini tidak dapat dibatalkan. Riwayat transaksi jurnal terdahulu akan tetap tersimpan.',
   },
+  importTitles: {
+    products: 'Impor Produk & Jasa',
+    categories: 'Impor Kategori Produk',
+    units: 'Impor Satuan',
+  },
   stats: {
     total: 'Total produk',
     totalHint: '{categories} kategori · {units} satuan',

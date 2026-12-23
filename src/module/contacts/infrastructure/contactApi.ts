@@ -15,7 +15,7 @@ import type {
 } from '@/module/contacts/domain/contact';
 import type { Sale } from '@/module/sales';
 import { mapSaleDto } from '@/module/sales/infrastructure/saleMapper';
-import { parseImportFailure } from '../domain/contactImport';
+import type { MasterImportPreview, MasterImportResult } from '@/lib/http/masterImport';
 import type { ApiEnvelope, ContactDto, ContactPayloadDto, PaginatedDto } from './contactDto';
 import { buildContactPayload, mapContact, mapPagination } from './contactMapper';
 
@@ -27,8 +27,9 @@ export const CONTACT_ENDPOINTS = {
   contactGroups: '/v1/contacts/groups',
   contactGroupDetail: (id: string) => `/v1/contacts/groups/${id}`,
   contactExport: '/v1/contacts/export',
-  contactTemplate: '/v1/contacts/template/download',
+  contactTemplate: '/v1/contacts/import/template',
   contactImport: '/v1/contacts/import',
+  contactImportCommit: '/v1/contacts/commit/import',
   contactSync: '/v1/contacts/sync',
   paymentTerms: '/v1/payment-terms',
   filteredAccounts: (cat: string) => `/v1/accounts/filtered?category=${cat}`,
@@ -249,24 +250,30 @@ export const downloadContactTemplate = async (
   saveBlob(response, filename);
 };
 
-export const importContacts = async (file: File): Promise<{ imported: number }> => {
+export const previewContactImport = async (file: File): Promise<MasterImportPreview> => {
+  // Older servers use this upload route for an immediate import; require the preview API's template first.
+  await apiClient.get(CONTACT_ENDPOINTS.contactTemplate, { responseType: 'blob' });
   const formData = new FormData();
   formData.append('file', file);
+  const { data } = await apiClient.post<ApiEnvelope<MasterImportPreview>>(
+    CONTACT_ENDPOINTS.contactImport,
+    formData
+  );
+  return data.data;
+};
 
-  try {
-    const { data } = await apiClient.post<ApiEnvelope<{ imported: number }>>(
-      CONTACT_ENDPOINTS.contactImport,
-      formData,
-      {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      }
-    );
-    return data.data;
-  } catch (error) {
-    // A refused file names every row and column at fault: hand those over instead of a bare 400.
-    const failure = axios.isAxiosError(error) ? parseImportFailure(error.response?.data) : null;
-    throw failure ?? error;
-  }
+export const commitContactImport = async (
+  file: File,
+  previewToken: string
+): Promise<MasterImportResult> => {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('previewToken', previewToken);
+  const { data } = await apiClient.post<ApiEnvelope<MasterImportResult>>(
+    CONTACT_ENDPOINTS.contactImportCommit,
+    formData
+  );
+  return data.data;
 };
 
 /* ---------- Filtered AP / AR Accounts ---------- */
