@@ -9,6 +9,14 @@ export const costs = {
   filterTagEmpty: 'No tags yet',
   filterTagLoading: 'Loading tags',
   filterTagLoadFailed: 'Tags could not be loaded',
+  exportMenu: {
+    label: 'Export',
+    count: 'Export {count} documents matching the filters',
+    pdf: 'PDF document (.pdf)',
+    xlsx: 'Excel spreadsheet (.xlsx)',
+    csv: 'CSV data (.csv)',
+    failed: 'Expense export failed. Try again.',
+  },
   summary: {
     pendingVerification: 'Pending Verification',
     pendingApproval: 'Pending Approval',
