@@ -7,6 +7,7 @@ export const userManagementKeys = {
   all: root,
   users: (params?: Partial<UserListParams>) => [...root, 'users', params ?? {}] as const,
   usersRoot: [...root, 'users'] as const,
+  proappsUsers: (search: string) => [...root, 'proapps-users', search] as const,
   roles: (isDefault?: boolean) => [...root, 'roles', isDefault ?? 'all'] as const,
   role: (id: string) => [...root, 'role', id] as const,
   rolesRoot: [...root, 'roles'] as const,
