@@ -2,6 +2,8 @@ import { Alert, Anchor, Badge, Grid, Group, Stack, Text } from '@mantine/core';
 import { IconAlertTriangle, IconCashBanknote } from '@tabler/icons-react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
+import { PurchaseExportMenu } from '@/module/purchases/presentation/components/shared/PurchaseExportMenu';
+import { exportPurchaseDetail } from '@/module/purchases/infrastructure/purchaseExportApi';
 import { useSimpleAccounts } from '@/module/chart-of-accounts';
 import {
   paymentRequestActions,
@@ -143,7 +145,16 @@ export default function PaymentRequestDetailPage() {
       date={formatDay(doc.date, currentLanguage)}
       backTo={BACK}
       backLabel={t('paymentRequests.detail.backToList')}
-      actions={<PaymentRequestActionBar doc={doc} readiness={readiness} />}
+      actions={
+        <>
+          <PurchaseExportMenu
+            fileName={doc.number}
+            description={doc.number}
+            download={(format) => exportPurchaseDetail('paymentRequest', doc.id, format)}
+          />
+          <PaymentRequestActionBar doc={doc} readiness={readiness} />
+        </>
+      }
       waiting={
         doc.status === 'PENDING_APPROVAL' && !paymentRequestActions(doc).decide
           ? t('paymentRequests.detail.waitingApproval', {
