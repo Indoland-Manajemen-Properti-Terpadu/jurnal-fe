@@ -20,6 +20,8 @@ import {
   TextCell,
 } from '@/module/purchases/presentation/components/lists/cells';
 import { ListShell } from '@/module/purchases/presentation/components/shared/ListShell';
+import { PurchaseExportMenu } from '@/module/purchases/presentation/components/shared/PurchaseExportMenu';
+import { exportPurchaseList } from '@/module/purchases/infrastructure/purchaseExportApi';
 import { formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { orderStatusLabelKey } from '@/module/purchases/presentation/components/orders/orderStatusLabel';
@@ -40,6 +42,14 @@ export const OrderList = () => {
   return (
     <>
       <ListShell
+        exportAction={
+          <PurchaseExportMenu
+            fileName="pesanan-pembelian"
+            disabled={!query.data?.totalResults || query.isError || query.isLoading}
+            description={t('exportMenu.count', { count: query.data?.totalResults ?? 0 })}
+            download={(format) => exportPurchaseList('orders', format, state.params)}
+          />
+        }
         summary={
           query.data?.summary && (
             <ListSummaryCards

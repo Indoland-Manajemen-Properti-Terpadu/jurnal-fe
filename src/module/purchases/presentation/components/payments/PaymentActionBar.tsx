@@ -1,13 +1,10 @@
 import { useState } from 'react';
 import { Button, Menu } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
-import { IconCash, IconDots, IconPrinter, IconSend, IconCheck, IconX } from '@tabler/icons-react';
+import { IconCash, IconDots, IconSend, IconCheck, IconX } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { voucherActions } from '@/module/purchases/domain/purchaseActions';
 import type { PaymentVoucher } from '@/module/purchases/domain/purchaseDocuments';
-import { downloadPaymentPdf } from '@/module/purchases/infrastructure/purchaseApi';
-import { saveBlob } from '@/module/purchases/presentation/components/shared/saveBlob';
 import { PayDialog } from '@/module/purchases/presentation/components/payments/PayDialog';
 import { ReasonModal } from '@/module/purchases/presentation/components/shared/ReasonModal';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
@@ -26,25 +23,12 @@ export const PaymentActionBar = ({ doc }: Readonly<{ doc: PaymentVoucher }>) => 
   const issueVoucher = useIssuePayment();
   const [paying, setPaying] = useState(false);
   const [voiding, setVoiding] = useState(false);
-  const [printing, setPrinting] = useState(false);
 
   const actions = voucherActions(doc);
   const showPay = actions.pay && can(PURCHASE_MENU.payments, 'update');
   const showSubmit = actions.submit && can(PURCHASE_MENU.payments, 'update');
   const showIssue = actions.issue && can(PURCHASE_MENU.payments, 'update');
   const showVoid = actions.void && can(PURCHASE_MENU.payments, 'delete');
-  const showPrint = can(PURCHASE_MENU.payments, 'read');
-
-  const print = async () => {
-    setPrinting(true);
-    try {
-      saveBlob(await downloadPaymentPdf(doc.id), `${doc.number}.pdf`);
-    } catch {
-      notifications.show({ color: 'orange', message: t('payments.detail.printFailed') });
-    } finally {
-      setPrinting(false);
-    }
-  };
 
   return (
     <>
@@ -73,7 +57,7 @@ export const PaymentActionBar = ({ doc }: Readonly<{ doc: PaymentVoucher }>) => 
           {t('payments.detail.pay')}
         </Button>
       )}
-      {(showPrint || showVoid) && (
+      {showVoid && (
         <Menu position="bottom-end" withinPortal>
           <Menu.Target>
             <Button variant="default" radius="md" px="xs" aria-label={t('common.more')}>
@@ -81,17 +65,6 @@ export const PaymentActionBar = ({ doc }: Readonly<{ doc: PaymentVoucher }>) => 
             </Button>
           </Menu.Target>
           <Menu.Dropdown>
-            {showPrint && (
-              <Menu.Item
-                leftSection={<IconPrinter size={14} />}
-                disabled={printing}
-                onClick={() => {
-                  print();
-                }}
-              >
-                {t('payments.detail.print')}
-              </Menu.Item>
-            )}
             {showVoid && (
               <Menu.Item
                 color="red"

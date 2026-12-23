@@ -2,6 +2,8 @@ import { Grid, Stack } from '@mantine/core';
 import { IconShoppingCart } from '@tabler/icons-react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
+import { PurchaseExportMenu } from '@/module/purchases/presentation/components/shared/PurchaseExportMenu';
+import { exportPurchaseDetail } from '@/module/purchases/infrastructure/purchaseExportApi';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { OrderActionBar } from '@/module/purchases/presentation/components/orders/OrderActionBar';
 import { AdvanceCancellationApprovalCard } from '@/module/purchases/presentation/components/orders/AdvanceCancellationApprovalCard';
@@ -113,7 +115,16 @@ export default function OrderDetailPage() {
       date={`${doc.documentLabel} · ${formatDay(doc.date, currentLanguage)}`}
       backTo={BACK}
       backLabel={t('orders.detail.backToList')}
-      actions={<OrderActionBar order={doc} />}
+      actions={
+        <>
+          <PurchaseExportMenu
+            fileName={doc.number}
+            description={doc.number}
+            download={(format) => exportPurchaseDetail('order', doc.id, format)}
+          />
+          <OrderActionBar order={doc} />
+        </>
+      }
     >
       <Grid gutter="lg" align="flex-start">
         <Grid.Col span={{ base: 12, lg: 8 }}>

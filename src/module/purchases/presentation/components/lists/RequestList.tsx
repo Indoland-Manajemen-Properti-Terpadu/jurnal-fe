@@ -9,6 +9,8 @@ import { viewAction } from '@/module/purchases/presentation/components/lists/row
 import { ListSummaryCards } from '@/module/purchases/presentation/components/lists/ListSummaryCards';
 import { NumberCell } from '@/module/purchases/presentation/components/lists/cells';
 import { ListShell } from '@/module/purchases/presentation/components/shared/ListShell';
+import { PurchaseExportMenu } from '@/module/purchases/presentation/components/shared/PurchaseExportMenu';
+import { exportPurchaseList } from '@/module/purchases/infrastructure/purchaseExportApi';
 import { formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { useListState } from '@/module/purchases/presentation/components/shared/useListState';
@@ -26,6 +28,14 @@ export const RequestList = () => {
 
   return (
     <ListShell
+      exportAction={
+        <PurchaseExportMenu
+          fileName="permintaan-pembelian"
+          disabled={!query.data?.totalResults || query.isError || query.isLoading}
+          description={t('exportMenu.count', { count: query.data?.totalResults ?? 0 })}
+          download={(format) => exportPurchaseList('requests', format, state.params)}
+        />
+      }
       summary={
         query.data?.summary && (
           <ListSummaryCards

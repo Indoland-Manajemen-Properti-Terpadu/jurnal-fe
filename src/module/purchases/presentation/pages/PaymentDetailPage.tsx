@@ -2,6 +2,8 @@ import { Grid, Stack } from '@mantine/core';
 import { IconWallet } from '@tabler/icons-react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
+import { PurchaseExportMenu } from '@/module/purchases/presentation/components/shared/PurchaseExportMenu';
+import { exportPurchaseDetail } from '@/module/purchases/infrastructure/purchaseExportApi';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { PaymentActionBar } from '@/module/purchases/presentation/components/payments/PaymentActionBar';
 import { ApprovalPanel } from '@/module/purchases/presentation/components/shared/ApprovalPanel';
@@ -72,7 +74,16 @@ export default function PaymentDetailPage() {
       date={formatDay(doc.date, currentLanguage)}
       backTo={BACK}
       backLabel={t('payments.detail.backToList')}
-      actions={<PaymentActionBar doc={doc} />}
+      actions={
+        <>
+          <PurchaseExportMenu
+            fileName={doc.number}
+            description={doc.number}
+            download={(format) => exportPurchaseDetail('payment', doc.id, format)}
+          />
+          <PaymentActionBar doc={doc} />
+        </>
+      }
     >
       <Grid gutter="lg" align="flex-start">
         <Grid.Col span={{ base: 12, lg: 8 }}>

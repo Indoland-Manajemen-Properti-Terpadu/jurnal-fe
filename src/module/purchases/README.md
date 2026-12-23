@@ -7,6 +7,10 @@ Procure-to-pay: purchase requests, purchase orders, goods receipts, vendor bills
 
 The backend rules are in the backend's `PURCHASE_MODULE.md`; this file records what the frontend relies on.
 
+## Export (PRO-181)
+
+The five document lists (requests, orders, receipts, bills and Payment Requests under Payments) offer XLSX, CSV and PDF export. The export request passes active search, status and document filters but omits list pagination, so the server exports every matching document. The export action is unavailable while the list is empty or loading. Document details additionally export FPPBJ, procurement, PO/SPK, FPB/BAPP, vendor bills, Payment Requests and Payment Vouchers in the same three formats through their authenticated `/export` endpoints. Receipt quantities shown in the list and detail are grouped by unit, with rejected quantities separate from received quantities.
+
 ## Routes (`routes.purchases`)
 
 | Key                                                                   | Path                                                                              | Page                                                             |
