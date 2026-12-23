@@ -1,7 +1,9 @@
+import { costsExportMenu } from './costsExportMenu';
+
 export const costs = {
   title: 'Biaya',
   description:
-    'Pengeluaran operasional tanpa PO: listrik, air, internet, jasa rutin, sewa, dan langganan. Setelah verifikasi terakhir sesuai alur biaya, biaya langsung dibukukan; tagihan bayar nanti dapat dilunasi lewat Payment Request.',
+    'Biaya tanpa PO dibukukan setelah verifikasi; tagihan dilunasi lewat Payment Request.',
   add: 'Ajukan biaya',
   search: 'Cari nomor biaya, no. tagihan, penerima, atau keterangan',
   filterStatus: 'Semua status',
@@ -9,6 +11,7 @@ export const costs = {
   filterTagEmpty: 'Belum ada tag',
   filterTagLoading: 'Memuat tag',
   filterTagLoadFailed: 'Tag gagal dimuat',
+  exportMenu: costsExportMenu,
   summary: {
     pendingVerification: 'Menunggu Verifikasi',
     pendingApproval: 'Menunggu Persetujuan',
@@ -194,8 +197,7 @@ export const costs = {
     note: 'Catatan',
     tag: 'Tag',
     tagPlaceholder: 'Mis. Lantai 3, Renovasi lobby',
-    tagHint:
-      'Pilih tag yang sudah ada atau ketik tag baru, lalu Enter. Dipakai untuk menyaring daftar.',
+    tagHint: 'Pilih tag atau ketik baru lalu Enter untuk menyaring daftar.',
     tagLoadFailed: 'Daftar tag gagal dimuat.',
     tagRetry: 'Coba lagi',
     tagCreateFailed: 'Tag tidak dapat dibuat. Coba lagi.',
@@ -205,8 +207,7 @@ export const costs = {
     submitted: 'Biaya berhasil diajukan untuk verifikasi.',
     required: 'Wajib diisi',
     fileRequired: 'Lampirkan minimal satu bukti sebelum mengajukan.',
-    duplicateInvoiceNumber:
-      'No. tagihan ini sudah digunakan pada biaya aktif untuk penerima yang sama.',
+    duplicateInvoiceNumber: 'No. tagihan ini sudah dipakai pada biaya aktif untuk penerima ini.',
     lineRequired: 'Lengkapi nama biaya, keterangan, dan nilai pada setiap baris.',
     saved: 'Draf biaya berhasil disimpan.',
   },
