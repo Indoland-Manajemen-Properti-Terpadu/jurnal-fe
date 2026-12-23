@@ -32,10 +32,14 @@ export const toUserManagementError = (error: unknown): UserManagementError => {
   const detail = messageOf(data);
   if (status === 403) return { kind: 'forbidden', detail };
   if (status === 404) return { kind: 'notFound', detail };
-  if (status === 409) return { kind: 'conflict', detail };
-  if (status === 400 && detail && /email.*(taken|already|exist)/i.test(detail)) {
+  if (
+    (status === 400 || status === 409) &&
+    detail &&
+    /email.*(taken|already|exist|terdaftar|digunakan)/i.test(detail)
+  ) {
     return { kind: 'duplicateEmail', detail };
   }
+  if (status === 409) return { kind: 'conflict', detail };
   if (status === 400 || status === 422) return { kind: 'invalid', detail };
   return { kind: 'unknown', detail };
 };
@@ -50,3 +54,6 @@ export const isDefinitiveRefusal = (error: unknown): boolean =>
 
 export const isForbidden = (error: unknown): boolean =>
   isAxiosError(error) && error.response?.status === 403;
+
+export const userApiMessage = (error: unknown): string | undefined =>
+  isAxiosError(error) ? messageOf(error.response?.data) : undefined;

@@ -25,14 +25,17 @@ describe('post-login redirect', () => {
     expect(consumePostLoginPath()).toBeNull();
   });
 
-  it.each(['https://example.com/private', '//example.com/private', '/login', '/callback?code=abc'])(
-    'rejects unsafe or authentication destination %s',
-    (path) => {
-      window.sessionStorage.setItem(POST_LOGIN_PATH_KEY, path);
+  it.each([
+    'https://example.com/private',
+    '//example.com/private',
+    '/login',
+    '/callback?code=abc',
+    '/redirect?id_site=42',
+  ])('rejects unsafe or authentication destination %s', (path) => {
+    window.sessionStorage.setItem(POST_LOGIN_PATH_KEY, path);
 
-      expect(consumePostLoginPath()).toBeNull();
-    }
-  );
+    expect(consumePostLoginPath()).toBeNull();
+  });
 
   it('does not replace the destination while already on an authentication page', () => {
     window.sessionStorage.setItem(POST_LOGIN_PATH_KEY, '/finance/cost/expense-123');
