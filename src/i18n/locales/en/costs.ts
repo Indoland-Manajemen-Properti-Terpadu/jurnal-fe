@@ -1,7 +1,6 @@
 export const costs = {
   title: 'Expenses',
-  description:
-    'Operational expenses without a PO: electricity, water, internet, recurring services, rent, and subscriptions. The final step in the expense verification flow posts the expense; pay-later invoices can be settled through Payment Requests.',
+  description: 'Expenses without a PO. Verification posts the bill; Payment Requests settle it.',
   add: 'Submit expense',
   search: 'Search expense no., bill no., recipient, or description',
   filterStatus: 'All statuses',
@@ -9,6 +8,14 @@ export const costs = {
   filterTagEmpty: 'No tags yet',
   filterTagLoading: 'Loading tags',
   filterTagLoadFailed: 'Tags could not be loaded',
+  exportMenu: {
+    label: 'Export',
+    count: 'Export {count} documents matching the filters',
+    pdf: 'PDF document (.pdf)',
+    xlsx: 'Excel spreadsheet (.xlsx)',
+    csv: 'CSV data (.csv)',
+    failed: 'Expense export failed. Try again.',
+  },
   summary: {
     pendingVerification: 'Pending Verification',
     pendingApproval: 'Pending Approval',
