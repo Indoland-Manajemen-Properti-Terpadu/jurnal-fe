@@ -44,6 +44,7 @@ interface ListShellProps<T> {
   statusOptions: { value: string; label: string }[];
   /** Extra filters shown after the status select. */
   filters?: ReactNode;
+  exportAction?: ReactNode;
   columns: ListColumn[];
   rows: T[] | undefined;
   getKey: (row: T) => string;
@@ -86,6 +87,7 @@ export function ListShell<T>({
   onStatusChange,
   statusOptions,
   filters,
+  exportAction,
   columns,
   rows,
   getKey,
@@ -231,6 +233,7 @@ export function ListShell<T>({
             />
           )}
           {filters}
+          {exportAction && <Box ml="auto">{exportAction}</Box>}
         </Group>
 
         <Box p="md">

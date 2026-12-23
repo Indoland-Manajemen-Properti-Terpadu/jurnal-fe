@@ -2,6 +2,8 @@ import { Grid, Stack } from '@mantine/core';
 import { IconFileInvoice, IconReceiptRefund } from '@tabler/icons-react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
+import { PurchaseExportMenu } from '@/module/purchases/presentation/components/shared/PurchaseExportMenu';
+import { exportPurchaseDetail } from '@/module/purchases/infrastructure/purchaseExportApi';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { billActions } from '@/module/purchases/domain/purchaseActions';
 import { BillActionBar } from '@/module/purchases/presentation/components/bills/BillActionBar';
@@ -113,7 +115,16 @@ export default function BillDetailPage() {
       date={formatDay(doc.date, currentLanguage)}
       backTo={BACK}
       backLabel={t('bills.detail.backToList')}
-      actions={<BillActionBar bill={doc} />}
+      actions={
+        <>
+          <PurchaseExportMenu
+            fileName={doc.number}
+            description={doc.number}
+            download={(format) => exportPurchaseDetail('bill', doc.id, format)}
+          />
+          <BillActionBar bill={doc} />
+        </>
+      }
     >
       {!isRetentionRelease && (
         <BillVariancesCard bill={doc} findings={extras.data?.variances ?? []} />

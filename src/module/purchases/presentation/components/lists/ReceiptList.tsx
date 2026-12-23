@@ -3,16 +3,16 @@ import { Select, Table } from '@mantine/core';
 import { IconClipboardCheck, IconClock, IconReceipt, IconTruckDelivery } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
+import { receiptQuantities } from '@/module/purchases/domain/receiptQuantities';
 import { RECEIPT_STATUSES } from '@/module/purchases/domain/purchaseStatus';
 import { detailPath } from '@/module/purchases/presentation/components/hub/documentPaths';
 import { viewAction } from '@/module/purchases/presentation/components/lists/rowActions';
 import { ListSummaryCards } from '@/module/purchases/presentation/components/lists/ListSummaryCards';
 import { NumberCell, TextCell } from '@/module/purchases/presentation/components/lists/cells';
 import { ListShell } from '@/module/purchases/presentation/components/shared/ListShell';
-import {
-  formatDay,
-  formatQuantity,
-} from '@/module/purchases/presentation/components/shared/format';
+import { PurchaseExportMenu } from '@/module/purchases/presentation/components/shared/PurchaseExportMenu';
+import { exportPurchaseList } from '@/module/purchases/infrastructure/purchaseExportApi';
+import { formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { ReceiptStatusBadge } from '@/module/purchases/presentation/components/receipts/ReceiptStatusBadge';
 import { useListState } from '@/module/purchases/presentation/components/shared/useListState';
 import { useReceipts } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
@@ -26,6 +26,14 @@ export const ReceiptList = () => {
 
   return (
     <ListShell
+      exportAction={
+        <PurchaseExportMenu
+          fileName="penerimaan-pembelian"
+          disabled={!query.data?.totalResults || query.isError || query.isLoading}
+          description={t('exportMenu.count', { count: query.data?.totalResults ?? 0 })}
+          download={(format) => exportPurchaseList('receipts', format, { ...state.params, kind })}
+        />
+      }
       summary={
         query.data?.summary && (
           <ListSummaryCards
@@ -93,7 +101,7 @@ export const ReceiptList = () => {
           <TextCell value={row.vendor.name} maxWidth={260} />
           <TextCell value={row.deliveryNote} />
           <Table.Td ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>
-            {formatQuantity(row.items.reduce((total, item) => total + item.receivedQty, 0))}
+            {receiptQuantities(row.items, 'receivedQty')}
           </Table.Td>
           <Table.Td>
             <ReceiptStatusBadge receipt={row} />

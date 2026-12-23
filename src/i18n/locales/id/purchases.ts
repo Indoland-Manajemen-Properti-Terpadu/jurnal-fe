@@ -11,6 +11,15 @@ import { purchasesRequests } from './purchasesRequests';
 import { purchasesReturns } from './purchasesReturns';
 
 export const purchases = {
+  exportMenu: {
+    label: 'Ekspor',
+    procurement: 'Pengadaan',
+    pdf: 'Dokumen PDF (.pdf)',
+    xlsx: 'Spreadsheet Excel (.xlsx)',
+    csv: 'Data CSV (.csv)',
+    count: 'Ekspor {count} dokumen sesuai filter',
+    failed: 'Dokumen belum dapat diekspor. Silakan coba lagi.',
+  },
   signature: {
     title: 'Verifikasi tanda tangan',
     verified: 'Tanda tangan terverifikasi',
