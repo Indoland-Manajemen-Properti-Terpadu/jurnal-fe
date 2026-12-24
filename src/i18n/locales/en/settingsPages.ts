@@ -1,6 +1,8 @@
 import { taxSettings } from './taxSettings';
+import { importSettings } from './settingsImport';
 
 export const settingsPages = {
+  importSettings,
   common: {
     refresh: 'Refresh',
     cancel: 'Cancel',

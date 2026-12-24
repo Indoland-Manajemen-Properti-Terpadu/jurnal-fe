@@ -27,6 +27,7 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';
+import { SettingsImportAction } from '@/module/settings/presentation/components/SettingsImportAction';
 import { SETTINGS_PAGE_SIZE } from '@/module/settings/presentation/components/SettingsPagination';
 import { SettingsPaginationSummary } from '@/module/settings/presentation/components/SettingsPaginationSummary';
 import {
@@ -165,9 +166,11 @@ export default function NumberFormatPage() {
           >
             {st('common.refresh')}
           </Button>
-          <Button color="primary" leftSection={<IconPlus size={16} />} onClick={handleOpenAdd}>
-            {st('numberFormat.addNew')}
-          </Button>
+          <SettingsImportAction
+            kind="numberFormats"
+            label={st('numberFormat.addNew')}
+            onAdd={handleOpenAdd}
+          />
         </Group>
       }
     >

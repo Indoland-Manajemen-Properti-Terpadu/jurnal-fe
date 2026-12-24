@@ -245,7 +245,8 @@ describe('<PaymentTermPage />', () => {
       renderPage();
       await screen.findByText('Uji FE');
 
-      await user.click(screen.getByRole('button', { name: 'Tambah Termin' }));
+      await user.click(screen.getByRole('button', { name: 'Tambah Syarat Pembayaran' }));
+      await user.click(await screen.findByRole('menuitem', { name: 'Tambah Syarat Pembayaran' }));
 
       expect(await screen.findByRole('dialog')).toBeInTheDocument();
     });

@@ -19,6 +19,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { useForm } from '@mantine/form';
 import { IconEdit, IconPlus, IconRefresh, IconSearch, IconTrash } from '@tabler/icons-react';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';
+import { SettingsImportAction } from '@/module/settings/presentation/components/SettingsImportAction';
 import { SETTINGS_PAGE_SIZE } from '@/module/settings/presentation/components/SettingsPagination';
 import { SettingsPaginationSummary } from '@/module/settings/presentation/components/SettingsPaginationSummary';
 import {
@@ -184,9 +185,11 @@ export default function PaymentMethodPage() {
           >
             {st('common.refresh')}
           </Button>
-          <Button color="primary" leftSection={<IconPlus size={16} />} onClick={handleOpenAdd}>
-            {st('paymentMethod.addNew')}
-          </Button>
+          <SettingsImportAction
+            kind="paymentMethods"
+            label={st('paymentMethod.addNew')}
+            onAdd={handleOpenAdd}
+          />
         </Group>
       }
     >
