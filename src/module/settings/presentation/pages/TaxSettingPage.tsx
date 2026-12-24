@@ -16,6 +16,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { useForm } from '@mantine/form';
 import { IconPercentage, IconPlus, IconRefresh, IconSearch } from '@tabler/icons-react';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';
+import { SettingsImportAction } from '@/module/settings/presentation/components/SettingsImportAction';
 import { SETTINGS_PAGE_SIZE } from '@/module/settings/presentation/components/SettingsPagination';
 import { SettingsPaginationSummary } from '@/module/settings/presentation/components/SettingsPaginationSummary';
 import { TaxSettingsTable } from '@/module/settings/presentation/components/TaxSettingsTable';
@@ -231,9 +232,7 @@ export default function TaxSettingPage() {
           >
             {st('common.refresh')}
           </Button>
-          <Button color="primary" leftSection={<IconPlus size={16} />} onClick={handleOpenAdd}>
-            {st('tax.addNew')}
-          </Button>
+          <SettingsImportAction kind="taxes" label={st('tax.addNew')} onAdd={handleOpenAdd} />
         </Group>
       }
     >
