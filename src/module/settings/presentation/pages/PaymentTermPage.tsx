@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Button, Drawer, Group, Modal, Paper, Stack, Text } from '@mantine/core';
-import { IconPlus, IconRefresh } from '@tabler/icons-react';
+import { IconRefresh } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { PaymentTerm } from '@/module/settings/domain/paymentTerm';
 import {
@@ -9,6 +9,7 @@ import {
   type PaymentTermListParams,
 } from '@/module/settings/infrastructure/paymentTermApi';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';
+import { SettingsImportAction } from '@/module/settings/presentation/components/SettingsImportAction';
 import { PaymentTermDeleteDialog } from '@/module/settings/presentation/components/paymentTerms/PaymentTermDeleteDialog';
 import { PaymentTermFilters } from '@/module/settings/presentation/components/paymentTerms/PaymentTermFilters';
 import { PaymentTermTable } from '@/module/settings/presentation/components/paymentTerms/PaymentTermTable';
@@ -76,9 +77,11 @@ export default function PaymentTermPage() {
           >
             {st('common.refresh')}
           </Button>
-          <Button color="primary" leftSection={<IconPlus size={16} />} onClick={goToNew}>
-            {st('paymentTerm.addNew')}
-          </Button>
+          <SettingsImportAction
+            kind="paymentTerms"
+            label={st('paymentTerm.addNew')}
+            onAdd={goToNew}
+          />
         </Group>
       }
     >

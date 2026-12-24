@@ -1,6 +1,8 @@
 import { settingsTax } from './settingsTax';
+import { importSettings } from './settingsImport';
 
 export const settingsPages = {
+  importSettings,
   common: {
     refresh: 'Segarkan',
     cancel: 'Batal',
@@ -230,10 +232,10 @@ export const settingsPages = {
     deleteConfirm: 'Apakah Anda yakin ingin menghapus metode pembayaran',
   },
   paymentTerm: {
-    title: 'Syarat Pembayaran / Termin (Payment Terms)',
+    title: 'Syarat Pembayaran',
     description:
       'Atur uang muka, cara penagihan, jatuh tempo, dan retensi untuk setiap termin pembayaran.',
-    addNew: 'Tambah Termin',
+    addNew: 'Tambah Syarat Pembayaran',
     search: 'Cari nama termin...',
     filterAppliesTo: 'Untuk',
     filterStatus: 'Status',
