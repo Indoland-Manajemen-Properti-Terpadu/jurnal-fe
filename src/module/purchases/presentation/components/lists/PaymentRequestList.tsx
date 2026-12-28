@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Anchor, Group, Select, Table, Text } from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
-import { IconCalendar, IconClock, IconCoins, IconReceipt2, IconWallet } from '@tabler/icons-react';
+import { Anchor, Select, Table, Text } from '@mantine/core';
+import { IconClock, IconCoins, IconReceipt2, IconWallet } from '@tabler/icons-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
@@ -12,6 +11,7 @@ import {
   vendorLabel,
   voucherProgress,
   type PaymentRequest,
+  type PaymentRequestKind,
 } from '@/module/purchases/domain/paymentRequest';
 import { IssueVoucherDialog } from '@/module/purchases/presentation/components/paymentRequests/IssueVoucherDialog';
 import { viewAction } from '@/module/purchases/presentation/components/lists/rowActions';
@@ -37,34 +37,27 @@ export const PaymentRequestList = () => {
   const navigate = useNavigate();
   const { can } = usePurchaseAccess();
   const state = useListState();
-  const year = new Date().getFullYear();
-  const yearStart = `${year}-01-01`;
-  const yearEnd = `${year}-12-31`;
-  const [period, setPeriod] = useState('year');
-  const [startDate, setStartDate] = useState<string | null>(yearStart);
-  const [endDate, setEndDate] = useState<string | null>(yearEnd);
+  const kind = state.extra('kind') as PaymentRequestKind | null;
   const [issuing, setIssuing] = useState<PaymentRequest | null>(null);
-  const query = usePaymentRequests({
-    ...state.params,
-    startDate: startDate ?? undefined,
-    endDate: endDate ?? undefined,
-  });
+  const query = usePaymentRequests({ ...state.params, kind: kind ?? undefined });
   const canCreate = can(PURCHASE_MENU.paymentRequests, 'create');
 
   return (
     <>
       <ListShell
+        periodState={state}
         exportAction={
           <PurchaseExportMenu
             fileName="permintaan-pembayaran"
-            disabled={!query.data?.totalResults || query.isError || query.isLoading}
+            disabled={
+              !query.data?.totalResults ||
+              query.isError ||
+              query.isFetching ||
+              state.searchInput.trim() !== state.params.search
+            }
             description={t('exportMenu.count', { count: query.data?.totalResults ?? 0 })}
             download={(format) =>
-              exportPurchaseList('paymentRequests', format, {
-                ...state.params,
-                startDate: startDate ?? undefined,
-                endDate: endDate ?? undefined,
-              })
+              exportPurchaseList('paymentRequests', format, { ...state.params, kind })
             }
           />
         }
@@ -90,79 +83,29 @@ export const PaymentRequestList = () => {
         searchValue={state.searchInput}
         onSearchChange={state.setSearch}
         searchPlaceholder={t('paymentRequests.list.search')}
-        filtersBeforeStatus={
-          <Group gap="sm" wrap="wrap">
-            <Select
-              value={period}
-              onChange={(value) => {
-                const next = value ?? 'all';
-                if (next === 'custom') {
-                  setPeriod(next);
-                  return;
-                }
-                const today = new Date();
-                const month = String(today.getMonth() + 1).padStart(2, '0');
-                setPeriod(next);
-                setStartDate(
-                  next === 'year' ? yearStart : next === 'month' ? `${year}-${month}-01` : null
-                );
-                setEndDate(
-                  next === 'year'
-                    ? yearEnd
-                    : next === 'month'
-                      ? `${year}-${month}-${String(new Date(year, today.getMonth() + 1, 0).getDate()).padStart(2, '0')}`
-                      : null
-                );
-                state.setPage(1);
-              }}
-              data={[
-                { value: 'year', label: t('paymentRequests.list.periodYear') },
-                { value: 'month', label: t('paymentRequests.list.periodMonth') },
-                { value: 'all', label: t('paymentRequests.list.periodAll') },
-                { value: 'custom', label: t('paymentRequests.list.periodCustom') },
-              ]}
-              aria-label={t('paymentRequests.list.period')}
-              w={160}
-            />
-            <DatePickerInput
-              value={startDate}
-              onChange={(value) => {
-                setStartDate(value);
-                setPeriod('custom');
-                state.setPage(1);
-              }}
-              valueFormat="DD/MM/YYYY"
-              leftSection={<IconCalendar size={16} />}
-              aria-label={t('paymentRequests.list.startDate')}
-              placeholder={t('paymentRequests.list.startDate')}
-              clearable
-              w={150}
-            />
-            <Text size="sm" c="dimmed">
-              s.d.
-            </Text>
-            <DatePickerInput
-              value={endDate}
-              onChange={(value) => {
-                setEndDate(value);
-                setPeriod('custom');
-                state.setPage(1);
-              }}
-              valueFormat="DD/MM/YYYY"
-              leftSection={<IconCalendar size={16} />}
-              aria-label={t('paymentRequests.list.endDate')}
-              placeholder={t('paymentRequests.list.endDate')}
-              clearable
-              w={150}
-            />
-          </Group>
-        }
         statusValue={state.status}
         onStatusChange={state.setStatus}
         statusOptions={PAYMENT_REQUEST_STATUSES.map((status) => ({
           value: status,
           label: t(`status.${status}`),
         }))}
+        filters={
+          <Select
+            value={kind}
+            onChange={(value) => {
+              state.setExtra('kind', value);
+            }}
+            data={(['SETTLEMENT', 'DP'] as const).map((value) => ({
+              value,
+              label: t(`paymentRequests.kinds.${value}`),
+            }))}
+            placeholder={t('paymentRequests.list.allKinds')}
+            aria-label={t('paymentRequests.list.kindFilter')}
+            clearable
+            radius="md"
+            w={190}
+          />
+        }
         columns={[
           { key: 'number', label: t('paymentRequests.list.col.request') },
           { key: 'vendor', label: t('paymentRequests.list.col.recipient'), minWidth: 180 },
@@ -261,13 +204,8 @@ export const PaymentRequestList = () => {
         isLoading={query.isLoading}
         isError={query.isError}
         onRetry={query.refetch}
-        isFiltered={state.isFiltered || period !== 'year'}
-        onResetFilters={() => {
-          state.reset();
-          setPeriod('year');
-          setStartDate(yearStart);
-          setEndDate(yearEnd);
-        }}
+        isFiltered={state.isFiltered || kind !== null}
+        onResetFilters={state.reset}
         page={state.page}
         totalPages={query.data?.totalPages ?? 0}
         totalResults={query.data?.totalResults ?? 0}

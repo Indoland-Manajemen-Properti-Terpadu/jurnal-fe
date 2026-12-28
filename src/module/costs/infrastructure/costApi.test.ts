@@ -73,7 +73,7 @@ describe('cost tag API', () => {
     });
     await listExpenses({ page: 1, tag: 'tag-1' });
     expect(http.get).toHaveBeenCalledWith('/v1/purchase-bills/expenses', {
-      params: { page: 1, tag: 'tag-1' },
+      params: { period: 'all', page: 1, tag: 'tag-1' },
     });
 
     http.post.mockResolvedValue({ data: { data: { id: 'expense-1', tags: ['tag-1'] } } });

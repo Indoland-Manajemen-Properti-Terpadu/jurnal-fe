@@ -15,6 +15,11 @@ export interface FlowStage {
 }
 
 export interface DashboardSummary {
+  period?: { label: string };
+  outsidePeriod?: {
+    payables?: { count: number; amount: number };
+    actions: DashboardActions;
+  };
   /** Decimal digits of money, from the general settings. */
   precision: number;
   flow: FlowStage[];

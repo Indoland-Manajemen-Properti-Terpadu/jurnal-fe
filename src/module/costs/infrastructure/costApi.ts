@@ -267,7 +267,9 @@ export const listExpenses = async (
   params: ExpenseListParams = {}
 ): Promise<ExpenseListResponse> => {
   const { data } = await call(() =>
-    apiClient.get<Envelope<Record<string, unknown>>>(COSTS, { params })
+    apiClient.get<Envelope<Record<string, unknown>>>(COSTS, {
+      params: { period: 'all', ...params },
+    })
   );
   return {
     items: ((data.items as ExpenseDto[] | undefined) ?? []).map(toExpense),

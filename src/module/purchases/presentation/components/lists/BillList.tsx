@@ -1,5 +1,4 @@
 import { Select, Table, Text } from '@mantine/core';
-import { useState } from 'react';
 import { IconAlertTriangle, IconClock, IconReceipt2, IconWallet } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { viewAction } from '@/module/purchases/presentation/components/lists/rowActions';
@@ -26,7 +25,7 @@ export const BillList = () => {
   const navigate = useNavigate();
   const { can } = usePurchaseAccess();
   const state = useListState();
-  const [tag, setTag] = useState('');
+  const tag = state.extra('tag') ?? '';
   const tags = useTagOptions();
   // The status filter is the list's tabs: not verified, owed, owed and late, paid, voided.
   const { status: displayStatus, ...rest } = state.params;
@@ -38,10 +37,16 @@ export const BillList = () => {
 
   return (
     <ListShell
+      periodState={state}
       exportAction={
         <PurchaseExportMenu
           fileName="tagihan-vendor"
-          disabled={!query.data?.totalResults || query.isError || query.isLoading}
+          disabled={
+            !query.data?.totalResults ||
+            query.isError ||
+            query.isFetching ||
+            state.searchInput.trim() !== state.params.search
+          }
           description={t('exportMenu.count', { count: query.data?.totalResults ?? 0 })}
           download={(format) =>
             exportPurchaseList('bills', format, {
@@ -91,8 +96,7 @@ export const BillList = () => {
           data={(tags.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
           value={tag || null}
           onChange={(value) => {
-            setTag(value ?? '');
-            state.setPage(1);
+            state.setExtra('tag', value);
           }}
           searchable
           clearable
@@ -148,10 +152,7 @@ export const BillList = () => {
       isError={query.isError}
       onRetry={query.refetch}
       isFiltered={state.isFiltered || Boolean(tag)}
-      onResetFilters={() => {
-        state.reset();
-        setTag('');
-      }}
+      onResetFilters={state.reset}
       page={state.page}
       totalPages={query.data?.totalPages ?? 0}
       totalResults={query.data?.totalResults ?? 0}

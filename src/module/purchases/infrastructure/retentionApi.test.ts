@@ -91,7 +91,7 @@ describe('retention reads', () => {
       ],
     });
     const tasks = await getRetentionTasks();
-    expect(get).toHaveBeenCalledWith('/v1/purchase-bills/retention/tasks', undefined);
+    expect(get).toHaveBeenCalledWith('/v1/purchase-bills/retention/tasks', { period: 'all' });
     expect(tasks[0]).toMatchObject({
       purchaseOrderId: 'po1',
       type: 'RELEASE_RETENTION',
