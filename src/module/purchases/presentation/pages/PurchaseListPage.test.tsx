@@ -56,6 +56,9 @@ vi.mock('@/module/purchases/presentation/components/lists/ReturnList', () => ({
 vi.mock('@/module/purchases/presentation/components/receipts/OrderPickerDialog', () => ({
   OrderPickerDialog: () => null,
 }));
+vi.mock('@/module/purchases/presentation/components/requests/RequestImportModal', () => ({
+  RequestImportModal: () => null,
+}));
 vi.mock('@/module/purchases/presentation/components/orders/ReorderDialog', () => ({
   ReorderDialog: () => null,
 }));
