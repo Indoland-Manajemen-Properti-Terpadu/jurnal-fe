@@ -1,9 +1,10 @@
 import { useEffect, useReducer, useState } from 'react';
-import { ActionIcon, Box, Button, Group, Paper, Stack, Tabs, Tooltip } from '@mantine/core';
+import { ActionIcon, Box, Button, Group, Menu, Paper, Stack, Tabs, Tooltip } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import {
   IconBan,
   IconFileText,
+  IconFileImport,
   IconPlus,
   IconReceipt2,
   IconRefresh,
@@ -31,6 +32,7 @@ import type { SaleTab } from '../../domain/saleStatus';
 import { PaySaleModal } from '../components/PaySaleModal';
 import { SalesNeedActionsDialog } from '../components/SalesNeedActionsDialog';
 import { BulkRecurringDialog } from '../components/bulk/BulkRecurringDialog';
+import { InvoiceImportModal } from '../components/InvoiceImportModal';
 import { SaleFilters } from '../components/list/SaleFilters';
 import type { SaleRowHandlers } from '../components/list/SaleRowActions';
 import { ReceivablesPanel } from '../components/list/ReceivablesPanel';
@@ -76,6 +78,7 @@ export function SaleMainPage() {
   const [deleteTarget, setDeleteTarget] = useState<Sale | null>(null);
   const [sendTarget, setSendTarget] = useState<Sale | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const dates = dateFilter(state.range);
   const salesQuery = useSales(listParams(state));
@@ -169,16 +172,32 @@ export function SaleMainPage() {
                     {tBulk('page.open')}
                   </Button>
                 )}
-                <Button
-                  color="primary"
-                  leftSection={<IconPlus size={18} />}
-                  onClick={() => navigate(routes.sales.add)}
-                >
-                  {t('page.create')}
-                </Button>
+                <Menu withinPortal position="bottom-end">
+                  <Menu.Target>
+                    <Button color="primary" leftSection={<IconPlus size={18} />}>
+                      {t('page.create')}
+                    </Button>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item
+                      leftSection={<IconPlus size={16} />}
+                      onClick={() => navigate(routes.sales.add)}
+                    >
+                      {t('page.create')}
+                    </Menu.Item>
+                    <Menu.Item
+                      leftSection={<IconFileImport size={16} />}
+                      onClick={() => setImportOpen(true)}
+                    >
+                      {t('import.open')}
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
               </Group>
             }
           />
+
+          <InvoiceImportModal opened={importOpen} onClose={() => setImportOpen(false)} />
 
           <ReceivablesPanel
             summary={summaryQuery.data}
