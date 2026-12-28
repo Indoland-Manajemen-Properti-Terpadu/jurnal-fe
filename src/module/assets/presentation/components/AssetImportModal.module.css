@@ -1,0 +1,18 @@
+.content {
+  padding: 0 !important;
+}
+
+.templateGuide {
+  background: var(--jurnal-color-bg-subtle, var(--mantine-color-gray-0));
+}
+
+.dropzone {
+  min-height: 116px;
+  border: 1px dashed var(--jurnal-color-border-subtle, var(--mantine-color-gray-4));
+  background: var(--jurnal-color-bg-subtle, var(--mantine-color-gray-0));
+}
+
+.dropzone:hover {
+  border-color: var(--mantine-color-primary-5);
+  background: var(--mantine-color-primary-0);
+}

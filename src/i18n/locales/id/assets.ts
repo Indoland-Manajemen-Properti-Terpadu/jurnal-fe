@@ -3,6 +3,8 @@ export const assets = {
   moduleSubtitle:
     'Daftar aset tetap dari ProApps dan Jurnal: pantau nilai perolehan, penyusutan, dan nilai buku bersih.',
   addAsset: 'Tambah Aset Tetap',
+  recordAsset: 'Catat Aset',
+  importAssets: { menu: 'Impor Aset' },
   editAsset: 'Ubah Data Aset',
   disposeAsset: 'Lepas Aset',
   totalAcquisitionCost: 'Total Nilai Perolehan',
