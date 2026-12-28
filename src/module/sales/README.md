@@ -174,7 +174,7 @@ Every list but the invoice list (which keeps its receivables panel) opens with t
 
 ## Date filter
 
-The invoice list and the payments list filter by period through `DateRangeFilter`: a dropdown (Semua tanggal, Hari ini, Minggu ini, Bulan ini, Tahun ini, Kustom) that fills `startDate` and `endDate` itself, and choosing Kustom opens a calendar under the same field (no second control); the chosen days replace the field's label. The presets are worked out in local time (`presetRange`, weeks run Monday to Sunday). The payments list filters by search, customer, method and period only; the account and the excess filters were dropped.
+Ringkasan, faktur, penawaran, pesanan, pembayaran masuk, dan retur memakai `SalesPeriodFilter`. Bawaan Bulan ini; pilihan lain Bulan lalu, Kuartal ini, Tahun ini, Tahun lalu, Tanggal lain, serta Semua tanggal khusus daftar. Tanggal awal dan akhir selalu terlihat dan pilihan tersimpan di URL. Pencarian melepaskan batas periode; API daftar dan ekspor memakai query yang sama. Ringkasan menghitung dokumen pada periode yang dipilih di backend dan menampilkan piutang belum lunas di luar periode. Pembayaran memakai `paymentDate`, dokumen lain `transactionDate`.
 
 ## Dialogs
 
