@@ -5,6 +5,7 @@ Opening balances of the general ledger: the user picks a conversion (cut-off) da
 - **Route** (unchanged): `routes.beginningBalances.main` (`/general-journal/beginning-balance`).
 - **Public API (`index.ts`):** `BeginningBalancePage` (router), `BeginningBalanceModal` (a start modal that nothing opens now: the account list no longer repeats Opening Balances, which has its own sidebar entry and opens straight on the page) and `useDraftAccount`.
 - **Endpoints** (`API_ACCOUNT`): `GET /v1/accounts/simple` (every account: id, name, code, `type`, `isContra`), `GET get/draft-start-amount`, `GET get/draft-start-amount/logs`, `POST set/draft-start-amount`, `POST set/save-start-amount`.
+- **Excel/CSV import (PRO-188):** `POST /v1/accounts/opening-balance/import/template` downloads a workbook from the current editor values, including unsaved changes. `POST /v1/accounts/opening-balance/import` previews a file; `POST /v1/accounts/opening-balance/import/apply` sends the original file and preview token, then replaces all editor amounts (omitted accounts become zero). The import never saves a draft or publishes, and it preserves the conversion date. The action needs `JP-GL:create`; invalid preview rows block apply. The backend also exposes a read-only GET template from saved balances.
 - **Layers:** `domain/` (types, `openingBalanceRules.ts`), `infrastructure/` (`draftBalanceApi.ts`, `draftBalanceMapper.ts`), `presentation/` (page, components, hooks, `useInitialBalanceStore`).
 
 ## Accounts

@@ -8,6 +8,7 @@ import { AppShellLayout } from '@/components/AppShellLayout';
 import { ConfirmModal } from '@/components';
 import { UnsavedChangesGuard } from '@/components/UnsavedChangesGuard';
 import { useLatestClosingEnd } from '@/module/period-closing';
+import { useMyGrants } from '@/module/user-management';
 import deleteModalImage from '@/assets/images/illustrations/delete-confirm.svg';
 import publishModalImage from '@/assets/images/illustrations/publish-balance.svg';
 import { routes } from '@/router/routes';
@@ -15,6 +16,7 @@ import { useTranslation } from '@/i18n';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { dateFormatV1 } from '@/utils/formatDate';
 import type { OpeningRow } from '../../domain/beginningBalance';
+import { replaceOpeningRows } from '../../domain/openingBalanceImport';
 import {
   applyAmountEntry,
   balanceToEquity,
@@ -39,6 +41,7 @@ import BalanceToolbar from '../components/BalanceToolbar';
 import { OpeningIntro } from '../components/OpeningIntro';
 import BeginningBalanceHeader from '../components/BeginningBalanceHeader';
 import { BeginningBalanceLogsModal } from '../components/BeginningBalanceLogsModal';
+import { OpeningBalanceImportModal } from '../components/OpeningBalanceImportModal';
 import TableBeginningBalance from '../components/TableBeginningBalance';
 import {
   useDateLocked,
@@ -57,6 +60,8 @@ const toIsoDate = (value: string | Date | null | undefined): string | null =>
 const BeginningBalancePage: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation('beginningBalances');
+  const { can, isReady } = useMyGrants();
+  const canImport = isReady && can('JP-GL', 'create');
 
   const { conversionDate, setConversionDate } = useInitialBalanceStore();
   const {
@@ -85,6 +90,8 @@ const BeginningBalancePage: React.FC = () => {
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [isLogsModalOpen, setIsLogsModalOpen] = useState(false);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [importRevision, setImportRevision] = useState(0);
 
   const hasDraft = Boolean(draftAccounts?.id);
 
@@ -286,6 +293,8 @@ const BeginningBalancePage: React.FC = () => {
               canPublish={canPublish}
               isSavingDraft={isSavingDraft}
               isPublishing={isPublishing}
+              canImport={canImport}
+              onOpenImport={() => setIsImportModalOpen(true)}
               onOpenLogs={() => setIsLogsModalOpen(true)}
               onSaveDraft={handleSaveDraft}
               onPublish={() => setIsPublishModalOpen(true)}
@@ -323,6 +332,7 @@ const BeginningBalancePage: React.FC = () => {
                   onReset={() => setIsResetModalOpen(true)}
                 />
                 <TableBeginningBalance
+                  key={importRevision}
                   records={visibleRows}
                   onEnter={(id, field, raw) =>
                     setRows((prev) => applyAmountEntry(prev, id, field, raw))
@@ -346,6 +356,16 @@ const BeginningBalancePage: React.FC = () => {
         body={t('leave.body')}
         leaveLabel={t('leave.confirm')}
         stayLabel={t('leave.stay')}
+      />
+
+      <OpeningBalanceImportModal
+        opened={isImportModalOpen}
+        rows={rows}
+        onClose={() => setIsImportModalOpen(false)}
+        onApply={(result) => {
+          setRows((current) => replaceOpeningRows(current, result));
+          setImportRevision((current) => current + 1);
+        }}
       />
 
       <ConfirmModal

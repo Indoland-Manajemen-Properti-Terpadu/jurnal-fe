@@ -1,6 +1,12 @@
 import React from 'react';
 import { Button, Group, Stack, Text } from '@mantine/core';
-import { IconCheck, IconDeviceFloppy, IconHistory, IconScale } from '@tabler/icons-react';
+import {
+  IconCheck,
+  IconDeviceFloppy,
+  IconHistory,
+  IconScale,
+  IconUpload,
+} from '@tabler/icons-react';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { dateFormatV1 } from '@/utils/formatDate';
@@ -14,6 +20,8 @@ type Props = {
   canPublish: boolean;
   isSavingDraft: boolean;
   isPublishing: boolean;
+  canImport: boolean;
+  onOpenImport: () => void;
   onOpenLogs: () => void;
   onSaveDraft: () => void;
   onPublish: () => void;
@@ -28,6 +36,8 @@ const BeginningBalanceHeader: React.FC<Props> = ({
   canPublish,
   isSavingDraft,
   isPublishing,
+  canImport,
+  onOpenImport,
   onOpenLogs,
   onSaveDraft,
   onPublish,
@@ -58,6 +68,16 @@ const BeginningBalanceHeader: React.FC<Props> = ({
       }
       actions={
         <Group gap="xs" wrap="wrap">
+          {canImport && (
+            <Button
+              variant="default"
+              size="sm"
+              leftSection={<IconUpload size={16} />}
+              onClick={onOpenImport}
+            >
+              {t('import.open')}
+            </Button>
+          )}
           <Button
             variant="default"
             size="sm"

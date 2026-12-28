@@ -41,6 +41,32 @@ vi.mock('mantine-datatable', () => ({
 vi.mock('@/module/period-closing', () => ({
   useLatestClosingEnd: () => ({ endDate: state.closingEnd, isLoading: false }),
 }));
+vi.mock('@/module/user-management', () => ({
+  useMyGrants: () => ({ isReady: true, can: () => true }),
+}));
+vi.mock('../components/OpeningBalanceImportModal', () => ({
+  OpeningBalanceImportModal: ({
+    opened,
+    onApply,
+  }: {
+    opened: boolean;
+    onApply: (result: unknown) => void;
+  }) =>
+    opened ? (
+      <button
+        type="button"
+        onClick={() =>
+          onApply({
+            replaceAll: true,
+            applied: 1,
+            balances: [{ account: 'bank', debit: 50, credit: 0 }],
+          })
+        }
+      >
+        Masukkan hasil impor
+      </button>
+    ) : null,
+}));
 vi.mock('../hooks/useDraftBalance', () => ({
   useFirstJournalDay: () => ({ data: state.firstDay, isLoading: false }),
   useSimpleAccounts: () => ({
@@ -140,6 +166,19 @@ describe('opening balance introduction', () => {
 });
 
 describe('opening balance page', () => {
+  it('imports into editor only, replaces omitted accounts with zero and keeps the date', () => {
+    renderPage();
+    type('Debit (Rp) 1-10000', '100');
+    const date = (screen.getByLabelText('Tanggal konversi') as HTMLInputElement).value;
+    fireEvent.click(screen.getByRole('button', { name: 'Impor dari Excel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Masukkan hasil impor' }));
+    expect(screen.getByLabelText('Debit (Rp) 1-10000')).toHaveValue('');
+    expect(screen.getByLabelText('Debit (Rp) 1-10001')).toHaveValue('50');
+    expect((screen.getByLabelText('Tanggal konversi') as HTMLInputElement).value).toBe(date);
+    expect(saveDraft).not.toHaveBeenCalled();
+    expect(publish).not.toHaveBeenCalled();
+  });
+
   it('lists every account of the simple list', () => {
     renderPage();
     expect(screen.getByLabelText('Debit (Rp) 1-10000')).toBeInTheDocument();

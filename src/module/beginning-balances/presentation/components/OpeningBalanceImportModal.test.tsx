@@ -1,0 +1,86 @@
+import { fireEvent, render, screen, waitFor } from '@test-utils';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { OpeningRow } from '../../domain/beginningBalance';
+import * as api from '../../infrastructure/openingBalanceImportApi';
+import { OpeningBalanceImportModal } from './OpeningBalanceImportModal';
+
+vi.mock('../../infrastructure/openingBalanceImportApi');
+
+const rows: OpeningRow[] = [
+  {
+    id: 'kas',
+    accountNumber: '1-10001',
+    name: 'Kas',
+    normalSide: 'debit',
+    isContra: false,
+    debit: 100,
+    credit: 0,
+  },
+];
+
+const chooseFile = (file: File) => {
+  const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+  fireEvent.change(input, { target: { files: [file] } });
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+describe('opening balance import modal', () => {
+  it('keeps the editor untouched when one row is invalid', async () => {
+    vi.mocked(api.previewOpeningBalanceImport).mockResolvedValue({
+      kind: 'OPENING_BALANCE',
+      precision: 2,
+      totalRows: 2,
+      validRows: 1,
+      invalidRows: 1,
+      canApply: false,
+      canImport: false,
+      previewToken: null,
+      summary: { totalDebit: 100, totalCredit: 0, difference: 100 },
+      rows: [
+        {
+          rowNumber: 7,
+          values: { accountNumber: '1-10001', debit: 100 },
+          errors: [{ field: 'debit', message: 'Nominal tidak valid' }],
+        },
+      ],
+    });
+    const onApply = vi.fn();
+    render(<OpeningBalanceImportModal opened rows={rows} onClose={vi.fn()} onApply={onApply} />);
+    chooseFile(new File(['bad'], 'saldo.csv', { type: 'text/csv' }));
+
+    expect(await screen.findByText('Nominal tidak valid')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Masukkan 1 akun' })).toBeDisabled();
+    expect(onApply).not.toHaveBeenCalled();
+  });
+
+  it('applies only after server revalidates the original file and token', async () => {
+    vi.mocked(api.previewOpeningBalanceImport).mockResolvedValue({
+      kind: 'OPENING_BALANCE',
+      precision: 2,
+      totalRows: 1,
+      validRows: 1,
+      invalidRows: 0,
+      canApply: true,
+      canImport: true,
+      previewToken: 'token',
+      summary: { totalDebit: 50, totalCredit: 0, difference: 50 },
+      rows: [{ rowNumber: 6, values: { accountNumber: '1-10001', debit: 50 }, errors: [] }],
+    });
+    vi.mocked(api.applyOpeningBalanceImport).mockResolvedValue({
+      replaceAll: true,
+      applied: 1,
+      balances: [{ account: 'kas', debit: 50, credit: 0 }],
+    });
+    const onApply = vi.fn();
+    render(<OpeningBalanceImportModal opened rows={rows} onClose={vi.fn()} onApply={onApply} />);
+    const file = new File(['ok'], 'saldo.csv', { type: 'text/csv' });
+    chooseFile(file);
+    fireEvent.click(await screen.findByRole('button', { name: 'Masukkan 1 akun' }));
+
+    await waitFor(() => expect(onApply).toHaveBeenCalledTimes(1));
+    expect(api.applyOpeningBalanceImport).toHaveBeenCalledWith(file, 'token');
+  });
+});
