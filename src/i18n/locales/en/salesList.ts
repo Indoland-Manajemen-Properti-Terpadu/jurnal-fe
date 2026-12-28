@@ -1,4 +1,11 @@
 export const salesList = {
+  import: {
+    open: 'Import Invoices',
+    title: 'Import Invoices',
+    subtitle: 'Create multiple invoices at once from an Excel file',
+    save: 'Save invoices',
+    invoiceCount: '{count} invoices',
+  },
   page: {
     title: 'Sales Invoices',
     description:

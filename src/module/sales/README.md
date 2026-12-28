@@ -25,6 +25,8 @@ Sales overview and invoices (accounts receivable): a dashboard for receivables a
 
 The legacy URL `/sales/invoices` redirects to `/sales`.
 
+The **Buat Faktur** menu on the invoice list also opens **Impor Faktur**. The modal downloads the current Excel template, accepts `.xlsx` or UTF-8 `.csv` up to 5 MB, previews every source row and its invoice total, and enables saving only when every row passes server validation. Rows with the same invoice number become one invoice. The FE uses `saleImportApi.ts` for `GET /v1/sales/import/template`, `POST /v1/sales/import`, and `POST /v1/sales/commit/import`; commit sends the preview token with the same file and refreshes sales queries. An opening-balance mismatch is shown as a warning in the preview.
+
 `index.ts` exports the pages, the `Sale` type, `mapSaleDto`, `formatIDR` and `getSaleStatusConfig`. The last three are used by the `contacts` module for a customer's sales.
 
 ## Endpoints (`infrastructure/saleApi.ts`, `saleReceivablesApi.ts`, `saleReceivablesWorkbenchApi.ts`, `salesOverviewApi.ts`)
