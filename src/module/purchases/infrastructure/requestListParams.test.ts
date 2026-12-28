@@ -23,7 +23,7 @@ describe('listRequests', () => {
     await listRequests({ hasPO: false, page: 1, limit: 50 });
 
     expect(apiClient.get).toHaveBeenCalledWith('/v1/purchase-requests', {
-      params: { hasPO: false, page: 1, limit: 50 },
+      params: { period: 'all', hasPO: false, page: 1, limit: 50 },
       timeout: 30_000,
     });
   });
