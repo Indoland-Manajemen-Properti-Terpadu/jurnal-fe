@@ -11,6 +11,8 @@ export const salesCommon = {
   listExport: {
     action: 'Export',
     count: '{{count}} documents match the filters',
+    customerCount: '{{count}} customers match the filters',
+    invoiceCount: '{{count}} invoices match the filters',
     pdf: 'PDF document (.pdf)',
     xlsx: 'Excel spreadsheet (.xlsx)',
     csv: 'CSV data (.csv)',

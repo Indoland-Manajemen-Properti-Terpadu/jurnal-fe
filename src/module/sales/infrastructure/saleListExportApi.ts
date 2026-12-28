@@ -1,6 +1,13 @@
 import apiClient from '@/lib/http/apiClient';
 
-export type SaleListExportKind = 'invoices' | 'quotes' | 'orders' | 'payments';
+export type SaleListExportKind =
+  | 'invoices'
+  | 'quotes'
+  | 'orders'
+  | 'payments'
+  | 'returns'
+  | 'receivableCustomers'
+  | 'receivableInvoices';
 export type SaleListExportFormat = 'pdf' | 'xlsx' | 'csv';
 export type SaleListExportParams = Record<string, string | number | boolean | undefined>;
 
@@ -9,6 +16,9 @@ const endpoints: Record<SaleListExportKind, string> = {
   quotes: '/v1/sale-quotes',
   orders: '/v1/sale-orders',
   payments: '/v1/sale-payments',
+  returns: '/v1/sale-returns',
+  receivableCustomers: '/v1/sales/receivables/workbench',
+  receivableInvoices: '/v1/sales/receivables/workbench',
 };
 
 export const fetchSaleListExport = async (
