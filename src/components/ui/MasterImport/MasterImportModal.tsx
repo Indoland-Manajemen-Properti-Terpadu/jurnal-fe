@@ -29,6 +29,8 @@ type RowFilter = 'all' | 'invalid' | 'valid';
 
 interface MasterImportModalProps {
   importTitle: string;
+  subtitle?: string;
+  invoiceCountLabel?: (count: number) => string;
   saveLabel: string;
   opened: boolean;
   canCreate: boolean;
@@ -43,6 +45,8 @@ const isSupportedFile = (file: File) => /\.(xlsx|csv)$/i.test(file.name);
 
 export function MasterImportModal({
   importTitle,
+  subtitle,
+  invoiceCountLabel,
   saveLabel,
   opened,
   canCreate,
@@ -239,7 +243,7 @@ export function MasterImportModal({
                   {importTitle}
                 </Text>
                 <Text component="div" size="xs" c="dimmed">
-                  {t('masterImport.subtitle')}
+                  {subtitle ?? t('masterImport.subtitle')}
                 </Text>
               </Stack>
             </Group>
@@ -309,6 +313,9 @@ export function MasterImportModal({
                     <Badge color="gray">
                       {t('masterImport.totalRows', { count: previewData.totalRows })}
                     </Badge>
+                    {previewData.totalInvoices !== undefined && invoiceCountLabel && (
+                      <Badge color="blue">{invoiceCountLabel(previewData.totalInvoices)}</Badge>
+                    )}
                     <Badge color="teal">
                       {t('masterImport.validRows', { count: previewData.validRows })}
                     </Badge>
@@ -322,6 +329,17 @@ export function MasterImportModal({
                       {t('masterImport.fixRowsBeforeImport')}
                     </Alert>
                   )}
+                  {previewData.warnings?.map((warning) => (
+                    <Alert
+                      key={warning.account}
+                      color="yellow"
+                      icon={<IconAlertCircle size={16} />}
+                    >
+                      {currentLanguage === 'id'
+                        ? warning.message
+                        : `Old invoice balance for account ${warning.account} differs from beginning balance.`}
+                    </Alert>
+                  ))}
                   {!canCommit && previewData.invalidRows === 0 && (
                     <Alert color="yellow" icon={<IconAlertCircle size={16} />}>
                       {t('masterImport.previewNotImportable')}
