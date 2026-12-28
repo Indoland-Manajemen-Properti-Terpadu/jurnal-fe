@@ -26,6 +26,9 @@ interface DropzoneComponentProps extends Partial<DropzoneProps> {
   showUploadedFiles?: boolean;
   /** Files already chosen by the parent; the list under the drop area shows them. */
   files?: File[];
+  /** Optional content shown under a file name instead of the default upload progress. */
+  fileDescription?: (file: File) => React.ReactNode;
+  removeColor?: string;
   onRemoveFile?: (fileName: string) => void;
 }
 
@@ -43,6 +46,8 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
   compactWhenFiles = false,
   showUploadedFiles = true,
   files = [],
+  fileDescription,
+  removeColor = 'gray',
   onRemoveFile,
   ...props
 }) => {
@@ -88,18 +93,22 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
                 <Text size="sm" fw={500} c={themeColors.black[9]}>
                   {file.name}
                 </Text>
-                <Text size="10px" c={themeColors.gray[5]}>
-                  {(file.size / 1024 / 1024).toFixed(0)} mb | 100% • Complete
-                </Text>
+                {fileDescription ? (
+                  <Box>{fileDescription(file)}</Box>
+                ) : (
+                  <Text size="10px" c={themeColors.gray[5]}>
+                    {(file.size / 1024 / 1024).toFixed(0)} mb | 100% • Complete
+                  </Text>
+                )}
               </Stack>
             </Group>
             <ActionIcon
               variant="subtle"
-              color="gray"
+              color={removeColor}
               onClick={() => onRemoveFile?.(file.name)}
               aria-label={`Hapus ${file.name}`}
             >
-              <IconTrash size={18} color={themeColors.slate[5]} />
+              <IconTrash size={18} />
             </ActionIcon>
           </Group>
         </Box>
