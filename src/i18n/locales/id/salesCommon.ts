@@ -11,6 +11,8 @@ export const salesCommon = {
   listExport: {
     action: 'Ekspor',
     count: '{{count}} dokumen sesuai filter',
+    customerCount: '{{count}} pelanggan sesuai filter',
+    invoiceCount: '{{count}} faktur sesuai filter',
     pdf: 'Dokumen PDF (.pdf)',
     xlsx: 'Spreadsheet Excel (.xlsx)',
     csv: 'Data CSV (.csv)',

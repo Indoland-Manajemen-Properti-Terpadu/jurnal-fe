@@ -216,6 +216,7 @@ export type ReceivableCustomerDetail = {
 export type ReceivableListParams = {
   page: number;
   limit: number;
+  asOf?: string;
   search?: string;
   customer?: string;
   aging?: ReceivableAgingFilter;
