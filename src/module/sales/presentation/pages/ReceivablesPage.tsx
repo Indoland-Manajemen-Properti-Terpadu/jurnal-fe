@@ -10,12 +10,10 @@ import {
   Tabs,
   Text,
   TextInput,
-  Tooltip,
 } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import {
   IconAlertCircle,
-  IconDownload,
   IconFilterOff,
   IconChartBar,
   IconReceipt2,
@@ -39,8 +37,7 @@ import type {
   ReceivableListParams,
   ReceivableView,
 } from '../../domain/saleReceivables';
-import { downloadReceivablesCsv } from '../../infrastructure/saleReceivablesWorkbenchApi';
-import { downloadBlob } from '../hooks/downloadBlob';
+import { SaleListExportMenu } from '../components/shared/SaleListExportMenu';
 import { useCreateSalePayment, useCopyInvoiceLink } from '../hooks/useSaleMutations';
 import { useSaleNotifier } from '../hooks/useSaleNotifier';
 import {
@@ -125,13 +122,14 @@ export default function ReceivablesPage() {
     () => ({
       page,
       limit,
+      asOf,
       search: search.trim() || undefined,
       customer: customerId || undefined,
       aging: aging || undefined,
       sortBy: view === 'customers' ? 'total' : 'dueDate',
       sortOrder: view === 'customers' ? 'desc' : 'asc',
     }),
-    [page, limit, search, customerId, aging, view]
+    [page, limit, asOf, search, customerId, aging, view]
   );
   const customers = useReceivableCustomers(params, rights.canRead && view === 'customers');
   const invoices = useReceivableInvoices(params, rights.canRead && view === 'invoices');
@@ -161,21 +159,6 @@ export default function ReceivablesPage() {
   const openInvoiceJournal = async (row: ReceivableInvoiceRow) => {
     try {
       navigate(await resolveInvoiceJournalPath(row.id));
-    } catch (error) {
-      notify.failure(error);
-    }
-  };
-
-  const exportCsv = async () => {
-    try {
-      const blob = await downloadReceivablesCsv(view, {
-        search: searchInput.trim() || undefined,
-        customer: customerId || undefined,
-        aging: aging || undefined,
-        sortBy: view === 'customers' ? 'total' : 'dueDate',
-        sortOrder: view === 'customers' ? 'desc' : 'asc',
-      });
-      downloadBlob(blob, `piutang-${view}-${localToday()}.csv`);
     } catch (error) {
       notify.failure(error);
     }
@@ -213,17 +196,6 @@ export default function ReceivablesPage() {
                 >
                   {reportT('aging.receivable.title')}
                 </Button>
-                <Tooltip label={t('page.exportTooltip')} withArrow>
-                  <Button
-                    variant="default"
-                    leftSection={<IconDownload size={16} />}
-                    onClick={exportCsv}
-                    loading={current.isFetching}
-                    disabled={!current.data || current.data.pagination.total === 0}
-                  >
-                    {t('page.export')}
-                  </Button>
-                </Tooltip>
               </Group>
             }
           />
@@ -321,6 +293,19 @@ export default function ReceivablesPage() {
                 ]}
                 value={aging}
                 onChange={changeAging}
+              />
+              <SaleListExportMenu
+                kind={view === 'customers' ? 'receivableCustomers' : 'receivableInvoices'}
+                count={pagination?.total || 0}
+                params={{
+                  view,
+                  asOf,
+                  search: search.trim() || undefined,
+                  customer: customerId || undefined,
+                  aging: aging || undefined,
+                  sortBy: view === 'customers' ? 'total' : 'dueDate',
+                  sortOrder: view === 'customers' ? 'desc' : 'asc',
+                }}
               />
             </Group>
             <Box p="md">
