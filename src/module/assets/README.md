@@ -4,7 +4,7 @@ Fixed asset register backed by the API. An asset is `pending` (no accounts or de
 
 - **Routes:** `routes.assets.main` (`/assets`), `routes.legacyPaths.assets` (`/asset`), `routes.assets.new` (`/assets/new`), `routes.assets.edit` (`/assets/:id/edit`), `routes.assets.detail` (`/assets/:id`), `routes.assets.needsYou` (`/assets/needs-you`), `routes.assets.writeOffNew` (`/assets/write-offs/new?asset=:id`) and `routes.assets.writeOffDetail` (`/assets/write-offs/:id`). The router wraps every page in `AppShellLayout`. The sidebar has one entry, "Aset Tetap", whose badge counts decidable write-off reports and pending assets the user may activate; Menunggu Anda has no entry of its own and opens from the panel under the asset list header.
 - **Public API (`index.ts`):** `AssetPage`, `AssetDetailPage`, `NeedsYouPage`, `WriteOffFormPage`, `WriteOffDetailPage`. The sidebar badge count lives in the small [`asset-decisions`](../asset-decisions/README.md) module so the Navbar does not import this one.
-- **Access:** the API needs create/update rights on the Asset menu (`JP-ASSET`); without them it answers `403`.
+- **Access:** template download uses read access; import preview/save use create access; activation and asset changes use update access on the Asset menu (`JP-ASSET`).
 - **Layers:** `domain/` (types, rules, port), `infrastructure/` (DTO, mapper, `assetApi.ts` implements the port), `presentation/` (pages, components, query hooks).
 
 ## Screens
@@ -28,6 +28,10 @@ Verified against the sandbox and the "Assets" folder of the Postman collection "
 | Account lists                    | `GET /v1/accounts/simple?type=fixed_asset\|accumulated_depreciation\|depreciation_expense` (flat, already narrowed); `GET /v1/accounts` (nested, for the counter and disposal accounts)                                        |
 | Disposal estimate                | `GET /v1/assets/:id/dispose-preview?disposalDate&disposalPrice` returns `catchUpDepreciation`, `accumulatedDepreciation`, `bookValue`, `gainLoss` (negative is a loss); `400` for a pending asset or a date before acquisition |
 | Reference data                   | `GET /v1/tags`, `GET /v1/contacts?contactType=Supplier&search=&limit=20` (vendors)                                                                                                                                             |
+| Import template and preview      | `GET /v1/assets/import/template`; `POST /v1/assets/import/preview` with multipart `file` returns row validation, accounting totals and a signed preview token                                                                  |
+| Import assets                    | `POST /v1/assets/import` with multipart `file` and `previewToken`; the API revalidates and saves the whole file and journals in one transaction                                                                                |
+
+Import accepts XLSX and UTF-8 CSV (up to 5 MB and 5,000 rows). The template supplies live site references for categories, suppliers, tags and accounts. Asset and accumulated-depreciation accounts, category code and default useful life follow the asset category. Opening-balance rows post against opening-balance equity and retain their accumulated depreciation and remaining useful life; new-acquisition rows post against the selected cash/bank or payable account. Every row must be valid before saving, and the same file cannot be imported twice. Template download needs Asset read access; preview and save need Asset create access.
 
 The activation block is `assetAccount`, `creditAccount`, `accumDeprAccount`, `deprExpenseAccount` (all different), `depreciationMethod` (`straight_line`, `double_declining`, `none`), `usefulLifeYears`, `residualValue`, `accumulatedDepreciation` (depreciation before the asset was recorded) and `depreciationStartDate` (`null` = acquisition date). Without depreciation (`none`, life 0) only the asset and counter account are needed. `POST /v1/assets/:id/dispose` now always answers `400`; every disposal goes through a write-off report (below).
 
@@ -92,4 +96,4 @@ Tag management (tags are only picked from `/v1/tags`), account-and-depreciation 
 
 ## i18n
 
-Namespaces `assets` and `assetWriteOffs` (`id` primary, `en`). `src/i18n/locales/assets.test.ts` and `assetWriteOffs.test.ts` check identical keys, placeholders and no empty values.
+Namespaces `assets`, `assetImports` and `assetWriteOffs` (`id` primary, `en`). `src/i18n/locales/assets.test.ts` and `assetWriteOffs.test.ts` check identical keys, placeholders and no empty values.

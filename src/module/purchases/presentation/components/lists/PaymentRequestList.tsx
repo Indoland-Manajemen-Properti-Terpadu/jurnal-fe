@@ -60,7 +60,11 @@ export const PaymentRequestList = () => {
             disabled={!query.data?.totalResults || query.isError || query.isLoading}
             description={t('exportMenu.count', { count: query.data?.totalResults ?? 0 })}
             download={(format) =>
-              exportPurchaseList('paymentRequests', format, { ...state.params, kind })
+              exportPurchaseList('paymentRequests', format, {
+                ...state.params,
+                startDate: startDate ?? undefined,
+                endDate: endDate ?? undefined,
+              })
             }
           />
         }
