@@ -83,6 +83,8 @@ export const salesPay = {
     colTags: 'Tag & bukti',
     colCash: 'Masuk kas',
     colOverpayment: 'Kelebihan',
+    downloadPdf: 'Unduh PDF pembayaran',
+    colActions: 'Aksi',
     emptyTitle: 'Belum ada pembayaran',
     emptyDescription: 'Pembayaran yang dicatat pada faktur akan tampil di sini.',
     filteredEmptyTitle: 'Tidak ada pembayaran yang cocok',

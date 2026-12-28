@@ -35,6 +35,8 @@ The **Buat Faktur** menu on the invoice list also opens **Impor Faktur**. The mo
 
 The accounts receivable workbench reads `/v1/sales/receivables/workbench` for current balances and a general ledger check as of today, `/customers` and `/invoices` for paginated filtered rows, `/customers/:customerId` for the drawer, and `/export` for a CSV using the active filters. Customer credits stay separate from receivables. Payment and invoice actions reuse their existing sales flows; payment reminders use `POST /v1/sales/:saleId/reminder`.
 
+The payment list and an invoice's payment history download one selected payment through `GET /v1/sale-payments/:id/receipt`. The response is a PDF blob. Other sales document PDF actions keep their existing print endpoints. Customer-facing PDFs show the saved document amounts and status in Indonesian; internal memos are never printed.
+
 The overview reads these server aggregates without rebuilding them from the visible list page. Its open-invoice links select `status=open` on the issued invoice list, which requests `UNPAID,OVERDUE`; the awaiting-quote link selects `status=SENT` on the running quote list. The cash-received link selects the Jakarta month of `asOf` on the payments list. Unsent invoices and orders ready for invoicing remain informational in the overview because their lists cannot filter to exactly those subsets. The overdue share uses the receivables panel's floored percentage rule, and `asOf` is interpreted as a Jakarta calendar day for month labels.
 
 Other modules used: `contacts` (customers, payment terms), `products` (`fetchProducts`, `fetchTaxes`; `Product.unit` was added for the unit column), `chart-of-accounts` (`getSimpleAccounts` for eligible deposit accounts).

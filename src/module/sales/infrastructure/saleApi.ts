@@ -49,6 +49,7 @@ export const SALE_ENDPOINTS = {
   statusCounts: '/v1/sales/status-counts',
   salePayments: '/v1/sale-payments',
   salePaymentDetail: (id: string) => `/v1/sale-payments/${id}`,
+  salePaymentReceipt: (id: string) => `/v1/sale-payments/${id}/receipt`,
   paymentMethods: '/v1/payment-methods',
   accountMappings: '/v1/settings/account-mappings',
   paymentTermOptions: '/v1/payment-terms/options',
@@ -189,6 +190,13 @@ export const downloadInvoicePdf = async (id: string): Promise<Blob> => {
     responseType: 'blob',
   });
   return response.data;
+};
+
+export const downloadSalePaymentPdf = async (id: string): Promise<Blob> => {
+  const { data } = await apiClient.get<Blob>(SALE_ENDPOINTS.salePaymentReceipt(id), {
+    responseType: 'blob',
+  });
+  return data;
 };
 
 /* Payment API */

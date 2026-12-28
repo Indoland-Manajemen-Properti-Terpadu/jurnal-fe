@@ -84,6 +84,7 @@ export const saleDetail = {
   paymentsExcess: 'Excess {{amount}}',
   colActions: 'Actions',
   deletePayment: 'Delete payment',
+  downloadPaymentPdf: 'Download payment PDF',
   deletePaymentTitle: 'Delete payment {{number}}?',
   deletePaymentMessage:
     'Enter a reason for cancelling this payment. Its cash or bank journal will be reversed and the invoice balance recalculated.',
