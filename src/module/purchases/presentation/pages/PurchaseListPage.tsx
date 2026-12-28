@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { ActionIcon, Button, Menu, Paper, Skeleton, Stack, Text, Tooltip } from '@mantine/core';
 import {
   IconArrowBackUp,
+  IconChevronDown,
   IconFileText,
   IconLock,
   IconPackage,
@@ -10,6 +11,7 @@ import {
   IconReceipt2,
   IconRefresh,
   IconTruckDelivery,
+  IconUpload,
   IconWallet,
   type Icon,
 } from '@tabler/icons-react';
@@ -29,6 +31,7 @@ import { ReturnList } from '@/module/purchases/presentation/components/lists/Ret
 import { OrderPickerDialog } from '@/module/purchases/presentation/components/receipts/OrderPickerDialog';
 import { NewOrderPickerDialog } from '@/module/purchases/presentation/components/orders/NewOrderPickerDialog';
 import { ReorderDialog } from '@/module/purchases/presentation/components/orders/ReorderDialog';
+import { RequestImportModal } from '@/module/purchases/presentation/components/requests/RequestImportModal';
 import { BillPickerDialog } from '@/module/purchases/presentation/components/returns/BillPickerDialog';
 import { PageFrame } from '@/module/purchases/presentation/components/shared/PageFrame';
 import { purchaseKeys } from '@/module/purchases/presentation/hooks/purchaseKeys';
@@ -95,6 +98,7 @@ export default function PurchaseListPage({ tab }: Readonly<PurchaseListPageProps
   const [picking, setPicking] = useState<'billPicker' | 'orderPicker' | null>(null);
   const [newOrderPickerOpen, setNewOrderPickerOpen] = useState(false);
   const [reordering, setReordering] = useState(false);
+  const [requestImportOpen, setRequestImportOpen] = useState(false);
   const config = PAGES[tab];
   const { create } = config;
   const canCreate = create ? access.can(PURCHASE_MENU[create.menu], 'create') : false;
@@ -121,7 +125,34 @@ export default function PurchaseListPage({ tab }: Readonly<PurchaseListPageProps
               <IconRefresh size={18} />
             </ActionIcon>
           </Tooltip>
-          {create && canCreate && (
+          {create && canCreate && tab === 'requests' && (
+            <Menu position="bottom-end" withinPortal>
+              <Menu.Target>
+                <Button
+                  radius="md"
+                  leftSection={<IconPlus size={16} />}
+                  rightSection={<IconChevronDown size={16} />}
+                >
+                  {t('hub.createRequest')}
+                </Button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item
+                  leftSection={<IconFileText size={16} />}
+                  onClick={() => navigate(create.path)}
+                >
+                  {t('hub.createRequest')}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<IconUpload size={16} />}
+                  onClick={() => setRequestImportOpen(true)}
+                >
+                  {t('requests.import.title')}
+                </Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
+          )}
+          {create && canCreate && tab !== 'requests' && (
             <Button
               radius="md"
               leftSection={<IconPlus size={16} />}
@@ -203,6 +234,7 @@ export default function PurchaseListPage({ tab }: Readonly<PurchaseListPageProps
         }}
       />
       <ReorderDialog opened={reordering} onClose={() => setReordering(false)} />
+      <RequestImportModal opened={requestImportOpen} onClose={() => setRequestImportOpen(false)} />
     </PageFrame>
   );
 }
