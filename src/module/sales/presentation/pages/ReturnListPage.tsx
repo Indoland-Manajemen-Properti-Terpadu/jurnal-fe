@@ -169,7 +169,15 @@ export function ReturnListPage() {
                   <SaleListExportMenu
                     kind="returns"
                     count={query.data?.pagination.total || 0}
-                    params={{ tab, search: search.trim() || undefined, ...(search.trim() ? { period: 'all' } : period.period === 'all' ? { period: 'all' } : period.dates) }}
+                    params={{
+                      tab,
+                      search: search.trim() || undefined,
+                      ...(search.trim()
+                        ? { period: 'all' }
+                        : period.period === 'all'
+                          ? { period: 'all' }
+                          : period.dates),
+                    }}
                   />
                 </Group>
                 <div className={listStyles.content}>

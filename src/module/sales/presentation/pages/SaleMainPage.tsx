@@ -99,7 +99,10 @@ export function SaleMainPage() {
   const counts = countsQuery.data;
   const isFiltered =
     hasActiveFilters({ ...state, range: [null, null] }) || period.period !== 'month';
-  const selectedListParams = listParams({ ...state, range: state.search.trim() ? [null, null] : period.range });
+  const selectedListParams = listParams({
+    ...state,
+    range: state.search.trim() ? [null, null] : period.range,
+  });
   const exportParams = {
     ...selectedListParams,
     page: undefined,

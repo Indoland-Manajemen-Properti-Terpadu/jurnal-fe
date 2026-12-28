@@ -196,7 +196,11 @@ export function QuoteListPage() {
                       tab,
                       status: status === 'all' ? undefined : status,
                       search: search.trim() || undefined,
-                      ...(search.trim() ? { period: 'all' } : period.period === 'all' ? { period: 'all' } : period.dates),
+                      ...(search.trim()
+                        ? { period: 'all' }
+                        : period.period === 'all'
+                          ? { period: 'all' }
+                          : period.dates),
                     }}
                   />
                 </Group>
