@@ -42,10 +42,16 @@ export const OrderList = () => {
   return (
     <>
       <ListShell
+        periodState={state}
         exportAction={
           <PurchaseExportMenu
             fileName="pesanan-pembelian"
-            disabled={!query.data?.totalResults || query.isError || query.isLoading}
+            disabled={
+              !query.data?.totalResults ||
+              query.isError ||
+              query.isFetching ||
+              state.searchInput.trim() !== state.params.search
+            }
             description={t('exportMenu.count', { count: query.data?.totalResults ?? 0 })}
             download={(format) => exportPurchaseList('orders', format, state.params)}
           />

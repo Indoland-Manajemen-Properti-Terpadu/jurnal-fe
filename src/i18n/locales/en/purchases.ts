@@ -11,6 +11,26 @@ import { purchasesRequests } from './purchasesRequests';
 import { purchasesReturns } from './purchasesReturns';
 
 export const purchases = {
+  period: {
+    label: 'Period',
+    from: 'From date',
+    to: 'To date',
+    toSeparator: 'to',
+    searchAllDates: 'Search results from all dates.',
+    outsideTitle: 'Outside this period',
+    outsideActions: '{count} actions outside this period.',
+    outsidePayables:
+      '{count} unpaid bills worth {amount} and {actions} actions outside this period.',
+    options: {
+      this_month: 'This month',
+      last_month: 'Last month',
+      this_quarter: 'This quarter',
+      this_year: 'This year',
+      last_year: 'Last year',
+      custom: 'Custom dates',
+      all: 'All dates',
+    },
+  },
   exportMenu: {
     label: 'Export',
     procurement: 'Procurement',

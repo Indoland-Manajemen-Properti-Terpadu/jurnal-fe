@@ -2,7 +2,14 @@ import { PURCHASE_API } from '@/module/purchases/infrastructure/purchaseEndpoint
 import { http, type QueryValue } from '@/module/purchases/infrastructure/purchaseHttp';
 
 export type PurchaseExportFormat = 'pdf' | 'xlsx' | 'csv';
-export type PurchaseListExport = 'requests' | 'orders' | 'receipts' | 'bills' | 'paymentRequests';
+export type PurchaseListExport =
+  | 'requests'
+  | 'orders'
+  | 'receipts'
+  | 'bills'
+  | 'paymentRequests'
+  | 'payments'
+  | 'returns';
 export type PurchaseDetailExport =
   | 'request'
   | 'procurement'
@@ -18,6 +25,8 @@ const listEndpoints: Record<PurchaseListExport, string> = {
   receipts: PURCHASE_API.receiptsExport,
   bills: PURCHASE_API.billsExport,
   paymentRequests: PURCHASE_API.paymentRequestsExport,
+  payments: PURCHASE_API.paymentsExport,
+  returns: PURCHASE_API.returnsExport,
 };
 
 const detailEndpoints: Record<PurchaseDetailExport, (id: string) => string> = {
