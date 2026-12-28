@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Skeleton, Stack } from '@mantine/core';
+import { Alert, Box, Button, Skeleton, Stack, Text } from '@mantine/core';
 import { IconAlertTriangle, IconChartBar, IconPlus } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { AppShellLayout } from '@/components/AppShellLayout';
@@ -21,12 +21,16 @@ import {
 } from '../components/overview/SalesOverviewSummary';
 import { SalesOverviewTasks } from '../components/overview/SalesOverviewTasks';
 import { useSalesOverview } from '../hooks/useSaleQueries';
+import { useSalesPeriod } from '../hooks/useSalesPeriod';
+import { SalesPeriodFilter } from '../components/shared/SalesPeriodFilter';
+import { formatOverviewMoney } from '../components/overview/salesOverviewFormat';
 import classes from '../components/overview/SalesOverview.module.css';
 
 export default function SalesOverviewPage() {
   const navigate = useNavigate();
-  const { t } = useTranslation('sales');
-  const query = useSalesOverview();
+  const { t, currentLanguage } = useTranslation('sales');
+  const period = useSalesPeriod(false);
+  const query = useSalesOverview(period.dates);
   const retry = () => {
     query.refetch();
   };
@@ -70,6 +74,22 @@ export default function SalesOverviewPage() {
             }
           />
 
+          <SalesPeriodFilter allowAll={false} />
+          {query.data?.outsidePeriod && query.data.outsidePeriod.count > 0 && (
+            <Alert color="blue" variant="light">
+              <Text>
+                {t('period.outside', {
+                  count: query.data.outsidePeriod.count,
+                  amount: formatOverviewMoney(
+                    query.data.outsidePeriod.amount,
+                    query.data.precision,
+                    currentLanguage
+                  ),
+                })}
+              </Text>
+            </Alert>
+          )}
+
           {query.isLoading ? (
             <Stack gap="lg">
               <Skeleton height={230} radius="lg" />
@@ -93,7 +113,7 @@ export default function SalesOverviewPage() {
                   <SalesOverviewAging data={query.data} />
                   <SalesOverviewCustomers data={query.data} />
                   <SalesOverviewCredit data={query.data} />
-                  <SalesOverviewMonthly data={query.data} />
+                  <SalesOverviewMonthly data={query.data} period={period.period} />
                   <SalesOverviewQuotes data={query.data} />
                 </Stack>
               </div>

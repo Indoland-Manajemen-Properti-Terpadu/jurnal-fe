@@ -223,9 +223,12 @@ interface SalePaymentSummaryDto {
   };
 }
 
-export const fetchSalePaymentSummary = async (): Promise<SalePaymentSummary> => {
+export const fetchSalePaymentSummary = async (
+  params: { startDate?: string; endDate?: string; period?: string } = {}
+): Promise<SalePaymentSummary> => {
   const { data } = await apiClient.get<SalePaymentSummaryDto>(
-    `${SALE_ENDPOINTS.salePayments}/summary`
+    `${SALE_ENDPOINTS.salePayments}/summary`,
+    { params }
   );
   const { thisMonth, total, withholding } = data.data ?? {};
   return {

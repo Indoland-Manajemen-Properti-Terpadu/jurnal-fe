@@ -20,12 +20,16 @@ describe('fetchSalePaymentSummary', () => {
         },
       },
     });
-    expect(await fetchSalePaymentSummary()).toEqual({
+    expect(
+      await fetchSalePaymentSummary({ startDate: '2026-12-01', endDate: '2026-12-31' })
+    ).toEqual({
       thisMonth: { amount: 520000, count: 4 },
       total: { amount: 62025000, count: 242 },
       withholding: 0,
     });
-    expect(apiClient.get).toHaveBeenCalledWith('/v1/sale-payments/summary');
+    expect(apiClient.get).toHaveBeenCalledWith('/v1/sale-payments/summary', {
+      params: { startDate: '2026-12-01', endDate: '2026-12-31' },
+    });
   });
 
   it('falls back to zeros when the answer is empty', async () => {

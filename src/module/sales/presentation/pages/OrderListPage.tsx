@@ -36,13 +36,17 @@ import { SaleListExportMenu } from '../components/shared/SaleListExportMenu';
 import { useOrderActions } from '../hooks/useOrderActions';
 import { useOrders } from '../hooks/useOrderQueries';
 import { useOrderRights } from '../hooks/useOrderRights';
+import { useSalesPeriod } from '../hooks/useSalesPeriod';
+import { SalesPeriodFilter } from '../components/shared/SalesPeriodFilter';
 
 const TAB_ICONS = { running: IconPlayerPlay, finished: IconCircleCheck, cancelled: IconArchive };
 
 export function OrderListPage() {
   const navigate = useNavigate();
   const { t } = useTranslation('salesOrders');
+  const { t: tSales } = useTranslation('sales');
   const rights = useOrderRights();
+  const period = useSalesPeriod();
   const { handlers, dialogs } = useOrderActions();
 
   const [tab, setTab] = useState<OrderTab>('running');
@@ -50,11 +54,21 @@ export function OrderListPage() {
   const [search] = useDebouncedValue(searchInput, 400);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
-  useEffect(() => setPage(1), [search, tab, limit]);
+  useEffect(
+    () => setPage(1),
+    [search, tab, limit, period.period, period.range[0], period.range[1]]
+  );
 
-  const query = useOrders({ tab, search: search.trim() || undefined, page, limit });
+  const exportParams = {
+    tab,
+    search: search.trim() || undefined,
+    ...(search.trim() ? {} : period.dates),
+    page,
+    limit,
+  };
+  const query = useOrders(exportParams);
   const summary = query.data?.summary;
-  const isFiltered = Boolean(search.trim());
+  const isFiltered = Boolean(search.trim()) || period.period !== 'month';
   const goCreate = () => navigate(routes.sales.orderAdd);
   const tabLabel = (key: OrderTab) =>
     summary ? t(`tabs.${key}Count`, { count: formatCount(summary.counts[key]) }) : t(`tabs.${key}`);
@@ -122,12 +136,17 @@ export function OrderListPage() {
                     onChange={(event) => setSearchInput(event.currentTarget.value)}
                     style={{ flex: '1 1 260px', maxWidth: 360 }}
                   />
+                  <SalesPeriodFilter />
+                  {search.trim() && <span>{tSales('period.searchAll')}</span>}
                   {isFiltered && (
                     <Button
                       variant="subtle"
                       color="gray"
                       leftSection={<IconFilterOff size={16} />}
-                      onClick={() => setSearchInput('')}
+                      onClick={() => {
+                        setSearchInput('');
+                        period.setPeriod('month');
+                      }}
                     >
                       {t('filters.reset')}
                     </Button>
@@ -135,7 +154,15 @@ export function OrderListPage() {
                   <SaleListExportMenu
                     kind="orders"
                     count={query.data?.pagination.total ?? 0}
-                    params={{ tab, search: search.trim() || undefined }}
+                    params={{
+                      tab,
+                      search: search.trim() || undefined,
+                      ...(search.trim()
+                        ? { period: 'all' }
+                        : period.period === 'all'
+                          ? { period: 'all' }
+                          : period.dates),
+                    }}
                   />
                 </Group>
                 <div className={listStyles.content}>

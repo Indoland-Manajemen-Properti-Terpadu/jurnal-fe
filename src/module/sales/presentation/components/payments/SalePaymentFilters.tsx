@@ -4,7 +4,7 @@ import { useTranslation } from '@/i18n';
 import type { DateRange } from '@/module/sales/domain/saleListState';
 import { CustomerPicker } from '../shared/CustomerPicker';
 import { usePaymentMethods } from '../../hooks/useSaleQueries';
-import { DateRangeFilter } from '../shared/DateRangeFilter';
+import { SalesPeriodFilter } from '../shared/SalesPeriodFilter';
 
 type SalePaymentFiltersProps = {
   searchInput: string;
@@ -23,8 +23,6 @@ type SalePaymentFiltersProps = {
 export function SalePaymentFilters({
   searchInput,
   onSearchInput,
-  range,
-  onRange,
   customer,
   onCustomer,
   paymentMethod,
@@ -74,7 +72,8 @@ export function SalePaymentFilters({
         clearable
         w={{ base: '100%', sm: 200 }}
       />
-      <DateRangeFilter range={range} onRange={onRange} />
+      <SalesPeriodFilter />
+      {searchInput && <span>{t('period.searchAll')}</span>}
       {isFiltered && (
         <Button
           variant="subtle"

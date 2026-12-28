@@ -10,7 +10,7 @@ export const salesReturns = {
     refreshAria: 'Muat ulang daftar retur',
   },
   summary: {
-    thisMonth: 'Terbit bulan ini',
+    thisMonth: 'Terbit dalam periode',
     credit: 'Kredit pelanggan',
     waiting: 'Menunggu persetujuan',
     count: '{count} retur',

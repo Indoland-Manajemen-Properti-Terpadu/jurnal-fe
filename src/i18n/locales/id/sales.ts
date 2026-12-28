@@ -7,6 +7,23 @@ import { salesView } from './salesView';
 import { salesOverview } from './salesOverview';
 
 export const sales = {
+  period: {
+    label: 'Periode',
+    month: 'Bulan ini',
+    lastMonth: 'Bulan lalu',
+    quarter: 'Kuartal ini',
+    year: 'Tahun ini',
+    lastYear: 'Tahun lalu',
+    custom: 'Tanggal lain',
+    all: 'Semua tanggal',
+    from: 'Periode: dari tanggal',
+    to: 'Periode: sampai tanggal',
+    searchAll: 'Hasil pencarian dari semua tanggal.',
+    outside: '{count} faktur belum lunas senilai {amount} di luar periode ini.',
+    salesTitle: 'Penjualan {period}',
+    export: 'Ekspor',
+    exportFailed: 'Ekspor gagal. Coba lagi.',
+  },
   ...salesList,
   ...salesForm,
   ...salesPay,

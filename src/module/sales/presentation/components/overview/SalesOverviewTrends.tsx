@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import type { SalesOverview } from '@/module/sales/domain/salesOverview';
+import type { SalesPeriod } from '../../hooks/useSalesPeriod';
 import {
   formatOverviewCompactMoney,
   formatOverviewCount,
@@ -16,8 +17,30 @@ import { OverviewPanel } from './OverviewPanel';
 import { SegmentBar } from '../shared/SegmentBar';
 import classes from './SalesOverview.module.css';
 
-export function SalesOverviewMonthly({ data }: Readonly<{ data: SalesOverview }>) {
+export function SalesOverviewMonthly({
+  data,
+  period = 'month',
+}: Readonly<{ data: SalesOverview; period?: SalesPeriod }>) {
   const { t, currentLanguage } = useTranslation('sales');
+  if (period !== 'month') {
+    return (
+      <OverviewPanel
+        title={t('period.salesTitle', { period: t(`period.${period}`) })}
+        caption={t('overview.monthly.caption')}
+      >
+        <Stack gap="xs">
+          <Text fz="var(--jurnal-text-2xl)" fw={700} className={classes.money}>
+            {formatOverviewCompactMoney(data.monthly.current, currentLanguage)}
+          </Text>
+          <Text size="xs" c="dimmed">
+            {t('overview.monthly.invoices', {
+              count: formatOverviewCount(data.monthly.invoiceCount, currentLanguage),
+            })}
+          </Text>
+        </Stack>
+      </OverviewPanel>
+    );
+  }
   const labels = overviewMonthLabels(data.asOf, currentLanguage);
   const progress = overviewMonthProgress(data.monthly.current, data.monthly.previousFull);
   const previousProgress = overviewMonthProgress(

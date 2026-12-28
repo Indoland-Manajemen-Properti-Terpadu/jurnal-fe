@@ -22,7 +22,6 @@ import type { CreateSalePaymentPayload, Sale, SaleDisplayCode } from '../../doma
 import { billingEmail } from '../../domain/saleActions';
 import { formatCount, invoiceFilename } from '../../domain/saleFormat';
 import {
-  dateFilter,
   hasActiveFilters,
   initialListState,
   listParams,
@@ -48,6 +47,7 @@ import {
   useSendSale,
 } from '../hooks/useSaleMutations';
 import { useSaleReceivables, useSaleStatusCounts, useSales } from '../hooks/useSaleQueries';
+import { useSalesPeriod } from '../hooks/useSalesPeriod';
 
 const detailPath = (id: string) => routes.sales.detail.replace(':id', id);
 const editPath = (id: string) => routes.sales.edit.replace(':id', id);
@@ -59,6 +59,7 @@ export function SaleMainPage() {
   const initialStatus =
     initialTab === 'issued' && searchParams.get('status') === 'open' ? 'OPEN' : 'all';
   const { t } = useTranslation('sales');
+  const period = useSalesPeriod();
   const { t: tBulk } = useTranslation('salesBulk');
   const { can, isReady } = useMyGrants();
   const canBulk = !isReady || can(SALE_MENU.invoices, 'create');
@@ -80,8 +81,10 @@ export function SaleMainPage() {
   const [bulkOpen, setBulkOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
 
-  const dates = dateFilter(state.range);
-  const salesQuery = useSales(listParams(state));
+  const dates = state.search.trim() ? {} : period.dates;
+  const salesQuery = useSales(
+    listParams({ ...state, range: state.search.trim() ? [null, null] : period.range })
+  );
   const summaryQuery = useSaleReceivables(dates);
   const countsQuery = useSaleStatusCounts({ search: state.search.trim() || undefined, ...dates });
 
@@ -94,8 +97,12 @@ export function SaleMainPage() {
   const sales = salesQuery.data?.items ?? [];
   const pagination = salesQuery.data?.pagination;
   const counts = countsQuery.data;
-  const isFiltered = hasActiveFilters(state);
-  const selectedListParams = listParams(state);
+  const isFiltered =
+    hasActiveFilters({ ...state, range: [null, null] }) || period.period !== 'month';
+  const selectedListParams = listParams({
+    ...state,
+    range: state.search.trim() ? [null, null] : period.range,
+  });
   const exportParams = {
     ...selectedListParams,
     page: undefined,
@@ -109,6 +116,7 @@ export function SaleMainPage() {
   const resetFilters = () => {
     setSearchInput('');
     dispatch({ type: 'reset' });
+    period.setPeriod('month');
   };
 
   const showStatus = (value: SaleDisplayCode) => {
@@ -202,7 +210,7 @@ export function SaleMainPage() {
           <ReceivablesPanel
             summary={summaryQuery.data}
             isLoading={summaryQuery.isLoading}
-            range={state.range}
+            range={period.range}
             onShowStatus={showStatus}
           />
 

@@ -61,7 +61,7 @@ export const salesPay = {
   },
   payments: {
     summary: {
-      thisMonth: 'Diterima bulan ini',
+      thisMonth: 'Diterima dalam periode',
       total: 'Total diterima',
       withholding: 'Total PPh dipotong',
       withholdingHint: 'Seluruhnya, dari faktur yang sudah ada pembayarannya',
