@@ -16,6 +16,7 @@ The detail header provides a visible “Salin tautan” action that copies the c
 ## API
 
 - `GET /v1/purchase-bills/expenses` lists Biaya with server summaries.
+- `GET /v1/purchase-bills/expenses/export?format=pdf|xlsx|csv` exports all list matches across pages using the current filters. `GET /v1/purchase-bills/expenses/:id/export?format=pdf|xlsx|csv` exports the open document. The server owns file contents and monetary totals.
 - `POST /v1/purchase-bills/expenses` creates a draft; `PUT /:id` updates a draft or returned expense.
 - `POST /v1/purchase-bills/expenses/preview` returns the server-calculated tax and payment preview without saving data.
 - `POST /:id/attachments` uploads proofs; `POST /:id/submit` submits the expense.

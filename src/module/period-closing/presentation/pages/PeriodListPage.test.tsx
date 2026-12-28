@@ -100,7 +100,9 @@ describe('<PeriodListPage />', () => {
     mockApi(ALL_RIGHTS);
     const user = userEvent.setup();
     renderPage();
-    await user.click(within(await rowOf(rowName)).getByRole('button'));
+    await user.click(
+      within(await rowOf(rowName)).getByRole('button', { name: `Aksi untuk ${rowName}` })
+    );
     const items = await screen.findAllByRole('menuitem');
     return (label: string) => items.find((item) => item.textContent?.startsWith(label));
   };

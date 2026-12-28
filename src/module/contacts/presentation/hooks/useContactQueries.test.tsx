@@ -7,7 +7,7 @@ import {
   useArchiveContact,
   useCreateContactGroup,
   useDeleteContactGroup,
-  useImportContacts,
+  useContactImport,
   useSaveContact,
   useUpdateContactGroup,
 } from './useContactQueries';
@@ -19,7 +19,9 @@ const api = vi.hoisted(() => ({
   createContactGroup: vi.fn(),
   updateContactGroup: vi.fn(),
   deleteContactGroup: vi.fn(),
-  importContacts: vi.fn(),
+  previewContactImport: vi.fn(),
+  commitContactImport: vi.fn(),
+  downloadContactTemplate: vi.fn(),
 }));
 const notify = vi.hoisted(() => vi.fn());
 
@@ -85,17 +87,18 @@ describe('contact mutations', () => {
     );
   });
 
-  it('archive and import invalidate contacts; import counts default to 0', async () => {
+  it('archive and committed import invalidate contacts', async () => {
     api.archiveContact.mockResolvedValue({ displayName: 'PT A' });
-    api.importContacts.mockResolvedValue({});
+    api.commitContactImport.mockResolvedValue({ imported: 3 });
     const spy = vi.spyOn(queryClient, 'invalidateQueries');
     const archive = renderHook(() => useArchiveContact(), { wrapper });
-    const imp = renderHook(() => useImportContacts(), { wrapper });
+    const imp = renderHook(() => useContactImport(), { wrapper });
 
     await act(() => archive.result.current.mutateAsync('c-1'));
-    await act(() => imp.result.current.mutateAsync(new File([''], 'a.xlsx')));
+    await act(() => imp.result.current.commit(new File([''], 'a.xlsx'), 'preview-token'));
 
     expect(api.archiveContact).toHaveBeenCalledWith('c-1');
+    expect(api.commitContactImport).toHaveBeenCalledWith(expect.any(File), 'preview-token');
     expect(spy).toHaveBeenCalledTimes(2);
     expect(spy).toHaveBeenCalledWith({ queryKey: contactKeys.all });
   });

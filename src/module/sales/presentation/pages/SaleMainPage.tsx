@@ -1,9 +1,10 @@
 import { useEffect, useReducer, useState } from 'react';
-import { ActionIcon, Box, Button, Group, Paper, Stack, Tabs, Tooltip } from '@mantine/core';
+import { ActionIcon, Box, Button, Group, Menu, Paper, Stack, Tabs, Tooltip } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import {
   IconBan,
   IconFileText,
+  IconFileImport,
   IconPlus,
   IconReceipt2,
   IconRefresh,
@@ -31,12 +32,14 @@ import type { SaleTab } from '../../domain/saleStatus';
 import { PaySaleModal } from '../components/PaySaleModal';
 import { SalesNeedActionsDialog } from '../components/SalesNeedActionsDialog';
 import { BulkRecurringDialog } from '../components/bulk/BulkRecurringDialog';
+import { InvoiceImportModal } from '../components/InvoiceImportModal';
 import { SaleFilters } from '../components/list/SaleFilters';
 import type { SaleRowHandlers } from '../components/list/SaleRowActions';
 import { ReceivablesPanel } from '../components/list/ReceivablesPanel';
 import { SaleTable } from '../components/SaleTable';
 import { ConfirmModal } from '../components/shared/ConfirmModal';
 import listStyles from '../components/shared/listTables.module.css';
+import { SaleListExportMenu } from '../components/shared/SaleListExportMenu';
 import {
   useCopyInvoiceLink,
   useCreateSalePayment,
@@ -75,6 +78,7 @@ export function SaleMainPage() {
   const [deleteTarget, setDeleteTarget] = useState<Sale | null>(null);
   const [sendTarget, setSendTarget] = useState<Sale | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const dates = dateFilter(state.range);
   const salesQuery = useSales(listParams(state));
@@ -91,6 +95,16 @@ export function SaleMainPage() {
   const pagination = salesQuery.data?.pagination;
   const counts = countsQuery.data;
   const isFiltered = hasActiveFilters(state);
+  const selectedListParams = listParams(state);
+  const exportParams = {
+    ...selectedListParams,
+    page: undefined,
+    limit: undefined,
+    paymentStatus: Array.isArray(selectedListParams.paymentStatus)
+      ? selectedListParams.paymentStatus.join(',')
+      : selectedListParams.paymentStatus,
+    status: selectedListParams.status === 'all' ? undefined : selectedListParams.status,
+  };
 
   const resetFilters = () => {
     setSearchInput('');
@@ -158,16 +172,32 @@ export function SaleMainPage() {
                     {tBulk('page.open')}
                   </Button>
                 )}
-                <Button
-                  color="primary"
-                  leftSection={<IconPlus size={18} />}
-                  onClick={() => navigate(routes.sales.add)}
-                >
-                  {t('page.create')}
-                </Button>
+                <Menu withinPortal position="bottom-end">
+                  <Menu.Target>
+                    <Button color="primary" leftSection={<IconPlus size={18} />}>
+                      {t('page.create')}
+                    </Button>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item
+                      leftSection={<IconPlus size={16} />}
+                      onClick={() => navigate(routes.sales.add)}
+                    >
+                      {t('page.create')}
+                    </Menu.Item>
+                    <Menu.Item
+                      leftSection={<IconFileImport size={16} />}
+                      onClick={() => setImportOpen(true)}
+                    >
+                      {t('import.open')}
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
               </Group>
             }
           />
+
+          <InvoiceImportModal opened={importOpen} onClose={() => setImportOpen(false)} />
 
           <ReceivablesPanel
             summary={summaryQuery.data}
@@ -197,18 +227,24 @@ export function SaleMainPage() {
               </Tabs.List>
 
               <Stack gap={0}>
-                <SaleFilters
-                  className={listStyles.filters}
-                  tab={state.tab}
-                  searchInput={searchInput}
-                  onSearchInput={setSearchInput}
-                  status={state.status}
-                  onStatus={(value) => dispatch({ type: 'status', value })}
-                  range={state.range}
-                  onRange={(value) => dispatch({ type: 'range', value })}
-                  isFiltered={isFiltered}
-                  onReset={resetFilters}
-                />
+                <Group className={listStyles.filters} gap="sm" wrap="wrap" align="flex-end">
+                  <SaleFilters
+                    tab={state.tab}
+                    searchInput={searchInput}
+                    onSearchInput={setSearchInput}
+                    status={state.status}
+                    onStatus={(value) => dispatch({ type: 'status', value })}
+                    range={state.range}
+                    onRange={(value) => dispatch({ type: 'range', value })}
+                    isFiltered={isFiltered}
+                    onReset={resetFilters}
+                  />
+                  <SaleListExportMenu
+                    kind="invoices"
+                    count={pagination?.total ?? 0}
+                    params={exportParams}
+                  />
+                </Group>
                 <div className={listStyles.content}>
                   <SaleTable
                     sales={sales}

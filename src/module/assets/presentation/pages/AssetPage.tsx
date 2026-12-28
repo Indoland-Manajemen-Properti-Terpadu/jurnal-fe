@@ -1,6 +1,12 @@
-import React from 'react';
-import { ActionIcon, Box, Button, Grid, Group, Paper, Stack, Tooltip } from '@mantine/core';
-import { IconBuildingWarehouse, IconPlus, IconRefresh } from '@tabler/icons-react';
+import React, { useState } from 'react';
+import { ActionIcon, Box, Button, Grid, Group, Menu, Paper, Stack, Tooltip } from '@mantine/core';
+import {
+  IconBuildingWarehouse,
+  IconChevronDown,
+  IconPlus,
+  IconRefresh,
+  IconUpload,
+} from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { routes } from '@/router/routes';
@@ -8,6 +14,7 @@ import { useTranslation } from '@/i18n';
 import { AssetListParams } from '@/module/assets/domain/asset';
 import { AssetStatsGrid } from '@/module/assets/presentation/components/AssetStatsGrid';
 import { AssetNeedActionsDialog } from '@/module/assets/presentation/components/AssetNeedActionsDialog';
+import { AssetImportModal } from '@/module/assets/presentation/components/AssetImportModal';
 import { AssetTable } from '@/module/assets/presentation/components/AssetTable';
 import { NeedsYouCard } from '@/module/assets/presentation/components/NeedsYouCard';
 import { useAssetListParams } from '@/module/assets/presentation/hooks/useAssetListParams';
@@ -16,6 +23,7 @@ import { useAssetSummary, useAssets } from '@/module/assets/presentation/hooks/u
 export function AssetPage() {
   const navigate = useNavigate();
   const { t } = useTranslation('assets');
+  const [importOpened, setImportOpened] = useState(false);
   const filters = useAssetListParams();
 
   const listParams: AssetListParams = {
@@ -60,15 +68,30 @@ export function AssetPage() {
                   </ActionIcon>
                 </Tooltip>
 
-                <Button
-                  color="primary"
-                  size="md"
-                  radius="md"
-                  leftSection={<IconPlus size={18} />}
-                  onClick={() => goToNew()}
-                >
-                  {t('addAsset')}
-                </Button>
+                <Menu position="bottom-end" withinPortal shadow="md" radius="md">
+                  <Menu.Target>
+                    <Button
+                      color="primary"
+                      size="md"
+                      radius="md"
+                      leftSection={<IconPlus size={18} />}
+                      rightSection={<IconChevronDown size={16} />}
+                    >
+                      {t('recordAsset')}
+                    </Button>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item leftSection={<IconPlus size={16} />} onClick={goToNew}>
+                      {t('addAsset')}
+                    </Menu.Item>
+                    <Menu.Item
+                      leftSection={<IconUpload size={16} />}
+                      onClick={() => setImportOpened(true)}
+                    >
+                      {t('importAssets.menu')}
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
               </Group>
             }
           />
@@ -95,6 +118,7 @@ export function AssetPage() {
           </Paper>
         </Stack>
       </Box>
+      <AssetImportModal opened={importOpened} onClose={() => setImportOpened(false)} />
     </>
   );
 }

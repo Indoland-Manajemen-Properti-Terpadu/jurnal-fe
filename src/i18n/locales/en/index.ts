@@ -7,6 +7,7 @@ import { settingsDepartments } from './settingsDepartments';
 import { settingsCompany } from './settingsCompany';
 import { pendingChanges } from './pendingChanges';
 import { assets } from './assets';
+import { assetImports } from './assetImports';
 import { assetWriteOffs } from './assetWriteOffs';
 import { contactDetail } from './contactDetail';
 import { contacts } from './contacts';
@@ -50,6 +51,7 @@ export const en = {
   settings: { ...settings, ...settingsPages, ...settingsDepartments, ...settingsCompany },
   pendingChanges,
   assets,
+  assetImports,
   assetWriteOffs,
   contactDetail,
   contacts,

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ActionIcon,
   Box,
-  Button,
   Group,
   LoadingOverlay,
   Modal,
@@ -13,12 +12,14 @@ import {
   Tooltip,
 } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { IconPackage, IconPlus, IconRefresh } from '@tabler/icons-react';
+import { IconPackage, IconRefresh } from '@tabler/icons-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ConfirmModal } from '@/components/ui/ConfirmModal/ConfirmModal';
 import { useTranslation } from '@/i18n';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
+import { MasterImportMenu } from '@/components/ui/MasterImport/MasterImportMenu';
 import { summarizeProducts } from '@/module/products/domain/productRules';
+import { PRODUCTS_MENU_ID, useMenuRight } from '@/module/profile';
 import { useProductListParams } from '@/module/products/presentation/hooks/useProductListParams';
 import { ProductTable } from '@/module/products/presentation/components/ProductTable';
 import { ProductForm } from '@/module/products/presentation/components/ProductForm';
@@ -31,11 +32,14 @@ import {
   useProducts,
   useSaveProduct,
   useUnits,
+  useProductImport,
 } from '@/module/products/presentation/hooks/useProductQueries';
 import type { Product, ProductFormValues } from '@/module/products/domain/product';
 
 export function ProductsPage() {
   const { t } = useTranslation('products');
+  const canCreate = useMenuRight(PRODUCTS_MENU_ID, 'create');
+  const canRead = useMenuRight(PRODUCTS_MENU_ID, 'read');
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -64,6 +68,7 @@ export function ProductsPage() {
   // Mutations
   const saveProductMutation = useSaveProduct(editingProduct?.id);
   const deleteProductMutation = useDeleteProduct();
+  const productImport = useProductImport('products');
 
   const handleOpenCreate = () => {
     setEditingProduct(undefined);
@@ -135,13 +140,14 @@ export function ProductsPage() {
                     <IconRefresh size={18} />
                   </ActionIcon>
                 </Tooltip>
-                <Button
-                  color="primary"
-                  leftSection={<IconPlus size={18} />}
-                  onClick={handleOpenCreate}
-                >
-                  {t('list.addProduct')}
-                </Button>
+                <MasterImportMenu
+                  addLabel={t('list.addProduct')}
+                  importTitle={t('importTitles.products')}
+                  canCreate={canCreate}
+                  canRead={canRead}
+                  onAddOne={handleOpenCreate}
+                  {...productImport}
+                />
               </Group>
             }
           />
@@ -174,6 +180,7 @@ export function ProductsPage() {
                 onEdit={handleOpenEdit}
                 onDelete={(prod) => setDeleteProductTarget(prod)}
                 onCreate={handleOpenCreate}
+                canCreate={canCreate}
               />
             </Stack>
           </Paper>

@@ -38,6 +38,7 @@ import {
 import { QuoteSummaryStrip } from '../components/quotes/QuoteSummaryStrip';
 import { QuoteTable } from '../components/quotes/QuoteTable';
 import listStyles from '../components/shared/listTables.module.css';
+import { SaleListExportMenu } from '../components/shared/SaleListExportMenu';
 import { useQuoteActions } from '../hooks/useQuoteActions';
 import { useQuotes } from '../hooks/useQuoteQueries';
 import { useQuoteRights } from '../hooks/useQuoteRights';
@@ -176,6 +177,15 @@ export function QuoteListPage() {
                       {t('filters.reset')}
                     </Button>
                   )}
+                  <SaleListExportMenu
+                    kind="quotes"
+                    count={query.data?.pagination.total ?? 0}
+                    params={{
+                      tab,
+                      status: status === 'all' ? undefined : status,
+                      search: search.trim() || undefined,
+                    }}
+                  />
                 </Group>
                 <div className={listStyles.content}>
                   <QuoteTable

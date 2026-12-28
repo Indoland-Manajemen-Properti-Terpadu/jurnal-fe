@@ -1,11 +1,11 @@
 import { AxiosError } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import apiClient from '@/lib/http/apiClient';
-import { ContactImportError } from '@/module/contacts/domain/contactImport';
-import { importContacts } from './contactApi';
+import { commitContactImport, previewContactImport } from './contactApi';
 
-vi.mock('@/lib/http/apiClient', () => ({ default: { post: vi.fn() } }));
+vi.mock('@/lib/http/apiClient', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 
+const get = vi.mocked(apiClient.get);
 const post = vi.mocked(apiClient.post);
 const refused = (data: unknown, status = 400) =>
   new AxiosError('failed', String(status), undefined, undefined, {
@@ -17,36 +17,41 @@ const refused = (data: unknown, status = 400) =>
   });
 const file = new File(['x'], 'kontak.xlsx');
 
-describe('importContacts', () => {
+describe('contact import preview and commit', () => {
   beforeEach(() => {
+    get.mockReset();
+    get.mockResolvedValue({ data: new Blob() } as never);
     post.mockReset();
   });
 
-  it('turns a 400 with row details into an error that carries them', async () => {
-    post.mockRejectedValue(
-      refused({
-        code: 400,
-        message: 'Impor dibatalkan: 1 dari 1 baris tidak valid.',
-        data: [{ row: 6, field: 'Identity Number', message: 'NIK KTP harus 16 digit angka' }],
-      })
-    );
+  it('requests a preview without treating it as a completed import', async () => {
+    const preview = {
+      kind: 'contacts',
+      precision: 'exact',
+      totalRows: 1,
+      validRows: 1,
+      invalidRows: 0,
+      canImport: true,
+      columns: [],
+      rows: [],
+      previewToken: 'preview-token',
+    };
+    post.mockResolvedValue({ data: { data: preview } } as never);
 
-    const error = await importContacts(file).catch((caught) => caught);
-    expect(error).toBeInstanceOf(ContactImportError);
-    expect(error.message).toBe('Impor dibatalkan: 1 dari 1 baris tidak valid.');
-    expect(error.issues).toEqual([
-      { row: 6, field: 'Identity Number', reason: 'NIK KTP harus 16 digit angka' },
-    ]);
+    await expect(previewContactImport(file)).resolves.toEqual(preview);
+    expect(get).toHaveBeenCalledWith('/v1/contacts/import/template', { responseType: 'blob' });
+    expect(post).toHaveBeenCalledWith('/v1/contacts/import', expect.any(FormData));
   });
 
   it('leaves any other failure as it came', async () => {
     const plain = refused({ message: 'Import validation failed' });
     post.mockRejectedValue(plain);
-    await expect(importContacts(file)).rejects.toBe(plain);
+    await expect(previewContactImport(file)).rejects.toBe(plain);
   });
 
-  it('returns the count of a good import', async () => {
+  it('commits the same file with its preview token', async () => {
     post.mockResolvedValue({ data: { data: { imported: 3 } } } as never);
-    await expect(importContacts(file)).resolves.toEqual({ imported: 3 });
+    await expect(commitContactImport(file, 'preview-token')).resolves.toEqual({ imported: 3 });
+    expect(post).toHaveBeenCalledWith('/v1/contacts/commit/import', expect.any(FormData));
   });
 });

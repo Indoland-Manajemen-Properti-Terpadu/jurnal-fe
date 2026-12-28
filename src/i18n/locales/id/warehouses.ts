@@ -31,6 +31,7 @@ export const warehouses = {
   },
   refresh: 'Segarkan',
   add: 'Tambah gudang',
+  importTitle: 'Impor Gudang',
   search: 'Cari kode atau nama gudang...',
   filterStatus: 'Status',
   filterOptions: { active: 'Aktif', inactive: 'Nonaktif', all: 'Semua' },

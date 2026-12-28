@@ -1,4 +1,23 @@
 export const salesCommon = {
+  documentExport: {
+    action: 'Ekspor',
+    choose: 'Pilih format ekspor',
+    payment: 'Ekspor pembayaran',
+    pdf: 'Dokumen PDF (.pdf)',
+    xlsx: 'Spreadsheet Excel (.xlsx)',
+    csv: 'Data CSV (.csv)',
+    failed: 'Dokumen belum dapat diekspor. Coba lagi.',
+  },
+  listExport: {
+    action: 'Ekspor',
+    count: '{{count}} dokumen sesuai filter',
+    customerCount: '{{count}} pelanggan sesuai filter',
+    invoiceCount: '{{count}} faktur sesuai filter',
+    pdf: 'Dokumen PDF (.pdf)',
+    xlsx: 'Spreadsheet Excel (.xlsx)',
+    csv: 'Data CSV (.csv)',
+    failed: 'Daftar belum dapat diekspor. Coba lagi.',
+  },
   common: {
     cancel: 'Batal',
     close: 'Tutup',

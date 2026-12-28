@@ -1,4 +1,11 @@
 export const salesList = {
+  import: {
+    open: 'Impor Faktur',
+    title: 'Impor Faktur',
+    subtitle: 'Buat banyak faktur sekaligus dari file Excel',
+    save: 'Simpan faktur',
+    invoiceCount: '{count} faktur',
+  },
   page: {
     title: 'Faktur Penjualan',
     description:

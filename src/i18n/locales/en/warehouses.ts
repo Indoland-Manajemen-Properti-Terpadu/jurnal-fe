@@ -31,6 +31,7 @@ export const warehouses = {
   },
   refresh: 'Refresh',
   add: 'Add warehouse',
+  importTitle: 'Import Warehouses',
   search: 'Search warehouse code or name...',
   filterStatus: 'Status',
   filterOptions: { active: 'Active', inactive: 'Inactive', all: 'All' },

@@ -3,6 +3,7 @@ import {
   Badge,
   Button,
   CopyButton,
+  Divider,
   Group,
   Menu,
   Paper,
@@ -28,6 +29,8 @@ import {
   latestRejectedPaymentRequest,
   type Expense,
 } from '@/module/costs/domain/expense';
+import { exportExpenseDetail } from '@/module/costs/infrastructure/expenseExportApi';
+import ExpenseExportMenu from '@/module/costs/presentation/components/ExpenseExportMenu';
 import { expenseStatusTone, formatExpenseAmount } from '@/module/costs/presentation/format';
 import { routes } from '@/router/routes';
 
@@ -71,6 +74,8 @@ export default function ExpenseDetailHeader({
   const waiting = expense.pendingApprovers[0];
   const approvalTotal = (expense.approvalStage ?? 0) + expense.pendingApprovers.length;
   const hasRejectedRequest = Boolean(latestRejectedPaymentRequest(expense.paymentRequestRefs));
+  const hasMoreActions =
+    canShareApproval || canReturn || (expense.canVoid && expense.status !== 'PAID');
   const stageStatusText =
     expense.expenseStage === 'PENDING_APPROVAL' && waiting
       ? `${statusText} · ${waiting.name} (${(expense.approvalStage ?? 0) + 1}/${approvalTotal})`
@@ -141,26 +146,37 @@ export default function ExpenseDetailHeader({
           </Group>
 
           <Group gap="xs" justify="flex-end" ml="auto">
+            <ExpenseExportMenu
+              fileName={expense.transactionNumber || expense.id}
+              download={(format) => exportExpenseDetail(expense.id, format)}
+            />
             {canVerify && (
-              <Button disabled={saving} leftSection={<IconCheck size={16} />} onClick={onVerify}>
+              <Button
+                h={40}
+                disabled={saving}
+                leftSection={<IconCheck size={16} />}
+                onClick={onVerify}
+              >
                 {t('detail.verifyAction')}
               </Button>
             )}
             {canEdit && (
               <Button
                 variant="default"
+                h={40}
                 onClick={() => navigate(routes.costs.edit.replace(':id', expense.id))}
               >
                 {t('detail.edit')}
               </Button>
             )}
             {canSubmit && (
-              <Button loading={saving} onClick={onSubmit}>
+              <Button h={40} loading={saving} onClick={onSubmit}>
                 {t('form.submit')}
               </Button>
             )}
             {canCreatePaymentRequest && (
               <Button
+                h={40}
                 leftSection={<IconCoins size={16} />}
                 onClick={() =>
                   navigate(
@@ -171,10 +187,13 @@ export default function ExpenseDetailHeader({
                 {hasRejectedRequest ? t('detail.requestPaymentAgain') : t('detail.requestPayment')}
               </Button>
             )}
-            {(canShareApproval || canReturn || (expense.canVoid && expense.status !== 'PAID')) && (
+            {hasMoreActions && (
+              <Divider orientation="vertical" h={40} style={{ alignSelf: 'center' }} />
+            )}
+            {hasMoreActions && (
               <Menu position="bottom-end" shadow="md">
                 <Menu.Target>
-                  <ActionIcon variant="default" size="lg" aria-label={t('detail.moreActions')}>
+                  <ActionIcon variant="default" size={40} aria-label={t('detail.moreActions')}>
                     <IconDotsVertical size={18} />
                   </ActionIcon>
                 </Menu.Target>

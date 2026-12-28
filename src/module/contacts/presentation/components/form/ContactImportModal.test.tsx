@@ -1,13 +1,19 @@
-import { render, screen, userEvent, within } from '@test-utils';
+import { render, screen, userEvent } from '@test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ContactImportError } from '@/module/contacts/domain/contactImport';
 import { ContactImportModal } from './ContactImportModal';
 
-const mocks = vi.hoisted(() => ({ run: vi.fn() }));
+const mocks = vi.hoisted(() => ({ preview: vi.fn(), commit: vi.fn(), download: vi.fn() }));
 
 vi.mock('@/module/contacts/presentation/hooks/useContactQueries', () => ({
-  useDownloadContactTemplate: () => ({ mutate: vi.fn(), isPending: false }),
-  useImportContacts: () => ({ mutateAsync: mocks.run, isPending: false }),
+  useContactImport: () => ({
+    preview: mocks.preview,
+    commit: mocks.commit,
+    downloadTemplate: mocks.download,
+  }),
+}));
+vi.mock('@/module/profile', () => ({
+  CONTACTS_MENU_ID: 'JP-CNTCT',
+  useMenuRight: () => true,
 }));
 
 const pickFile = async () => {
@@ -15,40 +21,69 @@ const pickFile = async () => {
   await userEvent.upload(input, new File(['x'], 'kontak.xlsx'));
 };
 
-describe('ContactImportModal refused file (PRO-71)', () => {
+describe('ContactImportModal preview (PRO-186)', () => {
   beforeEach(() => {
-    mocks.run.mockReset();
+    mocks.preview.mockReset();
+    mocks.commit.mockReset();
+    mocks.download.mockReset();
   });
 
-  it('lists the row, column and reason of every problem under the summary', async () => {
-    mocks.run.mockRejectedValue(
-      new ContactImportError('Impor dibatalkan: 4 dari 4 baris tidak valid.', [
-        { row: 6, field: 'AR Account Code', reason: 'Akun piutang 6-60007 berkategori Beban' },
-        { row: 6, field: 'Identity Number', reason: 'NIK KTP harus 16 digit angka' },
-        { row: 7, field: null, reason: 'Baris kosong' },
-      ])
-    );
+  it('shows row-level errors and blocks commit until every row is valid', async () => {
+    mocks.preview.mockResolvedValue({
+      kind: 'contacts',
+      precision: 'exact',
+      totalRows: 1,
+      validRows: 0,
+      invalidRows: 1,
+      canImport: false,
+      columns: [{ key: 'identityNumber', title: 'Identity Number' }],
+      rows: [
+        {
+          rowNumber: 6,
+          values: { identityNumber: '123' },
+          errors: [{ field: 'identityNumber', message: 'NIK KTP harus 16 digit angka' }],
+        },
+      ],
+    });
     render(<ContactImportModal opened onClose={() => {}} />);
     await pickFile();
-    await userEvent.click(screen.getByRole('button', { name: /Mulai Impor/ }));
 
-    const summary = await screen.findByText('Impor dibatalkan: 4 dari 4 baris tidak valid.');
-    const alert = summary.closest('[role="alert"]') as HTMLElement;
-    expect(within(alert).getByText('Impor dibatalkan: 4 dari 4 baris tidak valid.')).toBeTruthy();
-    expect(within(alert).getByText('AR Account Code')).toBeTruthy();
-    expect(within(alert).getByText('NIK KTP harus 16 digit angka')).toBeTruthy();
-    expect(within(alert).getByText('Seluruh baris')).toBeTruthy();
-    expect(within(alert).getAllByRole('row')).toHaveLength(4);
+    expect(await screen.findByText('NIK KTP harus 16 digit angka')).toBeTruthy();
+    expect(screen.getByText('Identity Number:')).toBeTruthy();
+    expect(screen.getByText('6')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Simpan kontak/ })).toBeDisabled();
+    expect(mocks.commit).not.toHaveBeenCalled();
   });
 
-  it('clears the list when another file is chosen', async () => {
-    mocks.run.mockRejectedValue(new ContactImportError('', [{ row: 2, field: null, reason: 'x' }]));
+  it('clears row errors when another file is chosen', async () => {
+    mocks.preview
+      .mockResolvedValueOnce({
+        kind: 'contacts',
+        precision: 'exact',
+        totalRows: 1,
+        validRows: 0,
+        invalidRows: 1,
+        canImport: false,
+        columns: [{ key: 'name', title: 'Nama' }],
+        rows: [{ rowNumber: 6, values: { name: '' }, errors: [{ field: 'name', message: 'x' }] }],
+      })
+      .mockResolvedValueOnce({
+        kind: 'contacts',
+        precision: 'exact',
+        totalRows: 1,
+        validRows: 1,
+        invalidRows: 0,
+        canImport: true,
+        previewToken: 'token',
+        columns: [{ key: 'name', title: 'Nama' }],
+        rows: [{ rowNumber: 6, values: { name: 'PT A' }, errors: [] }],
+      });
     render(<ContactImportModal opened onClose={() => {}} />);
     await pickFile();
-    await userEvent.click(screen.getByRole('button', { name: /Mulai Impor/ }));
-    expect(await screen.findByText('Baris')).toBeTruthy();
+    expect(await screen.findByText('x')).toBeTruthy();
 
     await pickFile();
-    expect(screen.queryByText('Baris')).toBeNull();
+    expect(await screen.findByText('PT A')).toBeTruthy();
+    expect(screen.queryByText('Nama:')).toBeNull();
   });
 });

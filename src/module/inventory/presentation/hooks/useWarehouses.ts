@@ -11,11 +11,14 @@ import {
 } from '@/module/inventory/infrastructure/inventoryRightsApi';
 import {
   createWarehouse,
+  commitWarehouseImport,
   deleteWarehouse,
+  downloadWarehouseImportTemplate,
   fetchPicOptions,
   fetchWarehouse,
   fetchWarehouseAudit,
   fetchWarehouses,
+  previewWarehouseImport,
   fetchWarehouseStock,
   setDefaultWarehouse,
   setMinStock,
@@ -144,5 +147,24 @@ export const useWarehouseMutations = () => {
       mutationFn: (id: string) => deleteWarehouse(id),
       onSuccess: refresh,
     }),
+  };
+};
+
+export const useWarehouseImport = () => {
+  const queryClient = useQueryClient();
+  const scope = useInventoryScope();
+  const subject = useAuthQueryScope();
+
+  return {
+    downloadTemplate: downloadWarehouseImportTemplate,
+    preview: previewWarehouseImport,
+    commit: async (file: File, previewToken: string) => {
+      const result = await commitWarehouseImport(file, previewToken);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: inventoryKeys.warehouses(scope) }),
+        queryClient.invalidateQueries({ queryKey: inventoryActionKeys.warehouseStock(subject) }),
+      ]);
+      return { imported: result.imported };
+    },
   };
 };

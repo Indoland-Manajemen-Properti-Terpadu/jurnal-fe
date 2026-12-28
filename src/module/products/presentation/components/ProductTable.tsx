@@ -48,6 +48,7 @@ type ProductTableProps = {
   onEdit: (product: Product) => void;
   onDelete: (product: Product) => void;
   onCreate: () => void;
+  canCreate?: boolean;
 };
 
 function InventoryCell({ product }: Readonly<{ product: Product }>) {
@@ -158,7 +159,7 @@ function ProductRow({
         <PriceCell
           enabled={product.sellingInfo.isSold}
           value={product.sellingInfo.unitPrice}
-          unit={product.unit}
+          unit={product.sellingInfo.unit === undefined ? product.unit : product.sellingInfo.unit}
           offLabel={t('table.notSold')}
         />
       </Table.Td>
@@ -166,7 +167,7 @@ function ProductRow({
         <PriceCell
           enabled={product.buyingInfo.isPurchased}
           value={product.buyingInfo.unitPrice}
-          unit={product.unit}
+          unit={product.buyingInfo.unit === undefined ? product.unit : product.buyingInfo.unit}
           offLabel={t('table.notBought')}
         />
       </Table.Td>
@@ -230,6 +231,7 @@ export function ProductTable({
   onEdit,
   onDelete,
   onCreate,
+  canCreate = true,
 }: Readonly<ProductTableProps>) {
   const { t } = useTranslation('products');
   return (
@@ -282,9 +284,9 @@ export function ProductTable({
                       description={
                         isFiltered ? t('table.emptyDescription') : t('table.emptyNoDataDescription')
                       }
-                      actionLabel={isFiltered ? undefined : t('list.addProduct')}
-                      onAction={isFiltered ? undefined : onCreate}
-                      actionIcon={<IconPlus size={16} />}
+                      actionLabel={isFiltered || !canCreate ? undefined : t('list.addProduct')}
+                      onAction={isFiltered || !canCreate ? undefined : onCreate}
+                      actionIcon={canCreate ? <IconPlus size={16} /> : undefined}
                     />
                   </Table.Td>
                 </Table.Tr>

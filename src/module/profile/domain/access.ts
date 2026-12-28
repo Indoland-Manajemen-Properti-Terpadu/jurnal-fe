@@ -42,6 +42,9 @@ export const canEditOwnDetails = (access: MyAccess | undefined): boolean =>
 /** Menu id of the contacts (customers, vendors) menu. */
 export const CONTACTS_MENU_ID = 'JP-CNTCT';
 
+/** Menu id for Products & Services, categories and units. */
+export const PRODUCTS_MENU_ID = 'JP-PRDCT';
+
 /** Whether the person holds `right` on a menu; a legacy superadmin holds every right. */
 export const hasMenuRight = (
   access: MyAccess | undefined,

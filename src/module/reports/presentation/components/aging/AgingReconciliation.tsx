@@ -36,6 +36,10 @@ export function AgingReconciliation({
   const [journalPage, setJournalPage] = useState(1);
   const journalPageCount = Math.ceil(reconciliation.journals.length / 50);
   const amount = (value?: number) => (typeof value === 'number' ? money(value) : '–');
+  const warningCounts = report.warnings.reduce((counts, warning) => {
+    counts.set(warning, (counts.get(warning) ?? 0) + 1);
+    return counts;
+  }, new Map<string, number>());
 
   return (
     <Box className={classes.reconciliation}>
@@ -202,6 +206,23 @@ export function AgingReconciliation({
                   <Text size="sm">{amount(adjustment.differenceAmount ?? adjustment.amount)}</Text>
                 </Group>
               ))}
+            </Box>
+          )}
+          {warningCounts.size > 0 && (
+            <Box>
+              <Text fw={600} mb="xs">
+                {t('aging.dataIssues', { count: report.warnings.length })}
+              </Text>
+              <Stack gap="xs">
+                {[...warningCounts].map(([message, count]) => (
+                  <Group key={message} justify="space-between" align="flex-start" wrap="nowrap">
+                    <Text size="sm">{message}</Text>
+                    <Text size="sm" fw={600} style={{ whiteSpace: 'nowrap' }}>
+                      {t('aging.issueCount', { count })}
+                    </Text>
+                  </Group>
+                ))}
+              </Stack>
             </Box>
           )}
         </Stack>
