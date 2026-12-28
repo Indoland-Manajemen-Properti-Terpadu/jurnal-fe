@@ -21,23 +21,28 @@ import type { PurchaseError } from '@/module/purchases/infrastructure/purchaseEr
 import { setAmountPrecision } from '@/module/purchases/presentation/components/shared/format';
 import { purchaseKeys } from '@/module/purchases/presentation/hooks/purchaseKeys';
 import { usePurchaseScope } from '@/module/purchases/presentation/hooks/usePurchaseScope';
+import type { ListParams } from '@/module/purchases/infrastructure/purchaseApi';
 
 const STABLE_MS = 5 * 60 * 1000;
 
-export const useDashboardSummary = (enabled = true) => {
+export const useDashboardSummary = (enabled = true, params: ListParams = { period: 'all' }) => {
   const scope = usePurchaseScope();
   return useQuery<DashboardSummary, PurchaseError>({
-    queryKey: purchaseKeys.dashboard(scope, 'summary'),
-    queryFn: getDashboardSummary,
+    queryKey: [...purchaseKeys.dashboard(scope, 'summary'), params],
+    queryFn: () => getDashboardSummary(params),
     enabled,
   });
 };
 
-export const useDashboardActions = (enabled = true, targetType?: ActionTargetType) => {
+export const useDashboardActions = (
+  enabled = true,
+  targetType?: ActionTargetType,
+  params: ListParams = { period: 'all' }
+) => {
   const scope = usePurchaseScope();
   return useQuery<DashboardActions, PurchaseError>({
-    queryKey: [...purchaseKeys.dashboard(scope, 'actions'), targetType ?? 'all'],
-    queryFn: () => getDashboardActions(targetType),
+    queryKey: [...purchaseKeys.dashboard(scope, 'actions'), targetType ?? 'all', params],
+    queryFn: () => getDashboardActions(targetType, params),
     enabled,
   });
 };

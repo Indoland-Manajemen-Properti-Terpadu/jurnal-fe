@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Select, Table } from '@mantine/core';
 import { IconClipboardCheck, IconClock, IconReceipt, IconTruckDelivery } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
@@ -21,15 +20,21 @@ export const ReceiptList = () => {
   const { t, currentLanguage } = useTranslation('purchases');
   const navigate = useNavigate();
   const state = useListState();
-  const [kind, setKind] = useState<'GOODS' | 'SERVICE' | null>(null);
+  const kind = state.extra('kind') as 'GOODS' | 'SERVICE' | null;
   const query = useReceipts({ ...state.params, ...(kind ? { kind } : {}) });
 
   return (
     <ListShell
+      periodState={state}
       exportAction={
         <PurchaseExportMenu
           fileName="penerimaan-pembelian"
-          disabled={!query.data?.totalResults || query.isError || query.isLoading}
+          disabled={
+            !query.data?.totalResults ||
+            query.isError ||
+            query.isFetching ||
+            state.searchInput.trim() !== state.params.search
+          }
           description={t('exportMenu.count', { count: query.data?.totalResults ?? 0 })}
           download={(format) => exportPurchaseList('receipts', format, { ...state.params, kind })}
         />
@@ -75,8 +80,7 @@ export const ReceiptList = () => {
           }))}
           value={kind}
           onChange={(value) => {
-            setKind(value as 'GOODS' | 'SERVICE' | null);
-            state.setPage(1);
+            state.setExtra('kind', value);
           }}
         />
       }
@@ -112,10 +116,7 @@ export const ReceiptList = () => {
       isError={query.isError}
       onRetry={query.refetch}
       isFiltered={state.isFiltered || kind !== null}
-      onResetFilters={() => {
-        state.reset();
-        setKind(null);
-      }}
+      onResetFilters={state.reset}
       page={state.page}
       totalPages={query.data?.totalPages ?? 0}
       totalResults={query.data?.totalResults ?? 0}

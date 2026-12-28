@@ -83,6 +83,7 @@ export const PURCHASE_API = {
   paymentRequestFundingOptions: `${PAYREQ}/funding-options`,
 
   payments: PAY,
+  paymentsExport: `${PAY}/export`,
   paymentExport: (id: string) => `${PAY}/${id}/export`,
   paymentsByVendor: `${PAY}/by-vendor`,
   payment: (id: string) => `${PAY}/${id}`,
@@ -91,6 +92,7 @@ export const PURCHASE_API = {
   paymentAttachments: (id: string) => `${PAY}/${id}/attachments`,
 
   returns: RET,
+  returnsExport: `${RET}/export`,
   return: (id: string) => `${RET}/${id}`,
   returnAction: (id: string, action: string) => `${RET}/${id}/${action}`,
   returnAttachments: (id: string) => `${RET}/${id}/attachments`,

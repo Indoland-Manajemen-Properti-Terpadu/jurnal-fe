@@ -15,6 +15,8 @@ import { formatDay } from '@/module/purchases/presentation/components/shared/for
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { useListState } from '@/module/purchases/presentation/components/shared/useListState';
 import { useReturns } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
+import { PurchaseExportMenu } from '@/module/purchases/presentation/components/shared/PurchaseExportMenu';
+import { exportPurchaseList } from '@/module/purchases/infrastructure/purchaseExportApi';
 
 export const ReturnList = () => {
   const { t, currentLanguage } = useTranslation('purchases');
@@ -24,6 +26,20 @@ export const ReturnList = () => {
 
   return (
     <ListShell
+      periodState={state}
+      exportAction={
+        <PurchaseExportMenu
+          fileName="retur-pembelian"
+          disabled={
+            !query.data?.totalResults ||
+            query.isError ||
+            query.isFetching ||
+            state.searchInput.trim() !== state.params.search
+          }
+          description={t('exportMenu.count', { count: query.data?.totalResults ?? 0 })}
+          download={(format) => exportPurchaseList('returns', format, state.params)}
+        />
+      }
       searchValue={state.searchInput}
       onSearchChange={state.setSearch}
       searchPlaceholder={t('hub.returns.search')}
