@@ -34,6 +34,7 @@ import { ReturnSummaryStrip } from '../components/returns/ReturnSummaryStrip';
 import { ReturnTable } from '../components/returns/ReturnTable';
 import { InvoicePickerDialog } from '../components/returns/InvoicePickerDialog';
 import listStyles from '../components/shared/listTables.module.css';
+import { SaleListExportMenu } from '../components/shared/SaleListExportMenu';
 import { useReturnActions } from '../hooks/useReturnActions';
 import { useReturns } from '../hooks/useReturnQueries';
 import { useReturnRights } from '../hooks/useReturnRights';
@@ -145,6 +146,11 @@ export function ReturnListPage() {
                       {t('filters.reset')}
                     </Button>
                   )}
+                  <SaleListExportMenu
+                    kind="returns"
+                    count={query.data?.pagination.total || 0}
+                    params={{ tab, search: search.trim() || undefined }}
+                  />
                 </Group>
                 <div className={listStyles.content}>
                   <ReturnTable

@@ -33,6 +33,9 @@ export function SaleListExportMenu({
     quotes: 'Penawaran',
     orders: 'Pesanan-Penjualan',
     payments: 'Pembayaran-Masuk',
+    returns: 'Retur-Penjualan',
+    receivableCustomers: 'Piutang-Usaha-per-Pelanggan',
+    receivableInvoices: 'Piutang-Usaha-per-Faktur',
   };
   const download = async (format: SaleListExportFormat) => {
     setBusy(true);
@@ -62,7 +65,16 @@ export function SaleListExportMenu({
         </Button>
       </Menu.Target>
       <Menu.Dropdown>
-        <Menu.Label>{t('listExport.count', { count })}</Menu.Label>
+        <Menu.Label>
+          {t(
+            kind === 'receivableCustomers'
+              ? 'listExport.customerCount'
+              : kind === 'receivableInvoices'
+                ? 'listExport.invoiceCount'
+                : 'listExport.count',
+            { count }
+          )}
+        </Menu.Label>
         <Menu.Item leftSection={<IconFileTypePdf size={16} />} onClick={() => download('pdf')}>
           {t('listExport.pdf')}
         </Menu.Item>
