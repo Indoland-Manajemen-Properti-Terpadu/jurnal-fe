@@ -63,6 +63,9 @@ export const API_ACCOUNT = {
   GET_DRAFT_BALANCE_LOGS: `${BASE_URL}/v1/accounts/get/draft-start-amount/logs`,
   POST_DRAFT_BALANCE: `${BASE_URL}/v1/accounts/set/draft-start-amount`,
   POST_PUBLISH_DRAFT_BALANCE: `${BASE_URL}/v1/accounts/set/save-start-amount`,
+  OPENING_BALANCE_IMPORT_TEMPLATE: `${BASE_URL}/v1/accounts/opening-balance/import/template`,
+  OPENING_BALANCE_IMPORT: `${BASE_URL}/v1/accounts/opening-balance/import`,
+  OPENING_BALANCE_IMPORT_APPLY: `${BASE_URL}/v1/accounts/opening-balance/import/apply`,
 
   GET_BANK_STATEMENT: `${BASE_URL}/v1/bank-statements`,
   POST_IMPORT_BANK_STATEMENT: `${BASE_URL}/v1/bank-statements/import`,
