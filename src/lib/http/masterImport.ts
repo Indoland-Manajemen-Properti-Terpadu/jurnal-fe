@@ -26,7 +26,12 @@ export interface MasterImportPreview {
   previewToken?: string;
   totalInvoices?: number;
   invoices?: Array<{ transactionNumber: string; total: number; lineCount: number }>;
-  warnings?: Array<{ account: string; invoiceBalance: number; openingBalance: number; message: string }>;
+  warnings?: Array<{
+    account: string;
+    invoiceBalance: number;
+    openingBalance: number;
+    message: string;
+  }>;
 }
 
 export interface MasterImportResult {
