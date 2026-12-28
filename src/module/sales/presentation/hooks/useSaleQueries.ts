@@ -34,7 +34,8 @@ export const saleKeys = {
   detail: (id: string) => [...saleKeys.details(), id] as const,
   paymentMethods: () => ['sales', 'payment-methods'] as const,
   paymentList: (params: SalePaymentListParams) => ['sales', 'payment-list', params] as const,
-  paymentSummary: () => ['sales', 'payment-summary'] as const,
+  paymentSummary: (params: { startDate?: string; endDate?: string; period?: string }) =>
+    ['sales', 'payment-summary', params] as const,
   paymentDetail: (id: string) => ['sales', 'payment-detail', id] as const,
   products: () => ['sales', 'products'] as const,
   taxes: () => ['sales', 'taxes'] as const,
@@ -48,7 +49,8 @@ export const saleKeys = {
   overpaymentAccount: () => ['sales', 'overpayment-account'] as const,
   receivables: (range: ReceivablesRange) => [...saleKeys.all, 'receivables', range] as const,
   counts: (filters: StatusCountFilters) => [...saleKeys.all, 'counts', filters] as const,
-  overview: () => [...saleKeys.all, 'overview'] as const,
+  overview: (params: { startDate?: string; endDate?: string; period?: string }) =>
+    [...saleKeys.all, 'overview', params] as const,
   publicInvoice: (token: string) => ['sales', 'public', token] as const,
 };
 
@@ -60,10 +62,12 @@ export const useSales = (params: SaleListParams = {}) =>
   });
 
 /** The sales overview is cached with the other sales data and refreshes every 30 seconds. */
-export const useSalesOverview = () =>
+export const useSalesOverview = (
+  params: { startDate?: string; endDate?: string; period?: string } = {}
+) =>
   useQuery({
-    queryKey: saleKeys.overview(),
-    queryFn: fetchSalesOverview,
+    queryKey: saleKeys.overview(params),
+    queryFn: () => fetchSalesOverview(params),
     staleTime: 30_000,
   });
 
@@ -249,10 +253,12 @@ export const useCustomerById = (id: string | null, enabled: boolean) =>
   });
 
 /** Three figures above the payments list; refreshed with every sales query. */
-export const useSalePaymentSummary = () =>
+export const useSalePaymentSummary = (
+  params: { startDate?: string; endDate?: string; period?: string } = {}
+) =>
   useQuery({
-    queryKey: saleKeys.paymentSummary(),
-    queryFn: fetchSalePaymentSummary,
+    queryKey: saleKeys.paymentSummary(params),
+    queryFn: () => fetchSalePaymentSummary(params),
     staleTime: 30_000,
   });
 

@@ -61,7 +61,7 @@ export const salesPay = {
   },
   payments: {
     summary: {
-      thisMonth: 'Received this month',
+      thisMonth: 'Received in period',
       total: 'Total received',
       withholding: 'Total withholding tax',
       withholdingHint: 'All time, from invoices that have a payment',

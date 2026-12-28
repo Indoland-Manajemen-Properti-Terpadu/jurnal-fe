@@ -42,6 +42,8 @@ import { SaleListExportMenu } from '../components/shared/SaleListExportMenu';
 import { useQuoteActions } from '../hooks/useQuoteActions';
 import { useQuotes } from '../hooks/useQuoteQueries';
 import { useQuoteRights } from '../hooks/useQuoteRights';
+import { useSalesPeriod } from '../hooks/useSalesPeriod';
+import { SalesPeriodFilter } from '../components/shared/SalesPeriodFilter';
 
 const TAB_ICONS = { running: IconPlayerPlay, accepted: IconCircleCheck, finished: IconArchive };
 
@@ -49,7 +51,9 @@ export function QuoteListPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { t } = useTranslation('salesQuotes');
+  const { t: tSales } = useTranslation('sales');
   const rights = useQuoteRights();
+  const period = useSalesPeriod();
   const { handlers, dialogs } = useQuoteActions();
 
   const initialTab: QuoteTab =
@@ -66,19 +70,24 @@ export function QuoteListPage() {
   const [search] = useDebouncedValue(searchInput, 400);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
-  useEffect(() => setPage(1), [search, tab, status, limit]);
+  useEffect(
+    () => setPage(1),
+    [search, tab, status, limit, period.period, period.range[0], period.range[1]]
+  );
 
-  const query = useQuotes({
+  const exportParams = {
     tab,
     status,
     search: search.trim() || undefined,
+    ...(search.trim() ? {} : period.dates),
     page,
     limit,
-  });
+  };
+  const query = useQuotes(exportParams);
   const quotes = query.data?.items ?? [];
   const summary = query.data?.summary;
   const statusOptions = QUOTE_STATUS_FILTERS[tab];
-  const isFiltered = Boolean(search.trim()) || status !== 'all';
+  const isFiltered = Boolean(search.trim()) || status !== 'all' || period.period !== 'month';
 
   const changeTab = (value: string | null) => {
     setTab((value as QuoteTab) || 'running');
@@ -87,6 +96,7 @@ export function QuoteListPage() {
   const reset = () => {
     setSearchInput('');
     setStatus('all');
+    period.setPeriod('month');
   };
   const goCreate = () => navigate(routes.sales.quotationAdd);
   const tabLabel = (key: QuoteTab) =>
@@ -167,6 +177,8 @@ export function QuoteListPage() {
                       w={200}
                     />
                   )}
+                  <SalesPeriodFilter />
+                  {search.trim() && <span>{tSales('period.searchAll')}</span>}
                   {isFiltered && (
                     <Button
                       variant="subtle"
@@ -184,6 +196,7 @@ export function QuoteListPage() {
                       tab,
                       status: status === 'all' ? undefined : status,
                       search: search.trim() || undefined,
+                      ...(search.trim() ? { period: 'all' } : period.period === 'all' ? { period: 'all' } : period.dates),
                     }}
                   />
                 </Group>
