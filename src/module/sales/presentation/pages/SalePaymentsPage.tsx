@@ -9,7 +9,6 @@ import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import listStyles from '../components/shared/listTables.module.css';
 import { SaleListExportMenu } from '../components/shared/SaleListExportMenu';
-import { monthRangeFromKey } from '../../domain/saleDateRange';
 import {
   hasActivePaymentFilters,
   initialPaymentListState,
