@@ -42,6 +42,7 @@ interface ListShellProps<T> {
   statusValue: string;
   onStatusChange: (value: string | null) => void;
   statusOptions: { value: string; label: string }[];
+  filtersBeforeStatus?: ReactNode;
   /** Extra filters shown after the status select. */
   filters?: ReactNode;
   exportAction?: ReactNode;
@@ -86,6 +87,7 @@ export function ListShell<T>({
   statusValue,
   onStatusChange,
   statusOptions,
+  filtersBeforeStatus,
   filters,
   exportAction,
   columns,
@@ -220,6 +222,7 @@ export function ListShell<T>({
             radius="md"
             style={{ flex: '1 1 260px', maxWidth: 420 }}
           />
+          {filtersBeforeStatus}
           {statusOptions.length > 0 && (
             <Select
               value={statusValue || null}
