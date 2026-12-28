@@ -330,7 +330,11 @@ export function MasterImportModal({
                     </Alert>
                   )}
                   {previewData.warnings?.map((warning) => (
-                    <Alert key={warning.account} color="yellow" icon={<IconAlertCircle size={16} />}>
+                    <Alert
+                      key={warning.account}
+                      color="yellow"
+                      icon={<IconAlertCircle size={16} />}
+                    >
                       {currentLanguage === 'id'
                         ? warning.message
                         : `Old invoice balance for account ${warning.account} differs from beginning balance.`}
