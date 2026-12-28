@@ -84,6 +84,7 @@ export const saleDetail = {
   paymentsExcess: 'Kelebihan {{amount}}',
   colActions: 'Aksi',
   deletePayment: 'Hapus pembayaran',
+  downloadPaymentPdf: 'Unduh PDF pembayaran',
   deletePaymentTitle: 'Hapus pembayaran {{number}}?',
   deletePaymentMessage:
     'Alasan pembatalan wajib diisi. Jurnal kas atau bank akan dibalik dan sisa tagihan faktur dihitung ulang.',

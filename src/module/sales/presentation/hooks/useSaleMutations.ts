@@ -12,6 +12,7 @@ import {
   createSaleTag,
   deleteSale,
   downloadInvoicePdf,
+  downloadSalePaymentPdf,
   generateInvoiceLink,
   sendSale,
   sendInvoiceReminder,
@@ -21,6 +22,7 @@ import {
 } from '../../infrastructure/saleApi';
 import { saleKeys } from './useSaleQueries';
 import { useSaleNotifier } from './useSaleNotifier';
+import { downloadBlob } from './downloadBlob';
 
 /**
  * Every sales mutation refreshes all sales queries whether it worked or not (documents feed the
@@ -193,6 +195,17 @@ export const useDownloadInvoicePdf = () => {
       anchor.click();
       anchor.remove();
       window.URL.revokeObjectURL(url);
+    },
+    onError: () => notify.warning('downloadFailed'),
+  });
+};
+
+export const useDownloadSalePaymentPdf = () => {
+  const notify = useSaleNotifier();
+  return useMutation({
+    mutationFn: async ({ id, number }: { id: string; number: string }) => {
+      const safeNumber = number.replace(/[^A-Za-z0-9._-]+/g, '-');
+      downloadBlob(await downloadSalePaymentPdf(id), `Pembayaran-${safeNumber}.pdf`);
     },
     onError: () => notify.warning('downloadFailed'),
   });
