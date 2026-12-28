@@ -13,6 +13,8 @@ import {
   PartyCell,
 } from '@/module/purchases/presentation/components/lists/cells';
 import { ListShell } from '@/module/purchases/presentation/components/shared/ListShell';
+import { PurchaseExportMenu } from '@/module/purchases/presentation/components/shared/PurchaseExportMenu';
+import { exportPurchaseList } from '@/module/purchases/infrastructure/purchaseExportApi';
 import { formatAmount, formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import { useListState } from '@/module/purchases/presentation/components/shared/useListState';
@@ -36,6 +38,20 @@ export const BillList = () => {
 
   return (
     <ListShell
+      exportAction={
+        <PurchaseExportMenu
+          fileName="tagihan-vendor"
+          disabled={!query.data?.totalResults || query.isError || query.isLoading}
+          description={t('exportMenu.count', { count: query.data?.totalResults ?? 0 })}
+          download={(format) =>
+            exportPurchaseList('bills', format, {
+              ...rest,
+              displayStatus: displayStatus || undefined,
+              tag: tag || undefined,
+            })
+          }
+        />
+      }
       summary={
         query.data?.summary && (
           <ListSummaryCards

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Button, Menu, Tooltip } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
 import {
   IconCircleCheck,
   IconCoins,
@@ -8,7 +7,6 @@ import {
   IconEdit,
   IconFileInvoice,
   IconPackageImport,
-  IconPrinter,
   IconRepeat,
   IconSend,
   IconX,
@@ -19,13 +17,10 @@ import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { hasActiveAdvanceBill, receiptBlockReason } from '@/module/purchases/domain/orderAdvance';
 import { orderActions } from '@/module/purchases/domain/purchaseActions';
 import type { PurchaseOrder } from '@/module/purchases/domain/purchaseDocuments';
-import { downloadOrderPdf } from '@/module/purchases/infrastructure/purchaseApi';
 import { ReorderDialog } from '@/module/purchases/presentation/components/orders/ReorderDialog';
 import { OrderDraftModal } from '@/module/purchases/presentation/components/orders/OrderDraftModal';
 import { SendOrderDialog } from '@/module/purchases/presentation/components/orders/SendOrderDialog';
-import { saveBlob } from '@/module/purchases/presentation/components/shared/saveBlob';
 import { ReasonModal } from '@/module/purchases/presentation/components/shared/ReasonModal';
-import { usePurchaseErrorMessage } from '@/module/purchases/presentation/hooks/purchaseErrorMessage';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
 import {
   useCloseOrder,
@@ -40,13 +35,11 @@ type Dialog = 'edit' | 'send' | 'close' | 'void' | 'cancelAdvance' | null;
 export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
   const { t } = useTranslation('purchases');
   const navigate = useNavigate();
-  const describe = usePurchaseErrorMessage();
   const { can } = usePurchaseAccess();
   const close = useCloseOrder();
   const cancelAdvance = useCancelOrderAdvance();
   const voidOrder = useVoidOrder();
   const [dialog, setDialog] = useState<Dialog>(null);
-  const [printing, setPrinting] = useState(false);
   const [reordering, setReordering] = useState(false);
 
   const actions = orderActions(order);
@@ -75,17 +68,6 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
     (order.canReorder && canCreate) || showAdvance || showCancelAdvance || showClose || showVoid;
   const closeDialog = () => setDialog(null);
 
-  const print = async () => {
-    setPrinting(true);
-    try {
-      saveBlob(await downloadOrderPdf(order.id), `${order.number}.pdf`);
-    } catch (error) {
-      notifications.show({ color: 'orange', message: describe(error) });
-    } finally {
-      setPrinting(false);
-    }
-  };
-
   return (
     <>
       {showEdit && (
@@ -96,17 +78,6 @@ export const OrderActionBar = ({ order }: Readonly<{ order: PurchaseOrder }>) =>
           onClick={() => setDialog('edit')}
         >
           {t('common.edit')}
-        </Button>
-      )}
-      {!approvalLocked && (
-        <Button
-          variant="default"
-          radius="md"
-          leftSection={<IconPrinter size={16} />}
-          loading={printing}
-          onClick={print}
-        >
-          {t('orders.detail.print')}
         </Button>
       )}
       {showSend && (
