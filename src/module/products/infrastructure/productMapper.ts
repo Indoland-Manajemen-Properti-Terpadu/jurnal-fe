@@ -5,7 +5,14 @@ import type {
   ProductUnit,
   Tax,
 } from '@/module/products/domain/product';
-import type { PaginatedDto, ProductCategoryDto, ProductDto, TaxDto, UnitDto } from './productDto';
+import type {
+  PaginatedDto,
+  ProductCategoryDto,
+  ProductDto,
+  TaxDto,
+  UnitDto,
+  UnitReferenceDto,
+} from './productDto';
 
 export const mapCategory = (dto: ProductCategoryDto): ProductCategory => ({
   id: dto.id,
@@ -41,16 +48,28 @@ const extractId = (val: unknown): string | null => {
   return null;
 };
 
+/** Unpopulated Mongo ids are references, never user-facing unit labels. */
+const mapUnitReference = (unit: UnitReferenceDto | undefined) => {
+  if (typeof unit === 'string') {
+    return /^[a-f0-9]{24}$/i.test(unit)
+      ? { unit: null, unitId: unit }
+      : { unit: unit || null, unitId: null };
+  }
+  return { unit: unit?.name || null, unitId: extractId(unit) };
+};
+
 export const mapProduct = (dto: ProductDto): Product => {
   const categoryRaw = dto.productCategory || dto.category;
+  const baseUnit = mapUnitReference(dto.unit);
+  const buyUnit = dto.buyingInfo?.unit ? mapUnitReference(dto.buyingInfo.unit) : baseUnit;
+  const sellUnit = dto.sellingInfo?.unit ? mapUnitReference(dto.sellingInfo.unit) : baseUnit;
   return {
     id: dto.id || dto._id || '',
     name: dto.name || '',
     sku: dto.sku || dto.SKU || '',
     image: dto.image ?? null,
     externalCode: dto.external_code ?? dto.externalCode ?? null,
-    unit: typeof dto.unit === 'string' ? dto.unit || null : (dto.unit?.name ?? null),
-    unitId: typeof dto.unit === 'object' && dto.unit ? (dto.unit.id ?? dto.unit._id ?? null) : null,
+    ...baseUnit,
     category: categoryRaw
       ? {
           id: categoryRaw.id || categoryRaw._id || '',
@@ -58,12 +77,14 @@ export const mapProduct = (dto: ProductDto): Product => {
         }
       : null,
     buyingInfo: {
+      ...buyUnit,
       isPurchased: dto.buyingInfo?.isPurchased ?? false,
       unitPrice: dto.buyingInfo?.unitPrice ?? null,
       purchaseAccount: extractId(dto.buyingInfo?.purchaseAccount),
       purchaseTax: extractId(dto.buyingInfo?.purchaseTax),
     },
     sellingInfo: {
+      ...sellUnit,
       isSold: dto.sellingInfo?.isSold ?? false,
       unitPrice: dto.sellingInfo?.unitPrice ?? null,
       salesAccount: extractId(dto.sellingInfo?.salesAccount),

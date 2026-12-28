@@ -2,6 +2,8 @@ import { Grid, Stack } from '@mantine/core';
 import { IconBuildingWarehouse, IconCalendar, IconFileText, IconUser } from '@tabler/icons-react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
+import { PurchaseExportMenu } from '@/module/purchases/presentation/components/shared/PurchaseExportMenu';
+import { exportPurchaseDetail } from '@/module/purchases/infrastructure/purchaseExportApi';
 import { requestActions } from '@/module/purchases/domain/purchaseActions';
 import { requestRights } from '@/module/purchases/domain/requestAccess';
 import { ProcurementSection } from '@/module/purchases/presentation/components/procurement/ProcurementSection';
@@ -78,7 +80,23 @@ export default function RequestDetailPage() {
       date={formatDay(doc.date, currentLanguage)}
       backTo={BACK}
       backLabel={t('requests.detail.backToList')}
-      actions={<RequestActionBar request={doc} />}
+      actions={
+        <>
+          <PurchaseExportMenu
+            fileName={doc.number}
+            description={doc.number}
+            download={(format) => exportPurchaseDetail('request', doc.id, format)}
+          />
+          {doc.procurement.route && (
+            <PurchaseExportMenu
+              fileName={`${doc.number}-pengadaan`}
+              description={t('exportMenu.procurement')}
+              download={(format) => exportPurchaseDetail('procurement', doc.id, format)}
+            />
+          )}
+          <RequestActionBar request={doc} />
+        </>
+      }
       waiting={
         doc.status === 'SUBMITTED' &&
         !(

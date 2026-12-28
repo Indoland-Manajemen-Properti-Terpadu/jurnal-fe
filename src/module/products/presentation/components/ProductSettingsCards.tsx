@@ -71,8 +71,10 @@ export function ProductSettingsCards({
 }: Readonly<ProductSettingsCardsProps>) {
   const { t } = useTranslation('products');
   const { sellingInfo, buyingInfo, inventoryInfo } = product;
-  const perUnit = (price: number | null) =>
-    product.unit ? `${formatPrice(price)} / ${product.unit}` : formatPrice(price);
+  const perUnit = (price: number | null, unit: string | null | undefined) => {
+    const label = unit === undefined ? product.unit : unit;
+    return label ? `${formatPrice(price)} / ${label}` : formatPrice(price);
+  };
 
   return (
     <Stack gap="lg">
@@ -84,7 +86,7 @@ export function ProductSettingsCards({
         inactiveNotice={t('detail.notSoldInfo')}
       >
         <DetailField label={t('detail.standardUnitPrice')}>
-          {perUnit(sellingInfo.unitPrice)}
+          {perUnit(sellingInfo.unitPrice, sellingInfo.unit)}
         </DetailField>
         <DetailField label={t('detail.sellTax')}>{taxLabel(sellingInfo.salesTax)}</DetailField>
         <DetailField label={t('detail.salesAccountCredit')}>
@@ -103,7 +105,7 @@ export function ProductSettingsCards({
         inactiveNotice={t('detail.notBoughtInfo')}
       >
         <DetailField label={t('detail.standardBuyPrice')}>
-          {perUnit(buyingInfo.unitPrice)}
+          {perUnit(buyingInfo.unitPrice, buyingInfo.unit)}
         </DetailField>
         <DetailField label={t('detail.buyTax')}>{taxLabel(buyingInfo.purchaseTax)}</DetailField>
         <DetailField label={t('detail.purchaseAccountDebit')}>
