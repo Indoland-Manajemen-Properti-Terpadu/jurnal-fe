@@ -159,7 +159,7 @@ function ProductRow({
         <PriceCell
           enabled={product.sellingInfo.isSold}
           value={product.sellingInfo.unitPrice}
-          unit={product.unit}
+          unit={product.sellingInfo.unit === undefined ? product.unit : product.sellingInfo.unit}
           offLabel={t('table.notSold')}
         />
       </Table.Td>
@@ -167,7 +167,7 @@ function ProductRow({
         <PriceCell
           enabled={product.buyingInfo.isPurchased}
           value={product.buyingInfo.unitPrice}
-          unit={product.unit}
+          unit={product.buyingInfo.unit === undefined ? product.unit : product.buyingInfo.unit}
           offLabel={t('table.notBought')}
         />
       </Table.Td>

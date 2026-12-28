@@ -26,6 +26,10 @@ Catalog of goods and services, plus the two master lists that feed it (product c
 - Images: up to 2 MB, one file, image MIME types.
 - Prices are display-formatted only (`formatPrice`: IDR, at most 2 decimals, `—` for missing). Values are sent to the API exactly as typed.
 
+## PRO-186 imported price units
+
+The API can return `buyingInfo.unit` and `sellingInfo.unit` independently from top-level `unit` (stock/base unit). The mapper retains their labels and ids. List and detail prices use the unit of their own buying/selling section; stock information keeps the base unit. Only older records without a transaction unit fall back to the base label. An unpopulated transaction unit id must not be replaced with a different base-unit label. This is display mapping: neither prices nor stock quantities are converted.
+
 ## Known service behavior
 
 `GET /v1/products` keeps deleted products in `pagination.total` (checked 2026-11-07: 59 reported, 56 rows). The rows are right, so a deleted product leaves the table but the counts do not drop. The frontend corrects this in `productApi.ts` (a page that is not full gives the exact total; `fetchAllProducts` counts rows) and `ProductsPage` uses that count when no search is active. Ask the backend to exclude deleted products from `total`; the workaround is then harmless.

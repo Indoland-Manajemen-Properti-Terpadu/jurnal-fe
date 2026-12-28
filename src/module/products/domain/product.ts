@@ -52,6 +52,9 @@ export type MasterDataItem = {
 };
 
 export type BuyingInfo = {
+  /** Purchase unit from the API; older products may only have the base unit. */
+  unit?: string | null;
+  unitId?: string | null;
   isPurchased: boolean;
   unitPrice: number | null;
   purchaseAccount: string | null;
@@ -59,6 +62,9 @@ export type BuyingInfo = {
 };
 
 export type SellingInfo = {
+  /** Sales unit from the API; older products may only have the base unit. */
+  unit?: string | null;
+  unitId?: string | null;
   isSold: boolean;
   unitPrice: number | null;
   salesAccount: string | null;
