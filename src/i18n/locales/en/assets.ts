@@ -3,6 +3,8 @@ export const assets = {
   moduleSubtitle:
     'Fixed assets from ProApps and Jurnal: track acquisition cost, depreciation and net book value.',
   addAsset: 'Add Fixed Asset',
+  recordAsset: 'Record Asset',
+  importAssets: { menu: 'Import Assets' },
   editAsset: 'Edit Fixed Asset',
   disposeAsset: 'Dispose of Asset',
   totalAcquisitionCost: 'Total Acquisition Cost',
