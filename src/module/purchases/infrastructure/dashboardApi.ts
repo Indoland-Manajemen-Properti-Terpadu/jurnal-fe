@@ -13,6 +13,7 @@ import type {
 } from '@/module/purchases/domain/documentChain';
 import type { ApiEnvelope } from '@/module/purchases/infrastructure/purchaseDto';
 import { http } from '@/module/purchases/infrastructure/purchaseHttp';
+import type { ListParams } from '@/module/purchases/infrastructure/purchaseApi';
 import {
   toRetentionSummary,
   type SummaryRetentionDto,
@@ -58,8 +59,10 @@ const toAction = (item: ActionsDtoItem): DashboardActions['items'][number] => ({
 });
 
 /** Counts per stage, procurement routes, what is ready to pay and, with the report right, payables. */
-export const getDashboardSummary = async (): Promise<DashboardSummary> => {
-  const { data } = await http.get<ApiEnvelope<SummaryDto>>(`${DASHBOARD}/summary`);
+export const getDashboardSummary = async (
+  params: ListParams = { period: 'all' }
+): Promise<DashboardSummary> => {
+  const { data } = await http.get<ApiEnvelope<SummaryDto>>(`${DASHBOARD}/summary`, params);
   return {
     ...data,
     payables: data.payables ?? null,
@@ -69,12 +72,13 @@ export const getDashboardSummary = async (): Promise<DashboardSummary> => {
 
 /** "Perlu tindakan": what this user can act on now, most overdue first (the server sorts it). */
 export const getDashboardActions = async (
-  targetType?: ActionTargetType
+  targetType?: ActionTargetType,
+  params: ListParams = { period: 'all' }
 ): Promise<DashboardActions> => {
-  const { data } = await http.get<ApiEnvelope<ActionsDto>>(
-    `${DASHBOARD}/actions`,
-    targetType ? { targetType } : undefined
-  );
+  const { data } = await http.get<ApiEnvelope<ActionsDto>>(`${DASHBOARD}/actions`, {
+    ...params,
+    ...(targetType ? { targetType } : {}),
+  });
   return {
     total: data.total,
     late: data.late,

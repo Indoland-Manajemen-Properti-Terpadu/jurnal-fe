@@ -292,6 +292,7 @@ export const expenseStatusKey = (expense: Expense): string => {
 };
 
 export interface ExpenseListParams {
+  period?: string;
   page?: number;
   limit?: number;
   search?: string;

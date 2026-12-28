@@ -1,4 +1,7 @@
 export { default as PurchasesPage } from './presentation/pages/PurchasesPage';
+export { periodFromUrl } from './domain/purchasePeriod';
+export type { PurchasePeriodKey } from './domain/purchasePeriod';
+export { PurchasePeriodFilter } from './presentation/components/shared/PurchasePeriodFilter';
 export { default as PurchaseListPage } from './presentation/pages/PurchaseListPage';
 export { default as PayablesReportPage } from './presentation/pages/PayablesReportPage';
 export { default as RequestFormPage } from './presentation/pages/RequestFormPage';

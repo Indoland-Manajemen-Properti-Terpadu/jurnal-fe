@@ -101,7 +101,12 @@ const resource = <Dto, Doc, Summary = never>(
   return {
     list: async (params: ListParams = {}): Promise<Page<Doc, Summary>> =>
       toPage(
-        (await http.get<ApiEnvelope<ListDto<Dto, Summary>>>(endpoints.list, params)).data,
+        (
+          await http.get<ApiEnvelope<ListDto<Dto, Summary>>>(endpoints.list, {
+            period: 'all',
+            ...params,
+          })
+        ).data,
         map
       ),
     get: (id: string) => one(http.get<ApiEnvelope<Dto>>(endpoints.one(id))),

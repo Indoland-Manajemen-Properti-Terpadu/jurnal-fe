@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getDashboardActions,
+  getDashboardSummary,
   getDocumentChain,
 } from '@/module/purchases/infrastructure/dashboardApi';
 
@@ -87,7 +88,7 @@ describe('getDashboardActions', () => {
     });
 
     const actions = await getDashboardActions();
-    expect(get).toHaveBeenCalledWith('/v1/purchase-dashboard/actions', undefined);
+    expect(get).toHaveBeenCalledWith('/v1/purchase-dashboard/actions', { period: 'all' });
     expect(actions.bySeverity).toEqual({ stale: 1, warn: 0, ok: 1 });
     expect(actions.oldest).toMatchObject({ key: 'f-1', severity: 'stale', late: 12 });
     expect(actions.items.map((item) => item.key)).toEqual(['f-1', 'b-2']);
@@ -100,8 +101,29 @@ describe('getDashboardActions', () => {
     const actions = await getDashboardActions('purchaseBill');
 
     expect(get).toHaveBeenCalledWith('/v1/purchase-dashboard/actions', {
+      period: 'all',
       targetType: 'purchaseBill',
     });
     expect(actions).toMatchObject({ total: 14, late: 4, items: [] });
+  });
+});
+
+it('passes the selected period to the summary and preserves outside-period figures', async () => {
+  get.mockResolvedValue({
+    data: {
+      precision: 2,
+      flow: [],
+      payables: null,
+      outsidePeriod: {
+        actions: { total: 4, late: 2, items: [] },
+        payables: { count: 2, amount: 5000 },
+      },
+    },
+  });
+  const result = await getDashboardSummary({ period: 'last_year' });
+  expect(get).toHaveBeenCalledWith('/v1/purchase-dashboard/summary', { period: 'last_year' });
+  expect(result.outsidePeriod).toMatchObject({
+    payables: { count: 2, amount: 5000 },
+    actions: { total: 4 },
   });
 });

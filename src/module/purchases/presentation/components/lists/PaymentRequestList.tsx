@@ -37,7 +37,7 @@ export const PaymentRequestList = () => {
   const navigate = useNavigate();
   const { can } = usePurchaseAccess();
   const state = useListState();
-  const [kind, setKind] = useState<PaymentRequestKind | null>(null);
+  const kind = state.extra('kind') as PaymentRequestKind | null;
   const [issuing, setIssuing] = useState<PaymentRequest | null>(null);
   const query = usePaymentRequests({ ...state.params, kind: kind ?? undefined });
   const canCreate = can(PURCHASE_MENU.paymentRequests, 'create');
@@ -45,10 +45,16 @@ export const PaymentRequestList = () => {
   return (
     <>
       <ListShell
+        periodState={state}
         exportAction={
           <PurchaseExportMenu
             fileName="permintaan-pembayaran"
-            disabled={!query.data?.totalResults || query.isError || query.isLoading}
+            disabled={
+              !query.data?.totalResults ||
+              query.isError ||
+              query.isFetching ||
+              state.searchInput.trim() !== state.params.search
+            }
             description={t('exportMenu.count', { count: query.data?.totalResults ?? 0 })}
             download={(format) =>
               exportPurchaseList('paymentRequests', format, { ...state.params, kind })
@@ -87,8 +93,7 @@ export const PaymentRequestList = () => {
           <Select
             value={kind}
             onChange={(value) => {
-              setKind(value as PaymentRequestKind | null);
-              state.setPage(1);
+              state.setExtra('kind', value);
             }}
             data={(['SETTLEMENT', 'DP'] as const).map((value) => ({
               value,
@@ -192,10 +197,7 @@ export const PaymentRequestList = () => {
         isError={query.isError}
         onRetry={query.refetch}
         isFiltered={state.isFiltered || kind !== null}
-        onResetFilters={() => {
-          state.reset();
-          setKind(null);
-        }}
+        onResetFilters={state.reset}
         page={state.page}
         totalPages={query.data?.totalPages ?? 0}
         totalResults={query.data?.totalResults ?? 0}
