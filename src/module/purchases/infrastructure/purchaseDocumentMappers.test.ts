@@ -60,6 +60,50 @@ describe('toPurchaseOrder commercial items', () => {
 });
 
 describe('toPurchaseBill return references', () => {
+  it('preserves saved bill attachment kinds from the bill detail response', () => {
+    const dto = {
+      id: 'bill-1',
+      transactionNumber: 'FKT/2026/12/0001',
+      transactionDate: '2026-12-01',
+      createdBy: 'user-1',
+      createdAt: '2026-12-01T00:00:00.000Z',
+      subtotal: 0,
+      discountAmount: 0,
+      taxAmount: 0,
+      total: 0,
+      withholdingAmount: 0,
+      finalAmount: 0,
+      vendor: { id: 'vendor-1', displayName: 'Vendor' },
+      status: 'DRAFT',
+      items: [],
+      paidAmount: 0,
+      returnedAmount: 0,
+      creditAppliedAmount: 0,
+      remainingAmount: 0,
+      attachments: [
+        {
+          _id: 'vendor-file',
+          fileName: 'invoice-vendor.pdf',
+          filePath: 'uploads/invoice-vendor.pdf',
+          kind: 'VENDOR_INVOICE',
+          kindLabel: 'Invoice vendor',
+        },
+        {
+          _id: 'tax-file',
+          fileName: 'faktur-pajak.pdf',
+          filePath: 'uploads/faktur-pajak.pdf',
+          kind: 'TAX_INVOICE',
+          kindLabel: 'Faktur pajak',
+        },
+      ],
+    } as unknown as PurchaseBillDto;
+
+    expect(toPurchaseBill(dto).attachments).toMatchObject([
+      { id: 'vendor-file', name: 'invoice-vendor.pdf', kind: 'VENDOR_INVOICE' },
+      { id: 'tax-file', name: 'faktur-pajak.pdf', kind: 'TAX_INVOICE' },
+    ]);
+  });
+
   it('maps return transaction numbers for the bill detail related-documents card', () => {
     const dto = {
       id: 'bill-1',
