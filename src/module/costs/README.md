@@ -2,6 +2,8 @@
 
 Operational expenses without a purchase order. The feature records expense invoices as the `biaya` type in the shared PurchaseBill collection, so approved pay-later expenses can use the existing Payment Request and payment voucher flow.
 
+The posted-expense summary labels the selected document period. An empty filtered period uses the filtered empty state. Reversed custom dates in a URL are ordered before the list query is sent.
+
 ## Routes
 
 | Route                    | Screen                                                             |

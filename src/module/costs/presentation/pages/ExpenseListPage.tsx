@@ -140,7 +140,9 @@ export default function ExpenseListPage() {
     },
     {
       key: 'thisMonth',
-      label: t('summary.thisMonth'),
+      label: t('summary.postedInPeriod', {
+        period: purchaseText(`period.options.${periodState.period}`),
+      }),
       value: formatExpenseAmount(summary?.thisMonth ?? 0, currentLanguage),
       detail: t('summary.thisMonthDetail'),
       icon: IconReceipt2,
@@ -148,7 +150,8 @@ export default function ExpenseListPage() {
     },
   ];
   const selectMetric = (key: string) => {
-    setBookedMonthFilter(key === 'thisMonth');
+    const filterBookedThisMonth = key === 'thisMonth' && periodState.period === 'this_month';
+    setBookedMonthFilter(filterBookedThisMonth);
     if (key === 'pendingVerification') setStatus('pending_verification');
     else if (key === 'pendingApproval') setStatus('pending_approval');
     else if (key === 'unpaid') setStatus('unpaid');
@@ -163,8 +166,7 @@ export default function ExpenseListPage() {
             : key === 'unpaid'
               ? 'unpaid'
               : null,
-      bookedThisMonth: key === 'thisMonth' ? 'true' : null,
-      ...(key === 'thisMonth' ? { period: 'this_month', startDate: null, endDate: null } : {}),
+      bookedThisMonth: filterBookedThisMonth ? 'true' : null,
       page: null,
     });
   };
@@ -210,37 +212,40 @@ export default function ExpenseListPage() {
         />
 
         <SimpleGrid cols={{ base: 1, xs: 2, md: 3 }} spacing="md">
-          {metrics.map(({ key, label, value, detail, icon: MetricIcon, color }) => (
-            <Paper
-              key={key}
-              component="button"
-              type="button"
-              withBorder
-              radius="lg"
-              p="md"
-              bg="white"
-              onClick={() => selectMetric(key)}
-              aria-label={`${label}: ${value}`}
-              style={{ cursor: 'pointer', textAlign: 'left' }}
-            >
-              <Group justify="space-between" align="flex-start" wrap="nowrap">
-                <Stack gap={4}>
-                  <Text size="xs" c="dimmed" fw={700} style={{ textTransform: 'uppercase' }}>
-                    {label}
-                  </Text>
-                  <Text fw={700} size="xl" c="dark.8">
-                    {value}
-                  </Text>
-                  <Text size="xs" c="dimmed">
-                    {detail}
-                  </Text>
-                </Stack>
-                <ThemeIcon size={36} radius="md" color={color} variant="light">
-                  <MetricIcon size={20} />
-                </ThemeIcon>
-              </Group>
-            </Paper>
-          ))}
+          {metrics.map(({ key, label, value, detail, icon: MetricIcon, color }) => {
+            const canSelect = key !== 'thisMonth' || periodState.period === 'this_month';
+            return (
+              <Paper
+                key={key}
+                component={canSelect ? 'button' : 'div'}
+                type={canSelect ? 'button' : undefined}
+                withBorder
+                radius="lg"
+                p="md"
+                bg="white"
+                onClick={canSelect ? () => selectMetric(key) : undefined}
+                aria-label={`${label}: ${value}`}
+                style={{ cursor: canSelect ? 'pointer' : 'default', textAlign: 'left' }}
+              >
+                <Group justify="space-between" align="flex-start" wrap="nowrap">
+                  <Stack gap={4}>
+                    <Text size="xs" c="dimmed" fw={700} style={{ textTransform: 'uppercase' }}>
+                      {label}
+                    </Text>
+                    <Text fw={700} size="xl" c="dark.8">
+                      {value}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {detail}
+                    </Text>
+                  </Stack>
+                  <ThemeIcon size={36} radius="md" color={color} variant="light">
+                    <MetricIcon size={20} />
+                  </ThemeIcon>
+                </Group>
+              </Paper>
+            );
+          })}
         </SimpleGrid>
 
         <Paper withBorder radius="lg" p={0} bg="white" style={{ overflow: 'hidden' }}>
@@ -342,6 +347,7 @@ export default function ExpenseListPage() {
               status={status}
               tag={tag}
               bookedMonthFilter={bookedMonthFilter}
+              periodFiltered={periodState.period !== 'all'}
               canCreate={canCreate}
               canPay={canPay}
               page={page}

@@ -40,4 +40,10 @@ describe('purchase period', () => {
   it('does not allow all dates on the overview', () => {
     expect(periodFromUrl(new URLSearchParams('period=all'), false).period).toBe('this_month');
   });
+
+  it('normalizes reversed custom URL dates before requesting data', () => {
+    expect(
+      periodFromUrl(new URLSearchParams('period=custom&startDate=2026-12-31&endDate=2026-12-01'))
+    ).toEqual({ period: 'custom', startDate: '2026-12-01', endDate: '2026-12-31' });
+  });
 });
