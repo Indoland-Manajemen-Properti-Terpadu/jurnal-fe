@@ -2,7 +2,7 @@ export const beginningBalances = {
   page: {
     title: 'Saldo Awal',
     subtitle:
-      'Posisi awal setiap akun pada tanggal konversi. Selisih yang belum terlacak dicatat ke Ekuitas Saldo Awal saat dipublikasikan.',
+      'Posisi awal setiap akun pada tanggal konversi. Selisih yang belum terlacak dicatat ke Ekuitas Saldo Awal saat dipublikasikan. Catat stok awal per gudang di Persediaan → Mutasi Stok → Tambah mutasi → Stok awal.',
     generalLedger: 'Buku Besar',
     chartOfAccounts: 'Bagan Akun (COA)',
     loading: 'Memuat daftar akun dan draf saldo awal...',

@@ -2,7 +2,7 @@ export const beginningBalances = {
   page: {
     title: 'Opening Balance',
     subtitle:
-      'The starting position of every account on the conversion date. An untraced difference is recorded to Opening Balance Equity when published.',
+      'The starting position of every account on the conversion date. An untraced difference is recorded to Opening Balance Equity when published. Record opening stock by warehouse under Inventory → Stock Movements → Add movement → Opening stock.',
     generalLedger: 'General Ledger',
     chartOfAccounts: 'Chart of Accounts (COA)',
     loading: 'Loading the accounts and the opening balance draft...',

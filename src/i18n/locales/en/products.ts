@@ -161,7 +161,8 @@ export const products = {
     salesAccountHint: 'Credit-side accounts only',
     receivableAccountHint: 'Debit-side accounts only',
     trackedTitle: 'Tracked (stock item)',
-    trackedDescription: 'Stock quantity is recorded and its value goes to the inventory account.',
+    trackedDescription:
+      'Stock quantity is recorded and its value goes to the inventory account. Record opening stock by warehouse under Inventory → Stock Movements → Add movement → Opening stock.',
     untrackedTitle: 'Not tracked (service / non-stock)',
     untrackedDescription: 'Stock is not counted. Suited to services and expenses.',
     countingTitle: 'This product is being counted',
