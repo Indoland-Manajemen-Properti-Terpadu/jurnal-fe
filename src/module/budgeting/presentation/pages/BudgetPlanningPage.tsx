@@ -7,6 +7,7 @@ import { useTranslation } from '@/i18n';
 import { useMyGrants } from '@/module/user-management';
 import { budgetLinesFromPreviousActual } from '../../infrastructure/budgetActuals';
 import type { BudgetLine } from '../../domain/budget';
+import { mergeBudgetImportLines } from '../../domain/budgetImport';
 import type { AccountBudgetAction } from '../../domain/budgetDraft';
 import {
   emptyAccount,
@@ -44,6 +45,7 @@ export default function BudgetPlanningPage() {
   const read = can('JP-BUDGET', 'read');
   const create = can('JP-BUDGET', 'create');
   const update = can('JP-BUDGET', 'update');
+  const importRight = can('JP-BUDGET', 'create');
   const [year, setYear] = useState(initialYear);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
@@ -289,6 +291,17 @@ export default function BudgetPlanningPage() {
                 !!detail.data?.approvedVersion || detail.data?.status === 'APPROVED'
               }
               onCancel={() => setEditing(false)}
+              canImport={
+                importRight &&
+                !!accounts.data &&
+                (!exists ||
+                  (Boolean(detail.data?.canEdit) && detail.data?.status !== 'PENDING_APPROVAL'))
+              }
+              revision={detail.data?.revision ?? 0}
+              lines={lines}
+              onImport={(imported) =>
+                setLines((current) => mergeBudgetImportLines(current, imported))
+              }
             />
           )}
           {detail.data && detail.data.status === 'PENDING_APPROVAL' && !editing && (
