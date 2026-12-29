@@ -62,9 +62,7 @@ export const purchasesBills = {
     taxInvoiceNumber: 'Nomor faktur pajak',
     taxInvoiceNumberPlaceholder: 'Contoh: 010.000-26.00000001',
     vendorInvoiceTotal: 'Total faktur vendor',
-    vendorInvoiceTotalReceiptHint:
-      'Isi total aktual pada invoice vendor. Wajib sebelum verifikasi.',
-    vendorInvoiceTotalManualHint: 'Isi total aktual pada invoice vendor. Wajib sebelum verifikasi.',
+    vendorInvoiceTotalReceiptHint: 'Isi total aktual pada invoice vendor sebelum verifikasi.',
     date: 'Tanggal faktur',
     dueDate: 'Jatuh tempo',
     dueDateHint: 'Kosongkan agar mengikuti termin bayar.',

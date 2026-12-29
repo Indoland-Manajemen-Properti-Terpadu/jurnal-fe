@@ -172,11 +172,7 @@ export const BillHeaderFields = ({
         <NumberInput
           radius="md"
           label={t('bills.form.vendorInvoiceTotal')}
-          description={t(
-            isManual
-              ? 'bills.form.vendorInvoiceTotalManualHint'
-              : 'bills.form.vendorInvoiceTotalReceiptHint'
-          )}
+          description={t('bills.form.vendorInvoiceTotalReceiptHint')}
           prefix="Rp "
           min={0}
           allowNegative={false}

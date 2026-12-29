@@ -61,10 +61,7 @@ export const purchasesBills = {
     taxInvoiceNumber: 'Tax invoice number',
     taxInvoiceNumberPlaceholder: 'Example: 010.000-26.00000001',
     vendorInvoiceTotal: 'Vendor invoice total',
-    vendorInvoiceTotalReceiptHint:
-      'Enter the actual vendor invoice total. Required before verification.',
-    vendorInvoiceTotalManualHint:
-      'Enter the actual vendor invoice total. Required before verification.',
+    vendorInvoiceTotalReceiptHint: 'Actual vendor invoice total required before verification.',
     date: 'Bill date',
     dueDate: 'Due date',
     dueDateHint: 'Leave blank to follow the payment term.',
