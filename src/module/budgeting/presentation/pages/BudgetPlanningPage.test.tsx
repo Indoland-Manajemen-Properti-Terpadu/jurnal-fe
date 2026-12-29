@@ -12,21 +12,56 @@ import BudgetPlanningPage from './BudgetPlanningPage';
 const testState = vi.hoisted(() => ({
   budget: null as Budget | null,
   canApprove: true,
+  canImport: true,
   saveBudget: vi.fn(),
   budgetAction: vi.fn(),
+  previewImport: vi.fn(),
+  applyImport: vi.fn(),
+  downloadTemplate: vi.fn(),
 }));
 
 vi.mock('@/components/AppShellLayout', () => ({
   AppShellLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
+vi.mock('@mantine/dropzone', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@mantine/dropzone')>();
+  const MockDropzone = Object.assign(
+    ({ onDrop, children }: { onDrop: (files: File[]) => void; children: React.ReactNode }) => (
+      <div>
+        <input
+          type="file"
+          onChange={(event) => onDrop(Array.from(event.currentTarget.files ?? []))}
+        />
+        {children}
+      </div>
+    ),
+    {
+      Accept: () => null,
+      Reject: () => null,
+      Idle: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+    }
+  );
+  return {
+    ...original,
+    Dropzone: MockDropzone,
+  };
+});
 vi.mock('@/module/approval-badges', () => ({
   useApprovalBadgeCounts: () => ({ data: { budget: 0 } }),
 }));
 vi.mock('@/module/user-management', () => ({
   useMyGrants: () => ({
-    can: (menuId: string) => menuId !== 'JP-BUDGET-APR' || testState.canApprove,
+    can: (menuId: string, right: string) =>
+      (menuId !== 'JP-BUDGET-APR' || testState.canApprove) &&
+      (menuId !== 'JP-BUDGET' || right !== 'create' || testState.canImport),
     isReady: true,
   }),
+}));
+vi.mock('../../infrastructure/budgetImportApi', () => ({
+  previewBudgetImport: testState.previewImport,
+  applyBudgetImport: testState.applyImport,
+  downloadBudgetImportTemplate: testState.downloadTemplate,
+  budgetImportError: (_error: unknown, fallback: string) => fallback,
 }));
 vi.mock('../hooks/useBudgets', () => ({
   useBudgets: () => ({
@@ -66,8 +101,12 @@ describe('<BudgetPlanningPage />', () => {
   afterEach(() => {
     testState.budget = null;
     testState.canApprove = true;
+    testState.canImport = true;
     testState.saveBudget.mockReset().mockResolvedValue(undefined);
     testState.budgetAction.mockReset().mockResolvedValue(undefined);
+    testState.previewImport.mockReset();
+    testState.applyImport.mockReset();
+    testState.downloadTemplate.mockReset();
     vi.restoreAllMocks();
     act(() => useI18nStore.getState().setLanguage('id'));
   });
@@ -80,6 +119,33 @@ describe('<BudgetPlanningPage />', () => {
     await userEvent.click(screen.getByRole('button', { name: /Susun anggaran/ }));
     expect(screen.getByLabelText(/Nama anggaran/)).toBeInTheDocument();
     expect(screen.getByText('Belum ada akun')).toBeInTheDocument();
+  });
+
+  it('hides import without the budget create grant on an editable revision', async () => {
+    testState.canImport = false;
+    testState.budget = {
+      id: 'b1',
+      year: new Date().getFullYear(),
+      name: 'Operasional',
+      status: 'APPROVED',
+      note: '',
+      rejectionReason: '',
+      approvalStage: null,
+      approvalPlan: [],
+      pendingApprovers: [],
+      canDecide: false,
+      canEdit: true,
+      approvedVersion: null,
+      revision: 2,
+      updatedAt: '',
+      precision: 2,
+      lines: [],
+      history: [],
+      rows: [],
+    };
+    renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Revisi anggaran' }));
+    expect(screen.queryByRole('button', { name: 'Impor dari Excel' })).not.toBeInTheDocument();
   });
 
   it('uses English copy when the language changes', () => {

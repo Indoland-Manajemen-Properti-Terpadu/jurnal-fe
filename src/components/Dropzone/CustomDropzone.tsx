@@ -20,6 +20,7 @@ interface DropzoneComponentProps extends Partial<DropzoneProps> {
   handleDrop?: (files: FileWithPath[]) => void;
   description?: React.ReactNode;
   subDescription?: React.ReactNode;
+  idleIcon?: React.ReactNode;
   uploadedTitle?: string;
   replaceDescription?: React.ReactNode;
   compactWhenFiles?: boolean;
@@ -28,6 +29,8 @@ interface DropzoneComponentProps extends Partial<DropzoneProps> {
   files?: File[];
   /** Optional content shown under a file name instead of the default upload progress. */
   fileDescription?: (file: File) => React.ReactNode;
+  fileCardBackground?: string;
+  fileNameWeight?: number;
   removeColor?: string;
   onRemoveFile?: (fileName: string) => void;
 }
@@ -41,12 +44,15 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
   handleDrop,
   description = 'Attach csv file, the file should not exceed 5mb',
   subDescription,
+  idleIcon,
   uploadedTitle = 'File Terunggah',
   replaceDescription,
   compactWhenFiles = false,
   showUploadedFiles = true,
   files = [],
   fileDescription,
+  fileCardBackground = themeColors.slate[0],
+  fileNameWeight = 500,
   removeColor = 'gray',
   onRemoveFile,
   ...props
@@ -72,7 +78,7 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
         <Box
           key={file.name}
           p="md"
-          bg={themeColors.slate[0]}
+          bg={fileCardBackground}
           style={{ borderRadius: 8, border: `1px solid ${themeColors.slate[2]}` }}
         >
           <Group justify="space-between" wrap="nowrap">
@@ -90,7 +96,7 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
                 <IconFileText size={20} color={themeColors.blue[6]} />
               </Box>
               <Stack gap={2}>
-                <Text size="sm" fw={500} c={themeColors.black[9]}>
+                <Text size="sm" fw={fileNameWeight} c={themeColors.black[9]}>
                   {file.name}
                 </Text>
                 {fileDescription ? (
@@ -155,11 +161,13 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
               />
             </Dropzone.Reject>
             <Dropzone.Idle>
-              <CloudArrowUpIcon
-                style={{ width: rem(52), height: rem(52) }}
-                color={themeColors.primary[5]}
-                weight="duotone"
-              />
+              {idleIcon ?? (
+                <CloudArrowUpIcon
+                  style={{ width: rem(52), height: rem(52) }}
+                  color={themeColors.primary[5]}
+                  weight="duotone"
+                />
+              )}
             </Dropzone.Idle>
             <Text style={textStyles.label} c={themeColors.black[9]}>
               {description}
