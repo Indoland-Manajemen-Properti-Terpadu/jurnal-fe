@@ -118,6 +118,10 @@ export const assets = {
   schedulePendingSub: 'This asset has no useful life or depreciation accounts yet',
   errDateRequired: 'Acquisition date is required',
   errDateFuture: 'The acquisition date cannot be in the future',
+  errDateLocked:
+    'The acquisition date is in the locked period "{name}". Choose another date to post the journal.',
+  errDateCheck:
+    'The accounting period could not be checked. Try again before saving an active asset.',
   categoryPlaceholder: 'E.g. Generator Set',
   clearSearch: 'Clear search',
   sort_newest: 'Newest added',

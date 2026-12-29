@@ -117,6 +117,10 @@ export const assets = {
   schedulePendingSub: 'Aset ini belum memiliki masa manfaat dan akun penyusutan',
   errDateRequired: 'Tanggal perolehan wajib diisi',
   errDateFuture: 'Tanggal perolehan tidak boleh di masa depan',
+  errDateLocked:
+    'Tanggal perolehan berada di periode terkunci "{name}". Pilih tanggal lain untuk mencatat jurnal.',
+  errDateCheck:
+    'Status periode pembukuan belum dapat diperiksa. Coba lagi sebelum menyimpan aset aktif.',
   categoryPlaceholder: 'Contoh: Generator Set',
   clearSearch: 'Hapus pencarian',
   sort_newest: 'Terbaru ditambahkan',

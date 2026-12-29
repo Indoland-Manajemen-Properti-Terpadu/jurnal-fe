@@ -21,5 +21,6 @@ export const useDateLock = (date: string | null) => {
     periodType: period?.type ?? null,
     range: period ? { startDate: period.startDate, endDate: period.endDate } : null,
     isLoading: query.isLoading,
+    isError: query.isError,
   };
 };

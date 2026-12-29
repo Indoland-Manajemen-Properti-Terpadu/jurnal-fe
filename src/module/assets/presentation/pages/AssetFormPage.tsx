@@ -49,6 +49,7 @@ import {
   useUpdateAsset,
 } from '@/module/assets/presentation/hooks/useAssetQueries';
 import { useDecimalPrecision } from '@/module/settings';
+import { useDateLock } from '@/module/period-closing';
 import { routes } from '@/router/routes';
 
 const ALL_RIGHTS = { details: true, terms: true, tags: true } as const;
@@ -73,6 +74,9 @@ function AssetFormBody({ asset }: Readonly<FormBodyProps>) {
   const pending = create.isPending || update.isPending;
 
   const form = useAssetForm(asset);
+  const dateLock = useDateLock(!editing && activateNow ? form.values.acquisitionDate : null);
+  const dateUnavailable =
+    !editing && activateNow && (dateLock.isLoading || dateLock.isError || dateLock.isLocked);
   const activationForm = useActivationForm(
     null,
     () => Number(form.values.acquisitionCost) || 0,
@@ -91,6 +95,7 @@ function AssetFormBody({ asset }: Readonly<FormBodyProps>) {
         return;
       }
       if (activateNow && activationForm.validate().hasErrors) return;
+      if (dateUnavailable) return;
       const created = await create.mutateAsync({
         values,
         activation: activateNow ? activationForm.values : undefined,
@@ -167,6 +172,18 @@ function AssetFormBody({ asset }: Readonly<FormBodyProps>) {
               <AssetNotesFields form={form} rights={rights} tags={tags.data ?? []} />
             </AssetCard>
 
+            {!editing &&
+              activateNow &&
+              (dateLock.isLocked ? (
+                <Alert color="orange" icon={<IconInfoCircle size={18} />}>
+                  {t('errDateLocked', { name: dateLock.periodName || '—' })}
+                </Alert>
+              ) : dateLock.isError ? (
+                <Alert color="orange" icon={<IconInfoCircle size={18} />}>
+                  {t('errDateCheck')}
+                </Alert>
+              ) : null)}
+
             {!editing && activateNow && (
               <AssetCard
                 icon={IconCoin}
@@ -227,7 +244,14 @@ function AssetFormBody({ asset }: Readonly<FormBodyProps>) {
                 )}
 
                 <Stack gap="xs">
-                  <Button type="submit" size="md" radius="md" fullWidth loading={pending}>
+                  <Button
+                    type="submit"
+                    size="md"
+                    radius="md"
+                    fullWidth
+                    loading={pending || dateLock.isLoading}
+                    disabled={dateUnavailable}
+                  >
                     {submitLabel}
                   </Button>
                   <Button
