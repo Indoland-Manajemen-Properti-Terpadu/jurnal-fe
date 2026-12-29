@@ -6,16 +6,20 @@ import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { ReturnActionBar } from '@/module/purchases/presentation/components/returns/ReturnActionBar';
 import { ReturnInfoCard } from '@/module/purchases/presentation/components/returns/ReturnInfoCard';
 import { ReturnJournalCard } from '@/module/purchases/presentation/components/returns/ReturnJournalCard';
+import { ReturnHistoryCard } from '@/module/purchases/presentation/components/returns/ReturnHistoryCard';
 import { ReturnLinesCard } from '@/module/purchases/presentation/components/returns/ReturnLinesCard';
 import { ReturnSettlementCard } from '@/module/purchases/presentation/components/returns/ReturnSettlementCard';
 import { ReturnValueRows } from '@/module/purchases/presentation/components/returns/ReturnValueRows';
 import { StateFrame } from '@/module/purchases/presentation/components/requests/StateFrame';
 import { AttachmentsCard } from '@/module/purchases/presentation/components/shared/AttachmentsCard';
+import { DocumentJournalsCard } from '@/module/purchases/presentation/components/shared/DocumentJournalsCard';
 import { DocumentJourney } from '@/module/purchases/presentation/components/shared/DocumentJourney';
 import { DocumentFrame } from '@/module/purchases/presentation/components/shared/DocumentFrame';
+import { PurchaseExportMenu } from '@/module/purchases/presentation/components/shared/PurchaseExportMenu';
 import { formatDay } from '@/module/purchases/presentation/components/shared/format';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
+import { exportPurchaseDetail } from '@/module/purchases/infrastructure/purchaseExportApi';
 import { usePurchaseAccess } from '@/module/purchases/presentation/hooks/usePurchaseAccess';
 import { useDocumentChain } from '@/module/purchases/presentation/hooks/useDashboard';
 import { useBill, useReturn } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
@@ -63,14 +67,28 @@ export default function ReturnDetailPage() {
       date={formatDay(data.date, currentLanguage)}
       backTo={BACK}
       backLabel={t('returns.detail.backToList')}
-      actions={<ReturnActionBar doc={data} />}
+      actions={
+        <>
+          <PurchaseExportMenu
+            fileName={data.number}
+            description={data.number}
+            download={(format) => exportPurchaseDetail('return', data.id, format)}
+          />
+          <ReturnActionBar doc={data} />
+        </>
+      }
     >
       <Grid gutter="lg" align="flex-start">
         <Grid.Col span={{ base: 12, lg: 8 }}>
           <Stack gap="lg">
             <ReturnInfoCard doc={data} billNumber={bill.data?.number ?? null} />
             <ReturnLinesCard items={data.items} />
-            {data.journalId && <ReturnJournalCard journalId={data.journalId} />}
+            <ReturnHistoryCard entries={data.history} />
+            {data.journals.length > 0 ? (
+              <DocumentJournalsCard journals={data.journals} />
+            ) : (
+              data.journalId && <ReturnJournalCard journalId={data.journalId} />
+            )}
           </Stack>
         </Grid.Col>
         <Grid.Col span={{ base: 12, lg: 4 }}>

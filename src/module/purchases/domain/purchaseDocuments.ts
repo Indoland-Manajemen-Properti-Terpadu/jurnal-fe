@@ -441,6 +441,8 @@ export interface ReturnItem {
 export type ReturnSettlement = 'DEDUCT' | 'CREDIT' | 'REFUND';
 
 export interface PurchaseReturn extends DocumentBase {
+  history: ActivityEntry[];
+  journals: DocumentJournal[];
   /** The server's Indonesian labels. */
   statusLabel: string;
   settlementLabel: string;
