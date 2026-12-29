@@ -2,18 +2,30 @@ import { create } from 'zustand';
 
 interface FilterState {
   searchQuery: string;
-  selectedDate: string | null;
+  startDate: string | null;
+  endDate: string | null;
   setSearchQuery: (query: string) => void;
-  setSelectedDate: (date: string | null) => void;
+  setStartDate: (date: string | null) => void;
+  setEndDate: (date: string | null) => void;
   resetSelection: () => void;
 }
 
-const useFilterTransaction = create<FilterState>((set) => ({
+const useFilterTransaction = create<FilterState>((set, get) => ({
   searchQuery: '',
-  selectedDate: null,
+  startDate: null,
+  endDate: null,
   setSearchQuery: (query) => set({ searchQuery: query }),
-  setSelectedDate: (date) => set({ selectedDate: date }),
-  resetSelection: () => set({ searchQuery: '', selectedDate: null }),
+  setStartDate: (date) =>
+    set((state) => ({
+      startDate: date,
+      endDate: date && state.endDate && state.endDate < date ? null : state.endDate,
+    })),
+  setEndDate: (date) => {
+    const { startDate } = get();
+    if (date && startDate && date < startDate) return;
+    set({ endDate: date });
+  },
+  resetSelection: () => set({ searchQuery: '', startDate: null, endDate: null }),
 }));
 
 export default useFilterTransaction;

@@ -7,6 +7,7 @@ type PanelProps = React.ComponentProps<typeof LedgerTransactionsPanel>;
 interface NonCashBankPanelProps {
   idAccount: string;
   entries: PanelProps['entries'];
+  reportPeriod?: PanelProps['reportPeriod'];
   selectedRecords: JournalEntryByAccount[];
   setSelectedRecords: PanelProps['setSelectedRecords'];
 }
@@ -15,14 +16,16 @@ interface NonCashBankPanelProps {
 export const NonCashBankPanel: React.FC<NonCashBankPanelProps> = ({
   idAccount,
   entries,
+  reportPeriod,
   selectedRecords,
   setSelectedRecords,
 }) => (
-  <Paper withBorder radius="lg" p="md" bg="white" shadow="xs">
+  <Paper withBorder radius="lg" p={0} bg="white" shadow="xs" style={{ overflow: 'hidden' }}>
     <LedgerTransactionsPanel
       variant="nonCashBank"
       idAccount={idAccount}
       entries={entries}
+      reportPeriod={reportPeriod}
       selectedRecords={selectedRecords}
       setSelectedRecords={setSelectedRecords}
     />

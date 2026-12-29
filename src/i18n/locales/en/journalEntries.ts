@@ -165,6 +165,13 @@ export const journalEntries = {
     rule3: 'The entry date is required and follows the date the movement happened.',
     rule4: 'Attach the supporting receipt or invoice when available.',
   },
+  export: {
+    label: 'Export',
+    filtered: 'Export using current filters',
+    pdf: 'PDF document (.pdf)',
+    xlsx: 'Excel spreadsheet (.xlsx)',
+    failed: 'Could not export the journal. Try again.',
+  },
   detail: {
     importedBy: 'Imported by',
     importedAt: 'Imported at',

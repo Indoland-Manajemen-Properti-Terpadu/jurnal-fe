@@ -6,6 +6,8 @@ import {
   createJournalEntry,
   JournalExportError,
   exportJournalHistory,
+  exportJournalDetail,
+  exportAccountJournals,
   fetchJournalEntriesByAccount,
   voidJournalEntries,
 } from './journalEntryApi';
@@ -47,6 +49,53 @@ describe('createJournalEntry', () => {
       })
     );
     await expect(createJournalEntry(payload)).rejects.toThrow('Unbalanced');
+  });
+});
+
+describe('PRO-197 document exports', () => {
+  it('downloads one journal using the detail route and server filename', async () => {
+    vi.mocked(apiClient.get).mockResolvedValue({
+      data: new Blob(['pdf']),
+      headers: { 'content-disposition': 'attachment; filename="journal-123.pdf"' },
+    });
+    expect(await exportJournalDetail('123', 'pdf', 'gagal')).toMatchObject({
+      filename: 'journal-123.pdf',
+    });
+    expect(apiClient.get).toHaveBeenCalledWith(
+      expect.stringMatching(/\/v1\/journal\/detail\/123\/export\/pdf$/),
+      {
+        responseType: 'blob',
+      }
+    );
+  });
+
+  it('sends the account period and search without pagination', async () => {
+    vi.mocked(apiClient.get).mockResolvedValue({ data: new Blob(['xlsx']), headers: {} });
+    await exportAccountJournals(
+      'account-1',
+      'xlsx',
+      { startDate: '2026-11-01', endDate: '2026-11-30', search: 'sewa' },
+      'gagal'
+    );
+    const url = String(vi.mocked(apiClient.get).mock.calls.at(-1)?.[0]);
+    expect(url).toMatch(
+      /\/v1\/journal\/account\/account-1\/export\/xlsx\?startDate=2026-11-01&endDate=2026-11-30&search=sewa$/
+    );
+  });
+
+  it('shows the server refusal from a blob', async () => {
+    vi.mocked(apiClient.get).mockRejectedValue(
+      Object.assign(new Error('Request failed'), {
+        isAxiosError: true,
+        response: {
+          status: 400,
+          data: new Blob([JSON.stringify({ message: 'Terlalu banyak baris' })]),
+        },
+      })
+    );
+    await expect(exportJournalDetail('123', 'pdf', 'gagal')).rejects.toThrow(
+      'Terlalu banyak baris'
+    );
   });
 });
 

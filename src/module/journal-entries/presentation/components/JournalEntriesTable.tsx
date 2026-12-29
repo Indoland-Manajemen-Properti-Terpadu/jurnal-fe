@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, Anchor, Group, ActionIcon, Tooltip } from '@mantine/core';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
@@ -7,12 +7,12 @@ import { formatCurrency } from '@/utils/formatCurrency';
 import { DataTable } from 'mantine-datatable';
 import { routes } from '@/router/routes';
 import EmptyState from '@/components/EmptyState/EmptyTable';
+import { EmptyState as FilterEmptyState } from '@/components/EmptyState';
 import { dateFormatV1 } from '@/utils/formatDate';
-import { IconEye } from '@tabler/icons-react';
+import { IconEye, IconNotebook } from '@tabler/icons-react';
 import useFilterTransaction from '../store/useFilterTransactionStore';
 import type { JournalEntryByAccount } from '../../domain/journalEntry';
 import { filterEntries } from '../../domain/entryFilter';
-import { withRunningBalance } from '../../domain/runningBalance';
 import { voidGate } from '../../domain/journalVoid';
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, paginate } from '../../domain/paginate';
 
@@ -21,8 +21,6 @@ interface JournalEntriesTableProps {
   setSelectedRecords: React.Dispatch<React.SetStateAction<JournalEntryByAccount[]>>;
   noRecordsContent?: React.ReactNode;
   data: JournalEntryByAccount[] | undefined;
-  /** Work the balance column out from debit minus credit (cash and bank) instead of the server's value. */
-  netRunningBalance?: boolean;
 }
 
 const headTableStyle = {
@@ -36,20 +34,15 @@ function JournalEntriesTable({
   setSelectedRecords,
   noRecordsContent,
   data: rawTransaction,
-  netRunningBalance = false,
 }: JournalEntriesTableProps) {
   const { t } = useTranslation('journalEntries');
   const navigate = useNavigate();
-  const { searchQuery, selectedDate } = useFilterTransaction();
-  // The balance runs over the whole list, so it is worked out before the filter hides rows.
-  const transaction = useMemo(
-    () =>
-      rawTransaction && netRunningBalance ? withRunningBalance(rawTransaction) : rawTransaction,
-    [rawTransaction, netRunningBalance]
-  );
+  const { searchQuery, startDate, endDate, resetSelection } = useFilterTransaction();
+  // The server's running balance includes transactions hidden by a date or text filter.
+  const transaction = rawTransaction;
 
   const searchAndFilterTransaction = transaction
-    ? filterEntries(transaction, searchQuery, selectedDate)
+    ? filterEntries(transaction, searchQuery, { from: startDate, to: endDate })
     : undefined;
 
   // The server answers the whole list; the table only shows a page of it at a time.
@@ -61,7 +54,7 @@ function JournalEntriesTable({
 
   useEffect(() => {
     setPage(1);
-  }, [searchQuery, selectedDate, pageSize]);
+  }, [searchQuery, startDate, endDate, pageSize]);
 
   const columns = [
     {
@@ -228,9 +221,19 @@ function JournalEntriesTable({
     selectedRecords,
     onSelectedRecordsChange: setSelectedRecords,
     records: paged.rows,
+    minHeight: filtered.length === 0 ? 340 : undefined,
     isRecordSelectable: (row: JournalEntryByAccount) =>
       row.transactionNumber !== 0 && voidGate(row).allowed,
-    noRecordsText: t('entriesTable.noMatch'),
+    noRecordsText: '',
+    emptyState: (
+      <FilterEmptyState
+        icon={<IconNotebook size={32} stroke={1.6} />}
+        title={t('history.noMatchTitle')}
+        description={t('history.noMatchDescription')}
+        actionLabel={t('history.resetFilters')}
+        onAction={resetSelection}
+      />
+    ),
     verticalSpacing: 'sm' as const,
   };
 

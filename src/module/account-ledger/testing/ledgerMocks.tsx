@@ -21,6 +21,7 @@ export const fns = {
   deleteAccountPending: false,
   archiveAccount: vi.fn(),
   voidEntries: vi.fn(),
+  exportAccount: vi.fn(),
   refetchTransactions: vi.fn(),
   refetchDetail: vi.fn(),
   notify: vi.fn(),
@@ -82,6 +83,10 @@ export const journalEntriesMock = async () => {
       refetch: fns.refetchTransactions,
     }),
     useVoidJournalEntries: () => ({ mutate: fns.voidEntries, isPending: false }),
+    useJournalDocumentExport: () => ({
+      isExporting: false,
+      exportAccount: fns.exportAccount,
+    }),
     JournalEntriesTable: ({
       data,
       selectedRecords,
