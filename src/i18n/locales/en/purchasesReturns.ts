@@ -4,6 +4,10 @@ export const purchasesReturns = {
     description: 'Choose the document to continue from.',
     search: 'Search document number or vendor...',
     empty: 'No bills can be returned yet.',
+    remaining: 'Bill balance {amount}',
+    deductImpact:
+      'The return reduces what is owed by up to {amount}; any excess becomes vendor credit or is paid back.',
+    creditImpact: 'This bill is paid. The return becomes vendor credit or is paid back.',
   },
   form: {
     titleCreate: 'Create Purchase Return',
@@ -85,6 +89,15 @@ export const purchasesReturns = {
     vendor: 'Vendor',
     date: 'Return Date',
     reason: 'Reason',
+    historyTitle: 'Activity History',
+    historySubtitle: 'Changes and settlement for this return',
+    historyEmpty: 'Activity history is not available yet.',
+    history: {
+      created: 'Return recorded',
+      posted: 'Return posted',
+      refund: 'Refund recorded',
+      void: 'Return voided',
+    },
     journal: 'The return journal has been created and is in the general ledger.',
     journalLoadError: 'Could not load the return journal.',
     linesTitle: 'Items Returned',

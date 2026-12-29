@@ -316,6 +316,19 @@ export const toPaymentVoucher = (dto: PaymentVoucherDto): PaymentVoucher => ({
 
 export const toPurchaseReturn = (dto: PurchaseReturnDto): PurchaseReturn => ({
   ...base(dto),
+  history: (dto.history ?? []).map((entry, index) => {
+    const action = entry.action ?? entry.type ?? '';
+    const at = entry.at ?? entry.date ?? '';
+    return toActivityEntry({
+      ...entry,
+      id: entry.id ?? `return-${action || 'event'}-${at || index}`,
+      action,
+      actionLabel: entry.actionLabel ?? entry.label ?? action,
+      at,
+      note: entry.note ?? entry.reason ?? '',
+    });
+  }),
+  journals: toDocumentJournals(dto.journals),
   statusLabel: dto.statusLabel ?? '',
   settlementLabel: dto.settlementLabel ?? '',
   settlement: (dto.settlement as PurchaseReturn['settlement']) ?? 'DEDUCT',

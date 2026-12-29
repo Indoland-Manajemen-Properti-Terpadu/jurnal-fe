@@ -1,4 +1,5 @@
 import type { OrderRetentionDto } from '@/module/purchases/infrastructure/orderRetentionMapper';
+import type { PurchaseReturnHistoryDto } from '@/module/purchases/infrastructure/purchaseReturnHistoryDto';
 import type { AdvanceStateDto } from '@/module/purchases/infrastructure/advanceStateDto';
 import type { ReorderOrderFieldsDto } from '@/module/purchases/infrastructure/purchaseReorderDto';
 import type { DocumentJournalDto } from '@/module/purchases/infrastructure/documentJournalMappers';
@@ -360,6 +361,8 @@ export interface PaymentVoucherDto extends DocumentDto, ApprovalFieldsDto {
 }
 
 export interface PurchaseReturnDto extends DocumentDto {
+  history?: PurchaseReturnHistoryDto[] | null;
+  journals?: DocumentJournalDto[] | null;
   statusLabel?: string | null;
   settlementLabel?: string | null;
   settlement?: string | null;
