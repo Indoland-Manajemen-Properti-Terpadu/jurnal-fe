@@ -111,10 +111,12 @@ export const toApiError = (error: unknown): ApiError => {
     });
   }
   if (status >= 400 && status < 500 && serverMessage) {
+    const fieldErrors = Array.isArray(body.data) ? readFieldErrors(body.data) : [];
     return new ApiError({
       kind: 'domain',
       status,
       serverMessage,
+      fieldErrors,
       blockingOpname: readBlockingOpname(body.data),
     });
   }

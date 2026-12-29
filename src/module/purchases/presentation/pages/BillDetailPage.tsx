@@ -7,6 +7,7 @@ import { exportPurchaseDetail } from '@/module/purchases/infrastructure/purchase
 import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { billActions } from '@/module/purchases/domain/purchaseActions';
 import { BillActionBar } from '@/module/purchases/presentation/components/bills/BillActionBar';
+import { billSummaryTaxLabel } from '@/module/purchases/presentation/components/bills/billSummaryTaxLabel';
 import { BillInfoCard } from '@/module/purchases/presentation/components/bills/BillInfoCard';
 import { BillItemsCard } from '@/module/purchases/presentation/components/bills/BillItemsCard';
 import { BillPaymentsCard } from '@/module/purchases/presentation/components/bills/BillPaymentsCard';
@@ -71,11 +72,7 @@ export default function BillDetailPage() {
   ];
   const summaryTaxLabel =
     uniqueAppliedTaxes.length === 1
-      ? `${
-          currentLanguage === 'en' && /^ppn(?:\s|$)/i.test(uniqueAppliedTaxes[0].name)
-            ? 'VAT'
-            : uniqueAppliedTaxes[0].name
-        } ${new Intl.NumberFormat(currentLanguage, { maximumFractionDigits: 2 }).format(uniqueAppliedTaxes[0].rate)}%`
+      ? billSummaryTaxLabel(uniqueAppliedTaxes[0].name, uniqueAppliedTaxes[0].rate, currentLanguage)
       : t('amounts.tax');
   const amountRows = [
     { label: t('bills.detail.payableLabel'), value: formatAmount(doc.finalAmount) },

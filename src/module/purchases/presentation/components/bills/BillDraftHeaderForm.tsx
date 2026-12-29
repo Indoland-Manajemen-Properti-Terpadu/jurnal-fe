@@ -75,6 +75,10 @@ export const BillDraftHeaderForm = ({
         <BillFileFields
           files={files}
           onChange={onFilesChange}
+          existingAttachments={{
+            invoice: existing.attachments.find((file) => file.kind === 'VENDOR_INVOICE'),
+            tax: existing.attachments.find((file) => file.kind === 'TAX_INVOICE'),
+          }}
           taxRequired={existing.taxAmount > 0}
         />
         <BillAdditionalFields source={existing.source} values={values} onChange={onChange} />
