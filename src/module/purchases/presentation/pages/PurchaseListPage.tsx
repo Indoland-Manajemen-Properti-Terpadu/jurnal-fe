@@ -10,6 +10,7 @@ import {
   IconRepeat,
   IconReceipt2,
   IconRefresh,
+  IconTag,
   IconTruckDelivery,
   IconUpload,
   IconWallet,
@@ -125,6 +126,17 @@ export default function PurchaseListPage({ tab }: Readonly<PurchaseListPageProps
               <IconRefresh size={18} />
             </ActionIcon>
           </Tooltip>
+          {tab === 'orders' &&
+            (access.can(PURCHASE_MENU.documents, 'read') ||
+              access.can(PURCHASE_MENU.approvePriceChange, 'read')) && (
+              <Button
+                variant="default"
+                leftSection={<IconTag size={16} />}
+                onClick={() => navigate(routes.purchases.priceChanges)}
+              >
+                {t('bills.priceChange.queueTitle')}
+              </Button>
+            )}
           {create && canCreate && tab === 'requests' && (
             <Menu position="bottom-end" withinPortal>
               <Menu.Target>

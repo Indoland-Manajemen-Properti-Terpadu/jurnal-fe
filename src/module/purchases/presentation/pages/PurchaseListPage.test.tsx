@@ -2,9 +2,10 @@ import { render, screen, userEvent } from '@test-utils';
 import type { PurchaseRequest } from '@/module/purchases/domain/purchaseRequest';
 import PurchaseListPage from '@/module/purchases/presentation/pages/PurchaseListPage';
 
-const { navigate, useRequests } = vi.hoisted(() => ({
+const { navigate, useRequests, can } = vi.hoisted(() => ({
   navigate: vi.fn(),
   useRequests: vi.fn(),
+  can: vi.fn(() => true),
 }));
 
 vi.mock('react-router-dom', async (importOriginal) => {
@@ -16,7 +17,7 @@ vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
 vi.mock('@/module/purchases/presentation/hooks/usePurchaseAccess', () => ({
-  usePurchaseAccess: () => ({ isLoading: false, can: () => true }),
+  usePurchaseAccess: () => ({ isLoading: false, can }),
 }));
 vi.mock('@/module/purchases/presentation/hooks/usePurchaseScope', () => ({
   usePurchaseScope: () => ({}),
@@ -95,6 +96,18 @@ const openNewOrderPicker = async () => {
 describe('PurchaseListPage, new order', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    can.mockReturnValue(true);
+    useRequests.mockReturnValue(requestQuery([]));
+  });
+
+  it('opens the price-change approval queue from Pesanan, not other list headers', async () => {
+    const view = render(<PurchaseListPage tab="orders" />);
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Persetujuan perubahan harga' }));
+    expect(navigate).toHaveBeenCalledWith('/purchases/price-changes');
+    view.rerender(<PurchaseListPage tab="requests" />);
+    expect(screen.queryByRole('button', { name: 'Persetujuan perubahan harga' })).toBeNull();
   });
 
   it('opens approved requests without an order and routes the chosen request to its detail', async () => {
