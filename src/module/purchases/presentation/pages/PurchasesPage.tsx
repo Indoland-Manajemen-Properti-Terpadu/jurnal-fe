@@ -32,6 +32,7 @@ import {
   canReadTab,
   LIST_TABS,
   listPath,
+  listPathWithPeriod,
   visibleTabs,
 } from '@/module/purchases/presentation/components/hub/hubTabs';
 import { OverviewMetrics } from '@/module/purchases/presentation/components/hub/OverviewMetrics';
@@ -62,6 +63,7 @@ export default function PurchasesPage() {
   const fetching = useIsFetching({ queryKey: purchaseKeys.all(scope) }) > 0;
 
   const periodState = useListState();
+  const listUrl = (tab: Parameters<typeof listPath>[0]) => listPathWithPeriod(tab, periodState);
   const periodQuery = {
     period: periodState.period,
     ...(periodState.period === 'custom'
@@ -187,12 +189,12 @@ export default function PurchasesPage() {
           onOpenReport={canReport ? openReport : undefined}
           onOpenReady={
             access.can(PURCHASE_MENU.paymentRequests, 'read')
-              ? () => navigate(routes.purchases.payments)
+              ? () => navigate(listUrl('payments'))
               : undefined
           }
           onOpenUnbilled={
             access.can(PURCHASE_MENU.receipts, 'read')
-              ? () => navigate(routes.purchases.receipts)
+              ? () => navigate(listUrl('receipts'))
               : undefined
           }
         />
@@ -206,7 +208,7 @@ export default function PurchasesPage() {
             actions.refetch();
           }}
           canOpen={(tab) => canReadTab(tab, access.can)}
-          onOpen={(tab) => navigate(listPath(tab))}
+          onOpen={(tab) => navigate(listUrl(tab))}
           onOpenReport={canReport ? openReport : undefined}
           onOpenVendor={
             canReport

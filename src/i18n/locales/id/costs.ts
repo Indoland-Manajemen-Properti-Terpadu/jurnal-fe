@@ -16,7 +16,7 @@ export const costs = {
     pendingVerification: 'Menunggu Verifikasi',
     pendingApproval: 'Menunggu Persetujuan',
     unpaid: 'Belum Dibayar',
-    thisMonth: 'Biaya Bulan Ini',
+    postedInPeriod: 'Biaya dibukukan · {period}',
     pendingVerificationDetail: 'Menunggu keputusan role verifikasi biaya',
     pendingApprovalDetail: 'Dokumen yang sudah masuk ke alur persetujuan',
     unpaidDetail: 'biaya · masuk Hutang Usaha',

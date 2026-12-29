@@ -55,10 +55,15 @@ export const periodFromUrl = (params: URLSearchParams, allowAll = true) => {
     (params.has('startDate') || params.has('endDate') ? 'custom' : 'this_month');
   const period: PurchasePeriodKey =
     isPurchasePeriod(requested) && (allowAll || requested !== 'all') ? requested : 'this_month';
+  const startDate = params.get('startDate') ?? '';
+  const endDate = params.get('endDate') ?? '';
   return {
     period,
     ...(period === 'custom'
-      ? { startDate: params.get('startDate') ?? '', endDate: params.get('endDate') ?? '' }
+      ? {
+          startDate: startDate && endDate && startDate > endDate ? endDate : startDate,
+          endDate: startDate && endDate && startDate > endDate ? startDate : endDate,
+        }
       : purchasePeriodDates(period)),
   };
 };

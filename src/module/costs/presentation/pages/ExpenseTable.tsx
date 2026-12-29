@@ -39,6 +39,7 @@ interface ExpenseTableProps {
   status: string | null;
   tag: string | null;
   bookedMonthFilter: boolean;
+  periodFiltered: boolean;
   canCreate: boolean;
   canPay: boolean;
   page: number;
@@ -59,6 +60,7 @@ export default function ExpenseTable({
   status,
   tag,
   bookedMonthFilter,
+  periodFiltered,
   canCreate,
   canPay,
   page,
@@ -71,7 +73,7 @@ export default function ExpenseTable({
   onPaymentRequest,
 }: Readonly<ExpenseTableProps>) {
   const { t, currentLanguage } = useTranslation('costs');
-  const hasFilters = Boolean(search || status || tag || bookedMonthFilter);
+  const hasFilters = Boolean(search || status || tag || bookedMonthFilter || periodFiltered);
   const totalResults = data?.totalResults ?? 0;
   const totalPages = Math.max(data?.totalPages ?? 0, 1);
   const numericPageSize = Number(pageSize);
