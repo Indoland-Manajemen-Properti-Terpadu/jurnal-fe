@@ -154,6 +154,9 @@ export const toGoodsReceipt = (dto: GoodsReceiptDto): GoodsReceipt => ({
         ? 'BILLED'
         : 'UNBILLED'
       : dto.status)) as GoodsReceiptDisplayStatus,
+  orderedQuantityLabel: dto.orderedQuantityLabel ?? undefined,
+  receivedQuantityLabel: dto.receivedQuantityLabel ?? undefined,
+  rejectedQuantityLabel: dto.rejectedQuantityLabel ?? undefined,
   items: dto.items.map((item) => ({
     id: item._id,
     purchaseOrderItemId: item.purchaseOrderItem,
@@ -162,6 +165,10 @@ export const toGoodsReceipt = (dto: GoodsReceiptDto): GoodsReceipt => ({
     receivedQty: item.receivedQty,
     rejectedQty: item.rejectedQty ?? 0,
     accrualAmount: item.accrualAmount,
+    advanceAmount: item.advanceAmount ?? 0,
+    freightAmount: item.freightAmount ?? 0,
+    amount: item.amount ?? undefined,
+    discountAmount: item.discountAmount ?? undefined,
   })),
   amount: dto.amount ?? 0,
   paymentStages: dto.paymentStages ?? [],

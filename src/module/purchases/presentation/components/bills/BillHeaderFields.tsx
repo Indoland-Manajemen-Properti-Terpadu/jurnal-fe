@@ -168,22 +168,24 @@ export const BillHeaderFields = ({
           onChange={(event) => onChange('taxInvoiceNumber', event.currentTarget.value)}
         />
       </Grid.Col>
-      {isManual && values.vendorInvoiceTotal !== '' && (
-        <Grid.Col span={{ base: 12, md: 6 }}>
-          <NumberInput
-            radius="md"
-            label={t('bills.form.vendorInvoiceTotal')}
-            description={t('bills.form.vendorInvoiceTotalManualHint')}
-            prefix="Rp "
-            min={0}
-            allowNegative={false}
-            {...MONEY}
-            value={values.vendorInvoiceTotal}
-            onChange={(value) => onChange('vendorInvoiceTotal', value === '' ? '' : Number(value))}
-            error={error('vendorInvoiceTotal')}
-          />
-        </Grid.Col>
-      )}
+      <Grid.Col span={{ base: 12, md: 6 }}>
+        <NumberInput
+          radius="md"
+          label={t('bills.form.vendorInvoiceTotal')}
+          description={t(
+            isManual
+              ? 'bills.form.vendorInvoiceTotalManualHint'
+              : 'bills.form.vendorInvoiceTotalReceiptHint'
+          )}
+          prefix="Rp "
+          min={0}
+          allowNegative={false}
+          {...MONEY}
+          value={values.vendorInvoiceTotal}
+          onChange={(value) => onChange('vendorInvoiceTotal', value === '' ? '' : Number(value))}
+          error={error('vendorInvoiceTotal')}
+        />
+      </Grid.Col>
     </Grid>
   );
 };

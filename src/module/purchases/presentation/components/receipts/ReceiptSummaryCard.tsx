@@ -3,7 +3,12 @@ import { Anchor, Table, Text } from '@mantine/core';
 import { IconClipboardText, IconListDetails } from '@tabler/icons-react';
 import { Link, generatePath } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
-import type { GoodsReceipt, OrderSchedule } from '@/module/purchases/domain/purchaseDocuments';
+import type {
+  GoodsReceipt,
+  OrderSchedule,
+  ReceiptItem,
+} from '@/module/purchases/domain/purchaseDocuments';
+import { fromMinor, sumMinor, toMinor } from '@/lib/money/money';
 import { InfoGrid } from '@/module/purchases/presentation/components/shared/InfoGrid';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import {
@@ -14,6 +19,8 @@ import {
 import { routes } from '@/router/routes';
 
 const numeric = { whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' } as const;
+const recordedValue = (item: ReceiptItem) =>
+  Number(fromMinor(sumMinor([toMinor(item.accrualAmount), toMinor(item.advanceAmount ?? 0)])));
 
 interface ReceiptSummaryCardProps {
   receipt: GoodsReceipt;
@@ -28,7 +35,9 @@ export const ReceiptSummaryCard = ({
   orderSchedules,
 }: Readonly<ReceiptSummaryCardProps>) => {
   const { t, currentLanguage } = useTranslation('purchases');
-  const total = receipt.amount || receipt.items.reduce((sum, item) => sum + item.accrualAmount, 0);
+  const total = Number(
+    fromMinor(sumMinor(receipt.items.map((item) => toMinor(recordedValue(item)))))
+  );
   const service = receipt.kind === 'SERVICE';
   const showAccrual = !service || receipt.status === 'POSTED' || receipt.status === 'VOID';
 
@@ -171,8 +180,23 @@ export const ReceiptSummaryCard = ({
                     {showAccrual && (
                       <Table.Td ta="right" style={numeric}>
                         <Text size="sm" fw={500}>
-                          {formatAmount(item.accrualAmount)}
+                          {formatAmount(recordedValue(item))}
                         </Text>
+                        {item.amount !== undefined && (
+                          <Text size="xs" c="dimmed">
+                            {t('receipts.detail.gross')}: {formatAmount(item.amount)}
+                          </Text>
+                        )}
+                        {item.discountAmount !== undefined && (
+                          <Text size="xs" c="dimmed">
+                            {t('receipts.detail.discount')}: {formatAmount(item.discountAmount)}
+                          </Text>
+                        )}
+                        {(item.freightAmount ?? 0) !== 0 && (
+                          <Text size="xs" c="dimmed">
+                            {t('receipts.detail.freight')}: {formatAmount(item.freightAmount ?? 0)}
+                          </Text>
+                        )}
                       </Table.Td>
                     )}
                   </Table.Tr>

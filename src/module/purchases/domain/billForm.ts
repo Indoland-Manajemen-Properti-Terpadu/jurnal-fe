@@ -59,6 +59,7 @@ export type BillFormIssue =
   | 'withholdingPercent'
   | 'withholdingNegative'
   | 'invoiceTotalNegative'
+  | 'invoiceTotalRequired'
   | 'vendorRequired'
   | 'linesEmpty';
 
@@ -228,7 +229,7 @@ export const toBillInput = (
   quantities: BillQuantities = {}
 ): PurchaseBillInput => {
   const formHeader = header(values);
-  const { vendorInvoiceTotal, discountType, discountValue, dueDate, ...orderHeader } = formHeader;
+  const { discountType, discountValue, dueDate, ...orderHeader } = formHeader;
   const hasItemTaxes =
     source !== 'MANUAL' &&
     picked.some((doc) =>
@@ -252,18 +253,14 @@ export const toBillInput = (
     : { ...base, source, purchaseOrders: ids };
 };
 
-/** The server calculates PO bill totals; the vendor total is retained only for receipt matching. */
+/** Preview uses the same actual vendor total as create; the server calculates document totals. */
 export const toBillPreviewInput = (
   source: BillSource,
   values: BillFormValues,
   picked: BillSourceDoc[],
   post: boolean,
   quantities: BillQuantities = {}
-): PurchaseBillInput => {
-  const input = toBillInput(source, values, picked, post, quantities);
-  if (source !== 'RECEIPT' || !isNumber(values.vendorInvoiceTotal)) return input;
-  return { ...input, vendorInvoiceTotal: values.vendorInvoiceTotal };
-};
+): PurchaseBillInput => toBillInput(source, values, picked, post, quantities);
 
 /** The update body: every header field, cleared ones empty, so a PUT replaces what the person emptied. */
 export const toBillUpdate = (
@@ -273,9 +270,7 @@ export const toBillUpdate = (
   transactionDate: values.date,
   vendorInvoiceNumber: values.vendorInvoiceNumber.trim(),
   taxInvoiceNumber: values.taxInvoiceNumber.trim(),
-  ...(source === 'MANUAL' && isNumber(values.vendorInvoiceTotal)
-    ? { vendorInvoiceTotal: values.vendorInvoiceTotal }
-    : {}),
+  ...(isNumber(values.vendorInvoiceTotal) ? { vendorInvoiceTotal: values.vendorInvoiceTotal } : {}),
   ...(source === 'MANUAL' && values.dueDate ? { dueDate: values.dueDate } : {}),
   ...(source === 'MANUAL'
     ? {

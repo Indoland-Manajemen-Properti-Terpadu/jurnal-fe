@@ -58,10 +58,14 @@ describe('billVerifyMissing', () => {
     ]);
   });
 
-  it('asks for the vendor invoice total only on a bill from a receipt', () => {
+  it('asks for the actual vendor invoice total on every bill source', () => {
     expect(billVerifyMissing(bill({ vendorInvoiceTotal: null }))).toEqual(['vendorInvoiceTotal']);
-    expect(billVerifyMissing(bill({ source: 'ORDER', vendorInvoiceTotal: null }))).toEqual([]);
-    expect(billVerifyMissing(bill({ source: 'MANUAL', vendorInvoiceTotal: null }))).toEqual([]);
+    expect(billVerifyMissing(bill({ source: 'ORDER', vendorInvoiceTotal: null }))).toEqual([
+      'vendorInvoiceTotal',
+    ]);
+    expect(billVerifyMissing(bill({ source: 'MANUAL', vendorInvoiceTotal: null }))).toEqual([
+      'vendorInvoiceTotal',
+    ]);
   });
 
   it('accepts a vendor invoice total of zero as filled in', () => {

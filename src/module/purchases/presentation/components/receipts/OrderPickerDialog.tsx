@@ -32,14 +32,26 @@ export const OrderPickerDialog = ({
   const options: SourceOption[] = (query.data?.items ?? [])
     .filter((order) => orderActions(order).receive)
     .map((order) => {
-      const open = order.items
+      const quantities = new Map<string, number>();
+      order.items
         .filter((item) => !item.billOnly)
-        .reduce((sum, item) => sum + Math.max(0, item.quantity - item.receivedQty), 0);
+        .forEach((item) => {
+          const unit = item.unitName || '—';
+          quantities.set(
+            unit,
+            (quantities.get(unit) ?? 0) +
+              Math.max(0, item.quantity - item.receivedQty - (item.pendingQty ?? 0))
+          );
+        });
+      const open = [...quantities]
+        .filter(([, count]) => count > 0)
+        .map(([unit, count]) => `${formatQuantity(count)} ${unit}`)
+        .join(' / ');
       return {
         id: order.id,
         number: order.number,
         line: order.vendor.name,
-        sub: t('receipts.picker.remaining', { count: formatQuantity(open) }),
+        sub: t('receipts.picker.remaining', { count: open }),
         trailing: formatAmount(order.finalAmount),
       };
     });

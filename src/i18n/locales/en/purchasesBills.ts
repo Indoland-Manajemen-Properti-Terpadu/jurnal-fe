@@ -61,8 +61,10 @@ export const purchasesBills = {
     taxInvoiceNumber: 'Tax invoice number',
     taxInvoiceNumberPlaceholder: 'Example: 010.000-26.00000001',
     vendorInvoiceTotal: 'Vendor invoice total',
-    vendorInvoiceTotalReceiptHint: 'Required before verifying a bill from a receipt.',
-    vendorInvoiceTotalManualHint: 'Used as the invoice total for this manual bill.',
+    vendorInvoiceTotalReceiptHint:
+      'Enter the actual vendor invoice total. Required before verification.',
+    vendorInvoiceTotalManualHint:
+      'Enter the actual vendor invoice total. Required before verification.',
     date: 'Bill date',
     dueDate: 'Due date',
     dueDateHint: 'Leave blank to follow the payment term.',
@@ -119,6 +121,7 @@ export const purchasesBills = {
       withholdingPercent: 'A percent withholding can be at most 100',
       withholdingNegative: 'The withholding cannot be negative',
       invoiceTotalNegative: 'The invoice total cannot be negative',
+      invoiceTotalRequired: 'Enter the actual vendor invoice total before verification',
     },
     summaryTitle: 'Summary',
     summarySource: 'Source',
@@ -363,7 +366,7 @@ export const purchasesBills = {
     verifyMissing: {
       vendorInvoiceNumber: 'Vendor invoice number',
       vendorInvoiceFile: 'Vendor invoice file',
-      vendorInvoiceTotal: 'Vendor invoice total (required for a bill from a receipt)',
+      vendorInvoiceTotal: 'Actual vendor invoice total',
       taxInvoiceFile: 'Tax invoice file (required because the bill has VAT)',
     },
     requestPayment: 'Request Payment',

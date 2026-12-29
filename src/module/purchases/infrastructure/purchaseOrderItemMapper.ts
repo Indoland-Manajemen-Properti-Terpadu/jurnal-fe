@@ -9,6 +9,7 @@ import {
 
 export const toOrderItem = (dto: PurchaseOrderDto['items'][number]): OrderItem => ({
   id: dto._id,
+  kind: dto.kind ?? undefined,
   requestItemId: dto.requestItem,
   product: toProduct(dto.product),
   description: dto.description ?? '',
@@ -26,6 +27,7 @@ export const toOrderItem = (dto: PurchaseOrderDto['items'][number]): OrderItem =
   taxAmount: dto.taxAmount,
   amount: dto.amount,
   receivedQty: dto.receivedQty,
+  pendingQty: dto.pendingQty ?? 0,
   billedQty: dto.billedQty,
   status: dto.status ?? undefined,
   statusLabel: dto.statusLabel ?? undefined,
