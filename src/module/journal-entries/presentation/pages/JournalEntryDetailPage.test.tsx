@@ -7,6 +7,7 @@ const state = { entry: null as JournalEntryDetail | null };
 const voidMutate = vi.fn();
 const matches = { ids: [] as string[] };
 const cancelMatch = vi.fn();
+const exportDetail = vi.fn();
 
 vi.mock('@/components/AppShellLayout', () => ({
   AppShellLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -16,6 +17,9 @@ vi.mock('../hooks/useJournalEntryDetail', () => ({
 }));
 vi.mock('../hooks/useVoidJournalEntry', () => ({
   useVoidJournalEntry: () => ({ mutate: voidMutate, isPending: false }),
+}));
+vi.mock('../hooks/useJournalDocumentExport', () => ({
+  useJournalDocumentExport: () => ({ isExporting: false, exportDetail }),
 }));
 
 vi.mock('@/module/reconciliation-match', () => ({
@@ -52,11 +56,25 @@ const renderPage = () =>
 beforeEach(() => {
   voidMutate.mockReset();
   cancelMatch.mockReset().mockResolvedValue(undefined);
+  exportDetail.mockReset();
   matches.ids = [];
   state.entry = entry({});
 });
 
 describe('journal detail: an entry is voided, never edited', () => {
+  it('offers PDF and Excel only when the journal has lines', async () => {
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Ekspor' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Dokumen PDF (.pdf)' }));
+    expect(exportDetail).toHaveBeenCalledWith('j1', 'pdf');
+  });
+
+  it('disables export for a journal without lines', () => {
+    state.entry = entry({ transactionDetail: [] });
+    renderPage();
+    expect(screen.getByRole('button', { name: 'Ekspor' })).toBeDisabled();
+  });
   it('has no edit and no delete button', () => {
     renderPage();
     expect(screen.queryByRole('button', { name: /ubah|edit/i })).not.toBeInTheDocument();

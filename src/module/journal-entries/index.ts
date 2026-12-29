@@ -6,6 +6,9 @@ export { default as useFilterTransaction } from './presentation/store/useFilterT
 export { useJournalEntriesByAccount } from './presentation/hooks/useJournalEntriesByAccount';
 export { useVoidJournalEntries } from './presentation/hooks/useVoidJournalEntries';
 export { useJournalEntryDetail } from './presentation/hooks/useJournalEntryDetail';
+export { useJournalDocumentExport } from './presentation/hooks/useJournalDocumentExport';
+export { JournalDocumentExportMenu } from './presentation/components/JournalDocumentExportMenu';
+export { accountExportSelection } from './domain/accountExportSelection';
 export type { JournalEntryByAccount, JournalEntryDetail } from './domain/journalEntry';
 export { voidGate } from './domain/journalVoid';
 export { emptyHistoryFilters } from './domain/journalHistory';

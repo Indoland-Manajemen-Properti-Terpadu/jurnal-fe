@@ -26,15 +26,22 @@ describe('filterEntries', () => {
   ];
 
   it('returns everything without filters', () => {
-    expect(filterEntries(list, '', null)).toHaveLength(2);
+    expect(filterEntries(list, '', { from: null, to: null })).toHaveLength(2);
   });
 
   it('matches the number and the memo, ignoring case and spaces', () => {
-    expect(filterEntries(list, ' 13 ', null).map((e) => e.id)).toEqual(['2']);
-    expect(filterEntries(list, 'SEWA', null).map((e) => e.id)).toEqual(['1']);
+    expect(filterEntries(list, ' 13 ', { from: null, to: null }).map((e) => e.id)).toEqual(['2']);
+    expect(filterEntries(list, 'SEWA', { from: null, to: null }).map((e) => e.id)).toEqual(['1']);
   });
 
-  it('matches the calendar day', () => {
-    expect(filterEntries(list, '', '2026-06-02').map((e) => e.id)).toEqual(['2']);
+  it('includes both range endpoints and supports one-sided ranges', () => {
+    expect(filterEntries(list, '', { from: '2026-05-01', to: '2026-06-02' })).toHaveLength(2);
+    expect(filterEntries(list, '', { from: '2026-06-02', to: null }).map((e) => e.id)).toEqual([
+      '2',
+    ]);
+    expect(filterEntries(list, '', { from: null, to: '2026-05-01' }).map((e) => e.id)).toEqual([
+      '1',
+    ]);
+    expect(filterEntries(list, '', { from: '2026-06-03', to: '2026-06-04' })).toEqual([]);
   });
 });

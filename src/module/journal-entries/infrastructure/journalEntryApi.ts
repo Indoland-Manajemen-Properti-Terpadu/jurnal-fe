@@ -81,6 +81,60 @@ const exportErrorMessage = async (error: unknown, fallback: string): Promise<str
   return errorMessage(error, fallback);
 };
 
+export type JournalDocumentFormat = 'pdf' | 'xlsx';
+
+export interface AccountJournalExportFilters {
+  startDate: string;
+  endDate: string;
+  search?: string;
+}
+
+const exportDocument = async (
+  url: string,
+  fallbackFilename: string,
+  fallbackMessage: string
+): Promise<{ blob: Blob; filename: string }> => {
+  try {
+    const response = await apiClient.get<Blob>(url, { responseType: 'blob' });
+    const header = String(response.headers['content-disposition'] ?? '');
+    return {
+      blob: response.data,
+      filename: FILENAME_PATTERN.exec(header)?.[1] ?? fallbackFilename,
+    };
+  } catch (error) {
+    throw new JournalExportError(
+      await exportErrorMessage(error, fallbackMessage),
+      axios.isAxiosError(error) ? error.response?.status : undefined
+    );
+  }
+};
+
+export const exportJournalDetail = (
+  id: string,
+  format: JournalDocumentFormat,
+  fallbackMessage: string
+) =>
+  exportDocument(
+    `${API_ACCOUNT.GET_TRANSACTION_DETAIL}/${encodeURIComponent(id)}/export/${format}`,
+    `journal-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}.${format}`,
+    fallbackMessage
+  );
+
+export const exportAccountJournals = (
+  accountId: string,
+  format: JournalDocumentFormat,
+  filters: AccountJournalExportFilters,
+  fallbackMessage: string
+) => {
+  const query = new URLSearchParams({ startDate: filters.startDate, endDate: filters.endDate });
+  if (filters.search?.trim()) query.set('search', filters.search.trim());
+  return exportDocument(
+    `${API_ACCOUNT.GET_TRANSACTION_BY_ACCOUNT}/${encodeURIComponent(accountId)}/export/${format}?${query.toString()}`,
+    `journal-account-${accountId.replace(/[^a-zA-Z0-9_-]/g, '-')}-${filters.startDate}-${filters.endDate}.${format}`,
+    fallbackMessage
+  );
+};
+
 /**
  * The journal list as a file, filtered and sorted like the list. The server needs both dates
  * (one year at most) and answers 400 with a message when the result is too large.

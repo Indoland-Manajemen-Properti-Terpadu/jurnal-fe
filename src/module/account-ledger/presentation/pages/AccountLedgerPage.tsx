@@ -192,6 +192,7 @@ const AccountLedgerContent: React.FC<AccountLedgerPageProps> = ({ variant }) => 
                   activeTab={activeTab}
                   onChange={setActiveTab}
                   entries={periodEntries}
+                  reportPeriod={hasReportPeriod ? { from: from!, to: to! } : undefined}
                   selectedRecords={selectedRecords}
                   setSelectedRecords={setSelectedRecords}
                   statementCount={summary.statementCount}
@@ -209,6 +210,7 @@ const AccountLedgerContent: React.FC<AccountLedgerPageProps> = ({ variant }) => 
                 <NonCashBankPanel
                   idAccount={idAccount}
                   entries={periodEntries}
+                  reportPeriod={hasReportPeriod ? { from: from!, to: to! } : undefined}
                   selectedRecords={selectedRecords}
                   setSelectedRecords={setSelectedRecords}
                 />
