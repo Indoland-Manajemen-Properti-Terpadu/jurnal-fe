@@ -1,8 +1,9 @@
-import { Grid } from '@mantine/core';
+import { Anchor, Grid, Group, Text } from '@mantine/core';
 import { MIME_TYPES } from '@mantine/dropzone';
 import { notifications } from '@mantine/notifications';
 import CustomDropzone from '@/components/Dropzone/CustomDropzone';
 import { useTranslation } from '@/i18n';
+import type { Attachment } from '@/module/purchases/domain/purchaseCommon';
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPT = [
@@ -23,6 +24,7 @@ export interface BillFiles {
 interface BillFileFieldsProps {
   files: BillFiles;
   onChange: (files: BillFiles) => void;
+  existingAttachments?: Partial<Record<keyof BillFiles, Attachment>>;
   taxRequired?: boolean;
   requiredForNext?: boolean;
 }
@@ -31,12 +33,26 @@ interface BillFileFieldsProps {
 export const BillFileFields = ({
   files,
   onChange,
+  existingAttachments,
   taxRequired,
   requiredForNext = false,
 }: Readonly<BillFileFieldsProps>) => {
   const { t } = useTranslation('purchases');
   const field = (key: keyof BillFiles) => (
     <Grid.Col span={{ base: 12, md: 6 }} key={key}>
+      {existingAttachments?.[key] && (
+        <Group gap="xs" mb="xs" wrap="wrap">
+          {existingAttachments[key]?.url ? (
+            <Anchor size="sm" href={existingAttachments[key]?.url} target="_blank" rel="noreferrer">
+              {existingAttachments[key]?.name}
+            </Anchor>
+          ) : (
+            <Text size="sm" fw={500}>
+              {existingAttachments[key]?.name}
+            </Text>
+          )}
+        </Group>
+      )}
       <CustomDropzone
         title={t(`bills.form.file.${key}`)}
         required={key === 'invoice' || (key === 'tax' && taxRequired)}

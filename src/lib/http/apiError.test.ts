@@ -86,6 +86,31 @@ describe('toApiError', () => {
     expect(error.blockingOpname).toEqual({ id: 'op1', number: 'SO/2026/11/0012' });
   });
 
+  it('keeps field-specific messages returned with a 409 business refusal', () => {
+    const error = toApiError(
+      respond(409, {
+        message: 'Nomor invoice vendor sudah digunakan untuk vendor ini.',
+        data: [
+          {
+            field: 'vendorInvoiceNumber',
+            code: 'DUPLICATE_VENDOR_INVOICE',
+            message: 'Nomor invoice vendor sudah dipakai faktur FKT/2026/12/0043.',
+          },
+        ],
+      })
+    );
+
+    expect(error.kind).toBe('domain');
+    expect(error.serverMessage).toBe('Nomor invoice vendor sudah digunakan untuk vendor ini.');
+    expect(error.fieldErrors).toEqual([
+      {
+        field: 'vendorInvoiceNumber',
+        code: 'DUPLICATE_VENDOR_INVOICE',
+        message: 'Nomor invoice vendor sudah dipakai faktur FKT/2026/12/0043.',
+      },
+    ]);
+  });
+
   it('has no blocking count when a refusal carries none', () => {
     expect(
       toApiError(respond(409, { message: 'Bentrok', data: null })).blockingOpname
