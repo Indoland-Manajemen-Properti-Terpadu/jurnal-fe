@@ -48,7 +48,8 @@ export const orderActions = (doc: PurchaseOrder) => {
   const billed = sum(doc.items.map((item) => item.billedQty));
   const live = doc.status === 'SENT' || doc.status === 'PARTIAL_RECEIVED';
   const hasReceivableQuantity = doc.items.some(
-    (item) => !item.billOnly && item.quantity - item.receivedQty > QTY_EPSILON
+    (item) =>
+      !item.billOnly && item.quantity - item.receivedQty - (item.pendingQty ?? 0) > QTY_EPSILON
   );
   const advanceAllowsReceipt = doc.advanceState?.receiptAllowed !== false;
   const waitingAdvancePaid = doc.status !== 'WAITING_ADVANCE' || doc.advanceState?.paid === true;

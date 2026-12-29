@@ -105,7 +105,7 @@ export const ReceiptList = () => {
           <TextCell value={row.vendor.name} maxWidth={260} />
           <TextCell value={row.deliveryNote} />
           <Table.Td ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>
-            {receiptQuantities(row.items, 'receivedQty')}
+            {row.receivedQuantityLabel || receiptQuantities(row.items, 'receivedQty')}
           </Table.Td>
           <Table.Td>
             <ReceiptStatusBadge receipt={row} />

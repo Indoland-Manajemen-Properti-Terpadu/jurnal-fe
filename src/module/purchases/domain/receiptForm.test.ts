@@ -46,6 +46,26 @@ const order = (
   }) as unknown as PurchaseOrder;
 
 describe('receiptForm', () => {
+  it('separates mixed order lines and records goods rejection reasons in the memo', () => {
+    const po = order([
+      { ...item('goods', 3, 0), kind: 'GOODS' },
+      { ...item('service', 1, 0), kind: 'SERVICE' },
+    ]);
+    const goods = receiptLines(po, 'GOODS');
+    expect(goods.map((line) => line.itemId)).toEqual(['goods']);
+    expect(receiptLines(po, 'SERVICE').map((line) => line.itemId)).toEqual(['service']);
+    const values = {
+      ...emptyReceiptForm(po, '2026-11-05'),
+      deliveryNote: 'SJ-1',
+      quantities: { goods: 2, service: 1 },
+      rejected: { goods: 1 },
+      rejectionReasons: { goods: 'kemasan rusak' },
+    };
+    expect(toReceiptInput(values, po.id, goods)).toMatchObject({
+      items: [{ purchaseOrderItem: 'goods', receivedQty: 2, rejectedQty: 1 }],
+      memo: 'Barang goods (1): kemasan rusak',
+    });
+  });
   it('only eligible order states with open quantity can take a receipt', () => {
     const openItem = item('a', 1, 0);
     expect(canReceive(order([openItem], 'WAITING_RECEIPT'))).toBe(true);
@@ -165,13 +185,13 @@ describe('receiptForm', () => {
       ).toBe('');
     });
 
-    it('is required only for stocked goods when more than one warehouse is active', () => {
+    it('requires an explicit warehouse for stocked goods', () => {
       const po = stockedOrder();
       const lines = receiptLines(po);
       const form = { ...emptyReceiptForm(po, '2026-11-05'), quantities: { s: 2 } };
 
       expect(needsWarehouse(po, lines, form, 2)).toBe(true);
-      expect(needsWarehouse(po, lines, form, 1)).toBe(false);
+      expect(needsWarehouse(po, lines, form, 1)).toBe(true);
       expect(needsWarehouse(po, lines, { ...form, quantities: { s: 0 } }, 2)).toBe(false);
       expect(validateReceipt(form, po, lines, 2).warehouse).toBe(true);
       expect(validateReceipt({ ...form, warehouseId: 'w1' }, po, lines, 2).warehouse).toBe(false);

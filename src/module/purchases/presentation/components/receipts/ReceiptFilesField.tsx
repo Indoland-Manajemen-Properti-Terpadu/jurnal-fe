@@ -13,6 +13,7 @@ interface ReceiptFilesFieldProps {
   onChange: (files: File[]) => void;
   /** Show that the signed file is missing. */
   error?: boolean;
+  required?: boolean;
 }
 
 /** The signed BAPP, picked now and sent together with the receipt (1 to 5 files of 5 MB). */
@@ -20,6 +21,7 @@ export const ReceiptFilesField = ({
   files,
   onChange,
   error = false,
+  required = true,
 }: Readonly<ReceiptFilesFieldProps>) => {
   const { t } = useTranslation('purchases');
 
@@ -38,7 +40,7 @@ export const ReceiptFilesField = ({
   return (
     <>
       <CustomDropzone
-        title={`${t('receipts.form.files.title')} *`}
+        title={`${t('receipts.form.files.title')}${required ? ' *' : ''}`}
         description={t('receipts.form.files.drop')}
         subDescription={t('receipts.form.files.hint')}
         accept={ACCEPT}

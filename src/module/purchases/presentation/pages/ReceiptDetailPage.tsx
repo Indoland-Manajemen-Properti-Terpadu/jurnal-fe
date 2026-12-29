@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button, Grid, Stack } from '@mantine/core';
 import {
   IconCalculator,
@@ -16,6 +16,7 @@ import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import { receiptActions } from '@/module/purchases/domain/purchaseActions';
 import { OpnameBlockAlert } from '@/module/purchases/presentation/components/receipts/OpnameBlockAlert';
 import { ReceiptSummaryCard } from '@/module/purchases/presentation/components/receipts/ReceiptSummaryCard';
+import { ReceiptResubmitDialog } from '@/module/purchases/presentation/components/receipts/ReceiptResubmitDialog';
 import { StateFrame } from '@/module/purchases/presentation/components/requests/StateFrame';
 import { ApprovalCard } from '@/module/purchases/presentation/components/shared/ApprovalCard';
 import { AttachmentsCard } from '@/module/purchases/presentation/components/shared/AttachmentsCard';
@@ -35,6 +36,7 @@ import {
   useApproveReceipt,
   useRejectReceipt,
   useResubmitReceipt,
+  useUploadAttachments,
   useVoidReceipt,
 } from '@/module/purchases/presentation/hooks/usePurchaseMutations';
 import {
@@ -43,6 +45,7 @@ import {
   useReceipt,
 } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
 import { toApiError } from '@/lib/http/apiError';
+import { fromMinor, sumMinor, toMinor } from '@/lib/money/money';
 import { readBackState } from '@/router/backState';
 import { routes } from '@/router/routes';
 
@@ -70,6 +73,9 @@ export default function ReceiptDetailPage() {
   const approve = useApproveReceipt();
   const reject = useRejectReceipt();
   const resubmit = useResubmitReceipt();
+  const uploadReceiptFiles = useUploadAttachments();
+  const [resubmitting, setResubmitting] = useState(false);
+  const uploadedResubmitFiles = useRef<string[]>([]);
   const [voiding, setVoiding] = useState(false);
 
   if (accessLoading || receipt.isLoading) {
@@ -98,10 +104,11 @@ export default function ReceiptDetailPage() {
   const actions = receiptActions(doc);
   const canVoid = actions.void && can(PURCHASE_MENU.receipts, 'delete');
   const canBill = actions.bill && can(PURCHASE_MENU.documents, 'create');
-  const canResubmit = actions.resubmit && can(PURCHASE_MENU.receipts, 'update');
+  const canResubmit =
+    actions.resubmit && doc.kind === 'SERVICE' && can(PURCHASE_MENU.receipts, 'update');
 
-  const totalReceived = receiptQuantities(doc.items, 'receivedQty');
-  const totalRejected = receiptQuantities(doc.items, 'rejectedQty');
+  const totalReceived = doc.receivedQuantityLabel || receiptQuantities(doc.items, 'receivedQty');
+  const totalRejected = doc.rejectedQuantityLabel || receiptQuantities(doc.items, 'rejectedQty');
 
   return (
     <DocumentFrame
@@ -131,8 +138,10 @@ export default function ReceiptDetailPage() {
             <Button
               radius="md"
               leftSection={<IconSend size={16} />}
-              loading={resubmit.isPending}
-              onClick={() => resubmit.mutate({ id: doc.id })}
+              onClick={() => {
+                uploadedResubmitFiles.current = [];
+                setResubmitting(true);
+              }}
             >
               {t('receipts.detail.resubmit')}
             </Button>
@@ -201,7 +210,20 @@ export default function ReceiptDetailPage() {
                       ? [
                           {
                             label: t('receipts.detail.totalAccrual'),
-                            value: formatAmount(doc.amount),
+                            value: formatAmount(
+                              Number(
+                                fromMinor(
+                                  sumMinor(
+                                    doc.items.map((item) =>
+                                      sumMinor([
+                                        toMinor(item.accrualAmount),
+                                        toMinor(item.advanceAmount ?? 0),
+                                      ])
+                                    )
+                                  )
+                                )
+                              )
+                            ),
                           },
                         ]
                       : []),
@@ -249,6 +271,33 @@ export default function ReceiptDetailPage() {
           )
         }
       />
+      {resubmitting && (
+        <ReceiptResubmitDialog
+          receipt={doc}
+          order={order.data}
+          onClose={() => setResubmitting(false)}
+          onSubmit={async (input, files) => {
+            const pendingFiles = files.filter(
+              (file) =>
+                !uploadedResubmitFiles.current.includes(
+                  `${file.name}:${file.size}:${file.lastModified}`
+                )
+            );
+            if (pendingFiles.length) {
+              await uploadReceiptFiles.mutateAsync({
+                target: 'receipt',
+                id: doc.id,
+                files: pendingFiles,
+              });
+              uploadedResubmitFiles.current.push(
+                ...pendingFiles.map((file) => `${file.name}:${file.size}:${file.lastModified}`)
+              );
+            }
+            await resubmit.mutateAsync({ id: doc.id, input });
+            setResubmitting(false);
+          }}
+        />
+      )}
     </DocumentFrame>
   );
 }

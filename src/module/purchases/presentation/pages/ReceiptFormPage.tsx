@@ -15,7 +15,6 @@ import { PURCHASE_MENU } from '@/module/purchases/domain/purchaseAccess';
 import type { PurchaseOrder } from '@/module/purchases/domain/purchaseDocuments';
 import {
   canReceive,
-  defaultWarehouse,
   emptyReceiptForm,
   needsWarehouse,
   hasReceiptErrors,
@@ -28,6 +27,8 @@ import {
 import { ReceiptImpactHint } from '@/module/purchases/presentation/components/receipts/ReceiptImpactHint';
 import { ReceiptFilesField } from '@/module/purchases/presentation/components/receipts/ReceiptFilesField';
 import { ReceiptLinesEditor } from '@/module/purchases/presentation/components/receipts/ReceiptLinesEditor';
+import { ReceiptKindSelect } from '@/module/purchases/presentation/components/receipts/ReceiptKindSelect';
+import { ReceiptSaveError } from '@/module/purchases/presentation/components/receipts/ReceiptSaveError';
 import { DateField } from '@/module/purchases/presentation/components/requests/DateField';
 import { StateFrame } from '@/module/purchases/presentation/components/requests/StateFrame';
 import { FormActions } from '@/module/purchases/presentation/components/shared/FormActions';
@@ -40,8 +41,10 @@ import {
   useOrder,
   useWarehouseOptions,
 } from '@/module/purchases/presentation/hooks/usePurchaseQueries';
-import { useFrozenWarehouses } from '@/module/inventory';
+import { useBlockedWarehouses } from '@/module/inventory';
 import { routes } from '@/router/routes';
+import { toPurchaseError } from '@/module/purchases/infrastructure/purchaseErrors';
+import type { ApiError } from '@/lib/http/apiError';
 
 const orderDetail = (id: string) => routes.purchases.orderDetail.replace(':id', id);
 const receiptDetail = (id: string) => routes.purchases.receiptDetail.replace(':id', id);
@@ -49,26 +52,32 @@ const receiptDetail = (id: string) => routes.purchases.receiptDetail.replace(':i
 const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
   const { t } = useTranslation('purchases');
   const navigate = useNavigate();
-  const lines = receiptLines(order);
+  const kinds = [...new Set(receiptLines(order).map((line) => line.kind))];
+  const [kind, setKind] = useState<'GOODS' | 'SERVICE'>(
+    kinds.includes('GOODS') ? 'GOODS' : 'SERVICE'
+  );
+  const service = kind === 'SERVICE';
+  const lines = receiptLines(order, kind);
   const warehouses = useWarehouseOptions();
-  const frozen = useFrozenWarehouses();
+  const blockedWarehouses = useBlockedWarehouses();
   const { t: tf } = useTranslation('stockTake');
   const activeWarehouses = warehouses.data ?? [];
   const [values, setValues] = useState<ReceiptFormValues>(() =>
-    emptyReceiptForm(order, todayIso(), order.warehouse?.id ?? '')
+    emptyReceiptForm(order, todayIso())
   );
+  const [serverError, setServerError] = useState<ApiError | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const create = useCreateReceipt((doc) => navigate(receiptDetail(doc.id)));
 
-  // A single active warehouse is the answer; it is chosen once the list is known.
-  const fallbackWarehouse = defaultWarehouse(order, activeWarehouses);
-  const warehouseValue = values.warehouseId || fallbackWarehouse;
+  const warehouseValue = blockedWarehouses.has(values.warehouseId) ? '' : values.warehouseId;
   const effective = { ...values, warehouseId: warehouseValue };
   const errors = validateReceipt(effective, order, lines, activeWarehouses.length);
   const askWarehouse = needsWarehouse(order, lines, effective, activeWarehouses.length);
-  const patch = (next: Partial<ReceiptFormValues>) =>
+  const patch = (next: Partial<ReceiptFormValues>) => {
+    setServerError(null);
     setValues((current) => ({ ...current, ...next }));
+  };
   const receivedLines = lines.filter((line) => (values.quantities[line.itemId] ?? 0) > 0).length;
 
   const submit = () => {
@@ -78,12 +87,23 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
     }
     setConfirming(true);
   };
+  const save = async () => {
+    try {
+      await create.mutateAsync(toReceiptInput(effective, order.id, lines));
+    } catch (error) {
+      setConfirming(false);
+      setShowErrors(true);
+      setServerError(toPurchaseError(error));
+    }
+  };
+  const serverField = (...names: string[]) =>
+    serverError?.fieldErrors.find((item) => names.includes(item.field))?.message;
 
   return (
     <PageFrame
       icon={IconPackageImport}
-      title={t(order.isService ? 'receipts.form.titleService' : 'receipts.form.titleCreate')}
-      description={t(order.isService ? 'receipts.form.subtitleService' : 'receipts.form.subtitle', {
+      title={t(service ? 'receipts.form.titleService' : 'receipts.form.titleCreate')}
+      description={t(service ? 'receipts.form.subtitleService' : 'receipts.form.subtitle', {
         number: order.number,
       })}
       backTo={orderDetail(order.id)}
@@ -93,14 +113,27 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
         <Grid.Col span={{ base: 12, lg: 9 }}>
           <Stack gap="lg">
             <OpnameBlockAlert error={create.error} />
+            <ReceiptSaveError error={serverError} />
             <SectionCard
               icon={IconClipboardText}
               title={t('receipts.form.infoTitle')}
               subtitle={t(
-                order.isService ? 'receipts.form.infoSubtitleService' : 'receipts.form.infoSubtitle'
+                service ? 'receipts.form.infoSubtitleService' : 'receipts.form.infoSubtitle'
               )}
             >
               <Grid gutter="md">
+                {kinds.length > 1 && (
+                  <Grid.Col span={12}>
+                    <ReceiptKindSelect
+                      value={kind}
+                      onChange={(value) => {
+                        setKind(value);
+                        setShowErrors(false);
+                        setServerError(null);
+                      }}
+                    />
+                  </Grid.Col>
+                )}
                 <Grid.Col span={12}>
                   <Text size="xs" c="dimmed">
                     {t('receipts.form.fromOrder')}
@@ -121,17 +154,18 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
                     minDate={order.date}
                     onChange={(value) => patch({ date: value })}
                     error={
-                      showErrors && errors.date
+                      serverField('transactionDate', 'date') ||
+                      (showErrors && errors.date
                         ? t(
                             errors.date === 'required'
                               ? 'receipts.form.dateRequired'
                               : 'receipts.form.dateBeforeOrder'
                           )
-                        : undefined
+                        : undefined)
                     }
                   />
                 </Grid.Col>
-                {!order.isService && (
+                {!service && (
                   <Grid.Col span={12}>
                     <Select
                       radius="md"
@@ -143,7 +177,7 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
                       placeholder={t('receipts.form.warehousePlaceholder')}
                       nothingFoundMessage={t('receipts.form.noWarehouse')}
                       data={activeWarehouses.map((warehouse) => {
-                        const holder = frozen.get(warehouse.id);
+                        const holder = blockedWarehouses.get(warehouse.id);
                         return {
                           value: warehouse.id,
                           label: holder
@@ -155,9 +189,10 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
                       value={warehouseValue || null}
                       onChange={(value) => patch({ warehouseId: value ?? '' })}
                       error={
-                        showErrors && errors.warehouse
+                        serverField('warehouse') ||
+                        (showErrors && errors.warehouse
                           ? t('receipts.form.warehouseRequired')
-                          : undefined
+                          : undefined)
                       }
                     />
                   </Grid.Col>
@@ -168,12 +203,10 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
                     required
                     withAsterisk
                     label={t(
-                      order.isService
-                        ? 'receipts.form.deliveryNoteService'
-                        : 'receipts.form.deliveryNote'
+                      service ? 'receipts.form.deliveryNoteService' : 'receipts.form.deliveryNote'
                     )}
                     placeholder={t(
-                      order.isService
+                      service
                         ? 'receipts.form.deliveryNoteServicePlaceholder'
                         : 'receipts.form.deliveryNotePlaceholder'
                     )}
@@ -181,13 +214,14 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
                     maxLength={100}
                     onChange={(event) => patch({ deliveryNote: event.currentTarget.value })}
                     error={
-                      showErrors && errors.deliveryNote
+                      serverField('deliveryNote') ||
+                      (showErrors && errors.deliveryNote
                         ? t(
-                            order.isService
+                            service
                               ? 'receipts.form.deliveryNoteServiceRequired'
                               : 'receipts.form.deliveryNoteRequired'
                           )
-                        : undefined
+                        : undefined)
                     }
                   />
                 </Grid.Col>
@@ -200,12 +234,18 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
                     autosize
                     maxLength={500}
                     onChange={(event) => patch({ memo: event.currentTarget.value })}
+                    error={
+                      serverField('memo') ||
+                      (showErrors && errors.memoTooLong
+                        ? t('receipts.form.memoTooLong')
+                        : undefined)
+                    }
                   />
                 </Grid.Col>
               </Grid>
             </SectionCard>
 
-            {order.isService && (
+            {service && (
               <SectionCard
                 icon={IconPaperclip}
                 title={t('receipts.form.files.sectionTitle')}
@@ -214,27 +254,28 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
                 <ReceiptFilesField
                   files={values.files}
                   onChange={(files) => patch({ files })}
-                  error={showErrors && errors.files}
+                  error={Boolean(serverField('attachments')) || (showErrors && errors.files)}
                 />
               </SectionCard>
             )}
 
             <SectionCard
               icon={IconListDetails}
-              title={t(
-                order.isService ? 'receipts.form.linesTitleService' : 'receipts.form.linesTitle'
-              )}
+              title={t(service ? 'receipts.form.linesTitleService' : 'receipts.form.linesTitle')}
               subtitle={t(
-                order.isService
-                  ? 'receipts.form.linesSubtitleService'
-                  : 'receipts.form.linesSubtitle'
+                service ? 'receipts.form.linesSubtitleService' : 'receipts.form.linesSubtitle'
               )}
             >
               <ReceiptLinesEditor
                 lines={lines}
                 quantities={values.quantities}
                 rejected={values.rejected}
-                service={order.isService}
+                rejectionReasons={values.rejectionReasons}
+                service={service}
+                onReason={(itemId, reason) =>
+                  patch({ rejectionReasons: { ...values.rejectionReasons, [itemId]: reason } })
+                }
+                reasonIds={errors.reasonIds}
                 onReject={(itemId, quantity) =>
                   patch({ rejected: { ...values.rejected, [itemId]: quantity } })
                 }
@@ -262,7 +303,7 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
                   ? t('receipts.form.summaryLines', { count: receivedLines })
                   : t('receipts.form.summaryNone')}
               </Text>
-              <ReceiptImpactHint service={order.isService} />
+              <ReceiptImpactHint service={service} />
               <FormActions
                 loading={create.isPending}
                 submitLabel={t('receipts.form.submit')}
@@ -286,17 +327,14 @@ const ReceiptFormBody = ({ order }: Readonly<{ order: PurchaseOrder }>) => {
             >
               {t('common.back')}
             </Button>
-            <Button
-              loading={create.isPending}
-              onClick={() => create.mutate(toReceiptInput(effective, order.id))}
-            >
+            <Button loading={create.isPending} onClick={save}>
               {t('receipts.form.submit')}
             </Button>
           </>
         }
       >
         <Text size="sm">
-          {t(order.isService ? 'receipts.form.confirmService' : 'receipts.form.confirmGoods')}
+          {t(service ? 'receipts.form.confirmService' : 'receipts.form.confirmGoods')}
         </Text>
       </ModalFrame>
     </PageFrame>
