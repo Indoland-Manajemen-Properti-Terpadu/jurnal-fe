@@ -89,6 +89,7 @@ export const navigation = {
   inventory: 'Inventory',
   warehouses: 'Warehouses',
   stockMovements: 'Stock Movements',
+  openingStockNew: 'Opening Stock',
   stockTake: 'Stock Count',
   stockTakeNew: 'New Stock Count',
   stockCard: 'Stock Card',

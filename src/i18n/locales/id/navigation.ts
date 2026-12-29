@@ -90,6 +90,7 @@ export const navigation = {
   inventory: 'Persediaan',
   warehouses: 'Gudang',
   stockMovements: 'Mutasi Stok',
+  openingStockNew: 'Stok Awal',
   stockTake: 'Stok Opname',
   stockTakeNew: 'Buat Stok Opname',
   stockCard: 'Kartu Stok',

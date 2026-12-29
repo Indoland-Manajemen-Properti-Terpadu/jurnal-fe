@@ -175,6 +175,8 @@ export const routes = {
     warehouses: '/inventory/warehouses',
     warehouseDetail: '/inventory/warehouses/:id',
     stockMovements: '/inventory/stock-movements',
+    openingStockDetail: '/inventory/stock-movements/openings/:id',
+    openingStockNew: '/inventory/stock-movements/openings/new',
     // Under the list's address so the sidebar keeps "Mutasi Stok" as the one active item.
     stockCard: '/inventory/stock-movements/card/:productId',
     transferNew: '/inventory/stock-movements/transfers/new',

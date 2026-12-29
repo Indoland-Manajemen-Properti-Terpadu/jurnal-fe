@@ -5,6 +5,8 @@ export { useWarehouse } from './presentation/hooks/useWarehouses';
 export { default as WarehousesPage } from './presentation/pages/WarehousesPage';
 export { default as WarehouseDetailPage } from './presentation/pages/WarehouseDetailPage';
 export { default as StockMovementsPage } from './presentation/pages/StockMovementsPage';
+export { OpeningStockDetailPage } from './presentation/components/stock/OpeningStock';
+export { default as OpeningStockFormPage } from './presentation/pages/OpeningStockFormPage';
 export { default as StockCardPage } from './presentation/pages/StockCardPage';
 export { default as TransferFormPage } from './presentation/pages/TransferFormPage';
 export { default as TransferDetailPage } from './presentation/pages/TransferDetailPage';
