@@ -330,6 +330,11 @@ const extraTitles: TitleEntry[] = [
   { prefix: '/finance/cost', titleKey: 'expenseDetail', groupKey: 'groupAccounting' },
   { prefix: '/inventory/stock-movements/card', titleKey: 'stockCard', groupKey: 'groupOperations' },
   {
+    prefix: '/inventory/stock-movements/openings',
+    titleKey: 'openingStockNew',
+    groupKey: 'groupOperations',
+  },
+  {
     prefix: '/inventory/stock-movements/transfers',
     titleKey: 'transferDetail',
     groupKey: 'groupOperations',

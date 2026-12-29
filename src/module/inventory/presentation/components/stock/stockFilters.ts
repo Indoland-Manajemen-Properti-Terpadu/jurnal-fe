@@ -1,6 +1,6 @@
 import type { TransferStatusDto } from '@/module/inventory/infrastructure/transferApi';
 
-export type StockTab = 'balances' | 'history' | 'transfers';
+export type StockTab = 'balances' | 'history' | 'transfers' | 'opening';
 
 export interface StockFilterValues {
   tab: StockTab;
@@ -46,7 +46,7 @@ export const TRANSFER_STATUSES: TransferStatusDto[] = [
   'VOID',
 ];
 
-const TABS: StockTab[] = ['balances', 'history', 'transfers'];
+const TABS: StockTab[] = ['balances', 'history', 'transfers', 'opening'];
 
 /** The filters whose change sends the history back to its first page. */
 const HISTORY_FILTERS: (keyof StockFilterValues)[] = [

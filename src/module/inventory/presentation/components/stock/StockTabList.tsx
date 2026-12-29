@@ -7,10 +7,16 @@ type Props = {
   value: StockTab;
   onChange: (tab: StockTab) => void;
   transferApprovalCount: number;
+  openingCount?: number;
 };
 
-/** The three views of Stock Movements as pill tabs, the same as the other master lists. */
-export function StockTabList({ value, onChange, transferApprovalCount }: Readonly<Props>) {
+/** The views of Stock Movements as pill tabs, the same as the other master lists. */
+export function StockTabList({
+  value,
+  onChange,
+  openingCount,
+  transferApprovalCount,
+}: Readonly<Props>) {
   const { t } = useTranslation('stockMovements');
   return (
     <Tabs
@@ -40,6 +46,20 @@ export function StockTabList({ value, onChange, transferApprovalCount }: Readonl
         >
           {t('tabs.transfers')}
         </Tabs.Tab>
+        {openingCount !== undefined && (
+          <Tabs.Tab
+            value="opening"
+            rightSection={
+              openingCount > 0 ? (
+                <Badge color="red" size="xs">
+                  {openingCount}
+                </Badge>
+              ) : undefined
+            }
+          >
+            {t('openingStock.title')}
+          </Tabs.Tab>
+        )}
       </Tabs.List>
     </Tabs>
   );
