@@ -1,19 +1,18 @@
+import { Button, Paper, Stack, Text, TextInput, Textarea } from '@mantine/core';
 import {
-  Button,
-  Group,
-  Paper,
-  Stack,
-  Text,
-  TextInput,
-  Textarea,
-  ThemeIcon,
-  Title,
-} from '@mantine/core';
-import { IconArrowLeft, IconDeviceFloppy, IconEdit, IconSend } from '@tabler/icons-react';
+  IconArrowLeft,
+  IconDeviceFloppy,
+  IconEdit,
+  IconSend,
+  IconUpload,
+} from '@tabler/icons-react';
+import { useState } from 'react';
+import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import type { BudgetAccount, BudgetLine } from '../../domain/budget';
 import { amountUnits } from '../../domain/budgetDraft';
 import { BudgetEditorGrid } from './BudgetEditorGrid';
+import { BudgetImportModal } from './BudgetImportModal';
 import styles from './BudgetEditor.module.css';
 
 export type BudgetEditorProps = {
@@ -51,9 +50,14 @@ export type BudgetEditorProps = {
   onSubmitApproval: () => void;
   requiresRevisionReason: boolean;
   onCancel: () => void;
+  canImport: boolean;
+  revision: number;
+  lines: BudgetLine[];
+  onImport: (lines: BudgetLine[]) => void;
 };
 export function BudgetEditor(props: BudgetEditorProps) {
   const { t } = useTranslation('budgeting');
+  const [importOpen, setImportOpen] = useState(false);
   const {
     year,
     exists,
@@ -82,22 +86,21 @@ export function BudgetEditor(props: BudgetEditorProps) {
       >
         {t('backToBudget')}
       </Button>
-      <Paper withBorder radius="lg" p="lg">
-        <Stack gap="md">
-          <Group align="flex-start" wrap="nowrap">
-            <ThemeIcon size={40} radius="md" color="primary">
-              <IconEdit size={20} />
-            </ThemeIcon>
-            <div>
-              <Title order={3} fz="lg">
-                {exists ? t('edit') : `${t('new')} ${year}`}
-              </Title>
-              <Text size="sm" c="dimmed">
-                {t('editorHelp')}
-              </Text>
-            </div>
-          </Group>
-          <Group>
+      <ModuleHeader
+        icon={IconEdit}
+        title={exists ? t('edit') : `${t('new')} ${year}`}
+        description={t('editorHelp')}
+        actions={
+          <>
+            {props.canImport && (
+              <Button
+                variant="default"
+                leftSection={<IconUpload size={16} />}
+                onClick={() => setImportOpen(true)}
+              >
+                {t('importFromExcel')}
+              </Button>
+            )}
             <Button
               variant="default"
               leftSection={<IconDeviceFloppy size={16} />}
@@ -115,9 +118,9 @@ export function BudgetEditor(props: BudgetEditorProps) {
             >
               {t('submitApproval')}
             </Button>
-          </Group>
-        </Stack>
-      </Paper>
+          </>
+        }
+      />
       <Paper withBorder radius="lg" p="lg">
         <Stack gap="md">
           <TextInput
@@ -141,18 +144,28 @@ export function BudgetEditor(props: BudgetEditorProps) {
           </Text>
         </Stack>
       </Paper>
-      <Paper withBorder radius="lg" className={styles.summary}>
+      <Paper withBorder radius="lg" p={0} className={styles.summary}>
         <div className={styles.summaryRow}>
-          <Text size="sm">{t('incomeYear')}</Text>
-          <Text fw={700}>{money(incomeTotal)}</Text>
+          <Text size="sm" fw={600}>
+            {t('incomeYear')}
+          </Text>
+          <Text fw={700} fz="xl">
+            {money(incomeTotal)}
+          </Text>
         </div>
         <div className={styles.summaryRow}>
-          <Text size="sm">{t('expenseYear')}</Text>
-          <Text fw={700}>{money(expenseTotal)}</Text>
+          <Text size="sm" fw={600}>
+            {t('expenseYear')}
+          </Text>
+          <Text fw={700} fz="xl">
+            {money(expenseTotal)}
+          </Text>
         </div>
         <div className={`${styles.summaryRow} ${styles.profitRow}`}>
-          <Text size="sm">{t('profitYear')}</Text>
-          <Text fw={700}>
+          <Text size="sm" fw={600}>
+            {t('profitYear')}
+          </Text>
+          <Text fw={700} fz="xl">
             {money(
               (amountUnits(incomeTotal, precision) - amountUnits(expenseTotal, precision)) /
                 10 ** precision
@@ -161,6 +174,17 @@ export function BudgetEditor(props: BudgetEditorProps) {
         </div>
       </Paper>
       <BudgetEditorGrid {...props} />
+      {props.canImport && (
+        <BudgetImportModal
+          opened={importOpen}
+          onClose={() => setImportOpen(false)}
+          onApply={props.onImport}
+          year={year}
+          revision={props.revision}
+          lines={props.lines}
+          accounts={props.accounts}
+        />
+      )}
     </Stack>
   );
 }
