@@ -132,6 +132,7 @@ describe('toBillInput', () => {
       goodsReceipts: ['r1', 'r2'],
       transactionDate: '2026-11-22',
       vendorInvoiceNumber: 'INV-1',
+      vendorInvoiceTotal: 1733200,
       withholdingType: 'percentage',
       withholdingValue: 2,
       withholdingTaxCode: 'PPh23',
@@ -139,6 +140,7 @@ describe('toBillInput', () => {
       memo: 'catatan',
       post: true,
     });
+    expect(toBillUpdate(form, 'RECEIPT')).toMatchObject({ vendorInvoiceTotal: 1733200 });
   });
 
   it('bills the orders of an ORDER source, as a draft by default', () => {
@@ -173,11 +175,15 @@ describe('toBillInput', () => {
     });
   });
 
-  it('uses the invoice total for receipts, but not as a PO/SPK comparison', () => {
+  it('sends the actual vendor invoice total for every source', () => {
     const form = { ...valid(), vendorInvoiceTotal: 1733200 };
-    expect(toBillInput('ORDER', form, [doc('o1')], false)).not.toHaveProperty('vendorInvoiceTotal');
-    expect(toBillPreviewInput('ORDER', form, [doc('o1')], false)).not.toHaveProperty(
-      'vendorInvoiceTotal'
+    expect(toBillInput('ORDER', form, [doc('o1')], false)).toHaveProperty(
+      'vendorInvoiceTotal',
+      1733200
+    );
+    expect(toBillPreviewInput('ORDER', form, [doc('o1')], false)).toHaveProperty(
+      'vendorInvoiceTotal',
+      1733200
     );
     expect(toBillPreviewInput('RECEIPT', form, [doc('r1')], false)).toMatchObject({
       source: 'RECEIPT',

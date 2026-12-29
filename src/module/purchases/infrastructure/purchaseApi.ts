@@ -36,6 +36,7 @@ import type {
   CreditApplicationInput,
   BillUpdateInput,
   GoodsReceiptInput,
+  ReceiptResubmitInput,
   OrderDraftInput,
   PurchaseBillInput,
   PurchaseRequestInput,
@@ -209,7 +210,8 @@ export const createReceipt = async (input: GoodsReceiptInput) => {
 export const approveReceipt = (id: string, note?: string) =>
   receipts.act(id, 'approve', note ? { note } : undefined);
 export const rejectReceipt = (id: string, reason: string) => receipts.act(id, 'reject', { reason });
-export const resubmitReceipt = (id: string) => receipts.act(id, 'resubmit');
+export const resubmitReceipt = (id: string, input: ReceiptResubmitInput) =>
+  receipts.act(id, 'resubmit', input);
 export const voidReceipt = (id: string, reason: string) => receipts.act(id, 'void', { reason });
 
 /* ---------- Bill ---------- */
@@ -408,11 +410,7 @@ export const previewBill = async (input: PurchaseBillInput): Promise<BillPreview
 export const getActivity = async (kind: ActivityKind, id: string): Promise<ActivityEntry[]> => {
   try {
     const { data } = await http.get<ApiEnvelope<ActivityLogDto[]>>(PURCHASE_API.activity(kind, id));
-    return (data ?? []).map((entry) =>
-      toActivityEntry(
-        kind === 'receipt' && entry.stage === 'REQUEST' ? { ...entry, stageLabel: 'BAPP' } : entry
-      )
-    );
+    return (data ?? []).map(toActivityEntry);
   } catch (error) {
     if ((error as { kind?: string }).kind === 'notFound') return [];
     throw error;

@@ -4,10 +4,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import type { DocumentRef, GoodsReceipt } from '@/module/purchases/domain/purchaseDocuments';
 import type { PurchaseStatus } from '@/module/purchases/domain/purchaseStatus';
-import {
-  formatDay,
-  formatQuantity,
-} from '@/module/purchases/presentation/components/shared/format';
+import { formatDay } from '@/module/purchases/presentation/components/shared/format';
+import { receiptQuantities } from '@/module/purchases/domain/receiptQuantities';
 import { SectionCard } from '@/module/purchases/presentation/components/shared/SectionCard';
 import { StatusBadge } from '@/module/purchases/presentation/components/shared/StatusBadge';
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
@@ -71,9 +69,8 @@ export const OrderReceiptsCard = ({
                   </Table.Td>
                   <Table.Td ta="right">
                     <Text size="sm" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                      {formatQuantity(
-                        receipt.items.reduce((sum, item) => sum + item.receivedQty, 0)
-                      )}
+                      {receipt.receivedQuantityLabel ||
+                        receiptQuantities(receipt.items, 'receivedQty')}
                     </Text>
                   </Table.Td>
                   <Table.Td>

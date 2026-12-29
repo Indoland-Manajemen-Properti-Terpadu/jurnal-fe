@@ -74,6 +74,7 @@ export const BillFormBody = ({
     existing ? billToForm(existing) : emptyBillForm(todayIso())
   );
   const [showErrors, setShowErrors] = useState(false);
+  const [requireVendorTotal, setRequireVendorTotal] = useState(false);
   const [step, setStep] = useState(0);
   const [variances, setVariances] = useState<BillVariance[] | null>(null);
   // A refused verification that lists differences is answered here, with a question, not a message.
@@ -156,6 +157,9 @@ export const BillFormBody = ({
     subtotal: existing?.subtotal,
     headerOnly: Boolean(existing),
   });
+  if (requireVendorTotal && values.vendorInvoiceTotal === '') {
+    errors.fields.vendorInvoiceTotal = 'invoiceTotalRequired';
+  }
   const pricing = useBillPricing(source, values, picked, quantities, !create.isPending);
   const { estimate, preview, hasQuantity } = pricing;
   const priceChange = useBillPriceChange(source, values, picked, pricing);
@@ -167,10 +171,12 @@ export const BillFormBody = ({
 
   const changeSource = (next: BillSource) => {
     setSource(next);
+    setValues((current) => ({ ...current, vendorInvoiceTotal: '' }));
     setPicked([]);
     setQuantities({});
     setPickVendor('');
     setShowErrors(false);
+    setRequireVendorTotal(false);
   };
 
   const hasHeaderErrors = Object.keys(errors.fields).some(
@@ -178,7 +184,19 @@ export const BillFormBody = ({
   );
   const save = (post: boolean) => {
     if (!existing && !priceChange.gate.canSave) return;
-    if (hasBillErrors(errors) || pickError || quantityError) {
+    setRequireVendorTotal(post);
+    const missingVendorTotal = post && values.vendorInvoiceTotal === '';
+    if (
+      hasBillErrors(
+        validateBillForm(values, source, {
+          subtotal: existing?.subtotal,
+          headerOnly: Boolean(existing),
+        })
+      ) ||
+      missingVendorTotal ||
+      pickError ||
+      quantityError
+    ) {
       setShowErrors(true);
       if (!existing) {
         setStep(pickError || errors.fields.vendorId ? 0 : hasHeaderErrors ? 1 : 2);

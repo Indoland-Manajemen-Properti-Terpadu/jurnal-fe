@@ -36,11 +36,12 @@ const STABLE_MS = 60_000;
 /** Every active warehouse of the site (the service allows 100 per page), for pictures and pickers. */
 export const ALL_ACTIVE_WAREHOUSES = { status: 'active', limit: 100 } as const;
 
-export const useWarehouseList = (params: WarehouseListParams = {}) => {
+export const useWarehouseList = (params: WarehouseListParams = {}, enabled = true) => {
   const scope = useInventoryScope();
   return useQuery({
     queryKey: inventoryKeys.warehouseList(scope, params),
     queryFn: () => fetchWarehouses(params),
+    enabled,
     placeholderData: keepPreviousData,
   });
 };

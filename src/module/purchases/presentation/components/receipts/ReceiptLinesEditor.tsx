@@ -1,5 +1,5 @@
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { Button, Group, NumberInput, Table, Text } from '@mantine/core';
+import { Button, Group, NumberInput, Table, Text, TextInput } from '@mantine/core';
 import { IconChecks } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { clampReceived, type ReceiptLine } from '@/module/purchases/domain/receiptForm';
@@ -10,8 +10,11 @@ interface ReceiptLinesEditorProps {
   quantities: Record<string, number>;
   /** Goods turned away at delivery; services have none. */
   rejected: Record<string, number>;
+  rejectionReasons: Record<string, string>;
   service: boolean;
   onReject: (itemId: string, quantity: number) => void;
+  onReason: (itemId: string, reason: string) => void;
+  reasonIds: string[];
   overIds: string[];
   showErrors: boolean;
   onChange: (itemId: string, quantity: number) => void;
@@ -23,8 +26,11 @@ export const ReceiptLinesEditor = ({
   lines,
   quantities,
   rejected,
+  rejectionReasons,
   service,
   onReject,
+  onReason,
+  reasonIds,
   overIds,
   showErrors,
   onChange,
@@ -80,6 +86,19 @@ export const ReceiptLinesEditor = ({
                         of: line.schedule.of,
                       })}
                     </Text>
+                  )}
+                  {!service && (rejected[line.itemId] ?? 0) > 0 && (
+                    <TextInput
+                      mt="xs"
+                      label={t('receipts.form.rejectionReason')}
+                      value={rejectionReasons[line.itemId] ?? ''}
+                      onChange={(event) => onReason(line.itemId, event.currentTarget.value)}
+                      error={
+                        showErrors && reasonIds.includes(line.itemId)
+                          ? t('receipts.form.rejectionReasonRequired')
+                          : undefined
+                      }
+                    />
                   )}
                 </Table.Td>
                 <Table.Td ta="right">

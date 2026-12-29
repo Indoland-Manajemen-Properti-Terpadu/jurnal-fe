@@ -109,6 +109,8 @@ export interface ActivityLogDto {
   id?: string;
   action?: string;
   actionLabel?: string;
+  documentLabel?: string | null;
+  kind?: 'GOODS' | 'SERVICE' | null;
   step?: number | null;
   totalSteps?: number | null;
   stageLabel?: string | null;
@@ -242,6 +244,9 @@ export interface GoodsReceiptDto extends DocumentDto, ApprovalFieldsDto {
   deliveryNote?: string | null;
   status: string;
   displayStatus?: GoodsReceiptDisplayStatus | null;
+  orderedQuantityLabel?: string | null;
+  receivedQuantityLabel?: string | null;
+  rejectedQuantityLabel?: string | null;
   amount?: number | null;
   paymentStages?: { label: string }[] | null;
   billRefs?: { id: string; transactionNumber?: string | null; status?: string | null }[] | null;
@@ -253,6 +258,10 @@ export interface GoodsReceiptDto extends DocumentDto, ApprovalFieldsDto {
     receivedQty: number;
     rejectedQty?: number | null;
     accrualAmount: number;
+    advanceAmount?: number | null;
+    freightAmount?: number | null;
+    amount?: number | null;
+    discountAmount?: number | null;
   }[];
   journalTransaction?: string | null;
 }

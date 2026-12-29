@@ -4,10 +4,13 @@ import type { ActivityLogDto } from '@/module/purchases/infrastructure/purchaseD
 export const toActivityEntry = (dto: ActivityLogDto): ActivityEntry => ({
   id: dto.id ?? `${dto.action ?? ''}-${dto.at ?? ''}`,
   action: dto.action ?? '',
-  label: dto.actionLabel ?? dto.action ?? '',
+  label: dto.actionLabel ?? dto.text ?? dto.action ?? '',
   step: dto.step ?? null,
   totalSteps: dto.totalSteps ?? null,
-  stageLabel: dto.stageLabel ?? '',
+  stageLabel:
+    dto.stageLabel ??
+    dto.documentLabel ??
+    (dto.kind === 'GOODS' ? 'FPB' : dto.kind === 'SERVICE' ? 'BAPP' : ''),
   roleName: dto.by?.title ?? '',
   byName: dto.by?.name ?? '',
   at: dto.at ?? '',
