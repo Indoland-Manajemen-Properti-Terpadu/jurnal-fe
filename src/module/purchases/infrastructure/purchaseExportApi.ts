@@ -17,7 +17,8 @@ export type PurchaseDetailExport =
   | 'receipt'
   | 'bill'
   | 'paymentRequest'
-  | 'payment';
+  | 'payment'
+  | 'return';
 
 const listEndpoints: Record<PurchaseListExport, string> = {
   requests: PURCHASE_API.requestsExport,
@@ -37,6 +38,7 @@ const detailEndpoints: Record<PurchaseDetailExport, (id: string) => string> = {
   bill: PURCHASE_API.billExport,
   paymentRequest: PURCHASE_API.paymentRequestExport,
   payment: PURCHASE_API.paymentExport,
+  return: PURCHASE_API.returnExport,
 };
 
 export const exportPurchaseList = (

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Badge,
   Button,
   Group,
   Loader,
@@ -25,6 +26,12 @@ export interface SourceOption {
   sub?: string;
   /** Right aligned: the amount or the route. */
   trailing?: string;
+  /** Payment state, when the source document is an invoice. */
+  status?: { label: string; color?: string };
+  /** A key figure such as the remaining bill balance. */
+  detail?: string;
+  /** What continuing from this document means for the user. */
+  impact?: string;
 }
 
 interface SourcePickerDialogProps {
@@ -152,15 +159,34 @@ export const SourcePickerDialog = ({
                       {option.sub}
                     </Text>
                   )}
+                  {option.detail && (
+                    <Text size="xs" c="dimmed" mt={4}>
+                      {option.detail}
+                    </Text>
+                  )}
+                  {option.impact && (
+                    <Text size="xs" c="dark.6" mt={4}>
+                      {option.impact}
+                    </Text>
+                  )}
                 </div>
-                {option.trailing && (
-                  <Text
-                    size="sm"
-                    fw={700}
-                    style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
-                  >
-                    {option.trailing}
-                  </Text>
+                {(option.status || option.trailing) && (
+                  <Stack gap={4} align="flex-end" style={{ flexShrink: 0 }}>
+                    {option.status && (
+                      <Badge size="sm" variant="light" color={option.status.color ?? 'gray'}>
+                        {option.status.label}
+                      </Badge>
+                    )}
+                    {option.trailing && (
+                      <Text
+                        size="sm"
+                        fw={700}
+                        style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
+                      >
+                        {option.trailing}
+                      </Text>
+                    )}
+                  </Stack>
                 )}
               </Group>
             </Paper>

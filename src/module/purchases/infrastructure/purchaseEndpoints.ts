@@ -94,6 +94,7 @@ export const PURCHASE_API = {
   returns: RET,
   returnsExport: `${RET}/export`,
   return: (id: string) => `${RET}/${id}`,
+  returnExport: (id: string) => `${RET}/${id}/export`,
   returnAction: (id: string, action: string) => `${RET}/${id}/${action}`,
   returnAttachments: (id: string) => `${RET}/${id}/attachments`,
 

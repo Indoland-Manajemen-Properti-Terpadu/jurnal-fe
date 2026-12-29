@@ -4,6 +4,10 @@ export const purchasesReturns = {
     description: 'Pilih dokumen yang akan dilanjutkan.',
     search: 'Cari nomor dokumen atau vendor...',
     empty: 'Belum ada faktur yang bisa diretur.',
+    remaining: 'Sisa tagihan {amount}',
+    deductImpact:
+      'Retur mengurangi hutang sampai {amount}; kelebihannya menjadi kredit vendor atau dikembalikan.',
+    creditImpact: 'Faktur sudah lunas. Nilai retur menjadi kredit vendor atau dikembalikan.',
   },
   form: {
     titleCreate: 'Buat Retur Pembelian',
@@ -85,6 +89,15 @@ export const purchasesReturns = {
     vendor: 'Vendor',
     date: 'Tanggal Retur',
     reason: 'Alasan',
+    historyTitle: 'Riwayat Aktivitas',
+    historySubtitle: 'Perubahan dan penyelesaian retur ini',
+    historyEmpty: 'Riwayat aktivitas belum tersedia.',
+    history: {
+      created: 'Retur dicatat',
+      posted: 'Retur diposting',
+      refund: 'Refund dicatat',
+      void: 'Retur dibatalkan',
+    },
     journal: 'Jurnal retur telah dibuat dan tercatat di buku besar.',
     journalLoadError: 'Jurnal retur gagal dimuat.',
     linesTitle: 'Barang yang Diretur',
