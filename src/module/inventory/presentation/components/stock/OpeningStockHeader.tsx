@@ -7,6 +7,13 @@ import type {
 } from '@/module/inventory/infrastructure/openingStockApi';
 import { dateFormatV1 } from '@/utils/formatDate';
 
+const STATUS_COLORS = {
+  pending: { bg: 'var(--mantine-color-orange-1)', color: 'var(--mantine-color-orange-9)' },
+  posted: { bg: 'var(--mantine-color-teal-2)', color: 'var(--mantine-color-teal-9)' },
+  rejected: { bg: 'var(--mantine-color-red-1)', color: 'var(--mantine-color-red-9)' },
+  void: { bg: 'var(--mantine-color-gray-1)', color: 'var(--jurnal-color-text-primary)' },
+} as const;
+
 export function Status({ doc }: { doc: OpeningDocument }) {
   const { t } = useTranslation('stockMovements');
   return (
@@ -19,12 +26,8 @@ export function Status({ doc }: { doc: OpeningDocument }) {
       px={8}
       fz={10}
       fw={700}
-      bg={
-        { pending: '#ffe8cc', posted: '#c3fae8', rejected: '#ffe3e3', void: '#f1f5f9' }[doc.status]
-      }
-      c={
-        { pending: '#d9480f', posted: '#087f5b', rejected: '#c92a2a', void: '#0f172a' }[doc.status]
-      }
+      bg={STATUS_COLORS[doc.status].bg}
+      c={STATUS_COLORS[doc.status].color}
     >
       {t(`openingStock.${doc.status}`)}
     </Badge>
@@ -77,8 +80,8 @@ export function OpeningStockHeader({
               fw={600}
               fz={14}
               variant="default"
-              c="#0f172a"
-              styles={{ root: { borderColor: '#ced4da' } }}
+              c="var(--jurnal-color-text-primary)"
+              styles={{ root: { borderColor: 'var(--jurnal-color-border-subtle)' } }}
               leftSection={<IconPrinter size={16} />}
               onClick={() => window.print()}
             >
@@ -88,7 +91,7 @@ export function OpeningStockHeader({
               <ActionIcon
                 size={32}
                 variant="subtle"
-                color="#c92a2a"
+                color="var(--jurnal-color-danger-strong)"
                 aria-label={`${t('openingStock.withdraw')} ${doc.number}`}
                 title={t('openingStock.withdraw')}
                 onClick={() => open('withdraw')}
@@ -104,7 +107,7 @@ export function OpeningStockHeader({
                 fw={600}
                 fz={14}
                 variant="light"
-                color="#c92a2a"
+                color="var(--jurnal-color-danger-strong)"
                 onClick={() => open('cancel')}
               >
                 {t('openingStock.cancel')}
@@ -119,7 +122,7 @@ export function OpeningStockHeader({
                   fw={600}
                   fz={14}
                   variant="light"
-                  color="#c92a2a"
+                  color="var(--jurnal-color-danger-strong)"
                   onClick={() => open('reject')}
                 >
                   {t('openingStock.reject')}

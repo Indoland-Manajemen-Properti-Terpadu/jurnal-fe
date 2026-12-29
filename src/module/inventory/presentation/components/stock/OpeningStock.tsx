@@ -266,11 +266,11 @@ export function OpeningStockDetailPage() {
       {pending && (
         <Alert
           color="orange"
-          bg="#fff4e6"
+          bg="var(--mantine-color-orange-0)"
           styles={{
-            root: { border: '1px solid #ffe8cc' },
-            title: { color: '#d9480f' },
-            message: { color: '#0f172a' },
+            root: { border: '1px solid var(--mantine-color-orange-1)' },
+            title: { color: 'var(--mantine-color-orange-9)' },
+            message: { color: 'var(--jurnal-color-text-primary)' },
           }}
           title={roles ? t('openingStock.awaiting', { roles }) : t('openingStock.pending')}
         >
