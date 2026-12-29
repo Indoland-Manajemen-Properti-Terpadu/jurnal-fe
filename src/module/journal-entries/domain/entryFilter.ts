@@ -1,13 +1,14 @@
+import { format } from 'date-fns';
 import type { JournalEntryByAccount } from './journalEntry';
 
 /**
  * The search box matches the entry number, the memo, or any line description, account name or
- * account number. The date filter matches the calendar day of the entry.
+ * account number. The date filter includes both ends of the selected range.
  */
 export const filterEntries = (
   entries: JournalEntryByAccount[],
   searchQuery: string,
-  selectedDate: string | null
+  dateRange: { from: string | null; to: string | null }
 ): JournalEntryByAccount[] =>
   entries.filter((item) => {
     const q = searchQuery.toLowerCase().trim();
@@ -24,10 +25,9 @@ export const filterEntries = (
           td.account?.accountNumber?.toLowerCase().includes(q)
       );
 
+    const day = item.transactionDate ? format(new Date(item.transactionDate), 'yyyy-MM-dd') : '';
     const matchesDate =
-      !selectedDate ||
-      (item.transactionDate &&
-        new Date(item.transactionDate).toDateString() === new Date(selectedDate).toDateString());
+      (!dateRange.from || day >= dateRange.from) && (!dateRange.to || day <= dateRange.to);
 
     return Boolean(matchesQuery && matchesDate);
   });

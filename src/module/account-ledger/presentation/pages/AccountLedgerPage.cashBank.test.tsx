@@ -156,6 +156,44 @@ describe('cash/bank ledger page (characterization)', () => {
     expect(screen.getByText('Total Jurnal Tercatat').parentElement).toHaveTextContent('2');
   });
 
+  it('exports all matching account rows with the active dates and search', async () => {
+    ledgerState.transactions = [
+      {
+        ...journalRow(10, 0, 'a'),
+        transactionDate: new Date('2026-12-01T12:00:00'),
+        notes: 'setoran',
+      },
+      { ...journalRow(0, 5, 'b'), transactionDate: new Date('2026-12-29T12:00:00'), notes: 'sewa' },
+    ];
+    renderCashBank();
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText('Cari no. transaksi atau catatan...'), 'sewa');
+    await user.click(screen.getByRole('button', { name: 'Ekspor' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Spreadsheet Excel (.xlsx)' }));
+    expect(fns.exportAccount).toHaveBeenCalledWith(
+      'acc-1',
+      'xlsx',
+      expect.objectContaining({
+        startDate: '2026-12-01',
+        endDate: '2026-12-29',
+        search: 'sewa',
+      })
+    );
+  });
+
+  it('disables export when no account rows match', async () => {
+    ledgerState.transactions = [
+      {
+        ...journalRow(10, 0, 'a'),
+        transactionDate: new Date('2026-12-01T12:00:00'),
+        notes: 'setoran',
+      },
+    ];
+    renderCashBank();
+    await userEvent.type(screen.getByPlaceholderText('Cari no. transaksi atau catatan...'), 'sewa');
+    expect(screen.getByRole('button', { name: 'Ekspor' })).toBeDisabled();
+  });
+
   it('shows the category badge unless it is the generic Kas & Bank', () => {
     const first = renderCashBank();
     expect(screen.getAllByText('Kas & Bank')).toHaveLength(1);
