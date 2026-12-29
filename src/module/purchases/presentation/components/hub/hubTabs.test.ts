@@ -4,6 +4,7 @@ import {
   LIST_TABS,
   canReadTab,
   listPath,
+  listPathWithPeriod,
   visibleTabs,
   type CanFn,
 } from '@/module/purchases/presentation/components/hub/hubTabs';
@@ -45,5 +46,25 @@ describe('hubTabs', () => {
     const paths = LIST_TABS.map(listPath);
     expect(new Set(paths).size).toBe(LIST_TABS.length);
     for (const path of paths) expect(path.startsWith(`${routes.purchases.main}/`)).toBe(true);
+  });
+
+  it.each(LIST_TABS)('keeps the selected month when opening %s', (tab) => {
+    expect(
+      listPathWithPeriod(tab, {
+        period: 'last_month',
+        startDate: '2026-11-01',
+        endDate: '2026-11-30',
+      })
+    ).toBe(`${listPath(tab)}?period=last_month`);
+  });
+
+  it('keeps custom dates on the destination list', () => {
+    expect(
+      listPathWithPeriod('receipts', {
+        period: 'custom',
+        startDate: '2026-10-01',
+        endDate: '2026-12-15',
+      })
+    ).toBe(`${listPath('receipts')}?period=custom&startDate=2026-10-01&endDate=2026-12-15`);
   });
 });

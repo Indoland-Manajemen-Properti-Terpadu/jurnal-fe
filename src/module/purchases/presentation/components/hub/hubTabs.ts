@@ -1,4 +1,5 @@
 import { routes } from '@/router/routes';
+import type { PurchasePeriodKey } from '@/module/purchases/domain/purchasePeriod';
 import {
   PURCHASE_MENU,
   type MenuAction,
@@ -30,6 +31,19 @@ export const HUB_TABS: HubTab[] = ['overview', ...LIST_TABS];
 
 /** Address of a list page. */
 export const listPath = (tab: ListTab): string => routes.purchases[tab];
+
+/** Keep the overview's document-date selection when opening a list. */
+export const listPathWithPeriod = (
+  tab: ListTab,
+  selected: { period: PurchasePeriodKey; startDate: string; endDate: string }
+): string => {
+  const query = new URLSearchParams({ period: selected.period });
+  if (selected.period === 'custom') {
+    if (selected.startDate) query.set('startDate', selected.startDate);
+    if (selected.endDate) query.set('endDate', selected.endDate);
+  }
+  return `${listPath(tab)}?${query}`;
+};
 
 export type CanFn = (menu: PurchaseMenu, action: MenuAction) => boolean;
 
