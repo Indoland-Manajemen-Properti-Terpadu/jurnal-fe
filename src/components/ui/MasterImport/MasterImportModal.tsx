@@ -324,7 +324,12 @@ export function MasterImportModal({
           </Text>
         </Group>
       )}
-      {previewData?.kind === 'PRODUCT' && <ProductImportPreview preview={previewData} />}
+      {previewData?.kind === 'PRODUCT' && (
+        <ProductImportPreview
+          key={previewData.previewToken ?? `${file?.name}-${file?.lastModified}`}
+          preview={previewData}
+        />
+      )}
       {previewData && previewData.kind !== 'PRODUCT' && (
         <MasterImportRowsPreview
           key={previewData.previewToken ?? `${file?.name}-${file?.lastModified}`}
