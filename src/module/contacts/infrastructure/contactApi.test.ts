@@ -1,7 +1,7 @@
 import { AxiosError } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import apiClient from '@/lib/http/apiClient';
-import { commitContactImport, previewContactImport } from './contactApi';
+import { commitContactImport, exportContacts, previewContactImport } from './contactApi';
 
 vi.mock('@/lib/http/apiClient', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 
@@ -53,5 +53,21 @@ describe('contact import preview and commit', () => {
     post.mockResolvedValue({ data: { data: { imported: 3 } } } as never);
     await expect(commitContactImport(file, 'preview-token')).resolves.toEqual({ imported: 3 });
     expect(post).toHaveBeenCalledWith('/v1/contacts/commit/import', expect.any(FormData));
+  });
+});
+
+describe('contact export (PRO-72)', () => {
+  it('sends the search and filters that are on screen', async () => {
+    get.mockReset();
+    get.mockResolvedValue({ data: new Blob(), headers: {} } as never);
+    URL.createObjectURL = vi.fn(() => 'blob:x');
+    URL.revokeObjectURL = vi.fn();
+
+    await exportContacts({ search: ' budi ', contactType: 'Supplier', archived: true });
+
+    expect(get).toHaveBeenCalledWith('/v1/contacts/export', {
+      responseType: 'blob',
+      params: { search: 'budi', contactType: 'Supplier', archived: true },
+    });
   });
 });

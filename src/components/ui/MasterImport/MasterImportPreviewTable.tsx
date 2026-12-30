@@ -37,19 +37,16 @@ export function MasterImportPreviewTable({
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{rowLabel}</Table.Th>
+              <Table.Th miw={220}>{errorTitle}</Table.Th>
               {columns.map((column) => (
                 <Table.Th key={column.key}>{column.title}</Table.Th>
               ))}
-              <Table.Th>{errorTitle}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {rows.map((row) => (
               <Table.Tr key={row.rowNumber} bg={row.errors.length > 0 ? 'red.0' : undefined}>
                 <Table.Td>{row.rowNumber}</Table.Td>
-                {columns.map((column) => (
-                  <Table.Td key={column.key}>{cellText(row.values[column.key])}</Table.Td>
-                ))}
                 <Table.Td>
                   {row.errors.length === 0 ? (
                     <Text c="dimmed">{errorLabel}</Text>
@@ -71,6 +68,9 @@ export function MasterImportPreviewTable({
                     </Stack>
                   )}
                 </Table.Td>
+                {columns.map((column) => (
+                  <Table.Td key={column.key}>{cellText(row.values[column.key])}</Table.Td>
+                ))}
               </Table.Tr>
             ))}
             {rows.length === 0 && (
