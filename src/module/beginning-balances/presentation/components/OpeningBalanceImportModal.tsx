@@ -240,6 +240,7 @@ export function OpeningBalanceImportModal({ opened, rows, onClose, onApply }: Re
         }}
         onRemoveFile={clear}
         removeColor="red"
+        removeDisabled={applying}
         multiple={false}
         disabled={loading || applying}
         compactWhenFiles

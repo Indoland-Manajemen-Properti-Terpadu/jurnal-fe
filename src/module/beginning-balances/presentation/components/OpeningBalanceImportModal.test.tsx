@@ -176,4 +176,25 @@ describe('opening balance import modal', () => {
     fireEvent.click(screen.getByRole('button', { name: '2' }));
     expect(screen.getByText('1-20011')).toBeInTheDocument();
   });
+
+  it('keeps the file while its amounts are being applied', async () => {
+    vi.mocked(api.previewOpeningBalanceImport).mockResolvedValue({
+      kind: 'OPENING_BALANCE',
+      precision: 2,
+      totalRows: 1,
+      validRows: 1,
+      invalidRows: 0,
+      canApply: true,
+      canImport: true,
+      previewToken: 'token',
+      summary: { totalDebit: 50, totalCredit: 0, difference: 50 },
+      rows: [{ rowNumber: 6, values: { accountNumber: '1-10001', debit: 50 }, errors: [] }],
+    });
+    vi.mocked(api.applyOpeningBalanceImport).mockReturnValue(new Promise(() => {}));
+    render(<OpeningBalanceImportModal opened rows={rows} onClose={vi.fn()} onApply={vi.fn()} />);
+    chooseFile(new File(['ok'], 'saldo.csv', { type: 'text/csv' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Masukkan 1 akun' }));
+
+    expect(screen.getByRole('button', { name: 'Hapus saldo.csv' })).toBeDisabled();
+  });
 });
