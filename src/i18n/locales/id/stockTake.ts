@@ -209,6 +209,7 @@ export const stockTake = {
     product: 'Produk',
     book: 'Saldo buku',
     counted: 'Qty hitung',
+    negative: 'Tidak boleh minus',
     diff: 'Selisih',
     unitCost: 'Harga satuan',
     value: 'Nilai selisih',

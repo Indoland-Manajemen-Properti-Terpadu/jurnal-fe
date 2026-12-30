@@ -29,7 +29,9 @@ describe('PaySaleModal amount', () => {
   it.each([
     ['10.000', '10.000'],
     ['2,5', '2,5'],
-  ])('keeps a typed %s', async (typed, shown) => {
+    // A lone minus used to reach the totals as NaN and took the whole page down.
+    ['-', ''],
+  ])('shows a typed %s as %s', async (typed, shown) => {
     render(
       <MemoryRouter>
         <PaySaleModal opened sale={sale} onClose={vi.fn()} onSubmit={vi.fn()} />

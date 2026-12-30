@@ -4,7 +4,6 @@ import {
   Drawer,
   Grid,
   Group,
-  NumberInput,
   Radio,
   Select,
   Stack,
@@ -12,6 +11,7 @@ import {
   TextInput,
 } from '@mantine/core';
 import type { UseFormReturnType } from '@mantine/form';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import {
   validateTaxName,

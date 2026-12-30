@@ -2,6 +2,7 @@ import { SummaryBar, type SummaryItem } from '@/components/SummaryBar';
 import { useTranslation } from '@/i18n';
 import type { Product } from '@/module/products/domain/product';
 import { formatPrice } from '@/module/products/domain/productFormat';
+import { numberFormat } from '@/utils/formatCurrency';
 
 type ProductDetailSummaryProps = {
   product: Product;
@@ -41,7 +42,7 @@ export function ProductDetailSummary({ product, taxLabel }: Readonly<ProductDeta
       label: t('detail.stockLabel'),
       value: inventoryInfo.isTracked ? t('detail.stockTracked') : t('detail.nonStock'),
       hint: inventoryInfo.isTracked
-        ? t('detail.minStockHint', { count: inventoryInfo.minStock })
+        ? t('detail.minStockHint', { count: numberFormat(inventoryInfo.minStock) })
         : t('detail.stockOffHint'),
       tone: inventoryInfo.isTracked ? 'success' : 'muted',
     },

@@ -324,6 +324,7 @@ export function PaySaleModal({
               decimalSeparator=","
               decimalScale={2}
               min={0}
+              allowNegative={false}
               leftSection={<IconCoin size={16} />}
               withAsterisk
               {...form.getInputProps('amount')}

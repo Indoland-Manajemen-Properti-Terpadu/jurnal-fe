@@ -1,4 +1,5 @@
-import { Group, NumberInput, Select, SimpleGrid, Stack, Switch, Text } from '@mantine/core';
+import { Group, Select, SimpleGrid, Stack, Switch, Text } from '@mantine/core';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { PERIOD_UNITS, type PaymentTermOption } from '@/module/purchases/domain/purchaseCommon';
 import {

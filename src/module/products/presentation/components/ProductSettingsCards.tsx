@@ -10,6 +10,7 @@ import {
 import { useTranslation } from '@/i18n';
 import type { Product } from '@/module/products/domain/product';
 import { formatPrice } from '@/module/products/domain/productFormat';
+import { numberFormat } from '@/utils/formatCurrency';
 import { DetailField } from './DetailField';
 
 type SettingCardProps = {
@@ -125,7 +126,7 @@ export function ProductSettingsCards({
         </DetailField>
         <DetailField label={t('detail.minStockLimit')}>
           {t('detail.unitCount', {
-            count: inventoryInfo.minStock,
+            count: numberFormat(inventoryInfo.minStock),
             unit: product.unit ?? t('detail.unitFallback'),
           })}
         </DetailField>

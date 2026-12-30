@@ -3,7 +3,6 @@ import {
   Divider,
   Grid,
   Group,
-  NumberInput,
   Paper,
   SegmentedControl,
   Stack,
@@ -14,6 +13,7 @@ import { DateInput } from '@mantine/dates';
 import type { UseFormReturnType } from '@mantine/form';
 import { IconBook2, IconCalendar, IconTrendingDown } from '@tabler/icons-react';
 import dayjs from 'dayjs';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { AccountOption, ActivationValues } from '@/module/assets/domain/asset';
 import { previewAcquisitionJournal } from '@/module/assets/domain/assetRules';
