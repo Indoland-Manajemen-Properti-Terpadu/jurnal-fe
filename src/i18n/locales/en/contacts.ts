@@ -150,6 +150,8 @@ export const contacts = {
     groupDeleteFailed: 'Could not delete the contact group.',
     exported: 'Contact data was exported.',
     exportFailed: 'Could not export contact data.',
+    exportEmptyTitle: 'Nothing to export',
+    exportEmpty: 'No contact matches. Change the search or filter.',
     templateDownloaded: 'Contact import template was downloaded.',
     templateFailed: 'Could not download the import template.',
     imported: 'Import finished. {count} contacts were processed.',

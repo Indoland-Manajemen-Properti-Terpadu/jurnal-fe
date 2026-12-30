@@ -47,6 +47,7 @@ import {
   useContacts,
   useContactImport,
   useExportContacts,
+  notifyNothingToExport,
   useSaveContact,
   useUnarchiveContact,
 } from '@/module/contacts/presentation/hooks/useContactQueries';
@@ -155,6 +156,19 @@ export function ContactMainPage() {
   const total = pagination?.total ?? 0;
   const totalPages = pagination?.totalPages ?? 1;
 
+  // The export follows the same filters as the list, so an empty list means an empty file.
+  const handleExport = () => {
+    if (contactsQuery.isSuccess && !contactsQuery.isFetching && total === 0) {
+      notifyNothingToExport();
+      return;
+    }
+    exportContactsMutation.mutate({
+      archived: showArchived,
+      search: debouncedSearch,
+      contactType: activeTab === 'all' ? undefined : activeTab,
+    });
+  };
+
   return (
     <AppShellLayout>
       <Box p={{ base: 'md', sm: 'xl' }}>
@@ -197,13 +211,7 @@ export function ContactMainPage() {
                     <Menu.Item
                       leftSection={<IconDownload size={16} />}
                       disabled={exportContactsMutation.isPending}
-                      onClick={() =>
-                        exportContactsMutation.mutate({
-                          archived: showArchived,
-                          search: debouncedSearch,
-                          contactType: activeTab === 'all' ? undefined : activeTab,
-                        })
-                      }
+                      onClick={handleExport}
                     >
                       {t('main.export')}
                     </Menu.Item>
