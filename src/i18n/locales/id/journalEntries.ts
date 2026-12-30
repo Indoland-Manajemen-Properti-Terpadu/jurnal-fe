@@ -184,7 +184,6 @@ export const journalEntries = {
       'Data transaksi jurnal ini mungkin telah dihapus atau ID transaksi tidak valid di sistem.',
     backToJournal: 'Kembali ke Jurnal Umum',
     back: 'Kembali',
-    print: 'Cetak Jurnal',
     void: 'Batalkan Jurnal',
     heading: 'Transaksi Jurnal #{number}',
     copied: 'Tersalin',

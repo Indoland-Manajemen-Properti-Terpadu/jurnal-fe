@@ -18,7 +18,6 @@ import {
   IconListDetails,
   IconNotebook,
   IconNotes,
-  IconPrinter,
   IconBan,
   IconLinkOff,
 } from '@tabler/icons-react';
@@ -175,14 +174,6 @@ export const JournalEntryDetailPage: React.FC = () => {
                   onClick={() => navigate(-1)}
                 >
                   {t('detail.back')}
-                </Button>
-                <Button
-                  variant="default"
-                  size="md"
-                  leftSection={<IconPrinter size={16} />}
-                  onClick={() => window.print()}
-                >
-                  {t('detail.print')}
                 </Button>
                 <JournalDocumentExportMenu
                   disabled={lines.length === 0 || !idTransaction}
