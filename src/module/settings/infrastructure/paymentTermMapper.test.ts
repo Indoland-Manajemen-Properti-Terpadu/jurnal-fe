@@ -10,6 +10,7 @@ const dto = {
   defaultAdvancePercent: null,
   billingSplit: 'single',
   defaultInstallments: null,
+  defaultGoodsInstallments: null,
   advanceOutsideInstallments: false,
   periodUnit: null,
   defaultPeriods: null,

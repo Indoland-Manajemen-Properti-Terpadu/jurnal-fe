@@ -22,6 +22,7 @@ export type PaymentTermDto = {
   defaultAdvancePercent?: number | null;
   billingSplit?: string | null;
   defaultInstallments?: number | null;
+  defaultGoodsInstallments?: number | null;
   advanceOutsideInstallments?: boolean | null;
   periodUnit?: string | null;
   defaultPeriods?: number | null;
@@ -85,6 +86,7 @@ export const toPaymentTerm = (dto: PaymentTermDto): PaymentTerm => ({
   defaultAdvancePercent: dto.defaultAdvancePercent ?? null,
   billingSplit: oneOf(dto.billingSplit, BILLING_SPLITS, 'single'),
   defaultInstallments: dto.defaultInstallments ?? null,
+  defaultGoodsInstallments: dto.defaultGoodsInstallments ?? null,
   advanceOutsideInstallments: dto.advanceOutsideInstallments ?? false,
   periodUnit: dto.periodUnit ? oneOf(dto.periodUnit, PERIOD_UNITS, 'monthly') : null,
   defaultPeriods: dto.defaultPeriods ?? null,

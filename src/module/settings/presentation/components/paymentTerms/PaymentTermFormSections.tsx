@@ -152,6 +152,23 @@ export function PaymentTermBillingSection({ form }: Readonly<Props>) {
             { value: 'recurring', label: st('paymentTerm.form.billingRecurring') },
           ]}
         />
+        {visible.goodsInstallments && (
+          <NumberInput
+            clampBehavior="none"
+            required
+            hideControls
+            allowDecimal={false}
+            min={2}
+            max={24}
+            label={st(
+              visible.installments
+                ? 'paymentTerm.form.goodsInstallments'
+                : 'paymentTerm.form.installments'
+            )}
+            description={st('paymentTerm.form.installmentsHint')}
+            {...form.getInputProps('goodsInstallments')}
+          />
+        )}
         {visible.installments && (
           <NumberInput
             clampBehavior="none"
@@ -159,7 +176,11 @@ export function PaymentTermBillingSection({ form }: Readonly<Props>) {
             hideControls
             allowDecimal={false}
             min={2}
-            label={st('paymentTerm.form.installments')}
+            label={st(
+              visible.goodsInstallments
+                ? 'paymentTerm.form.serviceInstallments'
+                : 'paymentTerm.form.installments'
+            )}
             description={st('paymentTerm.form.installmentsHint')}
             {...form.getInputProps('installments')}
           />

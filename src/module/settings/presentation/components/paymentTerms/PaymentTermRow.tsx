@@ -19,6 +19,14 @@ export function PaymentTermRow({
   onDelete,
 }: Readonly<Props>) {
   const { t: st } = useTranslation('settings');
+  // The server's label names one number only; say both when goods and service differ.
+  const { appliesTo, billingSplit, defaultGoodsInstallments, defaultInstallments } = term;
+  const splitInstallments =
+    appliesTo === 'both' &&
+    billingSplit === 'milestone' &&
+    defaultGoodsInstallments !== null &&
+    defaultInstallments !== null &&
+    defaultGoodsInstallments !== defaultInstallments;
 
   return (
     <Table.Tr>
@@ -42,6 +50,14 @@ export function PaymentTermRow({
       </Table.Td>
       <Table.Td>
         <Text size="sm">{term.summary.billingLabel}</Text>
+        {splitInstallments && (
+          <Text size="xs">
+            {st('paymentTerm.installmentsSplit', {
+              goods: defaultGoodsInstallments,
+              service: defaultInstallments,
+            })}
+          </Text>
+        )}
         <Text size="xs" c="dimmed">
           {term.summary.dueLabel}
         </Text>

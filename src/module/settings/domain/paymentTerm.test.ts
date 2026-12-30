@@ -24,6 +24,7 @@ const term = (patch: Partial<PaymentTerm> = {}): PaymentTerm => ({
   defaultAdvancePercent: null,
   billingSplit: 'single',
   defaultInstallments: null,
+  defaultGoodsInstallments: null,
   advanceOutsideInstallments: false,
   periodUnit: null,
   defaultPeriods: null,
@@ -48,6 +49,7 @@ describe('visiblePaymentTermFields', () => {
     expect(visiblePaymentTermFields(form())).toEqual({
       advancePercent: false,
       installments: false,
+      goodsInstallments: false,
       advanceOutsideInstallments: false,
       retention: true,
       retentionDetails: false,
@@ -406,5 +408,47 @@ describe('toPaymentTermFormValues', () => {
       defaultMaintenanceUnit: 'month',
       defaultDueDays: 30,
     });
+  });
+});
+
+describe('goods and service installments (PRO-190)', () => {
+  const milestone = (patch: Partial<PaymentTermFormValues>) =>
+    form({ billingSplit: 'milestone', ...patch });
+
+  it('sends the two numbers apart when the term is for both', () => {
+    const payload = toPaymentTermPayload(milestone({ goodsInstallments: 2, installments: 4 }));
+    expect(payload.defaultGoodsInstallments).toBe(2);
+    expect(payload.defaultInstallments).toBe(4);
+  });
+
+  it('writes a goods-only number to both fields, goods documents read the goods one', () => {
+    const payload = toPaymentTermPayload(
+      milestone({ appliesTo: 'goods', goodsInstallments: 3, installments: '' })
+    );
+    expect(payload.defaultGoodsInstallments).toBe(3);
+    expect(payload.defaultInstallments).toBe(3);
+  });
+
+  it('sends no goods number for a service term', () => {
+    const payload = toPaymentTermPayload(
+      milestone({ appliesTo: 'service', goodsInstallments: 3, installments: 4 })
+    );
+    expect(payload).not.toHaveProperty('defaultGoodsInstallments');
+    expect(payload.defaultInstallments).toBe(4);
+  });
+
+  it('fills the goods field from the shared number when none was saved for goods', () => {
+    const values = toPaymentTermFormValues(
+      term({ billingSplit: 'milestone', defaultInstallments: 4 })
+    );
+    expect(values.goodsInstallments).toBe(4);
+  });
+
+  it('keeps goods installments between 2 and 24', () => {
+    for (const goodsInstallments of [1, 25, ''] as const) {
+      expect(
+        validatePaymentTermForm(milestone({ goodsInstallments, installments: 4 })).goodsInstallments
+      ).toBe('validation.goodsInstallmentsRange');
+    }
   });
 });

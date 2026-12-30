@@ -23,6 +23,7 @@ type TaxSettingsTableProps = {
     activate: string;
     deactivate: string;
     delete: string;
+    dpp: string;
   };
   onEdit: (tax: Tax) => void;
   onToggle: (tax: Tax) => void;
@@ -61,7 +62,14 @@ export function TaxSettingsTable({
                     {tax.name}
                   </Text>
                 </Table.Td>
-                <Table.Td>{tax.rate}%</Table.Td>
+                <Table.Td>
+                  {tax.rate}%
+                  {(tax.dppNumerator ?? 1) !== (tax.dppDenominator ?? 1) && (
+                    <Text size="xs" c="dimmed">
+                      {`${labels.dpp} ${tax.dppNumerator}/${tax.dppDenominator}`}
+                    </Text>
+                  )}
+                </Table.Td>
                 <Table.Td>{isPpnTax(tax) ? labels.impactAdd : labels.impactDeduct}</Table.Td>
                 <Table.Td>{accountCell(tax.salesAccount)}</Table.Td>
                 <Table.Td>{accountCell(tax.purchaseAccount)}</Table.Td>

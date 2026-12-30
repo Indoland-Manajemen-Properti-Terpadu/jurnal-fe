@@ -11,6 +11,7 @@ export const settingsTax = {
   impactAdd: 'Menambah tagihan',
   impactDeduct: 'Memotong tagihan',
   dppLabel: 'Dasar pengenaan pajak (DPP)',
+  dppShort: 'DPP',
   dppFull: 'Harga penuh',
   dppOther: 'Nilai lain',
   dppNumerator: 'Pembilang pengali DPP',

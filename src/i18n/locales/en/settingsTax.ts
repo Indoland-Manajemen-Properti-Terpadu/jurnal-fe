@@ -10,6 +10,7 @@ export const settingsTax = {
   impactAdd: 'Adds to invoice',
   impactDeduct: 'Deducts from invoice',
   dppLabel: 'Tax base (DPP)',
+  dppShort: 'Tax base',
   dppFull: 'Full price',
   dppOther: 'Other value',
   dppNumerator: 'Tax base numerator',

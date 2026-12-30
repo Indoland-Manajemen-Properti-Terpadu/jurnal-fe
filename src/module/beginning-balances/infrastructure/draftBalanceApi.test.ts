@@ -5,7 +5,9 @@ import { fetchSimpleAccounts } from './draftBalanceApi';
 
 vi.mock('@/lib/http/apiClient', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+});
 
 describe('fetchSimpleAccounts', () => {
   it('asks for petty cash accounts too, they can carry an opening balance', async () => {

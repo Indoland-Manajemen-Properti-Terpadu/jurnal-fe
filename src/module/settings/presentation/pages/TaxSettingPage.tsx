@@ -320,6 +320,7 @@ export default function TaxSettingPage() {
               activate: st('tax.activate'),
               deactivate: st('tax.deactivate'),
               delete: st('tax.delete'),
+              dpp: st('tax.dppShort'),
             }}
             onEdit={handleOpenEdit}
             onToggle={(tax) =>

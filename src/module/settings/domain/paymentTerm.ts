@@ -16,6 +16,8 @@ export type PaymentTerm = {
   defaultAdvancePercent: number | null;
   billingSplit: PaymentTermBillingSplit;
   defaultInstallments: number | null;
+  /** Terms of a goods document; `null` means it follows `defaultInstallments`. */
+  defaultGoodsInstallments: number | null;
   advanceOutsideInstallments: boolean;
   periodUnit: PaymentTermPeriodUnit | null;
   defaultPeriods: number | null;
@@ -44,6 +46,7 @@ export type PaymentTermFormValues = {
   advancePercent: number | '';
   billingSplit: PaymentTermBillingSplit;
   installments: number | '';
+  goodsInstallments: number | '';
   advanceOutsideInstallments: boolean;
   periodUnit: PaymentTermPeriodUnit;
   periods: number | '';
@@ -66,6 +69,7 @@ export type PaymentTermPayload = {
   defaultAdvancePercent?: number;
   billingSplit: PaymentTermBillingSplit;
   defaultInstallments?: number;
+  defaultGoodsInstallments?: number;
   advanceOutsideInstallments?: boolean;
   periodUnit?: PaymentTermPeriodUnit;
   defaultPeriods?: number;
@@ -87,6 +91,7 @@ export const DEFAULT_PAYMENT_TERM_FORM: PaymentTermFormValues = {
   advancePercent: '',
   billingSplit: 'single',
   installments: '',
+  goodsInstallments: '',
   advanceOutsideInstallments: false,
   periodUnit: 'monthly',
   periods: '',
@@ -102,6 +107,7 @@ export const DEFAULT_PAYMENT_TERM_FORM: PaymentTermFormValues = {
 export type PaymentTermVisibleFields = {
   advancePercent: boolean;
   installments: boolean;
+  goodsInstallments: boolean;
   advanceOutsideInstallments: boolean;
   retention: boolean;
   retentionDetails: boolean;
@@ -116,7 +122,8 @@ export const visiblePaymentTermFields = (
   const milestone = values.billingSplit === 'milestone';
   return {
     advancePercent: values.advanceType === 'partial',
-    installments: milestone,
+    installments: milestone && values.appliesTo !== 'goods',
+    goodsInstallments: milestone && values.appliesTo !== 'service',
     advanceOutsideInstallments: milestone && values.advanceType === 'partial',
     retention: values.billingSplit !== 'recurring',
     retentionDetails: values.billingSplit !== 'recurring' && values.hasRetention,
@@ -130,6 +137,7 @@ export type PaymentTermValidationKey =
   | 'validation.paymentTermNameRequired'
   | 'validation.advancePercentRange'
   | 'validation.installmentsMin'
+  | 'validation.goodsInstallmentsRange'
   | 'validation.periodsMin'
   | 'validation.paymentTermDaysMin'
   | 'validation.retentionPercentRequired'
@@ -140,6 +148,7 @@ export type PaymentTermFormErrors = Partial<
     | 'name'
     | 'advancePercent'
     | 'installments'
+    | 'goodsInstallments'
     | 'periods'
     | 'dueDays'
     | 'retentionPercent'
@@ -165,6 +174,16 @@ export const validatePaymentTermForm = (values: PaymentTermFormValues): PaymentT
   }
   if (visible.installments && !(isNumber(values.installments) && values.installments >= 2)) {
     errors.installments = 'validation.installmentsMin';
+  }
+  if (
+    visible.goodsInstallments &&
+    !(
+      isNumber(values.goodsInstallments) &&
+      values.goodsInstallments >= 2 &&
+      values.goodsInstallments <= 24
+    )
+  ) {
+    errors.goodsInstallments = 'validation.goodsInstallmentsRange';
   }
   if (visible.period && !(isNumber(values.periods) && values.periods >= 2)) {
     errors.periods = 'validation.periodsMin';
@@ -211,6 +230,11 @@ export const toPaymentTermPayload = (values: PaymentTermFormValues): PaymentTerm
   if (visible.installments && isNumber(values.installments)) {
     payload.defaultInstallments = values.installments;
   }
+  if (visible.goodsInstallments && isNumber(values.goodsInstallments)) {
+    payload.defaultGoodsInstallments = values.goodsInstallments;
+    // A goods-only term still needs the shared number; keep both equal.
+    if (!visible.installments) payload.defaultInstallments = values.goodsInstallments;
+  }
   if (visible.advanceOutsideInstallments) {
     // The service now always bills the advance apart and the terms share what is left, so this is
     // not a choice any more; it is still sent for services that read it.
@@ -246,6 +270,7 @@ export const toPaymentTermFormValues = (term: PaymentTerm): PaymentTermFormValue
   advancePercent: term.advanceType === 'partial' ? (term.defaultAdvancePercent ?? '') : '',
   billingSplit: term.billingSplit,
   installments: term.defaultInstallments ?? '',
+  goodsInstallments: term.defaultGoodsInstallments ?? term.defaultInstallments ?? '',
   advanceOutsideInstallments: term.advanceOutsideInstallments,
   periodUnit: term.periodUnit ?? DEFAULT_PAYMENT_TERM_FORM.periodUnit,
   periods: term.defaultPeriods ?? '',
