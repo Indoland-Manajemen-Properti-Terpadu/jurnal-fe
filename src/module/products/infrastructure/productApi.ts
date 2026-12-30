@@ -137,6 +137,7 @@ const toProductFormData = (values: ProductFormValues): FormData => {
   const { buyingInfo: b, sellingInfo: s, inventoryInfo: i } = values;
   form.append('buyingInfo[isPurchased]', String(b.isPurchased));
   if (b.isPurchased) {
+    appendIfPresent(form, 'buyingInfo[unit]', b.unitId ?? values.unit);
     appendIfPresent(form, 'buyingInfo[unitPrice]', b.unitPrice);
     appendIfPresent(form, 'buyingInfo[purchaseAccount]', b.purchaseAccount);
     appendIfPresent(form, 'buyingInfo[purchaseTax]', b.purchaseTax);
@@ -144,6 +145,7 @@ const toProductFormData = (values: ProductFormValues): FormData => {
 
   form.append('sellingInfo[isSold]', String(s.isSold));
   if (s.isSold) {
+    appendIfPresent(form, 'sellingInfo[unit]', s.unitId ?? values.unit);
     appendIfPresent(form, 'sellingInfo[unitPrice]', s.unitPrice);
     appendIfPresent(form, 'sellingInfo[salesAccount]', s.salesAccount);
     appendIfPresent(form, 'sellingInfo[accountReceivable]', s.accountReceivable);

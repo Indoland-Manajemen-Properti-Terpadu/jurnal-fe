@@ -116,7 +116,7 @@ export type ProductFormValues = {
   name: string;
   sku: string;
   productCategory: string | null;
-  /** One unit per product; the API cannot clear it once set. */
+  /** Base (stock) unit; the API cannot clear it once set. */
   unit: string | null;
   image: File | null;
   /** Tag names; the service creates the ones it does not know yet. */
