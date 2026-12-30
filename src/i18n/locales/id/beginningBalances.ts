@@ -35,6 +35,8 @@ export const beginningBalances = {
     previewFailed: 'File belum dapat diperiksa. Coba unggah lagi.',
     downloadFailed: 'Template belum dapat diunduh.',
     applyFailed: 'Isian belum dapat dimasukkan. Pratinjau ulang file ini.',
+    unknownAccounts:
+      '{count} akun dari file tidak ada di halaman ini. Tidak ada saldo yang diubah. Muat ulang halaman, lalu unggah lagi.',
     totalRows: 'Total {count} baris',
     validRows: '{count} valid',
     invalidRows: '{count} bermasalah',

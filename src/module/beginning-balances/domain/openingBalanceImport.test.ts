@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { replaceOpeningRows } from './openingBalanceImport';
+import { replaceOpeningRows, UnknownOpeningAccountsError } from './openingBalanceImport';
 import type { OpeningRow } from './beginningBalance';
 
 const rows: OpeningRow[] = [
@@ -35,5 +35,19 @@ describe('opening balance import replacement', () => {
       { ...rows[0], debit: 25.5, credit: 0 },
       { ...rows[1], debit: 0, credit: 0 },
     ]);
+  });
+
+  it('refuses the whole replacement when an account is not in the table', () => {
+    const apply = () =>
+      replaceOpeningRows(rows, {
+        replaceAll: true,
+        applied: 2,
+        balances: [
+          { account: 'a', debit: 25, credit: 0 },
+          { account: 'tidak-ada', debit: 250000, credit: 0 },
+        ],
+      });
+    expect(apply).toThrow(UnknownOpeningAccountsError);
+    expect(apply).toThrow(expect.objectContaining({ count: 1 }));
   });
 });

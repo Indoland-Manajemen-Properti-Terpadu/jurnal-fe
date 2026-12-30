@@ -35,6 +35,8 @@ export const beginningBalances = {
     previewFailed: 'The file could not be checked. Upload it again.',
     downloadFailed: 'The template could not be downloaded.',
     applyFailed: 'The balances could not be applied. Preview the file again.',
+    unknownAccounts:
+      '{count} accounts in the file are not on this page. No balance was changed. Reload the page, then upload again.',
     totalRows: '{count} rows total',
     validRows: '{count} valid',
     invalidRows: '{count} with errors',

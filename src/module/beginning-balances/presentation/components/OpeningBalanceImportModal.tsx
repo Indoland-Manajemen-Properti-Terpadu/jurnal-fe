@@ -15,9 +15,10 @@ import { IconDownload } from '@tabler/icons-react';
 import { MasterImportFileDropzone } from '@/components/ui/MasterImport/MasterImportFileDropzone';
 import { useTranslation } from '@/i18n';
 import type { OpeningRow } from '../../domain/beginningBalance';
-import type {
-  OpeningBalanceImportPreview,
-  OpeningBalanceImportApplied,
+import {
+  UnknownOpeningAccountsError,
+  type OpeningBalanceImportPreview,
+  type OpeningBalanceImportApplied,
 } from '../../domain/openingBalanceImport';
 import { buildBalanceLines } from '../../domain/openingBalanceRules';
 import {
@@ -33,6 +34,12 @@ const previewMoney = (value: number, precision: number) =>
     minimumFractionDigits: 0,
     maximumFractionDigits: Math.min(Math.max(precision, 0), 20),
   }).format(value);
+
+/** A number is formatted; text the server could not read is shown as the file has it. */
+const previewAmount = (value: number | string | undefined, precision: number) => {
+  if (value === undefined || value === '') return '—';
+  return typeof value === 'number' ? previewMoney(value, precision) : value;
+};
 
 interface Props {
   opened: boolean;
@@ -123,7 +130,11 @@ export function OpeningBalanceImportModal({ opened, rows, onClose, onApply }: Re
     } catch (reason) {
       if (current !== generation.current) return;
       setPreview(null);
-      setError(errorMessage(reason, t('import.applyFailed')));
+      setError(
+        reason instanceof UnknownOpeningAccountsError
+          ? t('import.unknownAccounts', { count: reason.count })
+          : errorMessage(reason, t('import.applyFailed'))
+      );
     } finally {
       if (current === generation.current) setApplying(false);
     }
@@ -221,16 +232,8 @@ export function OpeningBalanceImportModal({ opened, rows, onClose, onApply }: Re
                     <Table.Tr key={row.rowNumber}>
                       <Table.Td>{row.rowNumber}</Table.Td>
                       <Table.Td>{row.values.accountNumber || '—'}</Table.Td>
-                      <Table.Td>
-                        {row.values.debit === undefined
-                          ? '—'
-                          : previewMoney(row.values.debit, preview.precision)}
-                      </Table.Td>
-                      <Table.Td>
-                        {row.values.credit === undefined
-                          ? '—'
-                          : previewMoney(row.values.credit, preview.precision)}
-                      </Table.Td>
+                      <Table.Td>{previewAmount(row.values.debit, preview.precision)}</Table.Td>
+                      <Table.Td>{previewAmount(row.values.credit, preview.precision)}</Table.Td>
                       <Table.Td>
                         {row.errors.length
                           ? row.errors.map((item) => (

@@ -34,9 +34,14 @@ export const fetchFirstJournalDay = async (): Promise<string | null> => {
   return toFirstJournalDay(data);
 };
 
-/** Every account of the chart (id, name, code, side, contra flag), not one page of the list. */
+/**
+ * Every account that can carry an opening balance (id, name, code, side, contra flag). The server
+ * leaves petty cash accounts out unless asked, and they have opening balances too (PRO-188).
+ */
 export const fetchSimpleAccounts = async (): Promise<SimpleAccount[]> => {
-  const { data } = await apiClient.get<unknown>(API_ACCOUNT.GET_SIMPLE_ACCOUNTS);
+  const { data } = await apiClient.get<unknown>(API_ACCOUNT.GET_SIMPLE_ACCOUNTS, {
+    params: { includePettyCashAccount: true },
+  });
   return toSimpleAccounts(data);
 };
 

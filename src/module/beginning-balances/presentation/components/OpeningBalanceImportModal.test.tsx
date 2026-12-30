@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OpeningRow } from '../../domain/beginningBalance';
+import { replaceOpeningRows } from '../../domain/openingBalanceImport';
 import * as api from '../../infrastructure/openingBalanceImportApi';
 import { OpeningBalanceImportModal } from './OpeningBalanceImportModal';
 
@@ -82,5 +83,65 @@ describe('opening balance import modal', () => {
 
     await waitFor(() => expect(onApply).toHaveBeenCalledTimes(1));
     expect(api.applyOpeningBalanceImport).toHaveBeenCalledWith(file, 'token');
+  });
+
+  it('shows an invalid amount as written in the file', async () => {
+    vi.mocked(api.previewOpeningBalanceImport).mockResolvedValue({
+      kind: 'OPENING_BALANCE',
+      precision: 2,
+      totalRows: 1,
+      validRows: 0,
+      invalidRows: 1,
+      canApply: false,
+      canImport: false,
+      previewToken: null,
+      summary: { totalDebit: 0, totalCredit: 0, difference: 0 },
+      rows: [
+        {
+          rowNumber: 6,
+          values: { accountNumber: '1-10001', debit: '1.000.000', credit: '1.500' },
+          errors: [{ field: 'debit', message: 'Nominal tidak valid' }],
+        },
+      ],
+    });
+    render(<OpeningBalanceImportModal opened rows={rows} onClose={vi.fn()} onApply={vi.fn()} />);
+    chooseFile(new File(['bad'], 'saldo.csv', { type: 'text/csv' }));
+
+    expect(await screen.findByText('1.000.000')).toBeInTheDocument();
+    expect(screen.getByText('1.500')).toBeInTheDocument();
+  });
+
+  it('says why nothing was applied when an account is missing from the page', async () => {
+    vi.mocked(api.previewOpeningBalanceImport).mockResolvedValue({
+      kind: 'OPENING_BALANCE',
+      precision: 2,
+      totalRows: 1,
+      validRows: 1,
+      invalidRows: 0,
+      canApply: true,
+      canImport: true,
+      previewToken: 'token',
+      summary: { totalDebit: 50, totalCredit: 0, difference: 50 },
+      rows: [{ rowNumber: 6, values: { accountNumber: '1-10002', debit: 50 }, errors: [] }],
+    });
+    vi.mocked(api.applyOpeningBalanceImport).mockResolvedValue({
+      replaceAll: true,
+      applied: 1,
+      balances: [{ account: 'lain', debit: 50, credit: 0 }],
+    });
+    const onClose = vi.fn();
+    render(
+      <OpeningBalanceImportModal
+        opened
+        rows={rows}
+        onClose={onClose}
+        onApply={(result) => replaceOpeningRows(rows, result)}
+      />
+    );
+    chooseFile(new File(['ok'], 'saldo.csv', { type: 'text/csv' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Masukkan 1 akun' }));
+
+    expect(await screen.findByText(/1 akun dari file tidak ada/)).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
