@@ -43,7 +43,8 @@ export interface AgingReport {
   asOf: string;
   groupBy: AgingGroup;
   rows: AgingRow[];
-  invoices: AgingInvoice[];
+  /** Absent from the summary: the same invoices are in `rows`. */
+  invoices?: AgingInvoice[];
   totals: AgingAmounts;
   percentages: AgingAmounts;
   summary: {
@@ -67,7 +68,8 @@ export interface AgingReport {
       label?: string;
       amount?: number;
     }>;
-    journals: Array<{
+    /** Absent from the summary; the full report lists them. */
+    journals?: Array<{
       id?: string;
       journalId?: string;
       transactionNumber?: string;
@@ -98,4 +100,6 @@ export interface AgingFilters {
   asOf: string;
   groupBy: AgingGroup;
   search?: string;
+  /** `summary` leaves out the reconciliation journals and warnings, which are slow to build. */
+  detail?: 'summary' | 'full';
 }

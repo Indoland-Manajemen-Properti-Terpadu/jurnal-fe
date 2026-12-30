@@ -9,14 +9,15 @@ import {
 } from './reportRequest';
 
 type AgingReportResponse = Omit<AgingReport, 'warnings'> & {
-  warnings: Array<string | { code: string; invoiceId?: string; message: string }>;
+  warnings?: Array<string | { code: string; invoiceId?: string; message: string }>;
 };
 
 const endpoint = (kind: AgingFilters['kind']) => `/v1/reports/${kind}-aging`;
-const params = ({ asOf, groupBy, search }: AgingFilters) => ({
+const params = ({ asOf, groupBy, search, detail }: AgingFilters) => ({
   asOf,
   groupBy,
   ...(search?.trim() ? { search: search.trim() } : {}),
+  ...(detail ? { detail } : {}),
 });
 
 export const agingReportApi = {
