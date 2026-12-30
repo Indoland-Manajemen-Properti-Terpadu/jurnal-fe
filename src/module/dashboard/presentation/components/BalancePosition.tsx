@@ -1,6 +1,7 @@
 import { Box, Group, Progress, Skeleton, Stack, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
 import { formatIDR } from './dashboardFormat';
+import { signTone, tones } from './dashboardTones';
 import styles from './Details.module.css';
 
 type BalancePositionProps = {
@@ -65,10 +66,14 @@ export function BalancePosition({
           <Progress.Root size={10} radius="sm" aria-label={t('fundingLabel')}>
             <Progress.Section
               value={liabilityRatio}
-              color="blue.6"
+              color={tones.warning}
               aria-label={t('totalLiabilities')}
             />
-            <Progress.Section value={equityRatio} color="violet.4" aria-label={t('totalEquity')} />
+            <Progress.Section
+              value={equityRatio}
+              color={tones.neutral}
+              aria-label={t('totalEquity')}
+            />
           </Progress.Root>
         )}
         {[
@@ -76,9 +81,9 @@ export function BalancePosition({
             label: t('totalLiabilities'),
             amount: liabilities,
             share: liabilityRatio,
-            color: 'blue.6',
+            color: tones.warning,
           },
-          { label: t('totalEquity'), amount: equity, share: equityRatio, color: 'violet.4' },
+          { label: t('totalEquity'), amount: equity, share: equityRatio, color: tones.neutral },
         ].map((item) => (
           <Group key={item.label} justify="space-between" gap="xs">
             <Group gap="xs">
@@ -118,7 +123,7 @@ export function BalancePosition({
           <Text fw={600} size="sm">
             {t('netWorkingCapital')}
           </Text>
-          <Text fw={700} c={workingCapital < 0 ? 'red.7' : 'primary'} className={styles.money}>
+          <Text fw={700} c={signTone(workingCapital)} className={styles.money}>
             {formatIDR(workingCapital)}
           </Text>
         </Group>

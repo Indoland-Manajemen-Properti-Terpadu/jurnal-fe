@@ -44,15 +44,6 @@ export type PeriodInfo = {
   isActive: boolean;
 };
 
-export type AuditLogEntry = {
-  id: string;
-  action: string;
-  transactionNumber: number | string | null;
-  journalId: string | null;
-  performedBy: string;
-  createdAt: string | null;
-};
-
 export type MonthlyPoint = { key: string; label: string; invoiced: number; collected: number };
 
 export type AgingBucket = {

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Box, Button, Drawer, Group, Text, TextInput } from '@mantine/core';
+import { Box, Button, Drawer, Group, Skeleton, Text, TextInput } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { SaleSummary } from '../../domain/dashboardTypes';
@@ -13,6 +13,7 @@ type Props = {
   onClose: () => void;
   scope: string;
   error: boolean;
+  loading: boolean;
   items: SaleSummary[];
   mode: 'remaining' | 'net' | 'total';
   onOpen: (item: SaleSummary) => void;
@@ -24,6 +25,7 @@ export function InvoiceDrawer({
   onClose,
   scope,
   error,
+  loading,
   items,
   mode,
   onOpen,
@@ -82,7 +84,9 @@ export function InvoiceDrawer({
             )}
           </Box>
           <Box ref={list} className={styles.invoiceList}>
+            {loading && <Skeleton h={280} radius="md" />}
             {!error &&
+              !loading &&
               (query && !rows.length ? (
                 <Text ta="center" py="xl" size="sm" c="dimmed">
                   {t('noMatches')}

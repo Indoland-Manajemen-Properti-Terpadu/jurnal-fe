@@ -1,18 +1,11 @@
 import { roundToCents, subtractAmounts } from '../domain/dashboardMoney';
 import type {
-  AuditLogEntry,
   BalanceSheetLine,
   BalanceSheetSummary,
   PeriodInfo,
   SaleSummary,
 } from '../domain/dashboardTypes';
-import type {
-  AuditLogDto,
-  BalanceSheetDto,
-  BalanceSheetLineDto,
-  PeriodDto,
-  SaleDto,
-} from './dashboardDto';
+import type { BalanceSheetDto, BalanceSheetLineDto, PeriodDto, SaleDto } from './dashboardDto';
 
 /** A finite number, or 0. Used for counts. */
 export const toNumber = (v: unknown): number =>
@@ -78,14 +71,4 @@ export const mapPeriods = (raw: unknown): PeriodInfo[] =>
     startDate: p.startDate ?? null,
     endDate: p.endDate ?? null,
     isActive: Boolean(p.isActive),
-  }));
-
-export const mapAuditLogs = (raw: unknown): AuditLogEntry[] =>
-  asList<AuditLogDto>(raw).map((l) => ({
-    id: l.id ?? '',
-    action: String(l.action ?? '').toUpperCase(),
-    transactionNumber: l.journal?.transactionNumber ?? l.snapshot?.transactionNumber ?? null,
-    journalId: l.journal?.id ?? null,
-    performedBy: l.performedBy?.name ?? '—',
-    createdAt: l.createdAt ?? null,
   }));
