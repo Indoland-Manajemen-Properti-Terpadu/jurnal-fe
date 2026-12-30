@@ -4,7 +4,7 @@
 
 **Goal:** Migrate the 13 small modules to the feature-first layout, English names, i18n, README and tests, then release them together with M0 as R1.
 
-**Architecture:** One `refactor/<module>` branch and one PR into `develop-frontend` per module, in the order below (least to most connected). Every task follows the **Module Migration Procedure** in this plan; the tasks only carry what differs per module. Because `src/router/index.tsx` imports every page, PRs are merged one at a time and each later branch starts from the updated `develop-frontend`.
+**Architecture:** One `refactor/<module>` branch and one PR into `dev` per module, in the order below (least to most connected). Every task follows the **Module Migration Procedure** in this plan; the tasks only carry what differs per module. Because `src/router/index.tsx` imports every page, PRs are merged one at a time and each later branch starts from the updated `dev`.
 
 **Tech Stack:** React 18, TypeScript strict, Vite 5, Mantine 8, TanStack Query 5, Zustand, Vitest, ESLint ratchet, Yarn 4.
 
@@ -22,7 +22,7 @@
 - Commits: Conventional Commits with scope = module, ending with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. PR bodies end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 - Commit 1 of every module is a pure `git mv` (plus import-path fixes). Never mix a rename and an edit in that commit.
 - Gate for every module (all must pass before the PR is opened): `yarn typecheck`, `rtk proxy npm run lint`, `npm run prettier:changed`, `yarn vitest --run`, `yarn build`. (`rtk proxy` because the local rtk filter makes `npm run lint` look like exit 1.)
-- `develop-frontend` requires the `test-and-build` check; `main-frontend` requires 1 approval. A PR is merged only after its check is green.
+- `dev` requires the `test-and-build` check; `main-frontend` requires 1 approval. A PR is merged only after its check is green.
 
 ## Review Focus
 
@@ -57,7 +57,7 @@
 | `utils/*Format.ts` | `domain/` if pure rules, else `application/` |
 | `*.module.css`, `*.stories.tsx` | beside the component |
 
-- [ ] **Step 1: Branch.** `git fetch origin && git checkout -B refactor/<target> origin/develop-frontend`.
+- [ ] **Step 1: Branch.** `git fetch origin && git checkout -B refactor/<target> origin/dev`.
 - [ ] **Step 2: Pre-move baseline.** Record `rtk proxy npx eslint src/module/<current> --ext .ts,.tsx -f json` rule counts in the ledger and run `yarn vitest --run` (all green).
 - [ ] **Step 3: Pure move commit.** `git mv` per the mapping rules and the task's target tree; fix only import paths (`@/module/<target>/...`) in moved files and in outside importers (`src/router/index.tsx`, and where listed `src/components/Navbar/page.tsx`). Run `yarn typecheck`. Commit `refactor(<target>): move files to feature layout`.
 - [ ] **Step 4: Rename commit.** Rename Indonesian-derived or misspelled identifiers and files (task lists them), delete `Layout.tsx` wrappers, add `index.ts` exporting only what outside code uses (`export { default as <Name>Page } from './presentation/pages/<Name>Page';`, hooks the Navbar needs). Point the router at `@/module/<target>`. Run `yarn typecheck && yarn vitest --run`. Commit.
@@ -69,7 +69,7 @@
 - [ ] **Step 10: README.** `src/module/<target>/README.md` with: purpose, routes, endpoints, domain rules, state ownership, i18n namespace, known gaps. Update the row in `docs/modules/README.md` (link) and the row in `docs/migration/STATUS.md` (all columns `done` that are true; never mark a column `done` that is not).
 - [ ] **Step 11: Ratchet.** `node scripts/eslintRatchet.mjs --write-baseline`; the baseline total must be lower than before the module (`git diff docs/migration/eslint-baseline.json`).
 - [ ] **Step 12: Gate.** Run the five gate commands from Global Constraints and read the output. Run `yarn dev` and open each route of the module with Playwright, checking the console for errors (the app redirects to `/login` without a session; that is expected and noted in the PR).
-- [ ] **Step 13: PR and merge.** Push, open the PR into `develop-frontend` with the manual smoke checklist (screens, one create/edit/delete where they exist), wait for `test-and-build`, merge with a merge commit, then return to Step 1 for the next module.
+- [ ] **Step 13: PR and merge.** Push, open the PR into `dev` with the manual smoke checklist (screens, one create/edit/delete where they exist), wait for `test-and-build`, merge with a merge commit, then return to Step 1 for the next module.
 
 ---
 
@@ -185,9 +185,9 @@
 ### Task 12: R1 release (M0 + M1)
 
 **Interfaces:**
-- Consumes: all module PRs merged into `develop-frontend`, `docs/migration/STATUS.md` M1 rows done.
+- Consumes: all module PRs merged into `dev`, `docs/migration/STATUS.md` M1 rows done.
 
-- [ ] **Step 1: Final M1 audit on `develop-frontend`.** Re-run the gate; `rtk proxy npm run lint` ratchet total lower than the M0 total (1370); `grep -rn "module/\(Contact\|Kontak\|Sale\|Pembelian\|Asset\|PendingChanges\|Profile\|LandingPage\|SettingBudget\|BudgetPlanning\|Cost\|Production\|Fulfillment\)\b" src` returns nothing; update `docs/migration/BASELINE.md` with an "After Milestone 1" table and STATUS.
+- [ ] **Step 1: Final M1 audit on `dev`.** Re-run the gate; `rtk proxy npm run lint` ratchet total lower than the M0 total (1370); `grep -rn "module/\(Contact\|Kontak\|Sale\|Pembelian\|Asset\|PendingChanges\|Profile\|LandingPage\|SettingBudget\|BudgetPlanning\|Cost\|Production\|Fulfillment\)\b" src` returns nothing; update `docs/migration/BASELINE.md` with an "After Milestone 1" table and STATUS.
 - [ ] **Step 2: Required checks.** Apply `"required_status_checks": { "strict": true, "contexts": ["test-and-build"] }` to `staging.json` and `main-frontend.json` once `test-and-build` has run on a PR into each (it runs for the promotion PRs below); commit the payload changes through a PR.
-- [ ] **Step 3: Promote.** PR `develop-frontend` to `staging` (merge commit, check green). Verify the deploy guard accepts the push. Then PR `staging` to `main-frontend`; it needs 1 approval (`enforce_admins`), so stop here and report to the user that the production release awaits their approval and that the SSH deploy step is a known failure (BASELINE). Do not bypass protection.
+- [ ] **Step 3: Promote.** PR `dev` to `staging` (merge commit, check green). Verify the deploy guard accepts the push. Then PR `staging` to `main-frontend`; it needs 1 approval (`enforce_admins`), so stop here and report to the user that the production release awaits their approval and that the SSH deploy step is a known failure (BASELINE). Do not bypass protection.
 - [ ] **Step 4:** Update STATUS: M1 `done`, release R1 recorded with the commit SHA and date.

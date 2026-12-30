@@ -4,7 +4,7 @@
 
 **Goal:** Migrate `src/module/BankCash` (everything except `PettyCash`) to `src/module/bank-cash` with English names, i18n, README and tests, as the second module of Milestone 2 (release R3).
 
-**Architecture:** One branch `refactor/bank-cash`, one PR into `develop-frontend`, following the Module Migration Procedure of `2026-10-29-m1-small-modules.md` and the shape of `2026-10-30-reports-migration.md`. `src/module/BankCash/PettyCash` stays where it is (it moves in the `petty-cash` plan); only its route imports in `src/router/index.tsx` are untouched.
+**Architecture:** One branch `refactor/bank-cash`, one PR into `dev`, following the Module Migration Procedure of `2026-10-29-m1-small-modules.md` and the shape of `2026-10-30-reports-migration.md`. `src/module/BankCash/PettyCash` stays where it is (it moves in the `petty-cash` plan); only its route imports in `src/router/index.tsx` are untouched.
 
 **Tech Stack:** React 18, TypeScript strict, Vite 5, Mantine 8, TanStack Query 5, Vitest, ESLint ratchet, Yarn 4.
 
@@ -69,4 +69,4 @@ src/module/bank-cash/
 - [ ] Split pages over 400 lines by responsibility (shared transaction-form pieces, accounts table rows); i18n namespace `bankCash` in `id` and `en` with a key-parity test and a hard-coded-text guard like `reports/presentation/hardcodedText.test.ts`; remove `any`, `console`, unused code.
 
 ### Task 6: README, status, ratchet, gate, PR
-- [ ] `src/module/bank-cash/README.md`, STATUS row `BankCash to bank-cash`, `docs/modules/README.md` link, `node scripts/eslintRatchet.mjs --write-baseline`, gate, push, PR into `develop-frontend` with a smoke checklist, merge after `test-and-build`.
+- [ ] `src/module/bank-cash/README.md`, STATUS row `BankCash to bank-cash`, `docs/modules/README.md` link, `node scripts/eslintRatchet.mjs --write-baseline`, gate, push, PR into `dev` with a smoke checklist, merge after `test-and-build`.

@@ -1,6 +1,6 @@
 # Sales (Faktur Penjualan) revamp: design
 
-Branch `feat/sales-revamp`, based on `develop-frontend`. Scope: UI/UX revamp of `src/module/sales` plus the backend sales fixes of 2026-11 (draft, send, display status, receivables summary, payment tags and attachments).
+Branch `feat/sales-revamp`, based on `dev`. Scope: UI/UX revamp of `src/module/sales` plus the backend sales fixes of 2026-11 (draft, send, display status, receivables summary, payment tags and attachments).
 
 ## Decisions (agreed)
 

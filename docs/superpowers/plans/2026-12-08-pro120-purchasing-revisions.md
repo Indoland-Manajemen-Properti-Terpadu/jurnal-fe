@@ -14,7 +14,7 @@
 
 - Inspect the live purchasing prototype before implementing UI details and compare the handoff's documented states with the actual screens. Confirm API behavior against Postman All Features and an authorized environment, especially CBD fields and action response shape.
 - Retain bilingual `id`/`en` copy and existing purchasing access checks. Do not reproduce BE PDF templates or create settlement invoices on the client.
-- Implementation is on `codex/pro120-purchasing-revisions`, branched from `develop-frontend`.
+- Implementation is on `codex/pro120-purchasing-revisions`, branched from `dev`.
 - Each task below should be a separately reviewable commit. Release through protected-branch PRs and verify API-backed states locally before promotion.
 
 ## Task 1 — Contract and prototype inventory

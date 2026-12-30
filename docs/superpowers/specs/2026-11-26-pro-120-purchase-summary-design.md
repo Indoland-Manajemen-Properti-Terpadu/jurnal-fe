@@ -20,4 +20,4 @@ The request, order, receipt, bill, and payment-request list endpoints provide `d
 
 ## Boundaries
 
-Only `src/module/purchases` and its translations/docs change. No backend contract or accounting figures are recalculated in React. Read-only UI verification uses the prototype and live app; sample prototype data are never sent to the API. The development branch starts at `develop-frontend`; promotion uses the repository's PR sequence.
+Only `src/module/purchases` and its translations/docs change. No backend contract or accounting figures are recalculated in React. Read-only UI verification uses the prototype and live app; sample prototype data are never sent to the API. The development branch starts at `dev`; promotion uses the repository's PR sequence.
