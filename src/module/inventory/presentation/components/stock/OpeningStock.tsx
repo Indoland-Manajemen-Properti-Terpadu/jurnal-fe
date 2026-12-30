@@ -319,7 +319,9 @@ export function OpeningStockDetailPage() {
                       {l.sku}
                     </Text>
                   </Table.Td>
-                  <Table.Td>{l.quantity}</Table.Td>
+                  <Table.Td>
+                    {Number(l.quantity).toLocaleString('id-ID', { maximumFractionDigits: 4 })}
+                  </Table.Td>
                   <Table.Td>{l.unit || '—'}</Table.Td>
                   <Table.Td ta="right">{money(doc, Number(l.unitCost))}</Table.Td>
                   <Table.Td ta="right">{money(doc, l.value)}</Table.Td>

@@ -209,6 +209,7 @@ export const stockTake = {
     product: 'Product',
     book: 'Book balance',
     counted: 'Qty counted',
+    negative: 'Cannot be negative',
     diff: 'Difference',
     unitCost: 'Unit cost',
     value: 'Difference value',

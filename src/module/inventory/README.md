@@ -112,6 +112,7 @@ Count the stock on the shelves, compare it with the book balance, and adjust the
 - Blind count: for a person without review or approve rights the service omits the book balance, difference, price and value. The screen draws no such column or card (never zero) and hides the difference tab.
 - Every field of a line saves by itself when it is left; the answer replaces the count so the difference and the allowed reasons stay the server's. The reasons offered follow the direction of the difference (a shortage can be lost, a surplus found). A reason "Lainnya" needs a note; a surplus of a product with no price needs a unit cost.
 - Submit stays off until every product is counted (0 is a count) and every difference is complete, and says how many are missing. Reject and cancel need a reason; the dialog refuses blank or spaces.
+- Clearing a counted quantity sends `countedQty: null`, which puts the line back to "Belum dihitung". A negative count shows an error and is not saved.
 - A count freezes its warehouse while it is counting or waiting for approval: the transfer, receipt and return forms disable that warehouse, and the transfer detail hides "Batalkan" with a banner. The warehouse detail links to its running and last count and offers "Buat opname".
 - The number of a stock count in the movement history links to the count.
 - Difference accounts are one row per reason in Settings > Pemetaan Akun; the preview warns, with a link, when a reason still has no account. The former separate route redirects there.

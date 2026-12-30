@@ -82,19 +82,25 @@ describe('OpnameCountRow', () => {
     expect(onSave).toHaveBeenCalledWith({ product: 'p1', countedQty: 0 });
   });
 
-  it('never sends a negative count: what the field shows is what is saved', async () => {
+  it('refuses a negative count with a message instead of dropping the minus', async () => {
     const { onSave } = renderRow();
     const field = screen.getByRole('textbox', { name: /Qty hitung Uji Kertas A4/ });
 
-    await userEvent.type(field, '-3');
+    await userEvent.type(field, '-1');
     await userEvent.tab();
 
-    for (const [change] of onSave.mock.calls) {
-      expect(change.countedQty).toBeGreaterThanOrEqual(0);
-    }
-    expect(Number((field as HTMLInputElement).value)).toBeGreaterThanOrEqual(0);
-    const saved = onSave.mock.calls.at(-1)?.[0].countedQty;
-    expect(Number((field as HTMLInputElement).value)).toBe(saved);
+    expect(field).toHaveValue('-1');
+    expect(screen.getByText('Tidak boleh minus')).toBeInTheDocument();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('takes the count back when the field is cleared', async () => {
+    const { onSave } = renderRow({ line: line({ countedQty: 1000, diffQty: 990 }) });
+
+    await userEvent.clear(screen.getByRole('textbox', { name: /Qty hitung Uji Kertas A4/ }));
+    await userEvent.tab();
+
+    expect(onSave).toHaveBeenCalledWith({ product: 'p1', countedQty: null });
   });
 
   it('draws neither book balance, difference nor price for a person who counts blind', () => {

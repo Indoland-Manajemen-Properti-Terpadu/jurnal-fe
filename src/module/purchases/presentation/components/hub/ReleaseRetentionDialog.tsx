@@ -4,7 +4,6 @@ import {
   Button,
   Divider,
   Group,
-  NumberInput,
   SimpleGrid,
   Stack,
   Text,
@@ -17,6 +16,7 @@ import { IconInfoCircle } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import CustomDropzone from '@/components/Dropzone/CustomDropzone';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { validateRetentionRelease } from '@/module/purchases/domain/retention';
 import { DateField } from '@/module/purchases/presentation/components/requests/DateField';

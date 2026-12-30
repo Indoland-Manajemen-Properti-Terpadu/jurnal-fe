@@ -92,4 +92,22 @@ describe('BillHeaderFields', () => {
     expect(onChange).toHaveBeenCalledWith('withholdingKind', 'percentage');
     expect(onChange).toHaveBeenCalledWith('withholdingValue', 2);
   });
+
+  it('writes a PPh percentage with a comma', () => {
+    render(
+      <BillHeaderFields
+        source="RECEIPT"
+        values={{
+          ...emptyBillForm('2026-11-29'),
+          withholdingKind: 'percentage',
+          withholdingValue: 2.5,
+        }}
+        errors={errors}
+        showErrors={false}
+        onChange={vi.fn()}
+      />
+    );
+
+    expect(screen.getByDisplayValue('2,5 %')).toBeInTheDocument();
+  });
 });

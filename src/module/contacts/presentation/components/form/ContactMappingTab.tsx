@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
-import { Alert, Grid, NumberInput, Paper, Select, Stack, Text } from '@mantine/core';
+import { Alert, Grid, Paper, Select, Stack, Text } from '@mantine/core';
 import type { UseFormReturnType } from '@mantine/form';
 import { IconInfoCircle } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { ContactFormValues } from '@/module/contacts/domain/contact';
 import {

@@ -5,7 +5,6 @@ import {
   Grid,
   Group,
   Drawer,
-  NumberInput,
   Paper,
   Select,
   Stack,
@@ -14,6 +13,7 @@ import {
   TextInput,
 } from '@mantine/core';
 import { IconInfoCircle } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import type { NumberFormatType } from '@/module/settings/domain/settingTypes';
 
 import {
