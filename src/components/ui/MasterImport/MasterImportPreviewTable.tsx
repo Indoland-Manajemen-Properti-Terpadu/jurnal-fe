@@ -6,7 +6,7 @@ import type { MasterImportColumn, MasterImportRow } from '@/lib/http/masterImpor
 export interface MasterImportSummaryColumn {
   key: string;
   title: string;
-  render: (values: Record<string, unknown>) => ReactNode;
+  render: (values: Record<string, unknown>, row: MasterImportRow) => ReactNode;
 }
 
 interface MasterImportPreviewTableProps {
@@ -124,7 +124,7 @@ export function MasterImportPreviewTable({
               <Table.Tr key={row.rowNumber}>
                 <Table.Td style={pinned('left', ROW_WIDTH, SURFACE)}>{row.rowNumber}</Table.Td>
                 {shown.map((column) => (
-                  <Table.Td key={column.key}>{column.render(row.values)}</Table.Td>
+                  <Table.Td key={column.key}>{column.render(row.values, row)}</Table.Td>
                 ))}
                 <Table.Td style={pinned('right', resultWidth, SURFACE)}>
                   {row.errors.length === 0 ? (
