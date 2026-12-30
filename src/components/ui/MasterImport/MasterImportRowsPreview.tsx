@@ -13,6 +13,7 @@ import {
 interface MasterImportRowsPreviewProps {
   preview: MasterImportPreview;
   summaryColumns?: MasterImportSummaryColumn[];
+  scrollWidth?: number;
   warningLabel?: (account: string) => string;
   invoiceCountLabel?: (count: number) => string;
 }
@@ -24,6 +25,7 @@ interface MasterImportRowsPreviewProps {
 export function MasterImportRowsPreview({
   preview,
   summaryColumns,
+  scrollWidth,
   warningLabel,
   invoiceCountLabel,
 }: Readonly<MasterImportRowsPreviewProps>) {
@@ -89,6 +91,7 @@ export function MasterImportRowsPreview({
       <MasterImportPreviewTable
         columns={preview.columns}
         summaryColumns={summaryColumns}
+        scrollWidth={scrollWidth}
         rows={visible}
         rowLabel={t('masterImport.colRow')}
         errorTitle={t('masterImport.resultColumn')}
