@@ -3,6 +3,7 @@ import { IconCheck, IconCopy } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type { Sale } from '../../domain/sale';
 import { formatDate, formatIDR } from '../../domain/saleFormat';
+import { invoiceTotalBeforeReturns } from '../../domain/saleMoney';
 import type { SaleTab } from '../../domain/saleStatus';
 import { SaleRowActions, type SaleRowHandlers } from './list/SaleRowActions';
 import { SaleStatusBadges } from './shared/SaleStatusBadge';
@@ -90,7 +91,7 @@ export function SaleTableRow({ sale, tab, handlers }: Readonly<SaleTableRowProps
 
       <Table.Td ta="right">
         <Text size="sm" fw={700} c="dark.8" style={{ fontVariantNumeric: 'tabular-nums' }}>
-          {formatIDR(sale.finalAmount)}
+          {formatIDR(invoiceTotalBeforeReturns(sale))}
         </Text>
         {(sale.discountAmount ?? 0) > 0 && (
           <Text size="xs" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>

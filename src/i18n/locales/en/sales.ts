@@ -19,6 +19,7 @@ export const sales = {
     from: 'Period: from date',
     to: 'Period: to date',
     searchAll: 'Search results from all dates.',
+    reversed: 'The start date cannot be after the end date.',
     outside: '{count} unpaid invoices worth {amount} outside this period.',
     salesTitle: 'Sales {period}',
     export: 'Export',

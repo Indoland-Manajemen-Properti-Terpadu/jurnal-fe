@@ -55,6 +55,7 @@ import {
   usePaymentMethods,
   useSaleDetail,
 } from '../hooks/useSaleQueries';
+import { invoiceTotalBeforeReturns } from '../../domain/saleMoney';
 import { SaleTagField } from './shared/SaleTagField';
 import { PaymentAllocation, type AllocationLine } from './pay/PaymentAllocation';
 
@@ -67,6 +68,7 @@ type PaySaleModalProps = {
         | 'remainingAmount'
         | 'transactionNumber'
         | 'finalAmount'
+        | 'returnedAmount'
         | 'outstandingLateFee'
         | 'transactionDate'
         | 'taxBreakdown'
@@ -256,7 +258,7 @@ export function PaySaleModal({
                     {t('pay.invoiceTotal')}
                   </Text>
                   <Text size="sm" fw={600}>
-                    {formatIDR(sale.finalAmount)}
+                    {formatIDR(invoiceTotalBeforeReturns(sale))}
                   </Text>
                 </Grid.Col>
                 <Grid.Col span={6}>

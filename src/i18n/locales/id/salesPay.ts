@@ -90,7 +90,7 @@ export const salesPay = {
     filteredEmptyTitle: 'Tidak ada pembayaran yang cocok',
     filteredEmptyDescription: 'Ubah atau atur ulang filter untuk melihat pembayaran lainnya.',
     errorTitle: 'Daftar pembayaran belum dapat dimuat',
-    receivedOnPage: '{amount} masuk kas',
+    receivedOnPage: '{amount} masuk kas di halaman ini',
     recordHint: 'Catat pembayaran baru lewat Faktur Penjualan.',
     showing: 'Menampilkan {shown} dari {total} pembayaran',
   },

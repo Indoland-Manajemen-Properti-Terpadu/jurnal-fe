@@ -90,7 +90,7 @@ export const salesPay = {
     filteredEmptyTitle: 'No payments match',
     filteredEmptyDescription: 'Change or reset the filters to see other payments.',
     errorTitle: 'The payment list could not be loaded',
-    receivedOnPage: '{amount} received',
+    receivedOnPage: '{amount} received on this page',
     recordHint: 'Record a new payment from a sales invoice.',
     showing: 'Showing {shown} of {total} payments',
   },
