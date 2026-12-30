@@ -1,11 +1,22 @@
 import React, { useState } from 'react';
-import { Badge, Button, Group, Modal, Paper, Stack, Text, ThemeIcon } from '@mantine/core';
-import { IconCheck, IconDownload, IconFileSpreadsheet } from '@tabler/icons-react';
+import { Badge, Button, Group, Paper, Text, ThemeIcon } from '@mantine/core';
+import {
+  IconCategory,
+  IconCoins,
+  IconDownload,
+  IconFileSpreadsheet,
+  IconHash,
+  IconScale,
+  IconTag,
+} from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
+import { ModalFrame } from '@/components/Modals/ModalFrame';
 import { useAccountSettings } from '../../hooks/useAccountSettings';
 import { SettingDoneView } from './SettingDoneView';
 import { SettingHero } from './SettingHero';
 import { SettingModalHeader } from './SettingModalHeader';
+import { ACCOUNT_DIALOG } from './accountDialog';
+import classes from './SettingModals.module.css';
 
 interface ExportAccountModalProps {
   opened: boolean;
@@ -13,7 +24,13 @@ interface ExportAccountModalProps {
   totalAccounts?: number;
 }
 
-const COLUMN_KEYS = ['colCode', 'colName', 'colCategory', 'colSide', 'colBalance'] as const;
+const CONTENTS = [
+  { key: 'colCode', icon: IconHash },
+  { key: 'colName', icon: IconTag },
+  { key: 'colCategory', icon: IconCategory },
+  { key: 'colSide', icon: IconScale },
+  { key: 'colBalance', icon: IconCoins },
+] as const;
 
 export const ExportAccountModal: React.FC<ExportAccountModalProps> = ({
   opened,
@@ -30,9 +47,10 @@ export const ExportAccountModal: React.FC<ExportAccountModalProps> = ({
   };
 
   return (
-    <Modal
+    <ModalFrame
       opened={opened}
       onClose={handleClose}
+      {...ACCOUNT_DIALOG}
       title={
         <SettingModalHeader
           tone="export"
@@ -41,64 +59,9 @@ export const ExportAccountModal: React.FC<ExportAccountModalProps> = ({
           subtitle={t('settings.export.subtitle')}
         />
       }
-      size="md"
-      radius="lg"
-      padding="lg"
-      centered
-    >
-      {done ? (
-        <SettingDoneView
-          title={t('settings.export.doneTitle')}
-          description={t('settings.export.doneBody')}
-          closeLabel={t('settings.export.doneClose')}
-          onClose={handleClose}
-        />
-      ) : (
-        <Stack gap="md" mt="xs">
-          <SettingHero tone="export" height={140} />
-
-          <Paper withBorder radius="lg" p="md" bg="white">
-            <Group justify="space-between" wrap="nowrap" mb="sm">
-              <Group gap="sm" wrap="nowrap">
-                <ThemeIcon size={36} radius="md" color="teal" variant="light">
-                  <IconFileSpreadsheet size={20} />
-                </ThemeIcon>
-                <Text fw={700} fz="sm" c="dark.9">
-                  {t('settings.export.format')}
-                </Text>
-              </Group>
-              {totalAccounts > 0 && (
-                <Badge color="teal" variant="light" size="md">
-                  {t('settings.export.count', { count: totalAccounts })}
-                </Badge>
-              )}
-            </Group>
-
-            <Text fz="xs" fw={600} c="dimmed" tt="uppercase" mb={6}>
-              {t('settings.export.contentsTitle')}
-            </Text>
-            <Group gap={6}>
-              {COLUMN_KEYS.map((key) => (
-                <Badge
-                  key={key}
-                  color="gray"
-                  variant="light"
-                  size="md"
-                  tt="none"
-                  fw={500}
-                  leftSection={<IconCheck size={12} />}
-                >
-                  {t(`settings.export.${key}`)}
-                </Badge>
-              ))}
-            </Group>
-          </Paper>
-
-          <Text fz="xs" c="dimmed">
-            {t('settings.export.info')}
-          </Text>
-
-          <Group justify="flex-end" gap="sm">
+      footer={
+        done ? undefined : (
+          <>
             <Button variant="default" radius="md" onClick={handleClose} disabled={isExporting}>
               {t('settings.export.close')}
             </Button>
@@ -111,9 +74,64 @@ export const ExportAccountModal: React.FC<ExportAccountModalProps> = ({
             >
               {t('settings.export.download')}
             </Button>
-          </Group>
-        </Stack>
+          </>
+        )
+      }
+    >
+      {done ? (
+        <SettingDoneView
+          title={t('settings.export.doneTitle')}
+          description={t('settings.export.doneBody')}
+          closeLabel={t('settings.export.doneClose')}
+          onClose={handleClose}
+        />
+      ) : (
+        <div className={classes.split}>
+          <SettingHero tone="export" height="100%" />
+          <div className={classes.details}>
+            <Paper withBorder radius="lg" p={0} bg="white" className={classes.panel}>
+              <Group justify="space-between" wrap="nowrap" className={classes.panelHead}>
+                <Group gap="sm" wrap="nowrap">
+                  <ThemeIcon size={40} radius="md" color="teal" variant="light">
+                    <IconFileSpreadsheet size={22} />
+                  </ThemeIcon>
+                  <div>
+                    <Text fw={700} fz="sm" c="dark.9">
+                      {t('settings.export.format')}
+                    </Text>
+                    <Text fz="xs" c="dimmed">
+                      {t('settings.export.contentsTitle')}
+                    </Text>
+                  </div>
+                </Group>
+                {totalAccounts > 0 && (
+                  <Badge color="teal" variant="light" size="lg" tt="none">
+                    {t('settings.export.count', { count: totalAccounts })}
+                  </Badge>
+                )}
+              </Group>
+              {CONTENTS.map(({ key, icon: ContentIcon }) => (
+                <div key={key} className={classes.panelRow}>
+                  <ThemeIcon size={32} radius="md" color="gray" variant="light">
+                    <ContentIcon size={17} />
+                  </ThemeIcon>
+                  <div>
+                    <Text fw={600} fz="sm" c="dark.9">
+                      {t(`settings.export.${key}`)}
+                    </Text>
+                    <Text fz="xs" c="dimmed">
+                      {t(`settings.export.${key}Desc`)}
+                    </Text>
+                  </div>
+                </div>
+              ))}
+            </Paper>
+            <Text fz="xs" c="dimmed">
+              {t('settings.export.info')}
+            </Text>
+          </div>
+        </div>
       )}
-    </Modal>
+    </ModalFrame>
   );
 };

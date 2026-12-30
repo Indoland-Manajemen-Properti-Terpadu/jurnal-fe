@@ -5,6 +5,8 @@ export type JournalAccounts = {
   type?: string;
   accountNumber?: string;
   category?: Category;
+  /** A contra account grows on the opposite side of its category. */
+  isContra?: boolean;
   subAccount?: JournalAccounts[];
   isBankAndCash?: boolean;
   isHead?: boolean;

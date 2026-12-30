@@ -17,7 +17,7 @@ const SCENES: Record<SettingTone, React.FC> = {
 
 interface SettingHeroProps {
   tone: SettingTone;
-  height?: number;
+  height?: number | string;
 }
 
 /** Tinted frame around the illustration of an option; every setting modal uses it. */
