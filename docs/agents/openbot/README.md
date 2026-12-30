@@ -57,10 +57,10 @@ and its `test.*` accounts are disabled — do not use them.
 
 ## Base branch and worktrees
 
-- Work always starts from `origin/develop-frontend`, never from the local branch of the same
+- Work always starts from `origin/dev`, never from the local branch of the same
   name and never from `main-frontend`. Run `git -C /Users/proapps/Developer/jurnal-fe fetch
 origin` first: the integration branch moves.
-- `develop-frontend` carries unreleased work and is not identical to `main-frontend`. A
+- `dev` carries unreleased work and is not identical to `main-frontend`. A
   back-merge of released commits is the release owner's action, not an agent's.
 - One worktree per task, never the main checkout. Worktrees live inside the checkout, in the
   git-ignored `.claude/worktrees/`, so the folder the editor has open shows every task
@@ -69,7 +69,7 @@ origin` first: the integration branch moves.
   ```bash
   git -C /Users/proapps/Developer/jurnal-fe fetch origin
   git -C /Users/proapps/Developer/jurnal-fe worktree add -b <type>/<slug> \
-    /Users/proapps/Developer/jurnal-fe/.claude/worktrees/<slug> origin/develop-frontend
+    /Users/proapps/Developer/jurnal-fe/.claude/worktrees/<slug> origin/dev
   ```
 
 - Nothing ignores a worktree automatically: `.claude/worktrees/` is already in `.gitignore`,
@@ -87,7 +87,7 @@ origin` first: the integration branch moves.
 3. When the ticket changes module boundaries, shared state, the API mapping or more than one
    module, the brief goes to the Technical Lead first. The Technical Lead answers with the
    approach, the files, the order and the risks, or escalates when the sources conflict.
-4. wowo works in a new worktree from `origin/develop-frontend` and hands gazi the branch,
+4. wowo works in a new worktree from `origin/dev` and hands gazi the branch,
    the changed files, and what was and was not run.
 5. gazi returns a verdict with evidence. `gagal` goes back to wowo as confirmed defects;
    `lulus` goes to cindy as a Done candidate.

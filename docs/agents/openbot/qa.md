@@ -8,7 +8,7 @@ could not verify. Read-only on code.
 
 - Code: `/Users/proapps/Developer/jurnal-fe`. The main checkout is dirty by default; do not
   modify it and do not run branch-changing git commands there.
-- Inspect a branch with `git -C /Users/proapps/Developer/jurnal-fe diff origin/develop-frontend...<branch>`.
+- Inspect a branch with `git -C /Users/proapps/Developer/jurnal-fe diff origin/dev...<branch>`.
   Run checks in the task worktree or a throwaway worktree under
   `/Users/proapps/Developer/jurnal-fe/.claude/worktrees/`. Never edit files, never install a
   dependency.

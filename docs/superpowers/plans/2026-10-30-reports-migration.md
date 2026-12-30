@@ -4,7 +4,7 @@
 
 **Goal:** Migrate `src/module/ResultReport` (53 files, about 6,400 lines) to the feature-first `src/module/reports` module with English names, i18n, README and tests, as the first module of Milestone 2 (release R3).
 
-**Architecture:** One branch `refactor/reports` and one PR into `develop-frontend`, following the **Module Migration Procedure** of `2026-10-29-m1-small-modules.md` (13 steps, same gate). This plan carries only what differs for `reports`: dead code to delete, target tree, renames, characterization tests, i18n scope and rulings.
+**Architecture:** One branch `refactor/reports` and one PR into `dev`, following the **Module Migration Procedure** of `2026-10-29-m1-small-modules.md` (13 steps, same gate). This plan carries only what differs for `reports`: dead code to delete, target tree, renames, characterization tests, i18n scope and rulings.
 
 **Tech Stack:** React 18, TypeScript strict, Vite 5, Mantine 8, TanStack Query 5, Vitest, ESLint ratchet, Yarn 4.
 
@@ -105,7 +105,7 @@ Files over 400 lines: none currently (largest `GeneralLedgerAccountDetail.tsx` 3
 **Interfaces:**
 - Produces: `src/module/reports/` with old internal structure mapped to target paths; router imports from `@/module/reports/presentation/pages/<Name>` (replaced by the index in Task 2).
 
-- [ ] **Step 1:** `git fetch origin && git checkout -B refactor/reports origin/develop-frontend`.
+- [ ] **Step 1:** `git fetch origin && git checkout -B refactor/reports origin/dev`.
 - [ ] **Step 2:** Record baseline: `rtk proxy npx eslint src/module/ResultReport --ext .ts,.tsx -f json` rule counts into the PR notes; `yarn vitest --run` must be green.
 - [ ] **Step 3:** For each file in R5 run `git grep -n "<basename>" -- src` and confirm the only hits are inside the dead set; then `git rm` them. Commit `refactor(reports): remove unreferenced legacy report files`.
 - [ ] **Step 4:** `git mv` the remaining files to the target tree using the rename map and layer mapping, changing only import paths (use `@/module/reports/...`, no `../..` chains). Run `yarn typecheck`. Commit `refactor(reports): move files to feature layout` (no renames of identifiers in this commit).
@@ -175,7 +175,7 @@ Files over 400 lines: none currently (largest `GeneralLedgerAccountDetail.tsx` 3
 - [ ] **Step 3:** STATUS row: set only the columns that are true (Structure, Names, i18n, Docs, Tests). Release stays R3.
 - [ ] **Step 4:** `node scripts/eslintRatchet.mjs --write-baseline`; `git diff docs/migration/eslint-baseline.json` shows a lower total.
 - [ ] **Step 5:** Run the five gate commands, then `yarn dev` and open each of the 12 report routes with Playwright (redirect to `/login` without a session is expected; note it in the PR).
-- [ ] **Step 6:** Push, open PR into `develop-frontend` with the manual smoke list: catalog, each report with a date range, an empty range, an export per report, balance sheet fallback export, language switch, old business-sumary URL, `/setting-budget/budget-management`. Wait for `test-and-build`, merge with a merge commit.
+- [ ] **Step 6:** Push, open PR into `dev` with the manual smoke list: catalog, each report with a date range, an empty range, an export per report, balance sheet fallback export, language switch, old business-sumary URL, `/setting-budget/budget-management`. Wait for `test-and-build`, merge with a merge commit.
 
 ## Self-review
 

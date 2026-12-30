@@ -102,7 +102,7 @@ Ledger rules and money handling are in [accounting.md](accounting.md).
 | No `any`, no `console.log`, files at most 400 lines   | rules                                               | `@typescript-eslint/no-explicit-any`, `no-console`, `max-lines` |
 | Every route constant resolves to a page               | `src/router/routes.test.ts`                         | Vitest                                                          |
 
-CI runs these checks on every PR into `develop-frontend`, `staging` and `main-frontend`. They become a hard merge requirement once the required status check is applied to branch protection (see [`.github/branch-protection/README.md`](../.github/branch-protection/README.md)); until then reviewers must not merge a red PR.
+CI runs these checks on every PR into `dev`, `staging` and `main-frontend`. They become a hard merge requirement once the required status check is applied to branch protection (see [`.github/branch-protection/README.md`](../.github/branch-protection/README.md)); until then reviewers must not merge a red PR.
 
 Existing violations are counted in [migration/eslint-baseline.json](migration/eslint-baseline.json). `npm run lint:ratchet` fails when any rule's count rises. When a migration lowers counts, run `node scripts/eslintRatchet.mjs --write-baseline` and commit the new baseline; reviewers must reject a baseline that goes up.
 

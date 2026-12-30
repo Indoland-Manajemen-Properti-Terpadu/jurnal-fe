@@ -8,7 +8,7 @@
 
 **Tech Stack:** React 18, TypeScript strict, Vite 5, Mantine 8, TanStack Query 5, Vitest, ESLint ratchet (baseline zero), Yarn 4.
 
-**Branch:** `feat/petty-cash-integration` from `develop-frontend`, one PR per phase into `develop-frontend` (squash). The lint-zero commit `7085dfe` is still on `chore/eslint-clean`; rebase when it merges.
+**Branch:** `feat/petty-cash-integration` from `dev`, one PR per phase into `dev` (squash). The lint-zero commit `7085dfe` is still on `chore/eslint-clean`; rebase when it merges.
 
 **Sources:**
 
