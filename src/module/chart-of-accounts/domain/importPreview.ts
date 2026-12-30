@@ -23,7 +23,10 @@ export const buildImportPreviewRows = (
     ...wrong.map((entry) => ({
       item: entry.item,
       isValid: false,
-      errors: messages.filter((message) => message.startsWith(`Row ${entry.item.rowNumber},`)),
+      // The server writes "Baris 6, ..."; older answers wrote "Row 6, ...".
+      errors: messages.filter((message) =>
+        new RegExp(`^(Baris|Row) ${entry.item.rowNumber},`).test(message)
+      ),
       errorFields: entry.errorItem,
     })),
   ].sort((a, b) => (a.item.rowNumber ?? 0) - (b.item.rowNumber ?? 0));
