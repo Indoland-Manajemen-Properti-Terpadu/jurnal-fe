@@ -1,6 +1,7 @@
-import { Box, Collapse, Grid, NumberInput, Select, Text, UnstyledButton } from '@mantine/core';
+import { Box, Collapse, Grid, Select, Text, UnstyledButton } from '@mantine/core';
 import { IconBuildingWarehouse, IconCheck, IconPackage, IconTool } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type {
   ProductFormApi,
@@ -149,6 +150,8 @@ export function InventorySection({
               placeholder="0"
               min={0}
               allowDecimal={false}
+              thousandSeparator="."
+              decimalSeparator=","
               size="sm"
               {...form.getInputProps('inventoryInfo.minStock')}
             />

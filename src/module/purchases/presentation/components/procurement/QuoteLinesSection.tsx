@@ -3,7 +3,6 @@ import {
   Divider,
   Group,
   MultiSelect,
-  NumberInput,
   Paper,
   SegmentedControl,
   SimpleGrid,
@@ -13,6 +12,7 @@ import {
   Text,
   TextInput,
 } from '@mantine/core';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { estimateQuote } from '@/module/purchases/domain/quoteEstimate';
 import {

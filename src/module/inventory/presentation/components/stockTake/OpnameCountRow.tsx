@@ -1,15 +1,7 @@
 import { useEffect, useState } from 'react';
-import {
-  Checkbox,
-  Group,
-  NumberInput,
-  Select,
-  Table,
-  Text,
-  TextInput,
-  Tooltip,
-} from '@mantine/core';
+import { Checkbox, Group, Select, Table, Text, TextInput, Tooltip } from '@mantine/core';
 import { IconAlertCircle, IconCircleCheck, IconCircleDashed } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import {
   lineState,
@@ -121,6 +113,8 @@ export function OpnameCountRow({ line, showValues, canCount, canReason, onSave }
           min={0}
           allowNegative={false}
           decimalScale={2}
+          thousandSeparator="."
+          decimalSeparator=","
           hideControls
           radius="md"
           size="xs"

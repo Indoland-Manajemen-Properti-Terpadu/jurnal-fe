@@ -1,13 +1,6 @@
-import {
-  ActionIcon,
-  MultiSelect,
-  NumberInput,
-  Select,
-  Table,
-  Text,
-  TextInput,
-} from '@mantine/core';
+import { ActionIcon, MultiSelect, Select, Table, Text, TextInput } from '@mantine/core';
 import { IconTrash } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { formatIDR } from '@/module/sales/domain/saleFormat';
 import { lineAmount } from '@/module/sales/domain/saleTotals';

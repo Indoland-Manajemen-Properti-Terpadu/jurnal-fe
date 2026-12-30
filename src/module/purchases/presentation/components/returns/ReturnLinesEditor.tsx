@@ -1,5 +1,6 @@
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { Button, Group, NumberInput, Table, Text } from '@mantine/core';
+import { Button, Group, Table, Text } from '@mantine/core';
 import { IconChecks } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { clampReturnQty, type ReturnLine } from '@/module/purchases/domain/returnForm';
@@ -85,6 +86,8 @@ export const ReturnLinesEditor = ({
                     hideControls
                     allowNegative={false}
                     decimalScale={4}
+                    thousandSeparator="."
+                    decimalSeparator=","
                     disabled={line.returnable <= 0}
                     error={
                       showErrors && overIds.includes(line.itemId)

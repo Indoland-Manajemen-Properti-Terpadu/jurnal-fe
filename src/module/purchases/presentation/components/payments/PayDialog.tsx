@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Button, Group, NumberInput, Paper, Stack, Text, TextInput } from '@mantine/core';
+import { Button, Group, Paper, Stack, Text, TextInput } from '@mantine/core';
 import { MIME_TYPES } from '@mantine/dropzone';
 import { notifications } from '@mantine/notifications';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
 import CustomDropzone from '@/components/Dropzone/CustomDropzone';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import {
   hasPayErrors,

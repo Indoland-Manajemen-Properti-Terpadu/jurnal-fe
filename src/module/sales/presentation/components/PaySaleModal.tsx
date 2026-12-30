@@ -6,7 +6,6 @@ import {
   FileInput,
   Grid,
   Group,
-  NumberInput,
   Paper,
   Select,
   Stack,
@@ -28,6 +27,7 @@ import {
 } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import type {

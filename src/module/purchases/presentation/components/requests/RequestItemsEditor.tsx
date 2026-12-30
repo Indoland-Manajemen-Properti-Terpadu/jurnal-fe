@@ -1,14 +1,5 @@
-import {
-  ActionIcon,
-  Button,
-  NumberInput,
-  Select,
-  Stack,
-  Table,
-  Text,
-  TextInput,
-  Tooltip,
-} from '@mantine/core';
+import { ActionIcon, Button, Select, Stack, Table, Text, TextInput, Tooltip } from '@mantine/core';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
 import { IconPlus, IconTrash } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
@@ -136,6 +127,8 @@ export const RequestItemsEditor = ({
                       value={item.quantity}
                       min={0}
                       decimalScale={4}
+                      thousandSeparator="."
+                      decimalSeparator=","
                       hideControls
                       allowNegative={false}
                       error={

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Alert, Button, Group, NumberInput, Radio, Stack, Text } from '@mantine/core';
+import { Alert, Button, Group, Radio, Stack, Text } from '@mantine/core';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
 import { IconInfoCircle } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { PurchaseBill, VendorCreditLine } from '@/module/purchases/domain/purchaseDocuments';
 import { DateField } from '@/module/purchases/presentation/components/requests/DateField';

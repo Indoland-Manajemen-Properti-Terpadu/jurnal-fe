@@ -1,4 +1,5 @@
-import { NumberInput, SimpleGrid, Stack, Switch, Text } from '@mantine/core';
+import { SimpleGrid, Stack, Switch, Text } from '@mantine/core';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { FundSettingsDraft, NumberField } from '@/module/petty-cash/domain/fundAdmin';
 

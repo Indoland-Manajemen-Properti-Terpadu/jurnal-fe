@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Button, NumberInput } from '@mantine/core';
+import { Button } from '@mantine/core';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { PurchaseReturn } from '@/module/purchases/domain/purchaseDocuments';
 import {

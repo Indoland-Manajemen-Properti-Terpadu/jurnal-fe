@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Button, Group, NumberInput, Text } from '@mantine/core';
+import { Alert, Button, Group, Text } from '@mantine/core';
 import {
   IconAlertCircle,
   IconCash,
@@ -8,6 +8,7 @@ import {
   IconReceipt2,
   IconX,
 } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { AdvanceRecord, PettyCashFund } from '@/module/petty-cash/domain/pettyCashEntities';
 import { ConvertAdvanceDialog } from '@/module/petty-cash/presentation/components/ConvertAdvanceDialog';

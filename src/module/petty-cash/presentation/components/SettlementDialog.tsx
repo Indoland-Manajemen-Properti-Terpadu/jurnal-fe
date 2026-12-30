@@ -5,7 +5,6 @@ import {
   Checkbox,
   FileButton,
   Group,
-  NumberInput,
   Paper,
   Stack,
   Text,
@@ -13,6 +12,7 @@ import {
 } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 import { IconPaperclip, IconPlus, IconTrash, IconX } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { DialogFrame } from '@/module/petty-cash/presentation/components/DialogFrame';
 import { todayWib } from '@/module/petty-cash/domain/wibDate';
 import { useTranslation } from '@/i18n';

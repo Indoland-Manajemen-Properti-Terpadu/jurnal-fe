@@ -1,5 +1,6 @@
-import { Grid, NumberInput, Select, TextInput } from '@mantine/core';
+import { Grid, Select, TextInput } from '@mantine/core';
 import { IconCalendar } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type {
   BillFormErrors,
@@ -71,6 +72,7 @@ export const BillHeaderFields = ({
             radius="md"
             label={label}
             {...MONEY}
+            thousandSeparator={kind === 'percentage' ? undefined : MONEY.thousandSeparator}
             min={0}
             allowNegative={false}
             disabled={kind === 'none'}

@@ -1,4 +1,5 @@
-import { Checkbox, NumberInput, Table, Text } from '@mantine/core';
+import { Checkbox, Table, Text } from '@mantine/core';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { FieldError } from '@/lib/http/apiError';
 import type { OrderItem } from '@/module/purchases/domain/purchaseDocuments';
@@ -65,6 +66,8 @@ export const ReorderItemRow = ({
           error={lineError('quantity')}
           min={0}
           decimalScale={4}
+          thousandSeparator="."
+          decimalSeparator=","
           disabled={!line?.checked || locked}
           onChange={(value) => onChange(item.id, { quantity: Number(value) || 0 })}
         />
@@ -79,6 +82,8 @@ export const ReorderItemRow = ({
           error={lineError('unitPrice')}
           min={0}
           decimalScale={2}
+          thousandSeparator="."
+          decimalSeparator=","
           disabled={!line?.checked || locked}
           onChange={(value) => onChange(item.id, { unitPrice: Number(value) || 0 })}
         />

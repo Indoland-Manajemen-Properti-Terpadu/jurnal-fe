@@ -66,6 +66,6 @@ Namespace `bankCash` (`id` and `en`) for the forms, summaries, table footer and 
 - No statement balance column or bank connection (no backend); no receivables, payables or credit card cards.
 - The source and expense select of the forms uses `GET /v1/accounts/simple`, whose `type` is the normal side (`debit`/`credit`), so the label is "code - name" without a category.
 - The petty cash distinction on a row appears only after the funds answer; until then the row menu offers the plain actions (the server and the forms refuse the account anyway).
-- Currency input uses the Mantine `NumberInput`; amounts with more than two decimals are rounded half up when the journal is built.
+- Currency input uses the shared `NumberInput` (`src/components/NumberInput`); amounts with more than two decimals are rounded half up when the journal is built.
 - The summary panels keep the Indonesian accounting wording; `en` is a translation of it.
 - Component tests cover the account table; the forms need a session and a live API. The mutation hook, the choices and prefill hooks and the API function are covered.
