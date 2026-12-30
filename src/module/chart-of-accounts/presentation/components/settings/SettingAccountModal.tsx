@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { Button, Divider, Grid, Group, Modal, Stack, Text } from '@mantine/core';
+import { Button, Grid, Group, Text } from '@mantine/core';
 import { IconDownload, IconRotateClockwise, IconSettings, IconUpload } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
+import { ModalFrame } from '@/components/Modals/ModalFrame';
 import type { SettingAccountAction } from '@/module/chart-of-accounts/domain/settingAccount';
 import { SettingActionCard } from './SettingActionCard';
 import { SettingModalHeader } from './SettingModalHeader';
+import { ACCOUNT_DIALOG } from './accountDialog';
 import { ImportAccountWizardModal } from './ImportAccountWizardModal';
 import { ExportAccountModal } from './ExportAccountModal';
 import { RestoreAccountModal } from './RestoreAccountModal';
@@ -60,9 +62,10 @@ export const SettingAccountModal: React.FC<SettingAccountModalProps> = ({
 
   return (
     <>
-      <Modal
+      <ModalFrame
         opened={opened}
         onClose={onClose}
+        {...ACCOUNT_DIALOG}
         title={
           <SettingModalHeader
             tone="import"
@@ -71,23 +74,8 @@ export const SettingAccountModal: React.FC<SettingAccountModalProps> = ({
             subtitle={t('settings.modal.subtitle')}
           />
         }
-        size="56rem"
-        radius="lg"
-        centered
-        padding="lg"
-      >
-        <Stack gap="lg" mt="xs">
-          <Grid gutter="md">
-            {cards.map(({ action, ...card }) => (
-              <Grid.Col key={action} span={{ base: 12, md: 4 }}>
-                <SettingActionCard tone={action} {...card} onStart={() => startFlow(action)} />
-              </Grid.Col>
-            ))}
-          </Grid>
-
-          <Divider />
-
-          <Group justify="space-between" align="center" wrap="nowrap" gap="md">
+        footer={
+          <Group justify="space-between" align="center" wrap="nowrap" gap="md" w="100%">
             <Text fz="xs" c="dimmed">
               {t('settings.modal.tip')}
             </Text>
@@ -95,8 +83,16 @@ export const SettingAccountModal: React.FC<SettingAccountModalProps> = ({
               {t('settings.modal.close')}
             </Button>
           </Group>
-        </Stack>
-      </Modal>
+        }
+      >
+        <Grid gutter="md">
+          {cards.map(({ action, ...card }) => (
+            <Grid.Col key={action} span={{ base: 12, md: 4 }}>
+              <SettingActionCard tone={action} {...card} onStart={() => startFlow(action)} />
+            </Grid.Col>
+          ))}
+        </Grid>
+      </ModalFrame>
 
       <ImportAccountWizardModal opened={openFlow === 'import'} onClose={() => setOpenFlow(null)} />
 

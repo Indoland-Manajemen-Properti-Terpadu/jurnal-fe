@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Stack, Stepper } from '@mantine/core';
+import { Stack, Stepper } from '@mantine/core';
 import { IconUpload } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
+import { ModalFrame } from '@/components/Modals/ModalFrame';
 import { useAuthStore } from '@/store/useAuthentications';
 import { useMyGrants } from '@/module/user-management';
 import type { AccountImportParsedData } from '@/module/chart-of-accounts/domain/settingAccount';
@@ -10,10 +11,11 @@ import {
   type ImportFilter,
 } from '@/module/chart-of-accounts/domain/importPreview';
 import { useAccountSettings } from '../../hooks/useAccountSettings';
-import { ImportUploadStep } from './ImportUploadStep';
-import { ImportPreviewStep } from './ImportPreviewStep';
+import { ImportUploadActions, ImportUploadStep } from './ImportUploadStep';
+import { ImportPreviewActions, ImportPreviewStep } from './ImportPreviewStep';
 import { ImportDoneStep } from './ImportDoneStep';
 import { SettingModalHeader } from './SettingModalHeader';
+import { ACCOUNT_DIALOG } from './accountDialog';
 
 interface ImportAccountWizardModalProps {
   opened: boolean;
@@ -143,12 +145,37 @@ export const ImportAccountWizardModal: React.FC<ImportAccountWizardModalProps> =
     [correctItems, wrongItems, parsedData?.wrongMessages, filterType, searchQuery]
   );
 
+  const footer =
+    activeStep === 0 ? (
+      <ImportUploadActions
+        onCancel={handleClose}
+        onValidate={handleUploadAndValidate}
+        isUploading={isUploading}
+        disabled={!selectedFile || !canCreate}
+      />
+    ) : activeStep === 1 ? (
+      <ImportPreviewActions
+        validCount={parsedData?.summary.validRows || 0}
+        invalidCount={parsedData?.summary.invalidRows || 0}
+        canImport={
+          canCreate &&
+          parsedData?.summary.canImport === true &&
+          Boolean(parsedData?.summary.previewToken)
+        }
+        isCommitting={isCommitting}
+        onBack={() => {
+          setParsedData(null);
+          setActiveStep(0);
+        }}
+        onCommit={handleCommit}
+      />
+    ) : undefined;
+
   return (
-    <Modal
+    <ModalFrame
       opened={opened}
       onClose={handleClose}
-      closeOnClickOutside={!isCommitting}
-      closeOnEscape={!isCommitting}
+      {...ACCOUNT_DIALOG}
       title={
         <SettingModalHeader
           tone="import"
@@ -157,12 +184,9 @@ export const ImportAccountWizardModal: React.FC<ImportAccountWizardModalProps> =
           subtitle={t('settings.import.subtitle')}
         />
       }
-      size="xl"
-      radius="lg"
-      padding="lg"
-      centered
+      footer={footer}
     >
-      <Stack gap="md" mt="xs">
+      <Stack gap="md">
         <Stepper active={activeStep} allowNextStepsSelect={false} size="sm" mb="xs">
           <Stepper.Step
             label={t('settings.import.step1Label')}
@@ -185,8 +209,6 @@ export const ImportAccountWizardModal: React.FC<ImportAccountWizardModalProps> =
             onDownloadTemplate={() => downloadTemplate()}
             canDownload={canRead}
             isDownloadingTemplate={isDownloadingTemplate}
-            onCancel={handleClose}
-            onValidate={handleUploadAndValidate}
             isUploading={isUploading}
             canUpload={canCreate}
           />
@@ -197,27 +219,16 @@ export const ImportAccountWizardModal: React.FC<ImportAccountWizardModalProps> =
             totalRows={parsedData?.summary.totalRows || 0}
             validCount={parsedData?.summary.validRows || 0}
             invalidCount={parsedData?.summary.invalidRows || 0}
-            canImport={
-              canCreate &&
-              parsedData?.summary.canImport === true &&
-              Boolean(parsedData?.summary.previewToken)
-            }
             rows={combinedItems}
             filter={filterType}
             onFilterChange={setFilterType}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
-            isCommitting={isCommitting}
-            onBack={() => {
-              setParsedData(null);
-              setActiveStep(0);
-            }}
-            onCommit={handleCommit}
           />
         )}
 
         {activeStep === 2 && <ImportDoneStep importedCount={resultCount} onClose={handleClose} />}
       </Stack>
-    </Modal>
+    </ModalFrame>
   );
 };

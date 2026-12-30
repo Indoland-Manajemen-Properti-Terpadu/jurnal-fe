@@ -137,7 +137,7 @@ export function OpeningBalanceImportModal({ opened, rows, onClose, onApply }: Re
       opened={opened}
       onClose={close}
       size="min(1180px, 94vw)"
-      scrollBody="calc(90dvh - 150px)"
+      scrollBody="calc(90dvh - 160px)"
       title={
         <Group gap="sm" align="flex-start" wrap="nowrap">
           <ThemeIcon size={48} radius="md" color="primary" variant="light">

@@ -14,6 +14,8 @@ interface ModalFrameProps {
   size?: string | number;
   /** Lets the body scroll while the header and footer stay put; a CSS length raises its cap. */
   scrollBody?: boolean | string;
+  /** Holds the body at least this tall, with shorter content centred; dialogs of one flow share it. */
+  bodyHeight?: string;
   /** Padding of the body; `0` lets a table or a list run edge to edge. */
   bodyPadding?: 'lg' | 0;
   /** Sits in the header under the title, inside its border: a search box, a filter. */
@@ -34,6 +36,7 @@ export function ModalFrame({
   footer,
   size = 'md',
   scrollBody,
+  bodyHeight,
   bodyPadding = 'lg',
   headerExtra,
   children,
@@ -74,7 +77,12 @@ export function ModalFrame({
               : undefined
           }
         >
-          <Box p={bodyPadding}>
+          <Box
+            p={bodyPadding}
+            mih={bodyHeight}
+            display={bodyHeight ? 'flex' : undefined}
+            style={bodyHeight ? { flexDirection: 'column', justifyContent: 'center' } : undefined}
+          >
             <Stack gap="md">{children}</Stack>
           </Box>
         </Modal.Body>

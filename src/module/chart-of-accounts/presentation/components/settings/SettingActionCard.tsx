@@ -29,7 +29,7 @@ export const SettingActionCard: React.FC<SettingActionCardProps> = ({
   const { color } = SETTING_TONES[tone];
   return (
     <Paper withBorder radius="lg" p="md" bg="white" className={classes.card}>
-      <SettingHero tone={tone} height={128} />
+      <SettingHero tone={tone} height={300} />
       <Stack gap="xs" mt="md" style={{ flex: 1 }}>
         <Group gap="xs" wrap="nowrap">
           <ThemeIcon size={28} radius="md" color={color} variant="light">

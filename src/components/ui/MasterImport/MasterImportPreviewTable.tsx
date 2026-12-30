@@ -13,6 +13,10 @@ interface MasterImportPreviewTableProps {
   /** Every column in the file: shown as they are, and used to name the field an error is about. */
   columns: MasterImportColumn[];
   summaryColumns?: MasterImportSummaryColumn[];
+  /** Keeps hand-picked columns roomy and lets the table scroll sideways instead of fitting them in. */
+  scrollWidth?: number;
+  /** A shorter table for a dialog that has more above it, so its sideways scrollbar stays in view. */
+  maxHeight?: number | string;
   rows: MasterImportRow[];
   rowLabel: string;
   errorTitle: string;
@@ -61,6 +65,8 @@ const pinned = (side: 'left' | 'right', width: number, background: string): CSSP
 export function MasterImportPreviewTable({
   columns,
   summaryColumns,
+  scrollWidth,
+  maxHeight = 360,
   rows,
   rowLabel,
   errorTitle,
@@ -71,10 +77,10 @@ export function MasterImportPreviewTable({
     summaryColumns ??
     columns.map(({ key, title }) => ({ key, title, render: (values) => cellText(values[key]) }));
 
-  const resultWidth = summaryColumns ? SUMMARY_ERROR_WIDTH : ERROR_WIDTH;
-  const minWidth = summaryColumns
-    ? 720
-    : Math.max(720, ROW_WIDTH + ERROR_WIDTH + shown.length * 150);
+  const fitted = Boolean(summaryColumns) && !scrollWidth;
+  const resultWidth = fitted ? SUMMARY_ERROR_WIDTH : ERROR_WIDTH;
+  const minWidth =
+    scrollWidth ?? (fitted ? 720 : Math.max(720, ROW_WIDTH + ERROR_WIDTH + shown.length * 150));
   // the header stays put while the rows scroll
   const head = (style?: CSSProperties): CSSProperties => ({
     position: 'sticky',
@@ -90,11 +96,11 @@ export function MasterImportPreviewTable({
       <Table.ScrollContainer
         type="native"
         minWidth={minWidth}
-        style={{ maxHeight: 360, overflow: 'auto' }}
+        style={{ maxHeight, overflow: 'auto' }}
       >
         <Table
           verticalSpacing="sm"
-          horizontalSpacing={summaryColumns ? 'sm' : 'md'}
+          horizontalSpacing={fitted ? 'sm' : 'md'}
           style={TABLE_STYLE}
           styles={{ th: ROW_LINE, td: ROW_LINE }}
         >

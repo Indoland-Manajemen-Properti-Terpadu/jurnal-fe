@@ -37,7 +37,7 @@ export function ImportPagination({
       py="xs"
       style={{
         position: 'sticky',
-        bottom: 'calc(-1 * var(--mantine-spacing-md))',
+        bottom: 0,
         background: 'var(--jurnal-color-surface)',
         zIndex: 4,
       }}

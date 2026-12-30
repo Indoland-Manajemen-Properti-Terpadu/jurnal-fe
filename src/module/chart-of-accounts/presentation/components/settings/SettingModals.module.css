@@ -29,6 +29,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  min-height: 260px;
   gap: var(--jurnal-space-2);
   padding: var(--jurnal-space-6) var(--jurnal-space-4);
   text-align: center;
@@ -64,6 +66,51 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Picture beside the details; both columns run the full height of the dialog body. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--mantine-spacing-lg);
+  min-height: calc(min(580px, 90dvh - 160px) - 2 * var(--mantine-spacing-lg));
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panelHead {
+  padding: var(--mantine-spacing-md);
+  border-bottom: 1px solid var(--mantine-color-gray-3);
+}
+
+.panelRow {
+  display: flex;
+  flex: 1;
+  gap: var(--mantine-spacing-md);
+  align-items: center;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+}
+
+.panelRow + .panelRow {
+  border-top: 1px solid var(--mantine-color-gray-2);
+}
+
+@media (max-width: 62em) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 180px auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
