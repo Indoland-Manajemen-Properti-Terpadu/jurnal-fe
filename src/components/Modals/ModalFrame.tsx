@@ -12,8 +12,8 @@ interface ModalFrameProps {
   footer?: ReactNode;
   /** A Mantine size or a CSS width; wide tables want `min(1080px, 94vw)`. */
   size?: string | number;
-  /** Lets the body scroll while the header and footer stay put. */
-  scrollBody?: boolean;
+  /** Lets the body scroll while the header and footer stay put; a CSS length raises its cap. */
+  scrollBody?: boolean | string;
   /** Padding of the body; `0` lets a table or a list run edge to edge. */
   bodyPadding?: 'lg' | 0;
   /** Sits in the header under the title, inside its border: a search box, a filter. */
@@ -65,7 +65,14 @@ export function ModalFrame({
         </Box>
         <Modal.Body
           p={0}
-          style={scrollBody ? { overflowY: 'auto', maxHeight: 'min(60vh, 640px)' } : undefined}
+          style={
+            scrollBody
+              ? {
+                  overflowY: 'auto',
+                  maxHeight: typeof scrollBody === 'string' ? scrollBody : 'min(60vh, 640px)',
+                }
+              : undefined
+          }
         >
           <Box p={bodyPadding}>
             <Stack gap="md">{children}</Stack>

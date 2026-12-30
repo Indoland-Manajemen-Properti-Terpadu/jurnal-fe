@@ -53,7 +53,7 @@ describe('opening balance import modal', () => {
     chooseFile(new File(['bad'], 'saldo.csv', { type: 'text/csv' }));
 
     expect(await screen.findByText('Nominal tidak valid')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Masukkan 1 akun' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Masukkan 2 akun' })).toBeDisabled();
     expect(onApply).not.toHaveBeenCalled();
   });
 
@@ -143,5 +143,37 @@ describe('opening balance import modal', () => {
 
     expect(await screen.findByText(/1 akun dari file tidak ada/)).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('opens on the rows to fix and pages through all of them', async () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({
+      rowNumber: index + 6,
+      values: { accountNumber: `1-${20000 + index}`, debit: 1 },
+      errors: index === 11 ? [{ field: 'debit', message: 'Nominal tidak valid' }] : [],
+    }));
+    vi.mocked(api.previewOpeningBalanceImport).mockResolvedValue({
+      kind: 'OPENING_BALANCE',
+      precision: 2,
+      totalRows: 12,
+      validRows: 11,
+      invalidRows: 1,
+      canApply: false,
+      canImport: false,
+      previewToken: null,
+      summary: { totalDebit: 11, totalCredit: 0, difference: 11 },
+      rows: many,
+    });
+    render(<OpeningBalanceImportModal opened rows={rows} onClose={vi.fn()} onApply={vi.fn()} />);
+    chooseFile(new File(['bad'], 'saldo.csv', { type: 'text/csv' }));
+
+    expect(await screen.findByText('1-20011')).toBeInTheDocument();
+    expect(screen.queryByText('1-20000')).not.toBeInTheDocument();
+    expect(screen.getByText(/1 dari 12 baris perlu diperbaiki/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Semua (12)' }));
+    expect(screen.getByText('1-20000')).toBeInTheDocument();
+    expect(screen.queryByText('1-20011')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '2' }));
+    expect(screen.getByText('1-20011')).toBeInTheDocument();
   });
 });

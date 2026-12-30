@@ -1,18 +1,9 @@
 import { useRef, useState } from 'react';
-import {
-  Alert,
-  Badge,
-  Button,
-  Group,
-  Modal,
-  Paper,
-  ScrollArea,
-  Stack,
-  Table,
-  Text,
-} from '@mantine/core';
-import { IconDownload } from '@tabler/icons-react';
-import { MasterImportFileDropzone } from '@/components/ui/MasterImport/MasterImportFileDropzone';
+import { Alert, Button, Group, Loader, Paper, Stack, Text, ThemeIcon } from '@mantine/core';
+import { MIME_TYPES } from '@mantine/dropzone';
+import { IconCircleCheck, IconDownload, IconUpload } from '@tabler/icons-react';
+import { ModalFrame } from '@/components/Modals/ModalFrame';
+import CustomDropzone from '@/components/Dropzone/CustomDropzone';
 import { useTranslation } from '@/i18n';
 import type { OpeningRow } from '../../domain/beginningBalance';
 import {
@@ -26,21 +17,10 @@ import {
   downloadOpeningBalanceTemplate,
   previewOpeningBalanceImport,
 } from '../../infrastructure/openingBalanceImportApi';
+import { OpeningBalanceImportPreviewTable } from './OpeningBalanceImportPreviewTable';
 import { errorMessage } from '../../infrastructure/draftBalanceApi';
 
 const MAX_BYTES = 5 * 1024 * 1024;
-const previewMoney = (value: number, precision: number) =>
-  new Intl.NumberFormat('id-ID', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: Math.min(Math.max(precision, 0), 20),
-  }).format(value);
-
-/** A number is formatted; text the server could not read is shown as the file has it. */
-const previewAmount = (value: number | string | undefined, precision: number) => {
-  if (value === undefined || value === '') return '—';
-  return typeof value === 'number' ? previewMoney(value, precision) : value;
-};
-
 interface Props {
   opened: boolean;
   rows: OpeningRow[];
@@ -60,19 +40,22 @@ export function OpeningBalanceImportModal({ opened, rows, onClose, onApply }: Re
 
   const close = () => {
     if (applying) return;
+    clear();
+    onClose();
+  };
+
+  const clear = () => {
     generation.current += 1;
     setFile(null);
     setPreview(null);
     setError(null);
-    onClose();
+    setLoading(false);
   };
 
   const select = async (selected: File) => {
-    generation.current += 1;
+    clear();
     const { current } = generation;
     setFile(selected);
-    setPreview(null);
-    setError(null);
     if (!/\.(xlsx|csv)$/i.test(selected.name) || selected.size > MAX_BYTES) {
       setError(t(selected.size > MAX_BYTES ? 'import.fileTooLarge' : 'import.invalidFile'));
       return;
@@ -140,135 +123,146 @@ export function OpeningBalanceImportModal({ opened, rows, onClose, onApply }: Re
     }
   };
 
+  const prompt = (label: string) => (
+    <>
+      {label}{' '}
+      <Text component="span" fw={600} c="primary.8">
+        {t('import.fileDropAction')}
+      </Text>
+    </>
+  );
+
   return (
-    <Modal
+    <ModalFrame
       opened={opened}
       onClose={close}
+      size="min(1180px, 94vw)"
+      scrollBody="calc(90dvh - 150px)"
       title={
-        <>
-          <Text fw={700}>{t('import.title')}</Text>
-          <Text size="xs" c="dimmed">
-            {t('import.subtitle')}
-          </Text>
-        </>
-      }
-      size="xl"
-      closeOnClickOutside={!applying}
-      closeOnEscape={!applying}
-    >
-      <Stack gap="md">
-        <Paper withBorder radius="md" p="md" bg="gray.0">
-          <Group justify="space-between" align="center">
-            <div>
-              <Text fw={600} size="sm">
-                {t('import.templateTitle')}
-              </Text>
-              <Text size="xs" c="dimmed">
-                {t('import.templateHint')}
-              </Text>
-            </div>
-            <Button
-              variant="default"
-              leftSection={<IconDownload size={16} />}
-              onClick={download}
-              loading={downloading}
-            >
-              {t('import.download')}
-            </Button>
-          </Group>
-        </Paper>
-        <MasterImportFileDropzone
-          file={file}
-          rowCount={preview?.totalRows}
-          maxFileSize={MAX_BYTES}
-          disabled={loading || applying}
-          onDrop={(selected) => {
-            if (selected) {
-              select(selected);
-            } else {
-              generation.current += 1;
-              setFile(null);
-              setPreview(null);
-              setError(null);
-            }
-          }}
-          onReject={() => setError(t('import.invalidFile'))}
-        />
-        {loading && <Text size="sm">{t('import.checking')}</Text>}
-        {error && <Alert color="red">{error}</Alert>}
-        {preview && (
-          <Stack gap="sm">
-            <Group gap="xs">
-              <Badge color="gray">{t('import.totalRows', { count: preview.totalRows })}</Badge>
-              <Badge color="teal">{t('import.validRows', { count: preview.validRows })}</Badge>
-              <Badge color={preview.invalidRows ? 'red' : 'gray'}>
-                {t('import.invalidRows', { count: preview.invalidRows })}
-              </Badge>
-            </Group>
-            {preview.invalidRows > 0 ? (
-              <Alert color="red">{t('import.fixFile')}</Alert>
-            ) : (
-              <Alert color="teal">{t('import.ready')}</Alert>
-            )}
-            <Text size="xs" c="dimmed">
-              {t('import.totals', {
-                debit: previewMoney(preview.summary.totalDebit, preview.precision),
-                credit: previewMoney(preview.summary.totalCredit, preview.precision),
-              })}
+        <Group gap="sm" align="flex-start" wrap="nowrap">
+          <ThemeIcon size={48} radius="md" color="primary" variant="light">
+            <IconUpload size={22} />
+          </ThemeIcon>
+          <Stack gap={2}>
+            <Text fw={700} fz="md" c="dark.9">
+              {t('import.title')}
             </Text>
-            <ScrollArea h={260}>
-              <Table striped highlightOnHover>
-                <Table.Thead>
-                  <Table.Tr>
-                    <Table.Th>{t('import.row')}</Table.Th>
-                    <Table.Th>{t('import.account')}</Table.Th>
-                    <Table.Th>{t('import.debit')}</Table.Th>
-                    <Table.Th>{t('import.credit')}</Table.Th>
-                    <Table.Th>{t('import.result')}</Table.Th>
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {preview.rows.map((row) => (
-                    <Table.Tr key={row.rowNumber}>
-                      <Table.Td>{row.rowNumber}</Table.Td>
-                      <Table.Td>{row.values.accountNumber || '—'}</Table.Td>
-                      <Table.Td>{previewAmount(row.values.debit, preview.precision)}</Table.Td>
-                      <Table.Td>{previewAmount(row.values.credit, preview.precision)}</Table.Td>
-                      <Table.Td>
-                        {row.errors.length
-                          ? row.errors.map((item) => (
-                              <Text key={`${item.field}-${item.message}`} size="xs" c="red">
-                                {item.message}
-                              </Text>
-                            ))
-                          : t('import.valid')}
-                      </Table.Td>
-                    </Table.Tr>
-                  ))}
-                </Table.Tbody>
-              </Table>
-            </ScrollArea>
+            <Text size="sm" fw={400} c="dimmed" lh={1.4}>
+              {t('import.subtitle')}
+            </Text>
           </Stack>
-        )}
-        <Group justify="flex-end">
+        </Group>
+      }
+      footer={
+        <>
           <Button variant="default" onClick={close} disabled={applying}>
             {t('import.cancel')}
           </Button>
+          {preview && (
+            <Button
+              onClick={apply}
+              loading={applying}
+              disabled={
+                preview.kind !== 'OPENING_BALANCE' ||
+                !preview.canApply ||
+                !preview.canImport ||
+                !preview.previewToken ||
+                preview.invalidRows > 0
+              }
+            >
+              {t('import.apply', { count: preview.totalRows })}
+            </Button>
+          )}
+        </>
+      }
+    >
+      <Paper withBorder radius="md" p="md" bg="gray.0">
+        <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+          <Stack gap={4}>
+            <Text fw={600} size="sm">
+              {t('import.templateTitle')}
+            </Text>
+            <Text size="xs" c="dimmed">
+              {t('import.templateHint')}
+            </Text>
+          </Stack>
           <Button
-            onClick={apply}
-            loading={applying}
-            disabled={
-              preview?.kind !== 'OPENING_BALANCE' ||
-              !preview.canApply ||
-              !preview.canImport ||
-              !preview.previewToken ||
-              preview.invalidRows > 0
-            }
+            variant="default"
+            leftSection={<IconDownload size={16} />}
+            onClick={download}
+            loading={downloading}
           >
-            {t('import.apply', { count: preview?.validRows ?? 0 })}
+            {t('import.download')}
           </Button>
         </Group>
-      </Stack>
-    </Modal>
+      </Paper>
+      <CustomDropzone
+        title={t('import.fileLabel')}
+        required
+        description={prompt(t('import.fileDropPrompt'))}
+        subDescription={t('import.fileHint')}
+        replaceDescription={
+          <Text span inherit c="dark.9">
+            {prompt(t('import.fileReplacePrompt'))}
+          </Text>
+        }
+        style={file ? { background: 'var(--jurnal-color-bg-subtle)' } : undefined}
+        fileCardBackground="var(--jurnal-color-surface)"
+        fileNameWeight={600}
+        fileDescription={(selected) => {
+          const type = selected.name.toLowerCase().endsWith('.csv') ? 'CSV' : 'XLSX';
+          if (preview) {
+            return (
+              <Group gap={4} wrap="nowrap">
+                <IconCircleCheck size={14} color="var(--jurnal-color-success-strong)" />
+                <Text size="xs" c="dimmed">
+                  {t('import.fileRead', { type, count: preview.totalRows })}
+                </Text>
+              </Group>
+            );
+          }
+          return (
+            <Text size="xs" c="dimmed">
+              {t('import.fileSize', {
+                type,
+                size: Math.max(1, Math.round(selected.size / 1024)),
+              })}
+            </Text>
+          );
+        }}
+        accept={[MIME_TYPES.csv, MIME_TYPES.xlsx]}
+        maxSize={MAX_BYTES}
+        files={file ? [file] : []}
+        handleDrop={(files) => files[0] && select(files[0])}
+        onReject={(rejections) => {
+          const rejected = rejections[0]?.file;
+          if (rejected) select(rejected);
+        }}
+        onRemoveFile={clear}
+        removeColor="red"
+        multiple={false}
+        disabled={loading || applying}
+        compactWhenFiles
+      />
+      {error && (
+        <Alert color="red" variant="light">
+          {error}
+        </Alert>
+      )}
+      {loading && (
+        <Group gap="xs" justify="center" py="sm">
+          <Loader size="sm" />
+          <Text size="sm" c="dimmed">
+            {t('import.checking')}
+          </Text>
+        </Group>
+      )}
+      {preview && (
+        <OpeningBalanceImportPreviewTable
+          key={preview.previewToken ?? file?.name}
+          preview={preview}
+        />
+      )}
+    </ModalFrame>
   );
 }
