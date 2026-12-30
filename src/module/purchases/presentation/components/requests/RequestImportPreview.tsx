@@ -1,7 +1,7 @@
+import { useState } from 'react';
 import {
   Badge,
   Group,
-  Pagination,
   Paper,
   ScrollArea,
   SegmentedControl,
@@ -16,6 +16,8 @@ import type {
   PurchaseRequestImportPreview as Preview,
   PurchaseRequestImportRow,
 } from '@/module/purchases/domain/purchaseRequestImport';
+import { ImportPagination } from '@/components/ui/MasterImport/ImportPagination';
+import { IMPORT_PAGE_SIZES } from '@/components/ui/MasterImport/useImportPaging';
 
 interface RequestImportPreviewProps {
   preview: Preview;
@@ -24,8 +26,6 @@ interface RequestImportPreviewProps {
   page: number;
   onPageChange: (page: number) => void;
 }
-
-const PAGE_SIZE = 10;
 
 const displayValue = (value: unknown): string => {
   if (value === null || value === undefined || value === '') return '—';
@@ -82,8 +82,10 @@ export const RequestImportPreview = ({
   const { t } = useTranslation('purchases');
   const filteredRows =
     filter === 'invalid' ? preview.rows.filter((row) => row.errors.length > 0) : preview.rows;
-  const pageCount = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
-  const rows = filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const [size, setSize] = useState(IMPORT_PAGE_SIZES[0]);
+  const pageCount = Math.max(1, Math.ceil(filteredRows.length / size));
+  const start = (page - 1) * size;
+  const rows = filteredRows.slice(start, start + size);
   const canCommit = preview.canImport && preview.invalidRows === 0 && Boolean(preview.previewToken);
 
   return (
@@ -175,11 +177,19 @@ export const RequestImportPreview = ({
         </ScrollArea.Autosize>
       </Paper>
 
-      {pageCount > 1 && (
-        <Group justify="flex-end">
-          <Pagination size="sm" value={page} total={pageCount} onChange={onPageChange} />
-        </Group>
-      )}
+      <ImportPagination
+        page={page}
+        pageCount={pageCount}
+        size={size}
+        from={start + 1}
+        to={start + rows.length}
+        total={filteredRows.length}
+        onPageChange={onPageChange}
+        onSizeChange={(next) => {
+          setSize(next);
+          onPageChange(1);
+        }}
+      />
     </Stack>
   );
 };

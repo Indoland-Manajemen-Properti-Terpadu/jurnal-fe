@@ -15,7 +15,7 @@ interface DropzoneComponentProps extends Partial<DropzoneProps> {
   title?: string;
   required?: boolean;
   maxSize?: number;
-  accept?: string[];
+  accept?: DropzoneProps['accept'];
   onReject?: (files: FileRejection[]) => void;
   handleDrop?: (files: FileWithPath[]) => void;
   description?: React.ReactNode;

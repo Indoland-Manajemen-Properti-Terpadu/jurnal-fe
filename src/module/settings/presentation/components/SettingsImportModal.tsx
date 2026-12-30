@@ -5,7 +5,6 @@ import {
   Button,
   Group,
   Modal,
-  Pagination,
   Paper,
   ScrollArea,
   Stack,
@@ -20,10 +19,11 @@ import type {
   SettingsImportKind,
   SettingsImportPreview,
 } from '@/module/settings/infrastructure/settingsImportApi';
+import { ImportPagination } from '@/components/ui/MasterImport/ImportPagination';
+import { useImportPaging } from '@/components/ui/MasterImport/useImportPaging';
 import { settingsImportError, useSettingsImport } from '../hooks/useSettingsImport';
 import styles from './SettingsImportModal.module.css';
 
-const PAGE_SIZE = 10;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const PAYMENT_TERM_COLUMNS = [
   ['paymentTermName', /nama.*termin|term.*name/i],
@@ -76,8 +76,9 @@ export function SettingsImportModal({ kind, opened, onClose }: Readonly<Props>) 
   const [result, setResult] = useState<SettingsImportPreview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [onlyInvalid, setOnlyInvalid] = useState(false);
-  const [page, setPage] = useState(1);
   const requestId = useRef(0);
+  const visibleRows = (result?.rows ?? []).filter((row) => !onlyInvalid || row.errors.length > 0);
+  const { visible: rows, setPage, paging } = useImportPaging(visibleRows);
 
   const resetPreview = () => {
     requestId.current += 1;
@@ -141,9 +142,6 @@ export function SettingsImportModal({ kind, opened, onClose }: Readonly<Props>) 
     }
   };
 
-  const visibleRows = (result?.rows ?? []).filter((row) => !onlyInvalid || row.errors.length > 0);
-  const totalPages = Math.max(1, Math.ceil(visibleRows.length / PAGE_SIZE));
-  const rows = visibleRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const columns =
     kind === 'paymentTerms'
       ? PAYMENT_TERM_COLUMNS.flatMap(([label, matcher]) => {
@@ -341,7 +339,7 @@ export function SettingsImportModal({ kind, opened, onClose }: Readonly<Props>) 
                   </Button>
                 </Group>
               </Group>
-              <ScrollArea>
+              <ScrollArea.Autosize mah={360} type="auto">
                 <Table
                   className={previewTableClass}
                   withTableBorder
@@ -380,8 +378,8 @@ export function SettingsImportModal({ kind, opened, onClose }: Readonly<Props>) 
                     ))}
                   </Table.Tbody>
                 </Table>
-              </ScrollArea>
-              {totalPages > 1 && <Pagination value={page} onChange={setPage} total={totalPages} />}
+              </ScrollArea.Autosize>
+              <ImportPagination {...paging} />
             </Stack>
           )}
         </Stack>

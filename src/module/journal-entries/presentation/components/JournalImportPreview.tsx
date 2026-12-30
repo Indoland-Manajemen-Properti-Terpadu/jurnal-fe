@@ -1,6 +1,8 @@
-import { useMemo } from 'react';
-import { Alert, Badge, Button, Group, Paper, ScrollArea, Stack, Table, Text } from '@mantine/core';
+import { useMemo, useState } from 'react';
+import { Alert, Badge, Group, Paper, ScrollArea, Stack, Table, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
+import { ImportPagination } from '@/components/ui/MasterImport/ImportPagination';
+import { IMPORT_PAGE_SIZES } from '@/components/ui/MasterImport/useImportPaging';
 import {
   groupJournalImportPages,
   type JournalImportPreview as Preview,
@@ -18,7 +20,9 @@ export const JournalImportPreview = ({
   onPageChange,
 }: JournalImportPreviewProps) => {
   const { t, currentLanguage } = useTranslation('journalEntries');
-  const pages = useMemo(() => groupJournalImportPages(preview.rows), [preview.rows]);
+  const [size, setSize] = useState(IMPORT_PAGE_SIZES[0]);
+  const pages = useMemo(() => groupJournalImportPages(preview.rows, size), [preview.rows, size]);
+  const before = pages.slice(0, page).reduce((count, rows) => count + rows.length, 0);
   const visible = pages[page] || [];
   const formatter = useMemo(
     () =>
@@ -111,40 +115,19 @@ export const JournalImportPreview = ({
           </Table>
         </ScrollArea.Autosize>
       </Paper>
-      {pages.length > 1 && (
-        <Group justify="space-between">
-          <Text size="xs" c="dimmed">
-            {t('import.firstPage', {
-              from: visible[0]?.row || 0,
-              to: visible.at(-1)?.row || 0,
-              total: preview.totalRows,
-            })}
-          </Text>
-          <Group gap="xs">
-            <Button
-              size="xs"
-              variant="default"
-              disabled={page === 0}
-              onClick={() => onPageChange(page - 1)}
-              aria-label={t('import.previous')}
-            >
-              ‹
-            </Button>
-            <Text size="xs">
-              {page + 1}/{pages.length}
-            </Text>
-            <Button
-              size="xs"
-              variant="default"
-              disabled={page >= pages.length - 1}
-              onClick={() => onPageChange(page + 1)}
-              aria-label={t('import.next')}
-            >
-              ›
-            </Button>
-          </Group>
-        </Group>
-      )}
+      <ImportPagination
+        page={page + 1}
+        pageCount={pages.length}
+        size={size}
+        from={before + 1}
+        to={before + visible.length}
+        total={preview.rows.length}
+        onPageChange={(next) => onPageChange(next - 1)}
+        onSizeChange={(next) => {
+          setSize(next);
+          onPageChange(0);
+        }}
+      />
     </Stack>
   );
 };
