@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Alert, Button, Group, NumberInput, Stack, Text, TextInput, Textarea } from '@mantine/core';
+import { Alert, Button, Group, Stack, Text, TextInput, Textarea } from '@mantine/core';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { GoodsReceipt, PurchaseOrder } from '@/module/purchases/domain/purchaseDocuments';
 import type { ReceiptResubmitInput } from '@/module/purchases/domain/purchaseInputs';
@@ -134,6 +135,8 @@ export const ReceiptResubmitDialog = ({ receipt, order, onClose, onSubmit }: Rea
               min={0}
               allowNegative={false}
               decimalScale={4}
+              thousandSeparator="."
+              decimalSeparator=","
               onChange={(value) =>
                 setQuantities((current) => ({
                   ...current,

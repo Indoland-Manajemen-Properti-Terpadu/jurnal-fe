@@ -6,7 +6,6 @@ import {
   Divider,
   Group,
   Menu,
-  NumberInput,
   Paper,
   SimpleGrid,
   Stack,
@@ -21,6 +20,7 @@ import {
   IconPlus,
   IconTrash,
 } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import {
   hasSplitSchedule,

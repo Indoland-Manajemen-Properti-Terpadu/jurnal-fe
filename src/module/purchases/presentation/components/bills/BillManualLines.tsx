@@ -1,13 +1,5 @@
-import {
-  ActionIcon,
-  Button,
-  NumberInput,
-  Select,
-  Table,
-  Text,
-  TextInput,
-  Tooltip,
-} from '@mantine/core';
+import { ActionIcon, Button, Select, Table, Text, TextInput, Tooltip } from '@mantine/core';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
 import { IconPlus, IconTrash } from '@tabler/icons-react';
 import { useSimpleAccounts } from '@/module/chart-of-accounts';
@@ -118,6 +110,8 @@ export const BillManualLines = ({
                       aria-label={t('bills.form.quantityAria', { number })}
                       min={0}
                       decimalScale={4}
+                      thousandSeparator="."
+                      decimalSeparator=","
                       hideControls
                       allowNegative={false}
                       value={line.quantity}

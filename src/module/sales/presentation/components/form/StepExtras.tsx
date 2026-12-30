@@ -2,7 +2,6 @@ import {
   FileInput,
   Grid,
   Input,
-  NumberInput,
   SegmentedControl,
   Select,
   Stack,
@@ -10,6 +9,7 @@ import {
   Textarea,
 } from '@mantine/core';
 import { IconPaperclip } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { validateAttachments } from '@/module/sales/domain/saleFiles';
 import type { SaleFormApi } from '../../hooks/useSaleForm';
@@ -55,7 +55,7 @@ export function StepExtras({ api }: Readonly<{ api: SaleFormApi }>) {
               }
               inputWrapperOrder={['label', 'input', 'description', 'error']}
               decimalScale={2}
-              thousandSeparator="."
+              thousandSeparator={discountType === 'percentage' ? undefined : '.'}
               decimalSeparator=","
               {...form.getInputProps('discountValue')}
             />
@@ -94,7 +94,7 @@ export function StepExtras({ api }: Readonly<{ api: SaleFormApi }>) {
                 }
                 inputWrapperOrder={['label', 'input', 'description', 'error']}
                 decimalScale={2}
-                thousandSeparator="."
+                thousandSeparator={withholdingType === 'percentage' ? undefined : '.'}
                 decimalSeparator=","
                 {...form.getInputProps('withholdingValue')}
               />

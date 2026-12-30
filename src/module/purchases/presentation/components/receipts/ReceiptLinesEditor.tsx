@@ -1,5 +1,6 @@
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { Button, Group, NumberInput, Table, Text, TextInput } from '@mantine/core';
+import { Button, Group, Table, Text, TextInput } from '@mantine/core';
 import { IconChecks } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import { clampReceived, type ReceiptLine } from '@/module/purchases/domain/receiptForm';
@@ -126,6 +127,8 @@ export const ReceiptLinesEditor = ({
                     hideControls
                     allowNegative={false}
                     decimalScale={4}
+                    thousandSeparator="."
+                    decimalSeparator=","
                     disabled={line.remaining <= 0}
                     error={
                       showErrors && overIds.includes(line.itemId)
@@ -147,6 +150,8 @@ export const ReceiptLinesEditor = ({
                       hideControls
                       allowNegative={false}
                       decimalScale={4}
+                      thousandSeparator="."
+                      decimalSeparator=","
                       disabled={(quantities[line.itemId] ?? 0) <= 0}
                       onChange={(value) => onReject(line.itemId, value === '' ? 0 : Number(value))}
                     />

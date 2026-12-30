@@ -1,5 +1,6 @@
-import { Alert, Button, Group, NumberInput, Stack, Table, Text } from '@mantine/core';
+import { Alert, Button, Group, Stack, Table, Text } from '@mantine/core';
 import type { UseFormReturnType } from '@mantine/form';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { formatIDR } from '@/module/sales/domain/saleFormat';
 import {
@@ -74,6 +75,8 @@ export function ReturnStepLines({ form, errors, showErrors }: Readonly<ReturnSte
                       min={0}
                       max={line.remaining}
                       decimalScale={4}
+                      thousandSeparator="."
+                      decimalSeparator=","
                       hideControls
                       disabled={line.remaining <= 0}
                       value={line.returnQty}

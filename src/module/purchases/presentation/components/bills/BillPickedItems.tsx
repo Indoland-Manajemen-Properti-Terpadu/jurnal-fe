@@ -1,5 +1,6 @@
-import { Alert, Badge, Box, Group, NumberInput, Paper, Stack, Table, Text } from '@mantine/core';
+import { Alert, Badge, Box, Group, Paper, Stack, Table, Text } from '@mantine/core';
 import { IconAlertTriangle } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { BillEstimate, PickedSource } from '@/module/purchases/domain/billSources';
 import type { BillPreview } from '@/module/purchases/infrastructure/purchaseBillPreview';
@@ -93,6 +94,8 @@ export const BillPickedItems = ({
                         min={0}
                         max={row.max}
                         decimalScale={2}
+                        thousandSeparator="."
+                        decimalSeparator=","
                         radius="md"
                         size="sm"
                         w={116}

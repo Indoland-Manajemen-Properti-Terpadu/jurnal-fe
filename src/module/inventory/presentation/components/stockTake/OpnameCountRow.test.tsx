@@ -52,6 +52,18 @@ describe('OpnameCountRow', () => {
     expect(onSave).toHaveBeenCalledWith({ product: 'p1', countedQty: 8 });
   });
 
+  it.each([
+    ['10.000', 10000],
+    ['2,5', 2.5],
+  ])('saves a typed count of %s as %d', async (typed, countedQty) => {
+    const { onSave } = renderRow();
+
+    await userEvent.type(screen.getByRole('textbox', { name: /Qty hitung Uji Kertas A4/ }), typed);
+    await userEvent.tab();
+
+    expect(onSave).toHaveBeenCalledWith({ product: 'p1', countedQty });
+  });
+
   it('does not save again when the count did not change', async () => {
     const { onSave } = renderRow({ line: line({ countedQty: 8, diffQty: -2 }) });
 

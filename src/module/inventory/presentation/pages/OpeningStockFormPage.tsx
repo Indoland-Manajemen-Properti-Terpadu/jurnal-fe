@@ -5,7 +5,6 @@ import {
   ActionIcon,
   Button,
   Group,
-  NumberInput,
   Paper,
   Select,
   SimpleGrid,
@@ -16,6 +15,7 @@ import {
 } from '@mantine/core';
 import { IconPackage, IconPlus, IconTrash } from '@tabler/icons-react';
 import { generatePath, useNavigate } from 'react-router-dom';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import { toApiError } from '@/lib/http/apiError';
@@ -154,6 +154,8 @@ export default function OpeningStockFormPage() {
                           aria-label={t('openingStock.quantity')}
                           min={0}
                           decimalScale={4}
+                          thousandSeparator="."
+                          decimalSeparator=","
                           value={line.quantity}
                           onChange={(quantity) => change(index, { quantity })}
                         />
@@ -164,6 +166,8 @@ export default function OpeningStockFormPage() {
                           aria-label={t('openingStock.price')}
                           min={0}
                           decimalScale={4}
+                          thousandSeparator="."
+                          decimalSeparator=","
                           value={line.unitCost}
                           onChange={(unitCost) => change(index, { unitCost })}
                         />

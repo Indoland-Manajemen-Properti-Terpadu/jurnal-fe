@@ -1,5 +1,6 @@
-import { ActionIcon, Button, Grid, NumberInput, Select, Stack, TextInput } from '@mantine/core';
+import { ActionIcon, Button, Grid, Select, Stack, TextInput } from '@mantine/core';
 import { IconPlus, IconTrash } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { MAX_AMOUNT } from '@/module/bank-cash/domain/transactionForm';
 

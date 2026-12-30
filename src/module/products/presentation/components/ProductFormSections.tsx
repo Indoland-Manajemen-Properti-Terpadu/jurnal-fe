@@ -4,7 +4,6 @@ import {
   Collapse,
   Grid,
   Group,
-  NumberInput,
   Select,
   Switch,
   TextInput,
@@ -12,6 +11,7 @@ import {
 } from '@mantine/core';
 import { IconPlus, IconShoppingCart, IconTag } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type {
   ProductFormApi,

@@ -3,7 +3,6 @@ import {
   Alert,
   Button,
   Group,
-  NumberInput,
   Paper,
   Stack,
   Table,
@@ -13,6 +12,7 @@ import {
 } from '@mantine/core';
 import { IconCoin } from '@tabler/icons-react';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { calculateTotals } from '@/module/purchases/domain/purchaseTotals';
 import {

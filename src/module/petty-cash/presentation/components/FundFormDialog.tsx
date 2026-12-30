@@ -1,15 +1,7 @@
 import { useState } from 'react';
-import {
-  Button,
-  Group,
-  NumberInput,
-  Select,
-  Stack,
-  Text,
-  TextInput,
-  Textarea,
-} from '@mantine/core';
+import { Button, Group, Select, Stack, Text, TextInput, Textarea } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { DialogFrame } from '@/module/petty-cash/presentation/components/DialogFrame';
 import { todayWib } from '@/module/petty-cash/domain/wibDate';
 import { useTranslation } from '@/i18n';

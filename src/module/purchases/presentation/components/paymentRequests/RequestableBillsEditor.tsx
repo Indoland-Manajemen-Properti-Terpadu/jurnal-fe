@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import tableClasses from '@/module/purchases/presentation/components/shared/Table.module.css';
-import { Button, Group, NumberInput, Paper, Table, Text } from '@mantine/core';
+import { Button, Group, Paper, Table, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
 import { fromMinor, toMinor } from '@/lib/money/money';
 import type {

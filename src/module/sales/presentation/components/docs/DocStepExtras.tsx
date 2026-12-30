@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Grid, Input, NumberInput, SegmentedControl, Stack, Textarea } from '@mantine/core';
+import { Grid, Input, SegmentedControl, Stack, Textarea } from '@mantine/core';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { DiscountType } from '@/module/sales/domain/sale';
 
@@ -62,7 +63,7 @@ export function DocStepExtras({
             min={0}
             max={discountType === 'nominal' ? subtotal : undefined}
             decimalScale={2}
-            thousandSeparator="."
+            thousandSeparator={discountType === 'percentage' ? undefined : '.'}
             decimalSeparator=","
             value={discountValue}
             onChange={(value) => onDiscountValue(typeof value === 'number' ? value : 0)}

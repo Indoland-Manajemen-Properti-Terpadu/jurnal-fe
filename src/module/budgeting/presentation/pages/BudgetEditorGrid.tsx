@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
-import { Button, Group, Menu, NumberInput, Paper, Select, Stack, Table, Text } from '@mantine/core';
+import { Button, Group, Menu, Paper, Select, Stack, Table, Text } from '@mantine/core';
 import { IconChevronDown, IconDotsVertical, IconPlus } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { amountUnits, sumAmounts } from '../../domain/budgetDraft';
 import { categories, categoryKey, editorMath, parseBudgetInput } from './budgetEditorMath';

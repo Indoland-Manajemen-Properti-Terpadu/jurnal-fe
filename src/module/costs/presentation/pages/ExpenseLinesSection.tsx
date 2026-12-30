@@ -5,7 +5,6 @@ import {
   Button,
   Group,
   Loader,
-  NumberInput,
   MultiSelect,
   Switch,
   Stack,
@@ -15,6 +14,7 @@ import {
 } from '@mantine/core';
 import { IconPlus, IconReceipt2, IconTrash } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { ExpenseDraftInput, ExpenseDraftPreview } from '@/module/costs/domain/expense';
 import { routes } from '@/router/routes';

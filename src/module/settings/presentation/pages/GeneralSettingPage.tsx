@@ -5,7 +5,6 @@ import {
   Button,
   Grid,
   Group,
-  NumberInput,
   Paper,
   SegmentedControl,
   Skeleton,
@@ -20,6 +19,7 @@ import {
   IconLock,
 } from '@tabler/icons-react';
 import { DetailCardHeader } from '@/components/DetailCardHeader/DetailCardHeader';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { UnsavedChangesGuard } from '@/components/UnsavedChangesGuard';
 import { formatSignedMoneyAt } from '@/utils/formatMoney';
 import SettingsLayout from '@/module/settings/presentation/components/SettingsLayout';

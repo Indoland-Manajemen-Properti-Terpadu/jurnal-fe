@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Button, NumberInput } from '@mantine/core';
+import { Button } from '@mantine/core';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { WarehouseStockItem } from '@/module/inventory/domain/warehouse';
 
@@ -58,6 +59,8 @@ export function MinStockDialog({ item, warehouseName, saving, onSave, onClose }:
         onChange={setValue}
         error={error}
         decimalScale={2}
+        thousandSeparator="."
+        decimalSeparator=","
         data-autofocus
       />
     </ModalFrame>

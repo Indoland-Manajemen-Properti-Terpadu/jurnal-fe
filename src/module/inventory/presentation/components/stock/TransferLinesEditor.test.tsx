@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { render, screen, userEvent } from '@test-utils';
 import { TransferLinesEditor } from './TransferLinesEditor';
 
@@ -74,5 +75,33 @@ describe('TransferLinesEditor', () => {
     setup({ lines: [], noLines: true });
 
     expect(screen.getByText('Tambahkan minimal satu produk')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['10.000', 10000],
+    ['2,5', 2.5],
+  ])('reads a typed quantity of %s as %d', async (typed, quantity) => {
+    const onChange = vi.fn();
+    const Form = () => {
+      const [lines, setLines] = useState([{ product: 'p1', quantity: 0 }]);
+      return (
+        <TransferLinesEditor
+          lines={lines}
+          options={options}
+          sourceChosen
+          issues={{}}
+          noLines={false}
+          onChange={(next) => {
+            setLines(next);
+            onChange(next);
+          }}
+        />
+      );
+    };
+    render(<Form />);
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Qty' }), typed);
+
+    expect(onChange).toHaveBeenLastCalledWith([{ product: 'p1', quantity }]);
   });
 });

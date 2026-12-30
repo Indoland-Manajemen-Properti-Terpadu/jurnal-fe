@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
-import { NumberInput, Table, Text } from '@mantine/core';
+import { Table, Text } from '@mantine/core';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { formatCurrency } from '@/utils/formatCurrency';
 import {
@@ -55,6 +56,8 @@ export function DenominationCalculator({ draft, errorFor, onChange }: Readonly<P
                 min={0}
                 max={MAX_PIECES}
                 decimalScale={0}
+                thousandSeparator="."
+                decimalSeparator=","
                 allowNegative={false}
                 hideControls
                 size="sm"
