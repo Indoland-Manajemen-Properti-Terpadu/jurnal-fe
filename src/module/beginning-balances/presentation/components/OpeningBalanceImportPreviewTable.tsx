@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   Badge,
   Group,
-  Pagination,
   Paper,
   ScrollArea,
   SegmentedControl,
@@ -11,9 +10,9 @@ import {
   Text,
 } from '@mantine/core';
 import { useTranslation } from '@/i18n';
+import { ImportPagination } from '@/components/ui/MasterImport/ImportPagination';
+import { useImportPaging } from '@/components/ui/MasterImport/useImportPaging';
 import type { OpeningBalanceImportPreview } from '../../domain/openingBalanceImport';
-
-const PAGE_SIZE = 10;
 
 /**
  * What the chosen file holds; it opens on the rows to fix when there are any. Mount it with a new
@@ -23,12 +22,11 @@ export function OpeningBalanceImportPreviewTable({
   preview,
 }: Readonly<{ preview: OpeningBalanceImportPreview }>) {
   const { t, currentLanguage } = useTranslation('beginningBalances');
-  const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<'invalid' | 'all'>(preview.invalidRows ? 'invalid' : 'all');
 
   const rows =
     filter === 'invalid' ? preview.rows.filter((row) => row.errors.length > 0) : preview.rows;
-  const visible = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const { visible, setPage, paging } = useImportPaging(rows);
   const ready =
     preview.canApply && preview.canImport && preview.invalidRows === 0 && !!preview.previewToken;
   const precision = Math.min(Math.max(preview.precision, 0), 20);
@@ -134,11 +132,7 @@ export function OpeningBalanceImportPreviewTable({
           </Table>
         </ScrollArea.Autosize>
       </Paper>
-      {rows.length > PAGE_SIZE && (
-        <Group justify="flex-end">
-          <Pagination value={page} onChange={setPage} total={Math.ceil(rows.length / PAGE_SIZE)} />
-        </Group>
-      )}
+      <ImportPagination {...paging} />
     </Stack>
   );
 }

@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { Alert, Badge, Button, Group, Paper, ScrollArea, Stack, Table, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
 import type { AssetImportPreview, AssetImportRow } from '@/module/assets/domain/assetImport';
+import { ImportPagination } from '@/components/ui/MasterImport/ImportPagination';
+import { useImportPaging } from '@/components/ui/MasterImport/useImportPaging';
 
 type Filter = 'invalid' | 'all';
-const PAGE_SIZE = 50;
 type StatusBadge = { color: 'orange' | 'gray' | 'teal'; label: string };
 
 interface AssetImportPreviewPanelProps {
@@ -14,13 +15,11 @@ interface AssetImportPreviewPanelProps {
 const AssetImportPreviewPanel = ({ preview }: AssetImportPreviewPanelProps) => {
   const { t, currentLanguage } = useTranslation('assetImports');
   const [filter, setFilter] = useState<Filter>('invalid');
-  const [page, setPage] = useState(0);
   const displayedRows = useMemo(() => {
     const rows = preview.rows ?? [];
     return filter === 'invalid' ? rows.filter((row) => row.errors.length > 0) : rows;
   }, [filter, preview]);
-  const visibleRows = displayedRows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-  const pageCount = Math.ceil(displayedRows.length / PAGE_SIZE);
+  const { visible: visibleRows, setPage, paging } = useImportPaging(displayedRows);
   const currency = useMemo(
     () =>
       new Intl.NumberFormat(currentLanguage === 'id' ? 'id-ID' : 'en-US', {
@@ -111,7 +110,7 @@ const AssetImportPreviewPanel = ({ preview }: AssetImportPreviewPanelProps) => {
             variant={filter === 'invalid' ? 'light' : 'subtle'}
             onClick={() => {
               setFilter('invalid');
-              setPage(0);
+              setPage(1);
             }}
           >
             {t('needsFix', { count: preview.invalidRows })}
@@ -121,7 +120,7 @@ const AssetImportPreviewPanel = ({ preview }: AssetImportPreviewPanelProps) => {
             variant={filter === 'all' ? 'light' : 'subtle'}
             onClick={() => {
               setFilter('all');
-              setPage(0);
+              setPage(1);
             }}
           >
             {t('allRows', { count: preview.totalRows })}
@@ -206,31 +205,7 @@ const AssetImportPreviewPanel = ({ preview }: AssetImportPreviewPanelProps) => {
           </Table>
         </ScrollArea.Autosize>
       </Paper>
-      {pageCount > 1 && (
-        <Group justify="space-between">
-          <Text size="xs" c="dimmed">
-            {t('page', { page: page + 1, pages: pageCount })}
-          </Text>
-          <Group gap="xs">
-            <Button
-              size="xs"
-              variant="default"
-              disabled={page === 0}
-              onClick={() => setPage((current) => current - 1)}
-            >
-              {t('previous')}
-            </Button>
-            <Button
-              size="xs"
-              variant="default"
-              disabled={page >= pageCount - 1}
-              onClick={() => setPage((current) => current + 1)}
-            >
-              {t('next')}
-            </Button>
-          </Group>
-        </Group>
-      )}
+      <ImportPagination {...paging} />
     </Stack>
   );
 };

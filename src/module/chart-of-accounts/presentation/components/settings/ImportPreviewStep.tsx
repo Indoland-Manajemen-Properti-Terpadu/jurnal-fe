@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   Alert,
   Badge,
@@ -19,6 +19,8 @@ import type {
   ImportFilter,
   ImportPreviewRow,
 } from '@/module/chart-of-accounts/domain/importPreview';
+import { ImportPagination } from '@/components/ui/MasterImport/ImportPagination';
+import { useImportPaging } from '@/components/ui/MasterImport/useImportPaging';
 
 interface ImportPreviewStepProps {
   totalRows: number;
@@ -62,10 +64,8 @@ export const ImportPreviewStep: React.FC<ImportPreviewStepProps> = ({
   onCommit,
 }) => {
   const { t } = useTranslation('chartOfAccounts');
-  const [page, setPage] = useState(0);
-  useEffect(() => setPage(0), [filter, searchQuery]);
-  const totalPages = Math.max(1, Math.ceil(rows.length / 100));
-  const visibleRows = rows.slice(page * 100, (page + 1) * 100);
+  const { visible: visibleRows, setPage, paging } = useImportPaging(rows);
+  useEffect(() => setPage(1), [filter, searchQuery, setPage]);
 
   return (
     <Stack gap="md">
@@ -190,34 +190,7 @@ export const ImportPreviewStep: React.FC<ImportPreviewStepProps> = ({
           </Table>
         </ScrollArea.Autosize>
       </Paper>
-      {rows.length > 100 && (
-        <Group justify="space-between">
-          <Text fz="xs" c="dimmed">
-            {t('settings.import.showingFirst', { count: visibleRows.length, total: rows.length })}
-          </Text>
-          <Group gap="xs">
-            <Button
-              size="xs"
-              variant="default"
-              disabled={page === 0}
-              onClick={() => setPage(page - 1)}
-            >
-              {t('settings.import.previous')}
-            </Button>
-            <Text size="xs">
-              {page + 1}/{totalPages}
-            </Text>
-            <Button
-              size="xs"
-              variant="default"
-              disabled={page >= totalPages - 1}
-              onClick={() => setPage(page + 1)}
-            >
-              {t('settings.import.next')}
-            </Button>
-          </Group>
-        </Group>
-      )}
+      <ImportPagination {...paging} />
 
       <Group justify="space-between" align="center" mt="sm">
         <Button

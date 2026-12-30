@@ -2,6 +2,8 @@ import { Group, Paper, ScrollArea, SegmentedControl, Stack, Table, Text } from '
 import { useState } from 'react';
 import { useTranslation } from '@/i18n';
 import type { MasterImportPreview } from '@/lib/http/masterImport';
+import { ImportPagination } from '@/components/ui/MasterImport/ImportPagination';
+import { useImportPaging } from '@/components/ui/MasterImport/useImportPaging';
 
 interface ProductImportPreviewProps {
   preview: MasterImportPreview;
@@ -19,13 +21,14 @@ export function ProductImportPreview({ preview }: Readonly<ProductImportPreviewP
   );
   const rows =
     filter === 'invalid' ? preview.rows.filter((row) => row.errors.length > 0) : preview.rows;
+  const { visible, setPage, paging } = useImportPaging(rows);
 
   return (
     <Stack gap="sm">
       <Group justify="space-between" align="center" gap="sm" wrap="wrap">
         <Text size="sm" fw={600} c={preview.invalidRows > 0 ? 'red.7' : 'teal.7'}>
           {preview.invalidRows > 0
-            ? t('masterImport.productRowsToFix', {
+            ? t('masterImport.rowsToFix', {
                 invalid: preview.invalidRows,
                 total: preview.totalRows,
               })
@@ -34,21 +37,24 @@ export function ProductImportPreview({ preview }: Readonly<ProductImportPreviewP
         <SegmentedControl
           size="xs"
           value={filter}
-          onChange={(value) => setFilter(value as 'invalid' | 'all')}
+          onChange={(value) => {
+            setFilter(value as 'invalid' | 'all');
+            setPage(1);
+          }}
           data={[
             {
               value: 'invalid',
-              label: t('masterImport.productInvalidFilter', { count: preview.invalidRows }),
+              label: t('masterImport.filterInvalid', { count: preview.invalidRows }),
             },
             {
               value: 'all',
-              label: t('masterImport.productAllFilter', { count: preview.totalRows }),
+              label: t('masterImport.filterAll', { count: preview.totalRows }),
             },
           ]}
         />
       </Group>
       <Paper withBorder radius="md" style={{ overflow: 'hidden' }}>
-        <ScrollArea type="auto">
+        <ScrollArea.Autosize mah={360} type="auto">
           <Table miw={900} verticalSpacing="sm" horizontalSpacing="md" fz="xs">
             <Table.Thead bg="gray.0">
               <Table.Tr>
@@ -62,7 +68,7 @@ export function ProductImportPreview({ preview }: Readonly<ProductImportPreviewP
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {rows.map((row) => (
+              {visible.map((row) => (
                 <Table.Tr key={row.rowNumber}>
                   <Table.Td>{row.rowNumber}</Table.Td>
                   <Table.Td>
@@ -107,8 +113,9 @@ export function ProductImportPreview({ preview }: Readonly<ProductImportPreviewP
               )}
             </Table.Tbody>
           </Table>
-        </ScrollArea>
+        </ScrollArea.Autosize>
       </Paper>
+      <ImportPagination {...paging} />
     </Stack>
   );
 }

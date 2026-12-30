@@ -194,6 +194,14 @@ export const contactsForm = {
     close: 'Tutup',
   },
   import: {
+    columns: {
+      contact: 'Kontak',
+      company: 'Perusahaan / PIC',
+      reach: 'Email & telepon',
+      city: 'Kota',
+      term: 'Termin',
+    },
+    termDays: '{count} hari',
     title: 'Impor Kontak',
     notice:
       'Pastikan format file sesuai dengan template resmi sistem. Gunakan tombol di bawah untuk mengunduh template terbaru sebelum mengunggah.',
