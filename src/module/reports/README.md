@@ -14,6 +14,10 @@ formats include the company identity, reconciliation, and payable retention.
 The summary uses compact display amounts; table amounts retain the server's
 precision. The reconciliation detail lists the server's control accounts,
 related journal movements, adjustments and explained or unexplained difference.
+The receivable page asks for `detail=summary`: today's rows are the invoice
+balances that Piutang Usaha also reads, so both pages state one total. The
+journals and data warnings are read with `detail=full` when the reconciliation
+detail opens. A past date is still rebuilt from the ledger.
 
 Financial reports: a catalog page and nine report pages (balance sheet, general ledger, trial balance, income statement, income statement vs budget, cash flow, equity changes, business summary, budget management). Formerly `ResultReport`.
 
@@ -75,7 +79,7 @@ The page follows PRO-134 and the supplied reference: a back link, compact title 
 
 Accounts are grouped by the category returned by the server, retaining their order. Each account shows a link to its detail with the selected range, its normal side, opening balance, journal rows with running balances, and closing balance. Search by account shows the whole block; search by journal number, description, reference, or memo shows matching journal rows and labels the unchanged closing balance as covering all the account's journals. Accounts can be collapsed individually or together while keeping closing balances visible. The screen pages each account's journal rows 25 at a time; printing expands them all. Debit/credit zero is a dash, balance zero is formatted, and negative balances use parentheses.
 
-The default switch hides accounts with no period transactions. PDF, XLSX and CSV use the backend export routes with accountIds restricted to accounts with transactions when the switch is on; search and collapse do not affect export. The three formats include the company, report title and period, category bands, account opening and closing balances, transaction rows, and the report footnote. All file names use buku-besar-<from>_<to>.<ext>.
+The default switch hides accounts with no period transactions. PDF, XLSX and CSV use the backend export routes with accountIds restricted to accounts with transactions when the switch is on; search and collapse do not affect export. The three formats include the company, report title and period, category bands, account opening and closing balances, transaction rows, and the report footnote. All file names use buku-besar-<from>\_<to>.<ext>.
 
 ## State
 

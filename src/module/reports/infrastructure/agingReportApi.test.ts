@@ -59,6 +59,17 @@ describe('agingReportApi', () => {
     ]);
   });
 
+  it('asks for the summary, which has no warnings or reconciliation journals', async () => {
+    get.mockResolvedValueOnce({ data: { data: { reconciliation: { difference: 0 } } } });
+    const report = await agingReportApi.getReport({ ...filters, search: '', detail: 'summary' });
+    expect(get.mock.calls[0][1]?.params).toEqual({
+      asOf: '2026-09-30',
+      groupBy: 'party',
+      detail: 'summary',
+    });
+    expect(report.warnings).toEqual([]);
+  });
+
   it('uses the payable print route and keeps the server filename', async () => {
     get.mockResolvedValueOnce({
       data: new Blob(['pdf']),
