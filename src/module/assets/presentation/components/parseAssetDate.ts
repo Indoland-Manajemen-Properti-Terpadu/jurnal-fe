@@ -1,8 +1,8 @@
-/** Parse exactly the DD/MM/YYYY format displayed by the asset date fields. */
+/** Parse day-first dates entered with either displayed or typed separators. */
 export const parseAssetDate = (value: string): Date | null => {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
+  const match = /^(\d{2})([/-])(\d{2})\2(\d{4})$/.exec(value.trim());
   if (!match) return null;
-  const [, dayText, monthText, yearText] = match;
+  const [, dayText, , monthText, yearText] = match;
   const day = Number(dayText);
   const month = Number(monthText);
   const year = Number(yearText);

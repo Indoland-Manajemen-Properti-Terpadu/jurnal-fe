@@ -4,6 +4,7 @@ import { parseAssetDate } from './parseAssetDate';
 describe('parseAssetDate', () => {
   it('reads typed dates as day/month/year', () => {
     const date = parseAssetDate('05/11/2026');
+    expect(parseAssetDate('05-11-2026')?.getTime()).toBe(date?.getTime());
     expect(date?.getFullYear()).toBe(2026);
     expect(date?.getMonth()).toBe(10);
     expect(date?.getDate()).toBe(5);
