@@ -1,15 +1,7 @@
-import {
-  Box,
-  Group,
-  ScrollArea,
-  Skeleton,
-  Stack,
-  Text,
-  ThemeIcon,
-  UnstyledButton,
-} from '@mantine/core';
+import { Box, Group, Skeleton, Stack, Text, ThemeIcon, UnstyledButton } from '@mantine/core';
 import { IconFilePlus } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
+import { getInvoiceState } from '@/module/dashboard/domain/invoiceState';
 import type { SaleSummary } from '@/module/dashboard/domain/dashboardTypes';
 import classes from './dashboard.module.css';
 import { EmptyHint } from './EmptyHint';
@@ -42,10 +34,16 @@ export function RecentInvoices({
     );
   }
   if (items.length === 0) return <EmptyHint text={t('invoicesEmpty')} />;
-  const content = (
-    <Stack gap={6}>
+  return (
+    <Stack gap={0}>
       {items.map((s) => (
-        <UnstyledButton key={s.id} className={classes.rowHover} p="xs" onClick={() => onOpen?.(s)}>
+        <UnstyledButton
+          key={s.id}
+          className={expanded ? classes.rowHover : classes.listRow}
+          py="xs"
+          px={expanded ? 'xs' : undefined}
+          onClick={() => onOpen?.(s)}
+        >
           <Group justify="space-between" gap="xs" wrap="nowrap">
             <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
               <ThemeIcon variant="light" color="primary" radius="md" size={34}>
@@ -56,14 +54,14 @@ export function RecentInvoices({
                   {s.customerName || t('generalCustomer')}
                 </Text>
                 <Text size="xs" c="dimmed" style={{ overflowWrap: 'anywhere' }}>
-                  {s.transactionNumber}
-                </Text>
-                <Text size="xs" c="dimmed">
-                  {mode === 'remaining' ? t('dueDateLabel') : ''}{' '}
-                  {formatDate(
-                    mode === 'remaining' ? s.dueDate : s.transactionDate,
-                    currentLanguage
-                  )}
+                  {s.transactionNumber} ·{' '}
+                  <span style={{ display: 'inline-block' }}>
+                    {mode === 'remaining' && `${t('dueDateLabel')} `}
+                    {formatDate(
+                      mode === 'remaining' ? s.dueDate : s.transactionDate,
+                      currentLanguage
+                    )}
+                  </span>
                 </Text>
               </Box>
             </Group>
@@ -82,19 +80,12 @@ export function RecentInvoices({
                   ? t('remaining')
                   : mode === 'net'
                     ? t('net')
-                    : s.status.replace(/_/g, ' ')}
+                    : t(`invoiceState.${getInvoiceState(s)}`)}
               </Text>
             </Stack>
           </Group>
         </UnstyledButton>
       ))}
     </Stack>
-  );
-  return expanded ? (
-    content
-  ) : (
-    <ScrollArea.Autosize mah={310} type="auto">
-      {content}
-    </ScrollArea.Autosize>
   );
 }

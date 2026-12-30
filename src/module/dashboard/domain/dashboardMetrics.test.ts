@@ -4,9 +4,7 @@ import {
   getCurrentLiabilities,
   getFinancialHealthSummary,
   getMonthlyTrend,
-  getReceivableAging,
   getSalesKpis,
-  getTopDebtors,
   getBankAccounts,
 } from './dashboardMetrics';
 import type { BalanceSheetSummary, SaleSummary } from './dashboardTypes';
@@ -56,7 +54,7 @@ describe('dashboardMetrics', () => {
     expect(health.cashRatio).toBeCloseTo(50, 1);
   });
 
-  it('supports bilingual month labels in getMonthlyTrend and custom labels in getReceivableAging', () => {
+  it('supports bilingual month labels in getMonthlyTrend', () => {
     const now = new Date(2026, 7, 15); // August 2026
     const sales: SaleSummary[] = [
       {
@@ -78,15 +76,6 @@ describe('dashboardMetrics', () => {
     expect(trendEn[2].label).toBe('Aug 26');
     expect(trendId[2].invoiced).toBe(10_000_000);
     expect(trendId[2].collected).toBe(4_000_000);
-
-    const aging = getReceivableAging(sales, now, {
-      current: 'Current',
-      d1_30: '1-30 Days',
-      d31_60: '31-60 Days',
-      d60Plus: '60+ Days',
-    });
-    expect(aging[1].label).toBe('1-30 Days');
-    expect(aging[1].amount).toBe(6_000_000);
 
     const kpi = getSalesKpis(sales, now);
     expect(kpi.collectionRate).toBeCloseTo(40, 1);
@@ -152,28 +141,16 @@ describe('dashboardMetrics', () => {
       expect(k.collectionRate).toBeCloseTo(55, 5);
     });
 
-    it('buckets the trend and the aging', () => {
+    it('buckets the trend', () => {
       const trend = getMonthlyTrend(sales, 3, now);
       expect(trend.map((p) => [p.invoiced, p.collected])).toEqual([
         [0, 0],
         [7_000_000, 7_000_000],
         [13_000_000, 4_000_000],
       ]);
-      const aging = getReceivableAging(sales, now);
-      expect(aging.map((b) => [b.key, b.amount, b.count])).toEqual([
-        ['current', 0, 0],
-        ['1-30', 6_000_000, 1],
-        ['31-60', 0, 0],
-        ['60+', 3_000_000, 2],
-      ]);
     });
 
-    it('ranks top debtors and bank accounts', () => {
-      const d = getTopDebtors(sales, now);
-      expect(d.map((x) => [x.customerName, x.totalOutstanding, x.invoiceCount])).toEqual([
-        ['PT Maju', 6_000_000, 1],
-        ['CV Jaya', 3_000_000, 2],
-      ]);
+    it('ranks bank accounts', () => {
       const banks = getBankAccounts({
         ...mockBalanceSheet,
         currentAssets: [
@@ -213,13 +190,8 @@ describe('dashboardMetrics', () => {
       expect(k.totalCollected).toBe(0.8);
     });
 
-    it('sums the trend, the aging bucket and the debtor total', () => {
+    it('sums the trend', () => {
       expect(getMonthlyTrend(sales, 1, now)[0]).toMatchObject({ invoiced: 1500.8, collected: 0.8 });
-      expect(getReceivableAging(sales, now)[1]).toMatchObject({ amount: 1500.1, count: 3 });
-      expect(getTopDebtors(sales, now)[0]).toMatchObject({
-        totalOutstanding: 1500.1,
-        invoiceCount: 3,
-      });
     });
 
     it('sums the cash balance and compares the accounting equation to the cent', () => {

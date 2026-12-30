@@ -30,7 +30,7 @@
 
 .kpiStrip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--kpi-count, 4), minmax(0, 1fr));
   border-radius: var(--mantine-radius-lg);
   border: 1px solid var(--jurnal-color-border-subtle);
   background: var(--jurnal-color-surface);
@@ -87,15 +87,6 @@
   overflow-wrap: anywhere;
 }
 
-.scopeNote {
-  margin-top: calc(-1 * var(--mantine-spacing-xs));
-  color: var(--jurnal-color-text-secondary);
-}
-
-.scopeNote svg {
-  flex-shrink: 0;
-}
-
 .kpiButton:enabled:hover,
 .rowHover:hover {
   background: var(--jurnal-color-surface-hover);
@@ -130,6 +121,39 @@
   cursor: pointer;
 }
 
+.rowHover:last-child {
+  border-bottom: 0;
+}
+
+/* A clickable row of a card list: content stays in line with the title, the hover reaches past it. */
+.listRow {
+  position: relative;
+  width: calc(100% + 2 * var(--mantine-spacing-sm));
+  margin-inline: calc(-1 * var(--mantine-spacing-sm));
+  padding-inline: var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-md);
+}
+
+.listRow:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--mantine-spacing-sm) 0;
+  border-bottom: 1px solid var(--jurnal-color-border-subtle);
+}
+
+.listRow:hover {
+  background: var(--jurnal-color-surface-hover);
+}
+
+.listRow:focus-visible {
+  outline: 2px solid var(--jurnal-color-primary);
+  outline-offset: -2px;
+}
+
+.cardLink {
+  margin-inline: auto calc(-1 * var(--button-padding-x));
+}
+
 .compactAmount {
   display: none;
 }
@@ -146,27 +170,11 @@
 }
 
 .chartPlot {
-  display: grid;
-  grid-template-columns: rem(80px) minmax(0, 1fr);
-  height: rem(200px);
-  gap: var(--mantine-spacing-xs);
-}
+  --chart-inset: rem(44px);
 
-.chartAxis {
-  line-height: 0;
-  white-space: nowrap;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: var(--jurnal-color-text-secondary);
-  font-size: var(--jurnal-text-xs);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.chartBars {
   position: relative;
-  display: flex;
+  height: rem(200px);
+  margin-top: var(--mantine-spacing-lg);
   border-bottom: 1px solid var(--jurnal-color-border-subtle);
   background: repeating-linear-gradient(
     to top,
@@ -175,6 +183,29 @@
     var(--jurnal-color-border-subtle) calc(25% - 1px),
     var(--jurnal-color-border-subtle) 25%
   );
+}
+
+.chartAxis {
+  position: absolute;
+  inset: 0;
+  color: var(--jurnal-color-text-secondary);
+  font-size: var(--jurnal-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chartAxis > span {
+  position: absolute;
+  left: 0;
+  padding-bottom: rem(4px);
+}
+
+.chartBars {
+  position: absolute;
+  inset: 0 var(--chart-inset);
+  display: flex;
 }
 
 .chartColumn {
@@ -216,7 +247,7 @@
 
 .chartLabels {
   display: flex;
-  margin-left: rem(88px);
+  margin-inline: rem(44px);
 }
 
 .chartLabels > * {
@@ -240,15 +271,10 @@
 
   .chartPlot {
     height: rem(180px);
-    grid-template-columns: rem(64px) minmax(0, 1fr);
   }
 
   .chartLabels > * {
     word-spacing: rem(40px);
-  }
-
-  .chartLabels {
-    margin-left: rem(72px);
   }
 }
 
@@ -274,8 +300,7 @@
   display: flex;
   align-items: center;
   gap: var(--mantine-spacing-xs);
-  min-height: rem(54px);
-  border-bottom: 1px solid var(--jurnal-color-border-subtle);
+  min-height: rem(44px);
   color: var(--jurnal-color-text-secondary);
 }
 
@@ -288,36 +313,7 @@
 }
 
 .workRow:enabled:hover {
-  background: var(--jurnal-color-surface-hover);
   color: var(--jurnal-color-primary);
-}
-
-.workActions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--mantine-spacing-xs);
-}
-
-.workAction {
-  border-color: var(--jurnal-color-border-subtle);
-  height: auto;
-  min-height: rem(40px);
-  padding: var(--mantine-spacing-xs);
-}
-
-.workAction svg {
-  color: var(--mantine-color-blue-6);
-}
-
-.workAction :global(.mantine-Button-label) {
-  white-space: normal;
-  text-align: left;
-}
-
-@container (max-width: 17rem) {
-  .workActions {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 75em) {
@@ -327,6 +323,10 @@
 
   .kpiButton:nth-child(n + 3) {
     border-top: 1px solid var(--jurnal-color-border-subtle);
+  }
+
+  .kpiButton:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .kpiStrip {

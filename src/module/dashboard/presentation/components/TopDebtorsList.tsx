@@ -1,21 +1,24 @@
-import { Box, Group, ScrollArea, Skeleton, Stack, Text, UnstyledButton } from '@mantine/core';
+import { Box, Group, Skeleton, Stack, Text, UnstyledButton } from '@mantine/core';
 import { IconClock } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
-import type { TopDebtor } from '@/module/dashboard/domain/dashboardMetrics';
+import type { PartyBalance } from '@/module/dashboard/domain/partyBalances';
 import classes from './dashboard.module.css';
 import { EmptyHint } from './EmptyHint';
-import { formatDate, formatIDR } from './dashboardFormat';
+import { formatCount, formatIDR } from './dashboardFormat';
 
-/* ---------- Top Debtors (Pelanggan Piutang Terbesar) ---------- */
-
+/** Customers or vendors with the largest open balance. */
 export function TopDebtorsList({
-  debtors,
+  parties,
   loading,
-  onOpenDebtor,
+  emptyText,
+  unit,
+  onOpen,
 }: Readonly<{
-  debtors: TopDebtor[];
+  parties: PartyBalance[];
   loading?: boolean;
-  onOpenDebtor?: (d: TopDebtor) => void;
+  emptyText: string;
+  unit: string;
+  onOpen: (party: PartyBalance) => void;
 }>) {
   const { t, currentLanguage } = useTranslation('dashboard');
 
@@ -29,56 +32,42 @@ export function TopDebtorsList({
     );
   }
 
-  if (debtors.length === 0) {
-    return <EmptyHint text={t('debtorsEmpty')} />;
-  }
+  if (parties.length === 0) return <EmptyHint text={emptyText} />;
 
   return (
-    <ScrollArea.Autosize mah={360} type="auto">
-      <Stack gap={0}>
-        {debtors.map((d) => (
-          <UnstyledButton
-            key={d.customerName}
-            className={classes.rowHover}
-            p="xs"
-            onClick={() => onOpenDebtor?.(d)}
-          >
-            <Group justify="space-between" wrap="wrap">
-              <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
-                <Box style={{ minWidth: 0 }}>
-                  <Text size="sm" fw={600} c="dark.8" truncate>
-                    {d.customerName}
+    <Stack gap={0}>
+      {parties.map((party, index) => (
+        <UnstyledButton
+          key={party.id || index}
+          className={classes.listRow}
+          py="xs"
+          onClick={() => onOpen(party)}
+        >
+          <Group justify="space-between" gap="sm" wrap="nowrap">
+            <Box style={{ minWidth: 0 }}>
+              <Text size="sm" fw={600} c="dark.8" truncate>
+                {party.name || t('generalCustomer')}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {formatCount(party.count, currentLanguage)} {unit}
+              </Text>
+            </Box>
+            <Stack gap={2} align="flex-end" style={{ flexShrink: 0 }}>
+              <Text size="sm" fw={600} c="dark.9" className={classes.numeric}>
+                {formatIDR(party.total)}
+              </Text>
+              {party.overdueDays > 0 && (
+                <Group gap={4} wrap="nowrap">
+                  <IconClock size={13} color="var(--mantine-color-orange-6)" />
+                  <Text size="xs" c="dimmed">
+                    {t('overdueDays', { count: formatCount(party.overdueDays, currentLanguage) })}
                   </Text>
-                  <Group gap={6}>
-                    <Text size="xs" c="dimmed">
-                      {d.invoiceCount} {t('invoiceUnit')}
-                    </Text>
-                    {d.oldestDueDate && (
-                      <Text size="xs" c="dimmed">
-                        · {t('dueDateLabel')} {formatDate(d.oldestDueDate, currentLanguage)}
-                      </Text>
-                    )}
-                  </Group>
-                </Box>
-              </Group>
-
-              <Stack gap={2} align="flex-end" style={{ flexShrink: 0 }}>
-                <Text size="sm" fw={600} c="dark.9">
-                  {formatIDR(d.totalOutstanding)}
-                </Text>
-                {d.isOverdue && (
-                  <Group gap={4}>
-                    <IconClock size={13} color="var(--mantine-color-orange-6)" />
-                    <Text size="xs" c="dimmed">
-                      {t('overdueBadge')}
-                    </Text>
-                  </Group>
-                )}
-              </Stack>
-            </Group>
-          </UnstyledButton>
-        ))}
-      </Stack>
-    </ScrollArea.Autosize>
+                </Group>
+              )}
+            </Stack>
+          </Group>
+        </UnstyledButton>
+      ))}
+    </Stack>
   );
 }

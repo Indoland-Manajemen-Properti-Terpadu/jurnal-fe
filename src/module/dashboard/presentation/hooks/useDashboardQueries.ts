@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
+import { getMonthRange } from '@/module/dashboard/domain/monthRange';
 import {
-  fetchAuditLogs,
   fetchBalanceSheet,
   fetchContactTotal,
+  fetchMonthSales,
   fetchPendingCount,
   fetchPeriods,
   fetchRecentSales,
@@ -19,9 +20,9 @@ export const dashboardKeys = {
   all: ['dashboard'] as const,
   balanceSheet: (date: string) => [...dashboardKeys.all, 'balance-sheet', date] as const,
   sales: () => [...dashboardKeys.all, 'sales'] as const,
+  monthSales: (start: string) => [...dashboardKeys.sales(), start] as const,
   pending: () => [...dashboardKeys.all, 'pending-count'] as const,
   periods: () => [...dashboardKeys.all, 'periods'] as const,
-  audit: () => [...dashboardKeys.all, 'audit-logs'] as const,
   contacts: () => [...dashboardKeys.all, 'contact-total'] as const,
 };
 
@@ -36,12 +37,24 @@ export const useBalanceSheetSummary = () => {
   });
 };
 
-export const useRecentSales = () =>
+export const useRecentSales = (enabled: boolean) =>
   useQuery({
     queryKey: dashboardKeys.sales(),
-    queryFn: () => fetchRecentSales(100),
+    queryFn: () => fetchRecentSales(20),
     staleTime: STALE,
+    enabled,
   });
+
+/** Every invoice dated in the current month, for the monthly sales figure and its list. */
+export const useMonthSales = (enabled: boolean) => {
+  const range = getMonthRange(new Date());
+  return useQuery({
+    queryKey: dashboardKeys.monthSales(range.startDate),
+    queryFn: () => fetchMonthSales(range),
+    staleTime: STALE,
+    enabled,
+  });
+};
 
 /** Exposed publicly so the app header can show the approval badge. */
 export const usePendingChangesCount = () =>
@@ -54,9 +67,6 @@ export const usePendingChangesCount = () =>
 
 export const useAccountingPeriods = () =>
   useQuery({ queryKey: dashboardKeys.periods(), queryFn: fetchPeriods, staleTime: STALE });
-
-export const useJournalAuditLogs = () =>
-  useQuery({ queryKey: dashboardKeys.audit(), queryFn: fetchAuditLogs, staleTime: STALE });
 
 export const useContactTotal = () =>
   useQuery({ queryKey: dashboardKeys.contacts(), queryFn: fetchContactTotal, staleTime: STALE });

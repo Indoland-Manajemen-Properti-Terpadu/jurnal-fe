@@ -1,5 +1,4 @@
 import type {
-  AgingBucket,
   BalanceSheetLine,
   BalanceSheetSummary,
   MonthlyPoint,
@@ -16,8 +15,6 @@ const sum = sumAmounts;
 
 const startOfDay = (d: Date): number =>
   new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-
-const DAY_MS = 86_400_000;
 
 const isOpen = (s: SaleSummary) =>
   s.remainingAmount > 0 && s.status !== 'DRAFT' && s.status !== 'VOID';
@@ -123,56 +120,6 @@ export const getMonthlyTrend = (
   }));
 };
 
-export const getReceivableAging = (
-  sales: SaleSummary[],
-  now = new Date(),
-  labels?: { current: string; d1_30: string; d31_60: string; d60Plus: string }
-): AgingBucket[] => {
-  const today = startOfDay(now);
-  const buckets: AgingBucket[] = [
-    {
-      key: 'current',
-      label: labels?.current ?? 'Belum jatuh tempo',
-      amount: 0,
-      count: 0,
-      color: 'teal',
-    },
-    {
-      key: '1-30',
-      label: labels?.d1_30 ?? '1–30 hari',
-      amount: 0,
-      count: 0,
-      color: 'yellow',
-    },
-    {
-      key: '31-60',
-      label: labels?.d31_60 ?? '31–60 hari',
-      amount: 0,
-      count: 0,
-      color: 'orange',
-    },
-    {
-      key: '60+',
-      label: labels?.d60Plus ?? '> 60 hari',
-      amount: 0,
-      count: 0,
-      color: 'red',
-    },
-  ];
-  const amounts: number[][] = buckets.map(() => []);
-  sales.filter(isOpen).forEach((s) => {
-    const due = s.dueDate ? startOfDay(new Date(s.dueDate)) : today;
-    const late = Math.floor((today - due) / DAY_MS);
-    let i = 0;
-    if (late > 60) i = 3;
-    else if (late > 30) i = 2;
-    else if (late > 0) i = 1;
-    amounts[i].push(s.remainingAmount);
-    buckets[i].count += 1;
-  });
-  return buckets.map((b, i) => ({ ...b, amount: sumAmounts(amounts[i]) }));
-};
-
 export const getStatusBreakdown = (sales: SaleSummary[]) => {
   const map = new Map<string, number>();
   sales.forEach((s) => map.set(s.status, (map.get(s.status) ?? 0) + 1));
@@ -192,61 +139,6 @@ export const getBankAccounts = (bs?: BalanceSheetSummary): BalanceSheetLine[] =>
   bs
     ? bs.currentAssets.filter((l) => l.categoryId === 'KB').sort((a, b) => b.balance - a.balance)
     : [];
-
-export type TopDebtor = {
-  customerName: string;
-  totalOutstanding: number;
-  invoiceCount: number;
-  oldestDueDate: string | null;
-  isOverdue: boolean;
-};
-
-export const getTopDebtors = (
-  sales: SaleSummary[],
-  now = new Date(),
-  limit = 5,
-  fallbackName = 'Pelanggan Umum'
-): TopDebtor[] => {
-  const today = startOfDay(now);
-  const openSales = sales.filter(isOpen);
-  const customerMap = new Map<
-    string,
-    { amounts: number[]; oldestDue: string | null; hasOverdue: boolean }
-  >();
-
-  openSales.forEach((s) => {
-    const name = s.customerName || fallbackName;
-    const isDueOver = s.dueDate ? startOfDay(new Date(s.dueDate)) < today : false;
-    const existing = customerMap.get(name);
-    if (!existing) {
-      customerMap.set(name, {
-        amounts: [s.remainingAmount],
-        oldestDue: s.dueDate,
-        hasOverdue: isDueOver,
-      });
-    } else {
-      existing.amounts.push(s.remainingAmount);
-      if (isDueOver) existing.hasOverdue = true;
-      if (
-        s.dueDate &&
-        (!existing.oldestDue || new Date(s.dueDate) < new Date(existing.oldestDue))
-      ) {
-        existing.oldestDue = s.dueDate;
-      }
-    }
-  });
-
-  return Array.from(customerMap.entries())
-    .map(([customerName, data]) => ({
-      customerName,
-      totalOutstanding: sumAmounts(data.amounts),
-      invoiceCount: data.amounts.length,
-      oldestDueDate: data.oldestDue,
-      isOverdue: data.hasOverdue,
-    }))
-    .sort((a, b) => b.totalOutstanding - a.totalOutstanding)
-    .slice(0, limit);
-};
 
 export type FinancialHealthSummary = {
   totalAssets: number;

@@ -1,26 +1,19 @@
 import { useId, useState } from 'react';
-import {
-  SegmentedControl,
-  Box,
-  Group,
-  SimpleGrid,
-  Skeleton,
-  Stack,
-  Text,
-  Tooltip,
-} from '@mantine/core';
+import { SegmentedControl, Box, Group, Skeleton, Stack, Text, Tooltip } from '@mantine/core';
 import { useTranslation } from '@/i18n';
+import { getAxisMax } from '@/module/dashboard/domain/dashboardAxis';
 import { getTrendTotals } from '@/module/dashboard/domain/dashboardTotals';
 import type { MonthlyPoint } from '@/module/dashboard/domain/dashboardTypes';
 import { CardHeader } from './CardHeader';
 import classes from './dashboard.module.css';
 import { formatCompact, formatIDR } from './dashboardFormat';
+import { tones } from './dashboardTones';
 
 function TrendPlot({ data, loading }: Readonly<{ data: MonthlyPoint[]; loading?: boolean }>) {
   const { t, currentLanguage } = useTranslation('dashboard');
   const gradientId = useId();
   if (loading) return <Skeleton h={280} radius="md" />;
-  const max = Math.max(1, ...data.map((d) => Math.max(d.invoiced, d.collected)));
+  const max = getAxisMax(Math.max(0, ...data.map((d) => Math.max(d.invoiced, d.collected))));
   const hasData = data.some((d) => d.invoiced > 0 || d.collected > 0);
   const totals = getTrendTotals(data);
   const rate = totals.invoiced > 0 ? Math.round((100 * totals.collected) / totals.invoiced) : null;
@@ -32,13 +25,13 @@ function TrendPlot({ data, loading }: Readonly<{ data: MonthlyPoint[]; loading?:
     },
     {
       label: t('legendCollected'),
-      color: 'var(--mantine-color-violet-5)',
+      color: 'var(--mantine-color-green-6)',
       field: 'collected' as const,
     },
   ];
   return (
     <Stack gap="md">
-      <SimpleGrid cols={3} spacing="xs">
+      <Group justify="space-between" align="flex-start" gap="xs" wrap="nowrap">
         {[
           { label: t('summary6mInvoiced'), value: totals.invoiced },
           { label: t('summary6mCollected'), value: totals.collected },
@@ -61,7 +54,7 @@ function TrendPlot({ data, loading }: Readonly<{ data: MonthlyPoint[]; loading?:
                 <Text
                   className={classes.collectionRate}
                   size="xs"
-                  c="violet.8"
+                  c={tones.positiveText}
                   fw={600}
                   title={t('collectedShare', { rate })}
                 >
@@ -82,13 +75,15 @@ function TrendPlot({ data, loading }: Readonly<{ data: MonthlyPoint[]; loading?:
             </Text>
           </Box>
         ))}
-      </SimpleGrid>
+      </Group>
       {hasData ? (
         <Box>
           <Box className={classes.chartPlot}>
             <Box className={classes.chartAxis} aria-hidden="true">
               {[1, 0.75, 0.5, 0.25, 0].map((share) => (
-                <span key={share}>{formatCompact(max * share, currentLanguage)}</span>
+                <span key={share} style={{ bottom: `${share * 100}%` }}>
+                  {formatCompact(max * share, currentLanguage)}
+                </span>
               ))}
             </Box>
             <Box className={classes.chartBars}>

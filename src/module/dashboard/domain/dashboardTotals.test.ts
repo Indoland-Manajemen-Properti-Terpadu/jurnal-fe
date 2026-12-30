@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { getAgingTotals, getTrendTotals, sumPositive } from './dashboardTotals';
+import {
+  getAgingTotals,
+  getTrendTotals,
+  sumPositive,
+  ringShares,
+  shareLabel,
+} from './dashboardTotals';
 
 const point = (invoiced: number, collected: number) => ({
   key: 'k',
@@ -48,4 +54,23 @@ describe('dashboardTotals', () => {
     expect(sumPositive([1500.5, 0.1, 0.2])).toBe(1500.8);
     expect(sumPositive([])).toBe(0);
   });
+});
+
+it('labels a share without hiding small or missing parts', () => {
+  expect([0, 0.4, 25, 99.6, 100].map((part) => shareLabel(part, 100))).toEqual([
+    '0%',
+    '<1%',
+    '25%',
+    '>99%',
+    '100%',
+  ]);
+  expect(shareLabel(5, 0)).toBe('0%');
+});
+
+it('keeps every part of a ring visible while the ring stays whole', () => {
+  const shares = ringShares([4_460_284, 2_539_500, 125_000, 7_402_206_128]);
+  expect(shares.slice(0, 3)).toEqual([4, 4, 4]);
+  expect(shares[3]).toBeCloseTo(88, 5);
+  expect(ringShares([50, 30, 20, 0])).toEqual([50, 30, 20, 0]);
+  expect(ringShares([0, 0])).toEqual([0, 0]);
 });

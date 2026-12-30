@@ -34,6 +34,8 @@ export const timeFmtEn = new Intl.DateTimeFormat('en-US', {
 });
 
 export const formatIDR = (v: number) => idr.format(v);
+export const formatCount = (v: number, lang: 'id' | 'en' = 'id') =>
+  v.toLocaleString(lang === 'en' ? 'en-US' : 'id-ID');
 export const formatCompact = (v: number, lang: 'id' | 'en' = 'id') =>
   `Rp ${(lang === 'en' ? enCompact : idrCompact).format(v)}`;
 export const formatDate = (iso?: string | null, lang: 'id' | 'en' = 'id') => {
