@@ -146,12 +146,13 @@ export type Tag = {
   site?: string;
   name: string;
   color?: string;
+  /** Products carrying the tag; the service counts no transactions. */
+  productUsageCount?: number;
   deleted?: boolean;
   createdAt?: string;
   updatedAt?: string;
 };
 
 export type TagListParams = {
-  page?: number;
   search?: string;
 };

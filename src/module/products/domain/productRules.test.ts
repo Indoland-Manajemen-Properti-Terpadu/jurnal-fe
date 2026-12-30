@@ -30,6 +30,7 @@ describe('toInitialValues', () => {
       name: 'Listrik',
       sku: 'S1',
       category: { id: 'c1', name: 'U' },
+      tags: [] as Product['tags'],
       buyingInfo: { isPurchased: false, unitPrice: 12.5, purchaseAccount: null, purchaseTax: null },
       sellingInfo: {
         isSold: false,

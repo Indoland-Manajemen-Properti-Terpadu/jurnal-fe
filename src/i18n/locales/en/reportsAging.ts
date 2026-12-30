@@ -66,6 +66,7 @@ export const reportsAging = {
     formatPdf: 'PDF document (.pdf)',
     formatXlsx: 'Excel spreadsheet (.xlsx)',
     formatCsv: 'CSV data (.csv)',
+    loadingDetails: 'Loading reconciliation details',
     retry: 'Retry',
     empty: 'No invoices on this date',
     emptyHint: 'Change the date or filters to see other data.',

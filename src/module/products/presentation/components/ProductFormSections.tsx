@@ -17,6 +17,7 @@ import type {
   ProductFormApi,
   SelectOption,
 } from '@/module/products/presentation/hooks/useProductForm';
+import { ProductTagField } from './ProductTagField';
 import { FormSection } from './FormSection';
 
 type SectionProps = {
@@ -26,7 +27,7 @@ type SectionProps = {
 type UnitProps = {
   unitData: SelectOption[];
   unitsLoading: boolean;
-  onCreateUnit: () => void;
+  onCreateUnit: (field: 'unit' | 'sellingInfo.unitId' | 'buyingInfo.unitId') => void;
   /** The product is being counted: its base unit cannot change until the count ends. */
   unitLocked?: boolean;
 };
@@ -37,28 +38,51 @@ type LookupProps = SectionProps &
     taxData: SelectOption[];
   };
 
-/** One unit per product, offered in both trade sections so it is set where the price is. */
+type TradeUnitField = 'sellingInfo.unitId' | 'buyingInfo.unitId';
+
+const UNIT_LABELS = {
+  unit: 'form.baseUnit',
+  'sellingInfo.unitId': 'form.sellUnit',
+  'buyingInfo.unitId': 'form.buyUnit',
+} as const;
+
+/**
+ * The base (stock) unit, or the unit of one trade section. A section without a unit of its own
+ * shows the base unit and follows it.
+ */
 export function UnitField({
   form,
+  name,
   unitData,
   unitsLoading,
   onCreateUnit,
   unitLocked = false,
-}: Readonly<SectionProps & UnitProps>) {
+}: Readonly<SectionProps & UnitProps & { name: 'unit' | TradeUnitField }>) {
   const { t } = useTranslation('products');
+  const isBase = name === 'unit';
+  // only the stock unit is frozen by a running count
+  const locked = isBase && unitLocked;
+  const own = form.getInputProps(name);
+  const trade =
+    name === 'sellingInfo.unitId' ? form.values.sellingInfo.unitId : form.values.buyingInfo?.unitId;
   return (
     <Group align="flex-end" gap={6} wrap="nowrap">
       <Select
-        label={t('form.unit')}
+        label={t(UNIT_LABELS[name])}
         withAsterisk
         placeholder={unitsLoading ? t('form.unitLoading') : t('form.unitPlaceholder')}
         data={unitData}
-        disabled={unitLocked}
-        description={unitLocked ? t('form.lockedByCount') : undefined}
+        disabled={locked}
+        description={locked ? t('form.lockedByCount') : undefined}
         style={{ flex: 1 }}
         {...selectProps(t('form.nothingFound'))}
         clearable={false}
-        {...form.getInputProps('unit')}
+        {...own}
+        {...(!isBase && {
+          value: trade ?? form.values.unit,
+          onChange: (value: string | null) =>
+            form.setFieldValue(name, value === form.values.unit ? null : value),
+        })}
       />
       <Tooltip label={t('form.newUnit')}>
         <ActionIcon
@@ -66,7 +90,7 @@ export function UnitField({
           variant="light"
           color="primary"
           aria-label={t('form.newUnit')}
-          onClick={onCreateUnit}
+          onClick={() => onCreateUnit(name)}
         >
           <IconPlus size={16} />
         </ActionIcon>
@@ -104,8 +128,7 @@ export function GeneralSection({
     categoryData: SelectOption[];
     categoriesLoading: boolean;
     onCreateCategory: () => void;
-    /** Offered here only while neither trade section is on, so the required unit stays reachable. */
-    unit?: UnitProps;
+    unit: UnitProps;
   }
 >) {
   const { t } = useTranslation('products');
@@ -161,11 +184,12 @@ export function GeneralSection({
               </Tooltip>
             </Group>
           </Grid.Col>
-          {unit && (
-            <Grid.Col span={12}>
-              <UnitField form={form} {...unit} />
-            </Grid.Col>
-          )}
+          <Grid.Col span={12}>
+            <ProductTagField form={form} />
+          </Grid.Col>
+          <Grid.Col span={12}>
+            <UnitField form={form} name="unit" {...unit} />
+          </Grid.Col>
         </Grid>
       </SectionBody>
     </FormSection>
@@ -223,7 +247,7 @@ export function SalesSection({
               />
             </Grid.Col>
             <Grid.Col span={{ base: 12, sm: 4 }}>
-              <UnitField form={form} {...unitProps} />
+              <UnitField form={form} name="sellingInfo.unitId" {...unitProps} />
             </Grid.Col>
             <Grid.Col span={{ base: 12, sm: 4 }}>
               <Select
@@ -306,7 +330,7 @@ export function PurchasingSection({
               />
             </Grid.Col>
             <Grid.Col span={{ base: 12, sm: 4 }}>
-              <UnitField form={form} {...unitProps} />
+              <UnitField form={form} name="buyingInfo.unitId" {...unitProps} />
             </Grid.Col>
             <Grid.Col span={{ base: 12, sm: 4 }}>
               <Select

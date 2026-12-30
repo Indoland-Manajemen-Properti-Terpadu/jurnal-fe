@@ -87,6 +87,8 @@ export const settingsPages = {
     paymentMethodNameRequired: 'Nama metode pembayaran wajib diisi',
     adminFeeMin: 'Biaya admin harus >= 0',
     feeAccountRequired: 'Akun Beban Admin wajib dipilih jika terdapat Biaya Admin',
+    tagNameTooLong: 'Nama tag maksimal 40 karakter',
+    tagNameComma: 'Nama tag tidak boleh mengandung koma',
     tagNameRequired: 'Nama tag wajib diisi',
     prefixRequired: 'Prefix nomor wajib diisi',
     startNumberMin: 'Nomor awal minimal 1',
@@ -347,6 +349,10 @@ export const settingsPages = {
     },
   },
   tag: {
+    colUsed: 'Dipakai produk',
+    usedProducts: '{count} produk',
+    unused: 'Belum dipakai',
+    deleteUsed: 'Tag akan dilepas dari {count} produk. Produknya tidak terhapus.',
     title: 'Tag Transaksi (Transaction Tags)',
     description:
       'Kelola label dan penanda analitis untuk mengkategorikan transaksi lintas modul (Faktur Penjualan, Jurnal, Kontak, Biaya).',

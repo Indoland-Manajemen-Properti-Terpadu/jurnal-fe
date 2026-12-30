@@ -66,6 +66,7 @@ export const reportsAging = {
     formatPdf: 'Dokumen PDF (.pdf)',
     formatXlsx: 'Spreadsheet Excel (.xlsx)',
     formatCsv: 'Data CSV (.csv)',
+    loadingDetails: 'Memuat rincian rekonsiliasi',
     retry: 'Coba lagi',
     empty: 'Tidak ada faktur pada tanggal ini',
     emptyHint: 'Ubah tanggal atau filter untuk melihat data lain.',

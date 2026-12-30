@@ -25,6 +25,8 @@ export type ReferenceDto = string | { id?: string; _id?: string } | null | undef
 
 export type UnitReferenceDto = string | { id?: string; _id?: string; name?: string } | null;
 
+export type TagDto = { id?: string; _id?: string; name?: string; color?: string | null };
+
 export type ProductDto = {
   id?: string;
   _id?: string;
@@ -36,6 +38,7 @@ export type ProductDto = {
   externalCode?: string | null;
   unit?: UnitReferenceDto;
   productCategory?: EmbeddedCategoryDto | null;
+  tags?: (TagDto | null)[];
   category?: EmbeddedCategoryDto | null;
   buyingInfo?: Partial<Omit<BuyingInfo, 'purchaseAccount' | 'purchaseTax' | 'unit' | 'unitId'>> & {
     unit?: UnitReferenceDto;

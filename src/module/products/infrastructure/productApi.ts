@@ -10,6 +10,7 @@ import type {
   ProductCategory,
   ProductFormValues,
   ProductListParams,
+  ProductTag,
   ProductUnit,
   Tax,
 } from '@/module/products/domain/product';
@@ -18,16 +19,18 @@ import type {
   PaginatedDto,
   ProductCategoryDto,
   ProductDto,
+  TagDto,
   TaxDto,
   UnitDto,
 } from './productDto';
-import { mapCategory, mapPaginated, mapProduct, mapTax, mapUnit } from './productMapper';
+import { mapCategory, mapPaginated, mapProduct, mapTag, mapTax, mapUnit } from './productMapper';
 
 export const PRODUCT_ENDPOINTS = {
   products: '/v1/products',
   categories: '/v1/product-categories',
   units: '/v1/units',
   taxes: '/v1/taxes',
+  tags: '/v1/tags',
 } as const;
 
 export type ProductImportResource = 'products' | 'product-categories' | 'units';
@@ -75,7 +78,15 @@ const withLiveTotal = (
 export const fetchProducts = async (params: ProductListParams): Promise<Paginated<Product>> => {
   const { data } = await apiClient.get<ApiEnvelope<PaginatedDto<ProductDto>>>(
     PRODUCT_ENDPOINTS.products,
-    { params: { ...params, search: params.search || undefined } }
+    {
+      params: {
+        ...params,
+        search: params.search || undefined,
+        tag: params.tag?.length ? params.tag : undefined,
+      },
+      // The service reads repeated `tag=a&tag=b`, not `tag[]=a`.
+      paramsSerializer: { indexes: null },
+    }
   );
   return withLiveTotal(mapPaginated(data.data, mapProduct), params);
 };
@@ -116,6 +127,8 @@ const appendIfPresent = (form: FormData, key: string, value: string | number | n
 const toProductFormData = (values: ProductFormValues): FormData => {
   const form = new FormData();
   form.append('name', values.name.trim());
+  // Always sent: an empty list is how every tag is taken off a product.
+  form.append('tags', JSON.stringify(values.tags));
   appendIfPresent(form, 'productCategory', values.productCategory);
   appendIfPresent(form, 'sku', values.sku.trim());
   appendIfPresent(form, 'unit', values.unit);
@@ -124,6 +137,7 @@ const toProductFormData = (values: ProductFormValues): FormData => {
   const { buyingInfo: b, sellingInfo: s, inventoryInfo: i } = values;
   form.append('buyingInfo[isPurchased]', String(b.isPurchased));
   if (b.isPurchased) {
+    appendIfPresent(form, 'buyingInfo[unit]', b.unitId ?? values.unit);
     appendIfPresent(form, 'buyingInfo[unitPrice]', b.unitPrice);
     appendIfPresent(form, 'buyingInfo[purchaseAccount]', b.purchaseAccount);
     appendIfPresent(form, 'buyingInfo[purchaseTax]', b.purchaseTax);
@@ -131,6 +145,7 @@ const toProductFormData = (values: ProductFormValues): FormData => {
 
   form.append('sellingInfo[isSold]', String(s.isSold));
   if (s.isSold) {
+    appendIfPresent(form, 'sellingInfo[unit]', s.unitId ?? values.unit);
     appendIfPresent(form, 'sellingInfo[unitPrice]', s.unitPrice);
     appendIfPresent(form, 'sellingInfo[salesAccount]', s.salesAccount);
     appendIfPresent(form, 'sellingInfo[accountReceivable]', s.accountReceivable);
@@ -290,6 +305,30 @@ export const commitProductImport = async (
 };
 
 /* ---------- Lookups ---------- */
+
+export const createTagOption = async (name: string): Promise<void> => {
+  await apiClient.post(PRODUCT_ENDPOINTS.tags, { name });
+};
+
+/** Every tag from the transaction tag settings, read page by page. */
+export const fetchTagOptions = async (): Promise<ProductTag[]> => {
+  const readPage = async (page: number) => {
+    const { data } = await apiClient.get<ApiEnvelope<PaginatedDto<TagDto>>>(
+      PRODUCT_ENDPOINTS.tags,
+      {
+        params: { page, limit: ALL_PAGE_SIZE },
+      }
+    );
+    return data.data;
+  };
+  const first = await readPage(1);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max((first.pagination?.totalPages ?? 1) - 1, 0) }, (_, i) =>
+      readPage(i + 2)
+    )
+  );
+  return [first, ...rest].flatMap((page) => (page.data ?? []).map(mapTag));
+};
 
 export const fetchTaxes = async (): Promise<Tax[]> => {
   const { data } = await apiClient.get<ApiEnvelope<PaginatedDto<TaxDto>>>(PRODUCT_ENDPOINTS.taxes, {

@@ -11,6 +11,19 @@ import type { TagListParams } from '@/module/settings/domain/settingTypes';
 import { settingKeys } from '@/module/settings/presentation/hooks/settingKeys';
 
 import { useTranslation } from '@/i18n';
+import { describeApiError } from '@/lib/http/apiError';
+
+/** The service's own refusal (name taken, tag in use) when there is one, else the fallback. */
+const refusal = (error: unknown, language: string, fallback: string) =>
+  describeApiError(error, language, {
+    rejected: fallback,
+    forbidden: fallback,
+    validation: fallback,
+    unauthorized: fallback,
+    notFound: fallback,
+    network: fallback,
+    generic: fallback,
+  });
 
 export const useTags = (params?: TagListParams) =>
   useQuery({
@@ -19,7 +32,7 @@ export const useTags = (params?: TagListParams) =>
   });
 
 export const useCreateTag = () => {
-  const { t: st } = useTranslation('settings');
+  const { t: st, currentLanguage } = useTranslation('settings');
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: { name: string; color?: string }) => createTag(payload),
@@ -31,58 +44,62 @@ export const useCreateTag = () => {
         message: st('notify.tag.created'),
       });
     },
-    onError: () => {
+    onError: (error) => {
       notifications.show({
         color: 'red',
         title: st('notify.failure'),
-        message: st('notify.tag.createFailed'),
+        message: refusal(error, currentLanguage, st('notify.tag.createFailed')),
       });
     },
   });
 };
 
 export const useUpdateTag = () => {
-  const { t: st } = useTranslation('settings');
+  const { t: st, currentLanguage } = useTranslation('settings');
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, payload }: { id: string; payload: { name: string; color?: string } }) =>
       updateTag(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['settings', 'tags'] });
+      // Products show the tag, so their lists are stale too.
+      queryClient.invalidateQueries({ queryKey: ['products'] });
       notifications.show({
         color: 'teal',
         title: st('notify.success'),
         message: st('notify.tag.updated'),
       });
     },
-    onError: () => {
+    onError: (error) => {
       notifications.show({
         color: 'red',
         title: st('notify.failure'),
-        message: st('notify.tag.updateFailed'),
+        message: refusal(error, currentLanguage, st('notify.tag.updateFailed')),
       });
     },
   });
 };
 
 export const useDeleteTag = () => {
-  const { t: st } = useTranslation('settings');
+  const { t: st, currentLanguage } = useTranslation('settings');
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteTag(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['settings', 'tags'] });
+      // Products show the tag, so their lists are stale too.
+      queryClient.invalidateQueries({ queryKey: ['products'] });
       notifications.show({
         color: 'teal',
         title: st('notify.success'),
         message: st('notify.tag.deleted'),
       });
     },
-    onError: () => {
+    onError: (error) => {
       notifications.show({
         color: 'red',
         title: st('notify.failure'),
-        message: st('notify.tag.deleteFailed'),
+        message: refusal(error, currentLanguage, st('notify.tag.deleteFailed')),
       });
     },
   });

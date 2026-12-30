@@ -45,7 +45,10 @@ function ProductFormComponent({
   const { createMutation: createCategory } = useCategoryMutations();
   const { createMutation: createUnit } = useUnitMutations();
   const [categoryModalOpened, setCategoryModalOpened] = useState(false);
-  const [unitModalOpened, setUnitModalOpened] = useState(false);
+  // the unit field a newly created unit goes into
+  const [unitTarget, setUnitTarget] = useState<
+    'unit' | 'sellingInfo.unitId' | 'buyingInfo.unitId' | null
+  >(null);
   const [preview, setPreview] = useState<string | null>(
     resolveProductImageUrl(product?.image ?? null)
   );
@@ -54,7 +57,7 @@ function ProductFormComponent({
   const unitProps = {
     unitData,
     unitsLoading,
-    onCreateUnit: () => setUnitModalOpened(true),
+    onCreateUnit: setUnitTarget,
     unitLocked: Boolean(countingOpname),
   };
 
@@ -98,7 +101,7 @@ function ProductFormComponent({
               categoryData={categoryData}
               categoriesLoading={categoriesLoading}
               onCreateCategory={() => setCategoryModalOpened(true)}
-              unit={nothingEnabled ? unitProps : undefined}
+              unit={unitProps}
             />
             <SalesSection
               form={form}
@@ -179,14 +182,14 @@ function ProductFormComponent({
       />
 
       <MasterDataFormModal
-        opened={unitModalOpened}
-        onClose={() => setUnitModalOpened(false)}
+        opened={unitTarget !== null}
+        onClose={() => setUnitTarget(null)}
         entityLabel={t('masterData.unit')}
         namePlaceholder={t('masterData.unitPlaceholder')}
         isSubmitting={createUnit.isPending}
         onSubmit={async (input) => {
           const created = await createUnit.mutateAsync(input);
-          form.setFieldValue('unit', created.id);
+          if (unitTarget) form.setFieldValue(unitTarget, created.id);
         }}
       />
     </form>

@@ -1,21 +1,25 @@
 import { useState } from 'react';
 import {
+  Alert,
   Box,
   Button,
   Group,
   Modal,
   Pagination,
+  Skeleton,
   Stack,
   Table,
   Text,
   ThemeIcon,
 } from '@mantine/core';
+import { useQuery } from '@tanstack/react-query';
 import { IconAlertTriangle, IconCircleCheck } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import { displayDate } from '@/module/reports/domain/reportFormat';
 import type { AgingKind, AgingReport } from '@/module/reports/domain/agingReport.types';
+import { agingReportApi } from '@/module/reports/infrastructure/agingReportApi';
 import classes from '../../pages/AgingReportPage.module.css';
 
 export function AgingReconciliation({
@@ -30,13 +34,26 @@ export function AgingReconciliation({
   money: (value: number) => string;
 }) {
   const { t } = useTranslation('reports');
-  const { reconciliation } = report;
-  const matched = reconciliation.status === 'MATCHED';
+  const matched = report.reconciliation.status === 'MATCHED';
   const [opened, setOpened] = useState(false);
   const [journalPage, setJournalPage] = useState(1);
-  const journalPageCount = Math.ceil(reconciliation.journals.length / 50);
+  const isSummary = !report.reconciliation.journals;
+  const detailQuery = useQuery({
+    queryKey: ['aging-report', kind, report.asOf, 'reconciliation'],
+    queryFn: ({ signal }) =>
+      agingReportApi.getReport(
+        { kind, asOf: report.asOf, groupBy: 'party', detail: 'full' },
+        signal
+      ),
+    enabled: opened && isSummary,
+    staleTime: 60_000,
+  });
+  const detail = (isSummary && detailQuery.data) || report;
+  const { reconciliation } = detail;
+  const journals = reconciliation.journals ?? [];
+  const journalPageCount = Math.ceil(journals.length / 50);
   const amount = (value?: number) => (typeof value === 'number' ? money(value) : '–');
-  const warningCounts = report.warnings.reduce((counts, warning) => {
+  const warningCounts = detail.warnings.reduce((counts, warning) => {
     counts.set(warning, (counts.get(warning) ?? 0) + 1);
     return counts;
   }, new Map<string, number>());
@@ -55,11 +72,11 @@ export function AgingReconciliation({
             {matched
               ? t(`aging.${kind}.matched`, {
                   date: displayDate(report.asOf),
-                  amount: money(reconciliation.ledgerBalance),
+                  amount: money(report.reconciliation.ledgerBalance),
                 })
               : t(`aging.${kind}.difference`, {
                   date: displayDate(report.asOf),
-                  amount: money(reconciliation.difference),
+                  amount: money(report.reconciliation.difference),
                 })}
           </Text>
           {canViewLedger && (
@@ -123,7 +140,20 @@ export function AgingReconciliation({
               </Table>
             </Table.ScrollContainer>
           </Box>
-          {reconciliation.journals.length > 0 && (
+          {isSummary && detailQuery.isPending && (
+            <Skeleton height={160} radius="md" aria-label={t('aging.loadingDetails')} />
+          )}
+          {isSummary && detailQuery.isError && (
+            <Alert color="red" title={t('aging.loadFailed')}>
+              <Group justify="space-between">
+                <Text size="sm">{detailQuery.error.message}</Text>
+                <Button variant="light" color="red" onClick={() => detailQuery.refetch()}>
+                  {t('aging.retry')}
+                </Button>
+              </Group>
+            </Alert>
+          )}
+          {journals.length > 0 && (
             <Box>
               <Text fw={600} mb="xs">
                 {t('aging.relatedJournals')}
@@ -142,7 +172,7 @@ export function AgingReconciliation({
                     </Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
-                    {reconciliation.journals
+                    {journals
                       .slice((journalPage - 1) * 50, journalPage * 50)
                       .map((journal, index) => {
                         const id = journal.journalId ?? journal.id;
@@ -211,7 +241,7 @@ export function AgingReconciliation({
           {warningCounts.size > 0 && (
             <Box>
               <Text fw={600} mb="xs">
-                {t('aging.dataIssues', { count: report.warnings.length })}
+                {t('aging.dataIssues', { count: detail.warnings.length })}
               </Text>
               <Stack gap="xs">
                 {[...warningCounts].map(([message, count]) => (

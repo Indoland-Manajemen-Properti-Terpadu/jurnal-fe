@@ -31,6 +31,7 @@ import {
   useDeleteProduct,
   useProducts,
   useSaveProduct,
+  useTagOptions,
   useUnits,
   useProductImport,
 } from '@/module/products/presentation/hooks/useProductQueries';
@@ -45,8 +46,19 @@ export function ProductsPage() {
 
   // Search & Pagination state
   // Kept in the URL so the list is restored when coming back from a product's detail.
-  const { searchInput, setSearchInput, page, setPage, limit, setLimit } = useProductListParams();
+  const { searchInput, setSearchInput, tags, setTags, page, setPage, limit, setLimit } =
+    useProductListParams();
   const [debouncedSearch] = useDebouncedValue(searchInput, 400);
+
+  // An address may still name a tag that was deleted since; it must not empty the list.
+  const tagOptions = useTagOptions().data;
+  const selectedTags = tagOptions
+    ? tags.filter((id) => tagOptions.some((tag) => tag.id === id))
+    : tags;
+  const hasStaleTag = selectedTags.length !== tags.length;
+  useEffect(() => {
+    if (hasStaleTag) setTags(selectedTags);
+  }, [hasStaleTag, selectedTags, setTags]);
 
   // Modal states
   const [formModalOpened, setFormModalOpened] = useState(false);
@@ -58,6 +70,7 @@ export function ProductsPage() {
     page,
     limit,
     search: debouncedSearch.trim() || undefined,
+    tag: selectedTags.length ? selectedTags : undefined,
   });
 
   // The summary cards cover the whole catalog; the table pages through its own query.
@@ -103,13 +116,12 @@ export function ProductsPage() {
   );
 
   const paginationData = productsQuery.data?.pagination;
-  // Without a search the whole catalog is already read for the cards, and its count is exact
+  const isFiltered = debouncedSearch.trim() !== '' || selectedTags.length > 0;
+  // Without a filter the whole catalog is already read for the cards, and its count is exact
   // (the service's own total still includes deleted products).
   const unfilteredTotal = summaryQuery.data?.pagination.total;
   const totalProducts =
-    debouncedSearch.trim() === '' && unfilteredTotal !== undefined
-      ? unfilteredTotal
-      : (paginationData?.total ?? 0);
+    !isFiltered && unfilteredTotal !== undefined ? unfilteredTotal : (paginationData?.total ?? 0);
   const totalPages = Math.max(1, Math.ceil(totalProducts / limit));
 
   // Deleting the last row of the last page leaves that page empty: step back to the new last one.
@@ -164,12 +176,15 @@ export function ProductsPage() {
                 search={searchInput}
                 onSearchChange={setSearchInput}
                 onSearchClear={() => setSearchInput('')}
+                tagOptions={tagOptions ?? []}
+                selectedTags={selectedTags}
+                onTagsChange={setTags}
               />
 
               <ProductTable
                 products={productsQuery.data?.items ?? []}
                 isLoading={productsQuery.isLoading}
-                isFiltered={debouncedSearch.trim() !== ''}
+                isFiltered={isFiltered}
                 page={page}
                 totalPages={totalPages}
                 total={totalProducts}

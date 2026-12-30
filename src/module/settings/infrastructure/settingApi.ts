@@ -198,17 +198,24 @@ export const deleteTax = async (id: string): Promise<void> => {
  * TAGS
  * ========================================================================= */
 
+/** Every tag, read page by page: the service returns ten at a time unless asked for more. */
 export const fetchTags = async (params?: TagListParams): Promise<Tag[]> => {
-  const query = new URLSearchParams();
-  if (params?.page) query.append('page', String(params.page));
-  if (params?.search) query.append('search', params.search);
-
-  const url = `${API_SETTINGS.GET_TAGS}${query.toString() ? `?${query.toString()}` : ''}`;
-  const { data } = await apiClient.get<ApiEnvelope<{ data: Tag[] } | Tag[]>>(url);
-  if (Array.isArray(data.data)) {
-    return data.data;
-  }
-  return data.data?.data || [];
+  type TagPage = { data: Tag[]; pagination?: { totalPages?: number } };
+  const readPage = async (page: number): Promise<TagPage> => {
+    const query = new URLSearchParams({ page: String(page), limit: '100' });
+    if (params?.search) query.append('search', params.search);
+    const { data } = await apiClient.get<ApiEnvelope<TagPage | Tag[]>>(
+      `${API_SETTINGS.GET_TAGS}?${query.toString()}`
+    );
+    return Array.isArray(data.data) ? { data: data.data } : data.data;
+  };
+  const first = await readPage(1);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max((first?.pagination?.totalPages ?? 1) - 1, 0) }, (_, i) =>
+      readPage(i + 2)
+    )
+  );
+  return [first, ...rest].flatMap((page) => page?.data ?? []);
 };
 
 export const createTag = async (payload: { name: string; color?: string }): Promise<Tag> => {

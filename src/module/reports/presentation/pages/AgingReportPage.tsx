@@ -84,7 +84,13 @@ export default function AgingReportPage({ kind }: { kind: AgingKind }) {
   const [querySearch] = useDebouncedValue(search, 300);
   const [expanded, setExpanded] = useState<string[]>([]);
   const printWindow = useRef<Window | null>(null);
-  const filters: AgingFilters = { kind, asOf, groupBy, search: querySearch };
+  const filters: AgingFilters = {
+    kind,
+    asOf,
+    groupBy,
+    search: querySearch,
+    ...(kind === 'receivable' ? { detail: 'summary' } : {}),
+  };
   const reportQuery = useQuery({
     queryKey: ['aging-report', kind, asOf, groupBy, querySearch],
     queryFn: ({ signal }) => agingReportApi.getReport(filters, signal),

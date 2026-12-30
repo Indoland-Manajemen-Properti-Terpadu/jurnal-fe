@@ -224,8 +224,9 @@ export default function TagSettingPage() {
                   <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
                     <Table.Thead bg="gray.0">
                       <Table.Tr>
-                        <Table.Th style={{ width: '45%' }}>{st('tag.colName')}</Table.Th>
-                        <Table.Th style={{ width: '35%' }}>{st('tag.colBadge')}</Table.Th>
+                        <Table.Th style={{ width: '35%' }}>{st('tag.colName')}</Table.Th>
+                        <Table.Th style={{ width: '25%' }}>{st('tag.colBadge')}</Table.Th>
+                        <Table.Th style={{ width: '20%' }}>{st('tag.colUsed')}</Table.Th>
                         <Table.Th style={{ width: '20%', textAlign: 'right' }}>
                           {st('common.actions')}
                         </Table.Th>
@@ -256,12 +257,20 @@ export default function TagSettingPage() {
                               {tag.name}
                             </Badge>
                           </Table.Td>
+                          <Table.Td>
+                            <Text size="sm" c={tag.productUsageCount ? 'dark.8' : 'dimmed'}>
+                              {tag.productUsageCount
+                                ? st('tag.usedProducts', { count: tag.productUsageCount })
+                                : st('tag.unused')}
+                            </Text>
+                          </Table.Td>
                           <Table.Td style={{ textAlign: 'right' }}>
                             <Group gap={4} justify="flex-end" wrap="nowrap">
                               <Tooltip label={st('tag.edit')}>
                                 <ActionIcon
                                   variant="subtle"
                                   color="primary"
+                                  aria-label={`${st('tag.edit')}: ${tag.name}`}
                                   onClick={() => handleOpenEdit(tag)}
                                 >
                                   <IconEdit size={16} />
@@ -271,6 +280,7 @@ export default function TagSettingPage() {
                                 <ActionIcon
                                   variant="subtle"
                                   color="red"
+                                  aria-label={`${st('tag.delete')}: ${tag.name}`}
                                   onClick={() => {
                                     setDeletingTag(tag);
                                     openDeleteModal();
@@ -317,6 +327,9 @@ export default function TagSettingPage() {
         loading={deleteMutation.isPending}
       >
         {st('tag.deleteConfirm')} <strong>{deletingTag?.name}</strong>?
+        {deletingTag?.productUsageCount
+          ? ` ${st('tag.deleteUsed', { count: deletingTag.productUsageCount })}`
+          : null}
       </DeleteConfirmModal>
     </SettingsLayout>
   );

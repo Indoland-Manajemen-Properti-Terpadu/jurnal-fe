@@ -2,6 +2,10 @@ import type { AccountOption, Product, ProductFormValues, Tax } from './product';
 
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
+/** A section on the base unit keeps no unit of its own, so it follows when the base unit changes. */
+const ownUnit = <T extends { unitId?: string | null }>(info: T, baseUnitId: string | null): T =>
+  info.unitId && info.unitId === baseUnitId ? { ...info, unitId: null } : info;
+
 /** Defaults for a new product; an existing product keeps its own settings. */
 export const toInitialValues = (product?: Product): ProductFormValues => ({
   name: product?.name ?? '',
@@ -9,19 +13,19 @@ export const toInitialValues = (product?: Product): ProductFormValues => ({
   productCategory: product?.category?.id ?? null,
   unit: product?.unitId ?? null,
   image: null,
-  buyingInfo: product?.buyingInfo ?? {
-    isPurchased: true,
-    unitPrice: null,
-    purchaseAccount: null,
-    purchaseTax: null,
-  },
-  sellingInfo: product?.sellingInfo ?? {
-    isSold: true,
-    unitPrice: null,
-    salesAccount: null,
-    accountReceivable: null,
-    salesTax: null,
-  },
+  tags: product?.tags.map((tag) => tag.name) ?? [],
+  buyingInfo: product
+    ? ownUnit(product.buyingInfo, product.unitId)
+    : { isPurchased: true, unitPrice: null, purchaseAccount: null, purchaseTax: null },
+  sellingInfo: product
+    ? ownUnit(product.sellingInfo, product.unitId)
+    : {
+        isSold: true,
+        unitPrice: null,
+        salesAccount: null,
+        accountReceivable: null,
+        salesTax: null,
+      },
   inventoryInfo: product?.inventoryInfo ?? {
     isTracked: false,
     inventoryAccount: null,
