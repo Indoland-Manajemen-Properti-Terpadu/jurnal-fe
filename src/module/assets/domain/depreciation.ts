@@ -33,8 +33,12 @@ export const estimateDepreciation = (
         ? Math.round(depreciableAmount / usefulLifeYears)
         : Math.round(cost * (2 / usefulLifeYears));
   }
-  // Cents are kept, as the books keep them: Rp 83.333,33 a month, not Rp 83.333.
-  return { annual, monthly: Math.round((annual / 12) * 100) / 100 };
+  // Whole rupiah, as the API books it; the last month of the schedule takes the difference.
+  const monthly =
+    method === 'straight_line' && usefulLifeYears > 0
+      ? Math.floor(depreciableAmount / (usefulLifeYears * 12))
+      : Math.floor(annual / 12);
+  return { annual, monthly };
 };
 
 /** `part` as a whole percent of `whole`, capped at 100; zero when there is no whole. */
@@ -75,9 +79,10 @@ export const lastDepreciationMonth = (asset: LifeFields): string | undefined => 
   return end ? fromMonthIndex(toMonthIndex(end) - 1) : undefined;
 };
 
-/** Whole months of useful life left after `today` (`YYYY-MM-DD`); never below zero. */
+/** Whole months of useful life left after `today` (`YYYY-MM-DD`), from zero to the whole life (start still ahead). */
 export const remainingLifeMonths = (asset: LifeFields, today: string): number => {
   const end = depreciationEndMonth(asset);
   if (!end) return 0;
-  return Math.max(0, toMonthIndex(end) - toMonthIndex(today));
+  const left = toMonthIndex(end) - toMonthIndex(today);
+  return Math.min(Math.round(asset.usefulLifeYears * 12), Math.max(0, left));
 };

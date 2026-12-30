@@ -153,7 +153,7 @@ export const assets = {
   openingAccumHint: 'Fill in if the asset was bought earlier and already depreciated',
   startDateLabel: 'Depreciation starts',
   startDateHint:
-    'Depreciation starts in the month of this date. Leave empty to use the acquisition date',
+    'Leave empty for automatic: acquired up to the 15th starts that month, later starts the next month',
   yearUnit: 'years',
   previewAssetAccount: 'Asset account',
   previewAccumAccount: 'Accumulated depreciation account',
@@ -350,7 +350,7 @@ export const assets = {
   invalidFieldAsset: 'asset account',
   invalidFieldAccumulated: 'accumulated depreciation account',
   invalidFieldExpense: 'depreciation expense account',
-  errStartBeforeAcquisition: 'The depreciation start date cannot be before the acquisition date.',
+  errStartBeforeAcquisition: 'Depreciation cannot start before the acquisition month.',
   errPettyCashAccount:
     'A petty cash account cannot be used here. Pick another cash or bank account as the counter account.',
 };

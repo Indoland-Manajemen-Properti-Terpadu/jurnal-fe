@@ -247,4 +247,9 @@ describe('validateActivation start date', () => {
         .depreciationStartDate
     ).toBeUndefined();
   });
+
+  it('accepts the first day of the acquisition month, the start the API sets by default', () => {
+    const values = activation({ depreciationStartDate: '2026-11-01' });
+    expect(validateActivation(values, 1000000, '2026-11-05').depreciationStartDate).toBeUndefined();
+  });
 });

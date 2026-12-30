@@ -1,5 +1,16 @@
 import { useMemo, useState } from 'react';
-import { Alert, Badge, Button, Group, Paper, ScrollArea, Stack, Table, Text } from '@mantine/core';
+import {
+  Alert,
+  Badge,
+  Button,
+  Group,
+  Paper,
+  ScrollArea,
+  SimpleGrid,
+  Stack,
+  Table,
+  Text,
+} from '@mantine/core';
 import { useTranslation } from '@/i18n';
 import type { AssetImportPreview, AssetImportRow } from '@/module/assets/domain/assetImport';
 import { ImportPagination } from '@/components/ui/MasterImport/ImportPagination';
@@ -55,7 +66,7 @@ const AssetImportPreviewPanel = ({ preview }: AssetImportPreviewPanelProps) => {
         </Badge>
       </Group>
       <Paper withBorder radius="md" p="sm">
-        <Group grow gap="sm">
+        <SimpleGrid cols={{ base: 1, xs: 2, lg: 4 }} spacing="sm">
           <Stack gap={2}>
             <Text size="xs" c="dimmed">
               {t('totalCost')}
@@ -88,7 +99,7 @@ const AssetImportPreviewPanel = ({ preview }: AssetImportPreviewPanelProps) => {
               {currency.format(preview.summary.catchUpDepreciation)}
             </Text>
           </Stack>
-        </Group>
+        </SimpleGrid>
       </Paper>
       {preview.invalidRows === 0 ? (
         <Alert color="teal">{t('allValid')}</Alert>

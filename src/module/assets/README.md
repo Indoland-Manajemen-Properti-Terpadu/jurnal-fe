@@ -36,7 +36,7 @@ Preview checks the available bank/cash balance across all acquisition rows. A du
 
 The modal downloads the API-generated XLSX workbook, with data starting on row 6. CSV uploads remain supported by the API. The PRO-191 backend generator produces six sheets matching the QA reference workbook, including four separate reference sheets. Older two-sheet templates remain readable during import.
 
-The activation block is `assetAccount`, `creditAccount`, `accumDeprAccount`, `deprExpenseAccount` (all different), `depreciationMethod` (`straight_line`, `double_declining`, `none`), `usefulLifeYears`, `residualValue`, `accumulatedDepreciation` (depreciation before the asset was recorded) and `depreciationStartDate` (`null` = acquisition date). Without depreciation (`none`, life 0) only the asset and counter account are needed. `POST /v1/assets/:id/dispose` now always answers `400`; every disposal goes through a write-off report (below).
+The activation block is `assetAccount`, `creditAccount`, `accumDeprAccount`, `deprExpenseAccount` (all different), `depreciationMethod` (`straight_line`, `double_declining`, `none`), `usefulLifeYears`, `residualValue`, `accumulatedDepreciation` (depreciation before the asset was recorded) and `depreciationStartDate` (`null` = the API picks the first day of the acquisition month, or of the next month when acquired after the 15th, the same rule as the import). Without depreciation (`none`, life 0) only the asset and counter account are needed. `POST /v1/assets/:id/dispose` now always answers `400`; every disposal goes through a write-off report (below).
 
 ## Rules
 
