@@ -182,7 +182,6 @@ export const journalEntries = {
     notFoundBody: 'This journal entry may have been deleted, or the entry ID is not valid.',
     backToJournal: 'Back to General Journal',
     back: 'Back',
-    print: 'Print Journal',
     void: 'Void Entry',
     heading: 'Journal Entry #{number}',
     copied: 'Copied',
