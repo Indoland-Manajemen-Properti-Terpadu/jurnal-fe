@@ -106,6 +106,7 @@ export interface DocumentAmounts {
 
 export interface OrderItem {
   id: string;
+  kind?: 'GOODS' | 'SERVICE';
   requestItemId: string;
   product: ProductRef | null;
   description: string;
@@ -120,6 +121,7 @@ export interface OrderItem {
   taxAmount: number;
   amount: number;
   receivedQty: number;
+  pendingQty?: number;
   billedQty: number;
   /** Present on SPK lines; supplied by the service from BAPP and billing progress. */
   status?: OrderItemStatus;
@@ -263,6 +265,10 @@ export interface ReceiptItem {
   /** Goods turned away at delivery; they are not counted as received. */
   rejectedQty: number;
   accrualAmount: number;
+  advanceAmount?: number;
+  freightAmount?: number;
+  amount?: number;
+  discountAmount?: number;
 }
 
 export interface DocumentRef {
@@ -287,6 +293,9 @@ export interface GoodsReceipt extends DocumentBase {
   /** Display state from the service; POSTED is split into billed and unbilled. */
   displayStatus: GoodsReceiptDisplayStatus;
   items: ReceiptItem[];
+  orderedQuantityLabel?: string;
+  receivedQuantityLabel?: string;
+  rejectedQuantityLabel?: string;
   /** What the receipt recognises as accrued before the bill. */
   amount: number;
   paymentStages: PaymentStageLabel[];
@@ -432,6 +441,8 @@ export interface ReturnItem {
 export type ReturnSettlement = 'DEDUCT' | 'CREDIT' | 'REFUND';
 
 export interface PurchaseReturn extends DocumentBase {
+  history: ActivityEntry[];
+  journals: DocumentJournal[];
   /** The server's Indonesian labels. */
   statusLabel: string;
   settlementLabel: string;

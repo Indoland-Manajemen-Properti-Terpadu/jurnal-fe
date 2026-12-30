@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { ActionIcon, Button, Menu, Skeleton, Stack, Tooltip } from '@mantine/core';
+import {
+  ActionIcon,
+  Alert,
+  Button,
+  Menu,
+  Paper,
+  Skeleton,
+  Stack,
+  Text,
+  Tooltip,
+} from '@mantine/core';
 import {
   IconArrowBackUp,
   IconChevronDown,
@@ -9,7 +19,6 @@ import {
   IconReceipt2,
   IconRefresh,
   IconRepeat,
-  IconTag,
   IconShoppingCart,
   IconWallet,
 } from '@tabler/icons-react';
@@ -22,6 +31,7 @@ import {
   canReadTab,
   LIST_TABS,
   listPath,
+  listPathWithPeriod,
   visibleTabs,
 } from '@/module/purchases/presentation/components/hub/hubTabs';
 import { OverviewMetrics } from '@/module/purchases/presentation/components/hub/OverviewMetrics';
@@ -29,6 +39,9 @@ import { OverviewTab } from '@/module/purchases/presentation/components/hub/Over
 import { BillPickerDialog } from '@/module/purchases/presentation/components/returns/BillPickerDialog';
 import { ReorderDialog } from '@/module/purchases/presentation/components/orders/ReorderDialog';
 import { PageFrame } from '@/module/purchases/presentation/components/shared/PageFrame';
+import { PurchasePeriodFilter } from '@/module/purchases/presentation/components/shared/PurchasePeriodFilter';
+import { useListState } from '@/module/purchases/presentation/components/shared/useListState';
+import { formatAmount } from '@/module/purchases/presentation/components/shared/format';
 import {
   useDashboardActions,
   useDashboardSummary,
@@ -48,8 +61,19 @@ export default function PurchasesPage() {
   const scope = usePurchaseScope();
   const fetching = useIsFetching({ queryKey: purchaseKeys.all(scope) }) > 0;
 
-  const summary = useDashboardSummary(!access.isLoading);
-  const actions = useDashboardActions(!access.isLoading);
+  const periodState = useListState();
+  const listUrl = (tab: Parameters<typeof listPath>[0]) => listPathWithPeriod(tab, periodState);
+  const periodQuery = {
+    period: periodState.period,
+    ...(periodState.period === 'custom'
+      ? {
+          startDate: periodState.startDate || undefined,
+          endDate: periodState.endDate || undefined,
+        }
+      : {}),
+  };
+  const summary = useDashboardSummary(!access.isLoading, periodQuery);
+  const actions = useDashboardActions(!access.isLoading, undefined, periodQuery);
   const canReport = access.can(PURCHASE_MENU.reports, 'read');
   const openReport = () => navigate(routes.purchases.payables);
   const visible = visibleTabs(access.can);
@@ -123,6 +147,40 @@ export default function PurchasesPage() {
     }
     return (
       <>
+        <Paper withBorder radius="lg" p="lg">
+          <Stack gap="xs">
+            <Text fw={600}>{t('period.label')}</Text>
+            <PurchasePeriodFilter
+              period={periodState.period}
+              startDate={periodState.startDate}
+              endDate={periodState.endDate}
+              allowAll={false}
+              onPeriodChange={periodState.setPeriod}
+              onDateChange={periodState.setDate}
+            />
+          </Stack>
+          {summary.data?.outsidePeriod &&
+            (summary.data.outsidePeriod.actions.total > 0 ||
+              (summary.data.outsidePeriod.payables?.count ?? 0) > 0) && (
+              <Alert color="blue" variant="light" mt="md" title={t('period.outsideTitle')}>
+                {summary.data.outsidePeriod.payables
+                  ? t('period.outsidePayables', {
+                      count: summary.data.outsidePeriod.payables.count,
+                      amount: formatAmount(
+                        summary.data.outsidePeriod.payables.amount,
+                        summary.data.precision
+                      ),
+                      actions: summary.data.outsidePeriod.actions.total,
+                    })
+                  : t('period.outsideActions', { count: summary.data.outsidePeriod.actions.total })}
+                {canReport && summary.data.outsidePeriod.payables && (
+                  <Button variant="subtle" size="xs" onClick={openReport} ml="xs">
+                    {t('hub.overview.openPayables')}
+                  </Button>
+                )}
+              </Alert>
+            )}
+        </Paper>
         <OverviewMetrics
           summary={summary.data}
           actions={actions.data}
@@ -130,12 +188,12 @@ export default function PurchasesPage() {
           onOpenReport={canReport ? openReport : undefined}
           onOpenReady={
             access.can(PURCHASE_MENU.paymentRequests, 'read')
-              ? () => navigate(routes.purchases.payments)
+              ? () => navigate(listUrl('payments'))
               : undefined
           }
           onOpenUnbilled={
             access.can(PURCHASE_MENU.receipts, 'read')
-              ? () => navigate(routes.purchases.receipts)
+              ? () => navigate(listUrl('receipts'))
               : undefined
           }
         />
@@ -149,7 +207,7 @@ export default function PurchasesPage() {
             actions.refetch();
           }}
           canOpen={(tab) => canReadTab(tab, access.can)}
-          onOpen={(tab) => navigate(listPath(tab))}
+          onOpen={(tab) => navigate(listUrl(tab))}
           onOpenReport={canReport ? openReport : undefined}
           onOpenVendor={
             canReport
@@ -181,16 +239,6 @@ export default function PurchasesPage() {
               <IconRefresh size={18} />
             </ActionIcon>
           </Tooltip>
-          {(access.can(PURCHASE_MENU.documents, 'read') ||
-            access.can(PURCHASE_MENU.approvePriceChange, 'read')) && (
-            <Button
-              variant="default"
-              leftSection={<IconTag size={16} />}
-              onClick={() => navigate(routes.purchases.priceChanges)}
-            >
-              {t('bills.priceChange.queueTitle')}
-            </Button>
-          )}
           {createItems.length > 0 && (
             <Menu position="bottom-end" withinPortal shadow="md" radius="md">
               <Menu.Target>

@@ -5,6 +5,7 @@ import { remainingQty } from '@/module/purchases/domain/purchaseTotals';
 
 export interface ReceiptLine {
   itemId: string;
+  kind: 'GOODS' | 'SERVICE';
   name: string;
   schedule: Pick<OrderItem['schedule'], 'kind' | 'seq' | 'of'>;
   unitName: string | null;
@@ -26,6 +27,7 @@ export interface ReceiptFormValues {
   quantities: Record<string, number>;
   /** Goods turned away at delivery, per order line id. */
   rejected: Record<string, number>;
+  rejectionReasons: Record<string, string>;
   /** The signed BAPP; a service receipt cannot be recorded without it. */
   files: File[];
 }
@@ -42,6 +44,8 @@ export interface ReceiptErrors {
   files: boolean;
   /** Lines whose quantity is above what is still open. */
   overIds: string[];
+  reasonIds: string[];
+  memoTooLong: boolean;
 }
 
 const QTY_EPSILON = 1e-4;
@@ -53,18 +57,24 @@ export const itemName = (item: Pick<OrderItem, 'product' | 'description'>): stri
 export const canReceive = (order: PurchaseOrder): boolean => orderActions(order).receive;
 
 /** Lines that are only billed (an advance, shipping) are never received. */
-export const receiptLines = (order: PurchaseOrder): ReceiptLine[] =>
+export const receiptLines = (order: PurchaseOrder, kind?: 'GOODS' | 'SERVICE'): ReceiptLine[] =>
   order.items
-    .filter((item) => !item.billOnly)
+    .filter(
+      (item) =>
+        !item.billOnly && (!kind || (item.kind ?? (order.isService ? 'SERVICE' : 'GOODS')) === kind)
+    )
     .map((item) => ({
       itemId: item.id,
+      kind: item.kind ?? (order.isService ? 'SERVICE' : 'GOODS'),
       name: itemName(item),
       schedule: { kind: item.schedule.kind, seq: item.schedule.seq, of: item.schedule.of },
       unitName: item.unitName,
       ordered: item.quantity,
       received: item.receivedQty,
-      remaining: remainingQty(item.quantity, item.receivedQty),
-      stocked: Boolean(item.product?.isInventory),
+      remaining: remainingQty(item.quantity, item.receivedQty + (item.pendingQty ?? 0)),
+      stocked:
+        (item.kind ?? (order.isService ? 'SERVICE' : 'GOODS')) === 'GOODS' &&
+        Boolean(item.product?.isInventory),
     }));
 
 /** The warehouse the receipt starts with: the order's own, or the only active one. */
@@ -78,8 +88,8 @@ export const needsWarehouse = (
   values: ReceiptFormValues,
   activeWarehouses: number
 ): boolean =>
-  !order.isService &&
-  activeWarehouses > 1 &&
+  order.withReceipt &&
+  activeWarehouses > 0 &&
   lines.some((line) => line.stocked && (values.quantities[line.itemId] ?? 0) > QTY_EPSILON);
 
 /** Nothing is pre-filled: recording goods that did not arrive would post a journal. */
@@ -94,6 +104,7 @@ export const emptyReceiptForm = (
   memo: '',
   quantities: Object.fromEntries(receiptLines(order).map((line) => [line.itemId, 0])),
   rejected: {},
+  rejectionReasons: {},
   files: [],
 });
 
@@ -121,12 +132,31 @@ export const validateReceipt = (
   const overIds = lines
     .filter((line) => (values.quantities[line.itemId] ?? 0) > line.remaining + QTY_EPSILON)
     .map((line) => line.itemId);
+  const reasonIds = lines
+    .filter(
+      (line) =>
+        (values.quantities[line.itemId] ?? 0) > QTY_EPSILON &&
+        (values.rejected[line.itemId] ?? 0) > 0 &&
+        !values.rejectionReasons[line.itemId]?.trim()
+    )
+    .map((line) => line.itemId);
   const noQuantity = !lines.some((line) => (values.quantities[line.itemId] ?? 0) > QTY_EPSILON);
-  const warehouse = needsWarehouse(order, lines, values, activeWarehouses) && !values.warehouseId;
-  const service = Boolean(order.isService);
+  const warehouse =
+    lines.some((line) => line.stocked && (values.quantities[line.itemId] ?? 0) > QTY_EPSILON) &&
+    (!values.warehouseId || activeWarehouses === 0);
+  const service = lines.some((line) => line.kind === 'SERVICE');
   const deliveryNote = !values.deliveryNote.trim();
   const files = service && values.files.length === 0;
-  return { date, noQuantity, warehouse, deliveryNote, files, overIds };
+  return {
+    date,
+    noQuantity,
+    warehouse,
+    deliveryNote,
+    files,
+    overIds,
+    reasonIds,
+    memoTooLong: receiptMemo(values, lines).length > 500,
+  };
 };
 
 export const hasReceiptErrors = (errors: ReceiptErrors): boolean =>
@@ -135,17 +165,44 @@ export const hasReceiptErrors = (errors: ReceiptErrors): boolean =>
   errors.warehouse ||
   errors.deliveryNote ||
   errors.files ||
-  errors.overIds.length > 0;
+  errors.overIds.length > 0 ||
+  errors.reasonIds.length > 0 ||
+  errors.memoTooLong;
 
-export const toReceiptInput = (values: ReceiptFormValues, orderId: string): GoodsReceiptInput => ({
+export const receiptMemo = (values: ReceiptFormValues, lines: ReceiptLine[]): string => {
+  const reasons = lines
+    .filter(
+      (line) =>
+        (values.quantities[line.itemId] ?? 0) > QTY_EPSILON &&
+        (values.rejected[line.itemId] ?? 0) > 0
+    )
+    .map(
+      (line) =>
+        `${line.name} (${values.rejected[line.itemId]}${line.unitName ? ` ${line.unitName}` : ''}): ${values.rejectionReasons[line.itemId]?.trim() ?? ''}`
+    );
+  return [values.memo.trim(), ...reasons].filter(Boolean).join('\n');
+};
+
+export const toReceiptInput = (
+  values: ReceiptFormValues,
+  orderId: string,
+  lines?: ReceiptLine[]
+): GoodsReceiptInput => ({
   purchaseOrder: orderId,
   transactionDate: values.date,
-  ...(values.warehouseId ? { warehouse: values.warehouseId } : {}),
+  ...((!lines || lines.some((line) => line.kind === 'GOODS')) && values.warehouseId
+    ? { warehouse: values.warehouseId }
+    : {}),
   deliveryNote: values.deliveryNote.trim(),
-  ...(values.memo.trim() ? { memo: values.memo.trim() } : {}),
-  ...(values.files.length > 0 ? { attachments: values.files } : {}),
+  ...(receiptMemo(values, lines ?? []) ? { memo: receiptMemo(values, lines ?? []) } : {}),
+  ...((!lines || lines.some((line) => line.kind === 'SERVICE')) && values.files.length > 0
+    ? { attachments: values.files }
+    : {}),
   items: Object.entries(values.quantities)
-    .filter(([, quantity]) => quantity > QTY_EPSILON)
+    .filter(
+      ([id, quantity]) =>
+        quantity > QTY_EPSILON && (!lines || lines.some((line) => line.itemId === id))
+    )
     .map(([purchaseOrderItem, receivedQty]) => {
       const rejectedQty = values.rejected[purchaseOrderItem] ?? 0;
       return {

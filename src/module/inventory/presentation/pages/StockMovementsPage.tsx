@@ -22,11 +22,15 @@ import { useStockExport } from '@/module/inventory/presentation/hooks/useStockEx
 import { useStockRights } from '@/module/inventory/presentation/hooks/useStockQueries';
 import { useMyGrants } from '@/module/user-management';
 import { dateFormatV1 } from '@/utils/formatDate';
+import { OpeningActions, OpeningList, useOpeningStock } from '../components/stock/OpeningStock';
 
 export default function StockMovementsPage() {
   const { t } = useTranslation('stockMovements');
   const navigate = useNavigate();
-  const { values, update, today } = useStockFilters();
+  const { values: filters, update, today } = useStockFilters();
+  const opening = useOpeningStock(() => update({ tab: 'opening' }));
+  const values =
+    filters.tab === 'opening' && !opening.read ? { ...filters, tab: 'balances' as const } : filters;
   const { card, transfer, value } = useStockRights();
   const { canRead, grants } = useMyGrants();
   const canDecideTransfers = Boolean(canRead('JP-STOCK-TRF-APR') || grants.isSuperAdmin);
@@ -74,7 +78,8 @@ export default function StockMovementsPage() {
       t('needAction.showing', { from, to, total }),
   };
 
-  const canExport = card.read && value.read && values.tab !== 'transfers';
+  const canExport =
+    card.read && value.read && values.tab !== 'transfers' && values.tab !== 'opening';
 
   const exportCurrent = () => {
     if (values.tab === 'balances') {
@@ -108,6 +113,9 @@ export default function StockMovementsPage() {
     <StockTabList
       value={values.tab}
       onChange={(tab) => update({ tab })}
+      openingCount={
+        opening.read ? opening.docs.filter((x) => x.status === 'pending').length : undefined
+      }
       transferApprovalCount={actionItems.length}
     />
   );
@@ -141,18 +149,31 @@ export default function StockMovementsPage() {
                     {t('export')}
                   </Button>
                 )}
-                {transfer.create && (
-                  <Button
-                    color="primary"
-                    leftSection={<IconArrowsExchange size={16} />}
-                    onClick={() => navigate(transferNewPath())}
-                  >
-                    {t('transfer')}
-                  </Button>
+                {opening.create ? (
+                  <OpeningActions
+                    state={opening}
+                    transfer={transfer.create ? () => navigate(transferNewPath()) : undefined}
+                  />
+                ) : (
+                  transfer.create && (
+                    <Button
+                      color="primary"
+                      leftSection={<IconArrowsExchange size={16} />}
+                      onClick={() => navigate(transferNewPath())}
+                    >
+                      {t('transfer')}
+                    </Button>
+                  )
                 )}
               </Group>
             }
           />
+          {values.tab === 'opening' && (
+            <Stack>
+              {tabList}
+              <OpeningList state={opening} />
+            </Stack>
+          )}
           {values.tab === 'balances' && (
             <BalancesTab filters={values} today={today} update={update} tabList={tabList} />
           )}

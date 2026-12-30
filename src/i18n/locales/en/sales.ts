@@ -7,6 +7,23 @@ import { salesView } from './salesView';
 import { salesOverview } from './salesOverview';
 
 export const sales = {
+  period: {
+    label: 'Period',
+    month: 'This month',
+    lastMonth: 'Last month',
+    quarter: 'This quarter',
+    year: 'This year',
+    lastYear: 'Last year',
+    custom: 'Other dates',
+    all: 'All dates',
+    from: 'Period: from date',
+    to: 'Period: to date',
+    searchAll: 'Search results from all dates.',
+    outside: '{count} unpaid invoices worth {amount} outside this period.',
+    salesTitle: 'Sales {period}',
+    export: 'Export',
+    exportFailed: 'Export failed. Try again.',
+  },
   ...salesList,
   ...salesForm,
   ...salesPay,

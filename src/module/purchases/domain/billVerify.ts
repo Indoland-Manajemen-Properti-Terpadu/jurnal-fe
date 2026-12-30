@@ -25,7 +25,7 @@ export const billNewDataStepReady = (
 /**
  * What a draft bill still lacks before it can be verified (QA decision, PRO-111, 2026-11-23).
  * Saving a draft stays free; only verifying asks for the vendor invoice number and file, the vendor
- * invoice total on a bill from a receipt (it feeds the three-way check), and the tax invoice file
+ * actual vendor invoice total, and the tax invoice file
  * when the bill carries VAT. The server should enforce the same; this only keeps the user from
  * sending a call that is bound to fail.
  */
@@ -34,7 +34,7 @@ export const billVerifyMissing = (bill: PurchaseBill): BillVerifyGap[] => {
   const missing: BillVerifyGap[] = [];
   if (bill.vendorInvoiceNumber.trim() === '') missing.push('vendorInvoiceNumber');
   if (!hasFile('VENDOR_INVOICE')) missing.push('vendorInvoiceFile');
-  if (bill.source === 'RECEIPT' && bill.vendorInvoiceTotal === null) {
+  if (bill.vendorInvoiceTotal === null) {
     missing.push('vendorInvoiceTotal');
   }
   if (bill.taxAmount > 0 && !hasFile('TAX_INVOICE')) missing.push('taxInvoiceFile');

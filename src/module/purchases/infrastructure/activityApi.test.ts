@@ -62,7 +62,7 @@ describe('getActivity', () => {
 
     expect(http.get.mock.calls[0][0]).toBe('/v1/goods-receipts/gr1/activity');
     expect(entries).toHaveLength(1);
-    expect(entries[0].stageLabel).toBe('BAPP');
+    expect(entries[0].stageLabel).toBe('Pengadaan');
     const requestEntries = await getActivity('request', 'pr1');
     expect(requestEntries[0].stageLabel).toBe('Pengadaan');
     expect(http.get.mock.calls[1][0]).toBe('/v1/purchase-requests/pr1/activity');

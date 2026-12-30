@@ -1,16 +1,6 @@
-import {
-  Badge,
-  Button,
-  Group,
-  Menu,
-  Paper,
-  Select,
-  Stack,
-  Text,
-  ThemeIcon,
-  Title,
-} from '@mantine/core';
+import { Badge, Button, Group, Menu, Paper, Select, Stack, Text, ThemeIcon } from '@mantine/core';
 import { IconCash, IconDownload, IconPlus, IconScale } from '@tabler/icons-react';
+import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { BudgetNeedActionsDialog } from './BudgetNeedActionsDialog';
 
@@ -38,31 +28,30 @@ export function BudgetLanding({
   onExport,
 }: Props) {
   const { t } = useTranslation('budgeting');
-  const years = Array.from({ length: 7 }, (_, index) => year - 3 + index);
+  const currentYear = new Date().getFullYear();
+  const years = [currentYear, currentYear + 1];
+  const yearOptions: { value: string; label: string; disabled?: boolean }[] = years.map(
+    (value) => ({ value: String(value), label: String(value) })
+  );
+  if (!years.includes(year)) {
+    yearOptions.push({ value: String(year), label: String(year), disabled: true });
+  }
   return (
     <Stack gap="lg">
-      <Paper withBorder radius="lg" p="lg">
-        <Group justify="space-between" align="center" gap="md" wrap="wrap">
-          <Group align="flex-start" wrap="nowrap" style={{ flex: '1 1 520px' }}>
-            <ThemeIcon size={40} radius="md" color="primary">
-              <IconCash size={21} />
-            </ThemeIcon>
-            <div>
-              <Title order={3} fz="lg">
-                {t('title')}
-              </Title>
-              <Text size="sm" c="dimmed">
-                {t('description')}
-              </Text>
-            </div>
-          </Group>
-          <Group gap="sm" wrap="wrap" justify="flex-end">
+      <ModuleHeader
+        icon={IconCash}
+        title={t('title')}
+        description={t('description')}
+        actions={
+          <>
             <BudgetNeedActionsDialog onSelectYear={setYear} />
             <Select
               aria-label={t('year')}
-              data={years.map((value) => ({ value: String(value), label: String(value) }))}
+              data={yearOptions}
               value={String(year)}
-              onChange={(value) => value && setYear(Number(value))}
+              onChange={(value) => {
+                if (value && years.includes(Number(value))) setYear(Number(value));
+              }}
               w={105}
             />
             {canCreate && (
@@ -87,9 +76,9 @@ export function BudgetLanding({
                 {canRevise && <Button onClick={onRevise}>{t('edit')}</Button>}
               </>
             )}
-          </Group>
-        </Group>
-      </Paper>
+          </>
+        }
+      />
       {showEmpty && (
         <>
           <Paper withBorder radius="lg" p="lg">

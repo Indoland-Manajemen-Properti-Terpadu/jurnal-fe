@@ -321,6 +321,8 @@ export type SectionTitle = { titleKey: string; groupKey: string };
 
 type TitleEntry = SectionTitle & { prefix: string };
 
+const openingStockTitlePrefix = routes.inventory.openingStockDetail.replace('/:id', '');
+
 /**
  * Pages that are not a sidebar item but belong to a section (forms, details, old addresses).
  * Matching is by longest prefix, so a detail page wins over the list it belongs to.
@@ -329,6 +331,7 @@ const extraTitles: TitleEntry[] = [
   { prefix: '/finance/cost/new', titleKey: 'expenseNew', groupKey: 'groupAccounting' },
   { prefix: '/finance/cost', titleKey: 'expenseDetail', groupKey: 'groupAccounting' },
   { prefix: '/inventory/stock-movements/card', titleKey: 'stockCard', groupKey: 'groupOperations' },
+  { prefix: openingStockTitlePrefix, titleKey: 'openingStockNew', groupKey: 'groupOperations' },
   {
     prefix: '/inventory/stock-movements/transfers',
     titleKey: 'transferDetail',

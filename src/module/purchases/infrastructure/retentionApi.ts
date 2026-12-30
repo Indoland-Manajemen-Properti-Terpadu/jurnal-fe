@@ -133,7 +133,9 @@ export const getRetentionReport = async (): Promise<RetentionReport> => {
 
 /** The retention to-dos: ask for the final handover, then release (H-30 reminder date). */
 export const getRetentionTasks = async (): Promise<RetentionTask[]> => {
-  const { data } = await http.get<ApiEnvelope<TaskDto[]>>(PURCHASE_API.retentionTasks, undefined);
+  const { data } = await http.get<ApiEnvelope<TaskDto[]>>(PURCHASE_API.retentionTasks, {
+    period: 'all',
+  });
   return (data ?? []).map((task) => ({
     purchaseOrderId: task.purchaseOrder,
     number: task.transactionNumber,

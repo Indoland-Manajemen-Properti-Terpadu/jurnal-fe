@@ -33,6 +33,8 @@ Verified against the sandbox and the "Assets" folder of the Postman collection "
 
 Import accepts XLSX and UTF-8 CSV (up to 5 MB and 5,000 rows). The template supplies live site references for categories, suppliers, tags and accounts. Asset and accumulated-depreciation accounts, category code and default useful life follow the asset category. Opening-balance rows post against opening-balance equity and retain their accumulated depreciation and remaining useful life; new-acquisition rows post against the selected cash/bank or payable account. Every row must be valid before saving, and the same file cannot be imported twice. Template download needs Asset read access; preview and save need Asset create access.
 
+The modal downloads the API-generated XLSX workbook, with data starting on row 6. CSV uploads remain supported by the API. The PRO-191 backend generator produces six sheets matching the QA reference workbook, including four separate reference sheets. Older two-sheet templates remain readable during import.
+
 The activation block is `assetAccount`, `creditAccount`, `accumDeprAccount`, `deprExpenseAccount` (all different), `depreciationMethod` (`straight_line`, `double_declining`, `none`), `usefulLifeYears`, `residualValue`, `accumulatedDepreciation` (depreciation before the asset was recorded) and `depreciationStartDate` (`null` = acquisition date). Without depreciation (`none`, life 0) only the asset and counter account are needed. `POST /v1/assets/:id/dispose` now always answers `400`; every disposal goes through a write-off report (below).
 
 ## Rules
@@ -49,6 +51,7 @@ The activation block is `assetAccount`, `creditAccount`, `accumDeprAccount`, `de
 ## Form guards (PRO-85)
 
 - The acquisition date cannot be later than today (date picker `maxDate` and the form rule `errDateFuture`). The API now also answers `400` "Tanggal perolehan tidak boleh di masa depan" and the notification shows that message.
+- Typed acquisition, warranty and depreciation-start dates use the displayed `DD/MM/YYYY` order. When a new asset is activated immediately, the form checks its acquisition date against `GET /v1/accounting-periods/check` and blocks Save while the result is locked or unavailable. The backend must also enforce this on `POST /v1/assets` to cover direct requests and concurrent period changes.
 - Asset, accumulated depreciation and depreciation expense accounts come from `/v1/accounts/simple?type=...` (`useAssetAccountsOfKind`), so each field lists only accounts of its own group. The API does not refuse a wrong category itself; the filter is only here. The counter account still lists every account.
 - The disposal gain/loss account is optional: empty makes the API use the account mapped to asset disposal gain/loss.
 - The report form shows the figures of `dispose-preview` (debounced 400 ms, previous figure kept while loading) in its live document.

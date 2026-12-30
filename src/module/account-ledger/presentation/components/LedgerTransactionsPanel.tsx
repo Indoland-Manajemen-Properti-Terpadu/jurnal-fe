@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   ActionIcon,
+  Box,
   Button,
   Center,
   Group,
@@ -21,6 +22,9 @@ import { JournalEmptyState } from '@/components/EmptyState/JournalEmptyState';
 import deleteModalImage from '@/assets/images/illustrations/delete-confirm.svg';
 import {
   JournalEntriesTable,
+  JournalDocumentExportMenu,
+  accountExportSelection,
+  useJournalDocumentExport,
   useVoidJournalEntries,
   useFilterTransaction,
   type JournalEntryByAccount,
@@ -38,6 +42,7 @@ interface LedgerTransactionsPanelProps {
   variant: LedgerVariant;
   idAccount: string;
   entries: EntriesQuery;
+  reportPeriod?: { from: string; to: string };
   selectedRecords: JournalEntryByAccount[];
   setSelectedRecords: React.Dispatch<React.SetStateAction<JournalEntryByAccount[]>>;
 }
@@ -51,6 +56,7 @@ export const LedgerTransactionsPanel: React.FC<LedgerTransactionsPanelProps> = (
   variant,
   idAccount,
   entries,
+  reportPeriod,
   selectedRecords,
   setSelectedRecords,
 }) => {
@@ -58,8 +64,16 @@ export const LedgerTransactionsPanel: React.FC<LedgerTransactionsPanelProps> = (
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const voidMutation = useVoidJournalEntries();
-  const { searchQuery, setSearchQuery, selectedDate, setSelectedDate, resetSelection } =
-    useFilterTransaction();
+  const documentExport = useJournalDocumentExport();
+  const {
+    searchQuery,
+    setSearchQuery,
+    startDate,
+    endDate,
+    setStartDate,
+    setEndDate,
+    resetSelection,
+  } = useFilterTransaction();
   const [isVoidModalOpen, setIsVoidModalOpen] = useState(false);
   const count = selectedRecords.length;
   const goToCreate = () => navigate(routes.journalEntries.add);
@@ -108,98 +122,136 @@ export const LedgerTransactionsPanel: React.FC<LedgerTransactionsPanelProps> = (
     );
   }
 
-  const hasFilter = !!searchQuery || !!selectedDate;
+  const hasFilter = !!searchQuery || !!startDate || !!endDate;
+  const exportSelection = entries.data
+    ? accountExportSelection(
+        entries.data,
+        searchQuery,
+        { from: startDate, to: endDate },
+        reportPeriod
+      )
+    : null;
 
   return (
-    <Stack gap="md">
-      <Group justify="space-between" align="center" wrap="wrap" gap="sm">
-        <Group gap="sm" style={{ flex: 1, minWidth: 280 }} wrap="wrap">
-          <TextInput
-            placeholder={t(`entries.${variant}.searchPlaceholder`)}
-            size="sm"
-            radius="md"
-            leftSection={<IconSearch size={16} />}
-            rightSection={
-              searchQuery ? (
-                <ActionIcon variant="subtle" size="xs" onClick={() => setSearchQuery('')}>
-                  <IconX size={12} />
-                </ActionIcon>
-              ) : null
-            }
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.currentTarget.value)}
-            style={{ flex: 1, minWidth: 220, maxWidth: 380 }}
-          />
-
-          <DatePickerInput
-            placeholder={t('entries.datePlaceholder')}
-            valueFormat="DD/MM/YYYY"
-            size="sm"
-            radius="md"
-            leftSection={<IconCalendar size={16} />}
-            clearable
-            value={selectedDate}
-            onChange={setSelectedDate}
-            style={{ width: 170 }}
-          />
-
-          {hasFilter && (
-            <Button
-              variant="subtle"
-              color="gray"
+    <Box>
+      <Box bg="var(--jurnal-color-table-header)" px="lg" py="sm">
+        <Group justify="space-between" align="center" wrap="wrap" gap="md">
+          <Group gap="sm" style={{ flex: 1, minWidth: 280 }} wrap="wrap">
+            <TextInput
+              placeholder={t(`entries.${variant}.searchPlaceholder`)}
               size="sm"
-              onClick={resetSelection}
-              leftSection={<IconX size={14} />}
-            >
-              {t('entries.resetFilter')}
-            </Button>
-          )}
+              radius="md"
+              leftSection={<IconSearch size={16} />}
+              rightSection={
+                searchQuery ? (
+                  <ActionIcon variant="subtle" size="xs" onClick={() => setSearchQuery('')}>
+                    <IconX size={12} />
+                  </ActionIcon>
+                ) : null
+              }
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.currentTarget.value)}
+              w={{ base: '100%', sm: 280 }}
+            />
 
-          {count > 0 && (
-            <>
+            <DatePickerInput
+              placeholder={t('entries.startDatePlaceholder')}
+              valueFormat="DD/MM/YYYY"
+              size="sm"
+              radius="md"
+              leftSection={<IconCalendar size={16} />}
+              clearable
+              value={startDate}
+              onChange={setStartDate}
+              w={{ base: '100%', sm: 170 }}
+            />
+
+            <Text size="sm" c="dimmed">
+              {t('entries.dateRangeSeparator')}
+            </Text>
+
+            <DatePickerInput
+              placeholder={t('entries.endDatePlaceholder')}
+              valueFormat="DD/MM/YYYY"
+              size="sm"
+              radius="md"
+              leftSection={<IconCalendar size={16} />}
+              clearable
+              minDate={startDate ?? undefined}
+              value={endDate}
+              onChange={setEndDate}
+              w={{ base: '100%', sm: 170 }}
+            />
+
+            {hasFilter && (
               <Button
                 variant="subtle"
                 color="gray"
                 size="sm"
-                onClick={() => setSelectedRecords([])}
+                onClick={resetSelection}
+                leftSection={<IconX size={14} />}
               >
-                {t('entries.clearSelection')}
+                {t('entries.resetFilter')}
               </Button>
-              <Button
-                size="sm"
-                color="red"
-                variant="light"
-                leftSection={<IconBan size={16} />}
-                onClick={() => setIsVoidModalOpen(true)}
+            )}
+
+            {count > 0 && (
+              <>
+                <Button
+                  variant="subtle"
+                  color="gray"
+                  size="sm"
+                  onClick={() => setSelectedRecords([])}
+                >
+                  {t('entries.clearSelection')}
+                </Button>
+                <Button
+                  size="sm"
+                  color="red"
+                  variant="light"
+                  leftSection={<IconBan size={16} />}
+                  onClick={() => setIsVoidModalOpen(true)}
+                >
+                  {t('entries.voidSelected', { count })}
+                </Button>
+              </>
+            )}
+          </Group>
+
+          <Group gap="xs">
+            <JournalDocumentExportMenu
+              disabled={!exportSelection}
+              loading={documentExport.isExporting}
+              filtered
+              size="sm"
+              onExport={(format) => {
+                if (!exportSelection) return;
+                documentExport.exportAccount(idAccount, format, exportSelection);
+              }}
+            />
+            <Tooltip label={t(`entries.${variant}.refreshTooltip`)}>
+              <ActionIcon
+                variant="default"
+                size={36}
+                radius="md"
+                onClick={() => entries.refetch()}
+                aria-label={t('entries.refreshAria')}
               >
-                {t('entries.voidSelected', { count })}
-              </Button>
-            </>
-          )}
+                <IconRefresh size={18} />
+              </ActionIcon>
+            </Tooltip>
+          </Group>
         </Group>
+      </Box>
 
-        <Group gap="xs">
-          <Tooltip label={t(`entries.${variant}.refreshTooltip`)}>
-            <ActionIcon
-              variant="default"
-              size="lg"
-              radius="md"
-              onClick={() => entries.refetch()}
-              aria-label={t('entries.refreshAria')}
-            >
-              <IconRefresh size={18} />
-            </ActionIcon>
-          </Tooltip>
-        </Group>
-      </Group>
-
-      <JournalEntriesTable
-        selectedRecords={selectedRecords}
-        setSelectedRecords={setSelectedRecords}
-        data={entries.data}
-        netRunningBalance={variant === 'cashBank'}
-        noRecordsContent={<JournalEmptyState onButtonClick={goToCreate} />}
-      />
+      <Box p="lg">
+        <JournalEntriesTable
+          selectedRecords={selectedRecords}
+          setSelectedRecords={setSelectedRecords}
+          data={entries.data}
+          noRecordsContent={<JournalEmptyState onButtonClick={goToCreate} />}
+        />
+      </Box>
 
       <ConfirmModal
         opened={isVoidModalOpen}
@@ -219,6 +271,6 @@ export const LedgerTransactionsPanel: React.FC<LedgerTransactionsPanelProps> = (
         cancelLabel={t('common.cancel')}
         confirmLoading={voidMutation.isPending}
       />
-    </Stack>
+    </Box>
   );
 };

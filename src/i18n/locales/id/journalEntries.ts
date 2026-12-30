@@ -166,6 +166,13 @@ export const journalEntries = {
     rule3: 'Tanggal transaksi wajib diisi sesuai waktu terjadinya mutasi.',
     rule4: 'Lampirkan bukti dukung kuitansi/invoice jika tersedia.',
   },
+  export: {
+    label: 'Ekspor',
+    filtered: 'Ekspor sesuai filter',
+    pdf: 'Dokumen PDF (.pdf)',
+    xlsx: 'Spreadsheet Excel (.xlsx)',
+    failed: 'Gagal mengekspor jurnal. Coba lagi.',
+  },
   detail: {
     importedBy: 'Diimpor oleh',
     importedAt: 'Waktu impor',

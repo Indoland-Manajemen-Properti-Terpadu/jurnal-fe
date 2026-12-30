@@ -13,7 +13,13 @@ import {
   Tooltip,
   VisuallyHidden,
 } from '@mantine/core';
-import { IconAlertCircle, IconCashBanknote, IconNotebook, IconTrash } from '@tabler/icons-react';
+import {
+  IconAlertCircle,
+  IconCashBanknote,
+  IconDownload,
+  IconNotebook,
+  IconTrash,
+} from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { DetailCardHeader } from '@/components/DetailCardHeader/DetailCardHeader';
 import { routes } from '@/router/routes';
@@ -22,7 +28,7 @@ import type { SalePaymentRow } from '@/module/sales/domain/salePaymentList';
 import { fromCents, toCents } from '@/module/sales/domain/saleMoney';
 import type { SaleDisplay } from '../../hooks/useSaleDisplay';
 import { useSalePaymentsOfSale } from '../../hooks/useSaleQueries';
-import { useDeleteSalePayment } from '../../hooks/useSaleMutations';
+import { useDeleteSalePayment, useDownloadSalePaymentPdf } from '../../hooks/useSaleMutations';
 import { ReasonModal } from '../shared/ReasonModal';
 import classes from './SaleDetail.module.css';
 
@@ -45,6 +51,7 @@ export function SalePaymentHistoryCard({
   const creditApplications = sale.creditApplications ?? [];
   const [toDelete, setToDelete] = useState<SalePaymentRow | null>(null);
   const deleteMutation = useDeleteSalePayment();
+  const paymentPdf = useDownloadSalePaymentPdf();
 
   const confirmDelete = async (reason: string) => {
     if (!toDelete) return;
@@ -182,6 +189,18 @@ export function SalePaymentHistoryCard({
                   )}
                 </Table.Td>
                 <Table.Td>
+                  <Tooltip label={t('downloadPaymentPdf')} withArrow>
+                    <ActionIcon
+                      variant="subtle"
+                      aria-label={t('downloadPaymentPdf')}
+                      loading={paymentPdf.isPending && paymentPdf.variables?.id === row.id}
+                      onClick={() =>
+                        paymentPdf.mutate({ id: row.id, number: row.transactionNumber })
+                      }
+                    >
+                      <IconDownload size={16} />
+                    </ActionIcon>
+                  </Tooltip>
                   <Tooltip label={t('deletePayment')} withArrow>
                     <ActionIcon
                       variant="subtle"

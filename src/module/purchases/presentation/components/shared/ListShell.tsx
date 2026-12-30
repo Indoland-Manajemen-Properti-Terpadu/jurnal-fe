@@ -17,6 +17,8 @@ import {
 import { IconAlertCircle, IconDotsVertical, IconSearch } from '@tabler/icons-react';
 import { EmptyState } from '@/components/EmptyState';
 import { useTranslation } from '@/i18n';
+import { PurchasePeriodFilter } from '@/module/purchases/presentation/components/shared/PurchasePeriodFilter';
+import type { useListState } from '@/module/purchases/presentation/components/shared/useListState';
 
 export interface ListColumn {
   key: string;
@@ -35,6 +37,7 @@ export interface RowAction {
 const PAGE_SIZES = ['10', '20', '50'];
 
 interface ListShellProps<T> {
+  periodState?: ReturnType<typeof useListState>;
   summary?: ReactNode;
   searchValue: string;
   onSearchChange: (value: string) => void;
@@ -80,6 +83,7 @@ const SKELETON_ROWS = 6;
 
 /** Search, status filter, table frame and pagination of one purchasing list. */
 export function ListShell<T>({
+  periodState,
   summary,
   searchValue,
   onSearchChange,
@@ -223,6 +227,15 @@ export function ListShell<T>({
             style={{ flex: '1 1 260px', maxWidth: 420 }}
           />
           {filtersBeforeStatus}
+          {periodState && (
+            <PurchasePeriodFilter
+              period={periodState.period}
+              startDate={periodState.startDate}
+              endDate={periodState.endDate}
+              onPeriodChange={periodState.setPeriod}
+              onDateChange={periodState.setDate}
+            />
+          )}
           {statusOptions.length > 0 && (
             <Select
               value={statusValue || null}
@@ -238,6 +251,11 @@ export function ListShell<T>({
           {filters}
           {exportAction && <Box ml="auto">{exportAction}</Box>}
         </Group>
+        {periodState?.searchInput.trim() && (
+          <Text size="xs" c="dimmed" px="md" pt="xs">
+            {t('period.searchAllDates')}
+          </Text>
+        )}
 
         <Box p="md">
           <Paper withBorder radius="md" bg="white" p={0} style={{ overflow: 'hidden' }}>

@@ -21,6 +21,7 @@ interface CashBankTabsProps {
   activeTab: string;
   onChange: (tab: string) => void;
   entries: PanelProps['entries'];
+  reportPeriod?: PanelProps['reportPeriod'];
   selectedRecords: JournalEntryByAccount[];
   setSelectedRecords: PanelProps['setSelectedRecords'];
   statementCount: number;
@@ -37,6 +38,7 @@ export const CashBankTabs: React.FC<CashBankTabsProps> = ({
   activeTab,
   onChange,
   entries,
+  reportPeriod,
   selectedRecords,
   setSelectedRecords,
   statementCount,
@@ -85,25 +87,26 @@ export const CashBankTabs: React.FC<CashBankTabsProps> = ({
 
   const panels = (
     <>
-      <Tabs.Panel value="transaction" pt="xs">
+      <Tabs.Panel value="transaction">
         <LedgerTransactionsPanel
           variant="cashBank"
           idAccount={idAccount}
           entries={entries}
+          reportPeriod={reportPeriod}
           selectedRecords={selectedRecords}
           setSelectedRecords={setSelectedRecords}
         />
       </Tabs.Panel>
 
-      <Tabs.Panel value="bankStatement" pt="xs">
+      <Tabs.Panel value="bankStatement" p="lg">
         <BankStatementTable />
       </Tabs.Panel>
 
-      <Tabs.Panel value="reconciliation" pt="xs">
+      <Tabs.Panel value="reconciliation" p="lg">
         <ReconciliationTable />
       </Tabs.Panel>
 
-      <Tabs.Panel value="cashMapping" pt="xs">
+      <Tabs.Panel value="cashMapping" p="lg">
         <Stack gap="md" mt="md">
           <CashMapping />
         </Stack>

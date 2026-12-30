@@ -35,9 +35,7 @@ describe('BillHeaderFields', () => {
     expect(dueDate).toHaveAttribute('readonly');
     expect(dueDate).not.toHaveValue('');
 
-    expect(
-      screen.queryByText(/Total invoice vendor|Total faktur vendor/, { selector: 'label' })
-    ).not.toBeInTheDocument();
+    expect(screen.getByText(/Total faktur vendor/, { selector: 'label' })).toBeInTheDocument();
 
     rerender(
       <BillHeaderFields
@@ -50,9 +48,7 @@ describe('BillHeaderFields', () => {
       />
     );
     expect(screen.getByRole('textbox', { name: 'Jatuh tempo' })).toHaveAttribute('readonly');
-    expect(
-      screen.queryByText(/Total invoice vendor|Total faktur vendor/, { selector: 'label' })
-    ).not.toBeInTheDocument();
+    expect(screen.getByText(/Total faktur vendor/, { selector: 'label' })).toBeInTheDocument();
   });
 
   it('uses the same compact header layout for a new bill without a PO', () => {
@@ -70,9 +66,7 @@ describe('BillHeaderFields', () => {
       'data-required',
       'true'
     );
-    expect(
-      screen.queryByText(/Total faktur vendor/, { selector: 'label' })
-    ).not.toBeInTheDocument();
+    expect(screen.getByText(/Total faktur vendor/, { selector: 'label' })).toBeInTheDocument();
     expect(screen.queryByText(/Jenis Diskon|Jenis Potongan PPh/i)).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Potongan PPh' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Jatuh tempo' })).not.toHaveAttribute('readonly');

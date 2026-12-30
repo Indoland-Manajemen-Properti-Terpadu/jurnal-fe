@@ -162,7 +162,8 @@ export const products = {
     salesAccountHint: 'Hanya akun bersaldo normal kredit',
     receivableAccountHint: 'Hanya akun bersaldo normal debit',
     trackedTitle: 'Dilacak (barang stok)',
-    trackedDescription: 'Jumlah stok dicatat dan nilainya masuk ke akun persediaan.',
+    trackedDescription:
+      'Jumlah stok dicatat dan nilainya masuk ke akun persediaan. Catat stok awal per gudang di Persediaan → Mutasi Stok → Tambah mutasi → Stok awal.',
     untrackedTitle: 'Tidak dilacak (jasa / non-stok)',
     untrackedDescription: 'Stok tidak dihitung. Cocok untuk jasa dan biaya.',
     countingTitle: 'Produk ini sedang dihitung',

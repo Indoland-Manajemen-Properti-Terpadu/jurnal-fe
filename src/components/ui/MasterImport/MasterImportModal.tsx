@@ -30,6 +30,7 @@ type RowFilter = 'all' | 'invalid' | 'valid';
 interface MasterImportModalProps {
   importTitle: string;
   subtitle?: string;
+  warningLabel?: (account: string) => string;
   invoiceCountLabel?: (count: number) => string;
   saveLabel: string;
   opened: boolean;
@@ -46,6 +47,7 @@ const isSupportedFile = (file: File) => /\.(xlsx|csv)$/i.test(file.name);
 export function MasterImportModal({
   importTitle,
   subtitle,
+  warningLabel,
   invoiceCountLabel,
   saveLabel,
   opened,
@@ -335,9 +337,11 @@ export function MasterImportModal({
                       color="yellow"
                       icon={<IconAlertCircle size={16} />}
                     >
-                      {currentLanguage === 'id'
-                        ? warning.message
-                        : `Old invoice balance for account ${warning.account} differs from beginning balance.`}
+                      {warningLabel
+                        ? warningLabel(warning.account)
+                        : currentLanguage === 'id'
+                          ? warning.message
+                          : `Old invoice balance for account ${warning.account} differs from beginning balance.`}
                     </Alert>
                   ))}
                   {!canCommit && previewData.invalidRows === 0 && (

@@ -15,6 +15,9 @@ export const PURCHASE_API = {
   requestsExport: `${PR}/export`,
   requestExport: (id: string) => `${PR}/${id}/export`,
   procurementExport: (id: string) => `${PR}/${id}/procurement/export`,
+  requestImportTemplate: `${PR}/import/template`,
+  requestImportPreview: `${PR}/import`,
+  requestImportCommit: `${PR}/commit/import`,
   request: (id: string) => `${PR}/${id}`,
   requestAction: (id: string, action: string) => `${PR}/${id}/${action}`,
   requestProcurement: (id: string) => `${PR}/${id}/procurement`,
@@ -80,6 +83,7 @@ export const PURCHASE_API = {
   paymentRequestFundingOptions: `${PAYREQ}/funding-options`,
 
   payments: PAY,
+  paymentsExport: `${PAY}/export`,
   paymentExport: (id: string) => `${PAY}/${id}/export`,
   paymentsByVendor: `${PAY}/by-vendor`,
   payment: (id: string) => `${PAY}/${id}`,
@@ -88,7 +92,9 @@ export const PURCHASE_API = {
   paymentAttachments: (id: string) => `${PAY}/${id}/attachments`,
 
   returns: RET,
+  returnsExport: `${RET}/export`,
   return: (id: string) => `${RET}/${id}`,
+  returnExport: (id: string) => `${RET}/${id}/export`,
   returnAction: (id: string, action: string) => `${RET}/${id}/${action}`,
   returnAttachments: (id: string) => `${RET}/${id}/attachments`,
 

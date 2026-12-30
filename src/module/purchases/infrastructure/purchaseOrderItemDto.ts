@@ -3,9 +3,11 @@ import type { LineDto } from '@/module/purchases/infrastructure/purchaseDto';
 import type { ReorderLineFieldsDto } from '@/module/purchases/infrastructure/purchaseReorderDto';
 
 export interface OrderItemDto extends LineDto, ReorderLineFieldsDto {
+  kind?: 'GOODS' | 'SERVICE' | null;
   requestItem: string;
   specification?: string | null;
   receivedQty: number;
+  pendingQty?: number | null;
   billedQty: number;
   status?: OrderItemStatus | null;
   statusLabel?: string | null;

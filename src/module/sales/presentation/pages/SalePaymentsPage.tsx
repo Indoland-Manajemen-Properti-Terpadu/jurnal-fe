@@ -2,14 +2,13 @@ import { useEffect, useReducer, useState } from 'react';
 import { ActionIcon, Box, Group, Paper, Stack, Tooltip } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconCashBanknote, IconRefresh } from '@tabler/icons-react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { AppShellLayout } from '@/components/AppShellLayout';
 import { ModuleHeader } from '@/components/ModuleHeader/ModuleHeader';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import listStyles from '../components/shared/listTables.module.css';
 import { SaleListExportMenu } from '../components/shared/SaleListExportMenu';
-import { monthRangeFromKey } from '../../domain/saleDateRange';
 import {
   hasActivePaymentFilters,
   initialPaymentListState,
@@ -20,25 +19,32 @@ import { SalePaymentSummaryStrip } from '../components/payments/SalePaymentSumma
 import { SalePaymentFilters } from '../components/payments/SalePaymentFilters';
 import { SalePaymentTable } from '../components/payments/SalePaymentTable';
 import { useSalePaymentSummary, useSalePayments } from '../hooks/useSaleQueries';
+import { useSalesPeriod } from '../hooks/useSalesPeriod';
 
 export function SalePaymentsPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const { t } = useTranslation('sales');
-  const [state, dispatch] = useReducer(paymentListReducer, {
-    ...initialPaymentListState,
-    range: monthRangeFromKey(searchParams.get('month')) ?? initialPaymentListState.range,
-  });
+  const period = useSalesPeriod();
+  const [state, dispatch] = useReducer(paymentListReducer, initialPaymentListState);
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch] = useDebouncedValue(searchInput, 400);
   useEffect(() => {
     dispatch({ type: 'search', value: debouncedSearch });
   }, [debouncedSearch]);
 
-  const query = useSalePayments(paymentListParams(state));
-  const summaryQuery = useSalePaymentSummary();
+  const query = useSalePayments(
+    paymentListParams({ ...state, range: state.search.trim() ? [null, null] : period.range })
+  );
+  const exportParams = paymentListParams({
+    ...state,
+    range: state.search.trim() ? [null, null] : period.range,
+  });
+  const summaryQuery = useSalePaymentSummary(
+    state.search.trim() ? { period: 'all' } : { ...period.dates, period: period.period }
+  );
   const pagination = query.data?.pagination;
-  const isFiltered = hasActivePaymentFilters(state);
+  const isFiltered =
+    hasActivePaymentFilters({ ...state, range: [null, null] }) || period.period !== 'month';
 
   return (
     <AppShellLayout>
@@ -85,12 +91,13 @@ export function SalePaymentsPage() {
                   onReset={() => {
                     setSearchInput('');
                     dispatch({ type: 'reset' });
+                    period.setPeriod('month');
                   }}
                 />
                 <SaleListExportMenu
                   kind="payments"
                   count={pagination?.total ?? 0}
-                  params={{ ...paymentListParams(state), page: undefined, limit: undefined }}
+                  params={{ ...exportParams, page: undefined, limit: undefined }}
                 />
               </Group>
               <div className={listStyles.content}>

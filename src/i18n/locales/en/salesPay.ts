@@ -61,7 +61,7 @@ export const salesPay = {
   },
   payments: {
     summary: {
-      thisMonth: 'Received this month',
+      thisMonth: 'Received in period',
       total: 'Total received',
       withholding: 'Total withholding tax',
       withholdingHint: 'All time, from invoices that have a payment',
@@ -83,6 +83,8 @@ export const salesPay = {
     colTags: 'Tags & evidence',
     colCash: 'Cash received',
     colOverpayment: 'Excess',
+    downloadPdf: 'Download payment PDF',
+    colActions: 'Actions',
     emptyTitle: 'No payments yet',
     emptyDescription: 'Payments recorded on invoices will appear here.',
     filteredEmptyTitle: 'No payments match',

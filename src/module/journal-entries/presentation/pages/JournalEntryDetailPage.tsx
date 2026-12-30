@@ -38,7 +38,9 @@ import { formatCurrency } from '@/utils/formatCurrency';
 import { absoluteDifference, isDetailBalanced, sumAmounts } from '../../domain/journalRules';
 import { voidGate } from '../../domain/journalVoid';
 import { useJournalEntryDetail } from '../hooks/useJournalEntryDetail';
+import { useJournalDocumentExport } from '../hooks/useJournalDocumentExport';
 import { useVoidJournalEntry } from '../hooks/useVoidJournalEntry';
+import { JournalDocumentExportMenu } from '../components/JournalDocumentExportMenu';
 import JournalEntryLinesTable from '../components/JournalEntryLinesTable';
 import JournalEntryMeta from '../components/JournalEntryMeta';
 import JournalEntrySidebar from '../components/JournalEntrySidebar';
@@ -54,6 +56,7 @@ export const JournalEntryDetailPage: React.FC = () => {
   const [unmatchOpened, { open: openUnmatch, close: closeUnmatch }] = useDisclosure(false);
   const { data: matchIds = [] } = useJournalMatches(idTransaction);
   const cancelMatch = useCancelReconciliation();
+  const documentExport = useJournalDocumentExport();
 
   const lines = journalEntry?.transactionDetail || [];
   const totalDebit = sumAmounts(lines.map((item) => Number(item.debit) || 0));
@@ -181,6 +184,11 @@ export const JournalEntryDetailPage: React.FC = () => {
                 >
                   {t('detail.print')}
                 </Button>
+                <JournalDocumentExportMenu
+                  disabled={lines.length === 0 || !idTransaction}
+                  loading={documentExport.isExporting}
+                  onExport={(format) => documentExport.exportDetail(idTransaction!, format)}
+                />
                 {matchIds.length > 0 && (
                   <Button
                     variant="default"

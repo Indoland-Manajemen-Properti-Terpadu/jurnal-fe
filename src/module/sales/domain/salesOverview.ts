@@ -16,6 +16,7 @@ export interface SalesOverviewAction {
 export interface SalesOverview {
   asOf: string;
   precision: number;
+  outsidePeriod?: { count: number; amount: number };
   receivables: {
     amount: number;
     count: number;

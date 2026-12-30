@@ -28,6 +28,7 @@ import { createPaymentRequestWithAttachments } from '@/module/purchases/infrastr
 import type {
   CreditApplicationInput,
   GoodsReceiptInput,
+  ReceiptResubmitInput,
   OrderDraftInput,
   PurchaseBillInput,
   PurchaseRequestInput,
@@ -206,7 +207,9 @@ export const useApproveReceipt = () =>
 export const useRejectReceipt = () =>
   useAction('receiptRejected', ({ id, reason }: WithReason) => api.rejectReceipt(id, reason));
 export const useResubmitReceipt = () =>
-  useAction('receiptResubmitted', ({ id }: WithId) => api.resubmitReceipt(id));
+  useAction('receiptResubmitted', ({ id, input }: WithId & { input: ReceiptResubmitInput }) =>
+    api.resubmitReceipt(id, input)
+  );
 export const useVoidReceipt = () =>
   useAction(
     'voided',

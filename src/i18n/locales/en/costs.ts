@@ -15,7 +15,7 @@ export const costs = {
     pendingVerification: 'Pending Verification',
     pendingApproval: 'Pending Approval',
     unpaid: 'Unpaid',
-    thisMonth: 'Expenses This Month',
+    postedInPeriod: 'Posted expenses · {period}',
     pendingVerificationDetail: 'Waiting for an expense verifier role to decide',
     pendingApprovalDetail: 'Documents already in an approval flow',
     unpaidDetail: 'expenses · added to Accounts Payable',

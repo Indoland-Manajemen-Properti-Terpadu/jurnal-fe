@@ -37,6 +37,8 @@ export interface GoodsReceiptInput {
   attachments?: File[];
 }
 
+export type ReceiptResubmitInput = Omit<GoodsReceiptInput, 'purchaseOrder' | 'attachments'>;
+
 export type DiscountKind = 'percentage' | 'nominal';
 
 /** The header a bill takes whatever its source; dates are `YYYY-MM-DD`. */

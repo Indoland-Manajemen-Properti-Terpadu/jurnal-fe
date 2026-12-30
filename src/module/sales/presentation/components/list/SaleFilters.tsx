@@ -7,7 +7,7 @@ import {
   type SaleStatusFilter,
   type SaleTab,
 } from '@/module/sales/domain/saleStatus';
-import { DateRangeFilter } from '../shared/DateRangeFilter';
+import { SalesPeriodFilter } from '../shared/SalesPeriodFilter';
 
 const STATUS_LABEL_KEY: Record<SaleStatusFilter, string> = {
   OPEN: 'status.open',
@@ -39,8 +39,6 @@ export const SaleFilters = ({
   onSearchInput,
   status,
   onStatus,
-  range,
-  onRange,
   isFiltered,
   onReset,
   className,
@@ -87,7 +85,8 @@ export const SaleFilters = ({
           w={{ base: '100%', sm: 180 }}
         />
       )}
-      <DateRangeFilter range={range} onRange={onRange} />
+      <SalesPeriodFilter />
+      {searchInput && <span>{t('period.searchAll')}</span>}
       {isFiltered && (
         <Button
           variant="subtle"

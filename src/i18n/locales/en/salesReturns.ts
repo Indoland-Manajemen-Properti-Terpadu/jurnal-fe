@@ -10,7 +10,7 @@ export const salesReturns = {
     refreshAria: 'Refresh the list of returns',
   },
   summary: {
-    thisMonth: 'Issued this month',
+    thisMonth: 'Issued in period',
     credit: 'Customer credit',
     waiting: 'Pending approval',
     count: '{count} returns',

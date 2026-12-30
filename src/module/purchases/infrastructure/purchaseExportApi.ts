@@ -2,7 +2,14 @@ import { PURCHASE_API } from '@/module/purchases/infrastructure/purchaseEndpoint
 import { http, type QueryValue } from '@/module/purchases/infrastructure/purchaseHttp';
 
 export type PurchaseExportFormat = 'pdf' | 'xlsx' | 'csv';
-export type PurchaseListExport = 'requests' | 'orders' | 'receipts' | 'bills' | 'paymentRequests';
+export type PurchaseListExport =
+  | 'requests'
+  | 'orders'
+  | 'receipts'
+  | 'bills'
+  | 'paymentRequests'
+  | 'payments'
+  | 'returns';
 export type PurchaseDetailExport =
   | 'request'
   | 'procurement'
@@ -10,7 +17,8 @@ export type PurchaseDetailExport =
   | 'receipt'
   | 'bill'
   | 'paymentRequest'
-  | 'payment';
+  | 'payment'
+  | 'return';
 
 const listEndpoints: Record<PurchaseListExport, string> = {
   requests: PURCHASE_API.requestsExport,
@@ -18,6 +26,8 @@ const listEndpoints: Record<PurchaseListExport, string> = {
   receipts: PURCHASE_API.receiptsExport,
   bills: PURCHASE_API.billsExport,
   paymentRequests: PURCHASE_API.paymentRequestsExport,
+  payments: PURCHASE_API.paymentsExport,
+  returns: PURCHASE_API.returnsExport,
 };
 
 const detailEndpoints: Record<PurchaseDetailExport, (id: string) => string> = {
@@ -28,6 +38,7 @@ const detailEndpoints: Record<PurchaseDetailExport, (id: string) => string> = {
   bill: PURCHASE_API.billExport,
   paymentRequest: PURCHASE_API.paymentRequestExport,
   payment: PURCHASE_API.paymentExport,
+  return: PURCHASE_API.returnExport,
 };
 
 export const exportPurchaseList = (

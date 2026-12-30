@@ -150,6 +150,7 @@ export interface ReturnSummary {
 }
 
 export type ReturnListParams = SaleDocListParams<ReturnTab> & {
+  period?: 'all';
   sale?: string;
   actionable?: boolean;
 };

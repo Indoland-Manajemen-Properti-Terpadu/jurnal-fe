@@ -35,6 +35,8 @@ The **Buat Faktur** menu on the invoice list also opens **Impor Faktur**. The mo
 
 The accounts receivable workbench reads `/v1/sales/receivables/workbench` for current balances and a general ledger check as of today, `/customers` and `/invoices` for paginated filtered rows, `/customers/:customerId` for the drawer, and `/export` for a CSV using the active filters. Customer credits stay separate from receivables. Payment and invoice actions reuse their existing sales flows; payment reminders use `POST /v1/sales/:saleId/reminder`.
 
+The payment list and an invoice's payment history download one selected payment through `GET /v1/sale-payments/:id/receipt`. The response is a PDF blob. Other sales document PDF actions keep their existing print endpoints. Customer-facing PDFs show the saved document amounts and status in Indonesian; internal memos are never printed.
+
 The overview reads these server aggregates without rebuilding them from the visible list page. Its open-invoice links select `status=open` on the issued invoice list, which requests `UNPAID,OVERDUE`; the awaiting-quote link selects `status=SENT` on the running quote list. The cash-received link selects the Jakarta month of `asOf` on the payments list. Unsent invoices and orders ready for invoicing remain informational in the overview because their lists cannot filter to exactly those subsets. The overdue share uses the receivables panel's floored percentage rule, and `asOf` is interpreted as a Jakarta calendar day for month labels.
 
 Other modules used: `contacts` (customers, payment terms), `products` (`fetchProducts`, `fetchTaxes`; `Product.unit` was added for the unit column), `chart-of-accounts` (`getSimpleAccounts` for eligible deposit accounts).
@@ -174,7 +176,7 @@ Every list but the invoice list (which keeps its receivables panel) opens with t
 
 ## Date filter
 
-The invoice list and the payments list filter by period through `DateRangeFilter`: a dropdown (Semua tanggal, Hari ini, Minggu ini, Bulan ini, Tahun ini, Kustom) that fills `startDate` and `endDate` itself, and choosing Kustom opens a calendar under the same field (no second control); the chosen days replace the field's label. The presets are worked out in local time (`presetRange`, weeks run Monday to Sunday). The payments list filters by search, customer, method and period only; the account and the excess filters were dropped.
+Ringkasan, faktur, penawaran, pesanan, pembayaran masuk, dan retur memakai `SalesPeriodFilter`. Bawaan Bulan ini; pilihan lain Bulan lalu, Kuartal ini, Tahun ini, Tahun lalu, Tanggal lain, serta Semua tanggal khusus daftar. Tanggal awal dan akhir selalu terlihat dan pilihan tersimpan di URL. Pencarian melepaskan batas periode; API daftar dan ekspor memakai query yang sama. Ringkasan menghitung dokumen pada periode yang dipilih di backend dan menampilkan piutang belum lunas di luar periode. Pembayaran memakai `paymentDate`, dokumen lain `transactionDate`.
 
 ## Dialogs
 
