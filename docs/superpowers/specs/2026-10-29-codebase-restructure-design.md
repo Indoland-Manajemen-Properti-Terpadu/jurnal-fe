@@ -48,11 +48,11 @@ The abandoned branch `refactor/general-journal-indonesian-naming` goes the oppos
 
 ### 3.2 Strategy: incremental per feature (Option A)
 
-One feature per PR into `develop-frontend`. A feature is migrated completely (structure, names, i18n, docs, tests) in its PR so the repository is never left half-converted inside a feature.
+One feature per PR into `dev`. A feature is migrated completely (structure, names, i18n, docs, tests) in its PR so the repository is never left half-converted inside a feature.
 
 ### 3.3 Release cadence: one release per milestone
 
-Four production releases, section 8. Each release promotes `develop-frontend` to `staging`, soaks, passes the gate, then goes to `main-frontend` by release PR.
+Four production releases, section 8. Each release promotes `dev` to `staging`, soaks, passes the gate, then goes to `main-frontend` by release PR.
 
 ## 4. Target structure
 
@@ -166,7 +166,7 @@ All with existing dependencies; no new package.
 - `no-console` (allow `warn`/`error` only through one logger helper) for migrated paths.
 - `max-lines` warn at 400 for migrated paths.
 - A route-manifest test: every entry in `routes.ts` resolves to a rendered page in the router table, so a broken move fails CI.
-- CI: `pr-check.yml` runs on PRs to `develop-frontend`, `staging`, `main-frontend`. Vitest becomes blocking once the baseline is green. A commit-message check enforces Conventional Commits.
+- CI: `pr-check.yml` runs on PRs to `dev`, `staging`, `main-frontend`. Vitest becomes blocking once the baseline is green. A commit-message check enforces Conventional Commits.
 
 ## 8. Migration procedure, milestones and releases
 
@@ -179,7 +179,7 @@ For each feature, in its own branch `refactor/<feature>`:
 3. Later commits: naming, layer separation (HTTP out of views, business rules to `domain`/`application`), file splits, i18n for all user-facing strings, `any`/`console` cleanup.
 4. Add or keep tests for moved domain logic; characterization tests where logic is extracted.
 5. Write the module `README.md`; update `docs/migration/STATUS.md`.
-6. Run `typecheck`, `lint`, `prettier`, `vitest`, `build`; review the diff; open PR to `develop-frontend`.
+6. Run `typecheck`, `lint`, `prettier`, `vitest`, `build`; review the diff; open PR to `dev`.
 
 A feature is Done when: layout and names match sections 4 to 5; no cross-feature deep imports; no HTTP in presentation; no `any` or `console` in its files; all strings in `id` and `en`; README written; checks green; STATUS row green.
 
@@ -229,19 +229,19 @@ Provider adapters (`GEMINI.md`, `STYLING_GUIDE.md`, `.github/instructions/*`, `.
 ```text
 main-frontend      production; release PRs only; protected
 staging            QA/soak; auto-deploys to staging environment
-develop-frontend   integration; all work lands here by PR
-refactor/*, feat/*, fix/*, docs/*   short-lived, squash-merged into develop-frontend
-hotfix/*           from main-frontend; back-merged to staging and develop-frontend
+dev   integration; all work lands here by PR
+refactor/*, feat/*, fix/*, docs/*   short-lived, squash-merged into dev
+hotfix/*           from main-frontend; back-merged to staging and dev
 ```
 
-- Promotion: `develop-frontend` to `staging` to `main-frontend`. Each hop is a PR with required checks. Releases are tagged `vMAJOR.MINOR.PATCH`.
-- `main-frontend` is merged into `develop-frontend` after every hotfix and at least weekly during the migration to limit rename conflicts.
+- Promotion: `dev` to `staging` to `main-frontend`. Each hop is a PR with required checks. Releases are tagged `vMAJOR.MINOR.PATCH`.
+- `main-frontend` is merged into `dev` after every hotfix and at least weekly during the migration to limit rename conflicts.
 - Release gate (added to the PR template): typecheck, lint, tests and build green; staging soak with smoke test of login, chart of accounts, journal entry, cash and bank, reports, sales; STATUS.md updated; no unintended behavior change.
-- Because `deploy.yml` deploys on push, direct pushes to `main-frontend` and `staging` must be prevented. **Status (2026-10-29):** the organization is on the GitHub Free plan, where branch protection is unavailable for private repositories. The repository was made public, which enabled it. Classic branch protection is now applied with `enforce_admins`, no force push, no deletion, conversation resolution required, and a required PR: `main-frontend` requires 1 approval, `staging` and `develop-frontend` require 0 (so a solo maintainer can still merge). Required status checks are added in Milestone 0 once `pr-check.yml` runs on these branches (adding them earlier would block every PR). Defense in depth also ships in Milestone 0:
-  1. A guard job in `deploy.yml`: the deploy job `needs` it, and it fails unless the pushed commit belongs to a merged PR whose base is `main-frontend` (head `staging` or `hotfix/*`) or `staging` (head `develop-frontend`). A direct push still lands but does not deploy.
+- Because `deploy.yml` deploys on push, direct pushes to `main-frontend` and `staging` must be prevented. **Status (2026-10-29):** the organization is on the GitHub Free plan, where branch protection is unavailable for private repositories. The repository was made public, which enabled it. Classic branch protection is now applied with `enforce_admins`, no force push, no deletion, conversation resolution required, and a required PR: `main-frontend` requires 1 approval, `staging` and `dev` require 0 (so a solo maintainer can still merge). Required status checks are added in Milestone 0 once `pr-check.yml` runs on these branches (adding them earlier would block every PR). Defense in depth also ships in Milestone 0:
+  1. A guard job in `deploy.yml`: the deploy job `needs` it, and it fails unless the pushed commit belongs to a merged PR whose base is `main-frontend` (head `staging` or `hotfix/*`) or `staging` (head `dev`). A direct push still lands but does not deploy.
   2. An optional local `pre-push` hook (committed under `.githooks/`, enabled with `git config core.hooksPath .githooks`) that refuses direct pushes to those two branches. It is per-clone and bypassable, so it is a convenience, not a control.
   3. The PR template release gate and the documented process.
-- `develop-frontend` was created on the remote from `main-frontend` (`94fe9ca`) on 2026-10-29; it triggers no deploy.
+- `dev` was created on the remote from `main-frontend` (`94fe9ca`) on 2026-10-29; it triggers no deploy.
 - Existing branches get an audit table (author, last commit, merged or not). Nothing is deleted without approval. `refactor/general-journal-indonesian-naming` is proposed for archival as a tag.
 
 ## 11. Needs confirmation before implementation

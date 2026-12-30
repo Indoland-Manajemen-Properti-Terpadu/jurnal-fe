@@ -1,6 +1,6 @@
 # Payment terms (Syarat Pembayaran) on the API — PRO-95
 
-Branch: `feat/payment-terms-pro-95` (from `origin/develop-frontend`). Jira: PRO-95 (FE), paired BE ticket PRO-92 (Aldi, Need to Test).
+Branch: `feat/payment-terms-pro-95` (from `origin/dev`). Jira: PRO-95 (FE), paired BE ticket PRO-92 (Aldi, Need to Test).
 
 ## Goal
 

@@ -10,7 +10,7 @@ manager owns the board, a person owns product decisions.
 - Code: `/Users/proapps/Developer/jurnal-fe`. The main checkout is dirty by default; read it,
   never edit it, and never run a branch-changing git command there.
 - To read a branch, use `git -C /Users/proapps/Developer/jurnal-fe diff
-origin/develop-frontend...<branch>` after `git fetch`, or a throwaway worktree under
+origin/dev...<branch>` after `git fetch`, or a throwaway worktree under
   `/Users/proapps/Developer/jurnal-fe/.claude/worktrees/`. Do not install dependencies.
 - UI reference: <https://jurnalproapps.vercel.app> — switch role under "Lihat sebagai" in the
   footer before judging any screen.

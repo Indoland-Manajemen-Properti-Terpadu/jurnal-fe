@@ -77,13 +77,11 @@ export function QuoteListPage() {
 
   const exportParams = {
     tab,
-    status,
+    status: status === 'all' ? undefined : status,
     search: search.trim() || undefined,
     ...(search.trim() ? {} : period.dates),
-    page,
-    limit,
   };
-  const query = useQuotes(exportParams);
+  const query = useQuotes({ ...exportParams, page, limit });
   const quotes = query.data?.items ?? [];
   const summary = query.data?.summary;
   const statusOptions = QUOTE_STATUS_FILTERS[tab];
@@ -192,16 +190,7 @@ export function QuoteListPage() {
                   <SaleListExportMenu
                     kind="quotes"
                     count={query.data?.pagination.total ?? 0}
-                    params={{
-                      tab,
-                      status: status === 'all' ? undefined : status,
-                      search: search.trim() || undefined,
-                      ...(search.trim()
-                        ? { period: 'all' }
-                        : period.period === 'all'
-                          ? { period: 'all' }
-                          : period.dates),
-                    }}
+                    params={exportParams}
                   />
                 </Group>
                 <div className={listStyles.content}>

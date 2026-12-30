@@ -4,7 +4,7 @@
 
 **Goal:** Migrate `src/module/SettingMenu` (everything except `UserManagement`) to `src/module/settings` with English names, i18n, README and tests, the first module of Milestone 4 (release R4).
 
-**Architecture:** One branch `refactor/settings`, one PR into `develop-frontend`, following the Module Migration Procedure of `2026-10-29-m1-small-modules.md` and the earlier module plans. `src/module/SettingMenu/UserManagement` stays at its old path (it moves in the `user-management` plan); its pages keep working through the public `SettingsLayout` export.
+**Architecture:** One branch `refactor/settings`, one PR into `dev`, following the Module Migration Procedure of `2026-10-29-m1-small-modules.md` and the earlier module plans. `src/module/SettingMenu/UserManagement` stays at its old path (it moves in the `user-management` plan); its pages keep working through the public `SettingsLayout` export.
 
 **Tech Stack:** React 18, TypeScript strict, Vite 5, Mantine 8, TanStack Query 5, Vitest, ESLint ratchet, Yarn 4.
 
