@@ -5,7 +5,11 @@ import { useTranslation } from '@/i18n';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { routes } from '@/router/routes';
 import type { AccountNode } from '../../domain/accountTree';
-import { hasNonZeroAccountBalance, isAccountSelectable } from '../../domain/accountRules';
+import {
+  hasNonZeroAccountBalance,
+  isAccountSelectable,
+  resolveEffectiveDebit,
+} from '../../domain/accountRules';
 import { AccountAccessBadge, AccountStatusBadge, NormalBalanceBadge } from './AccountBadges';
 import classes from './AccountTable.module.css';
 
@@ -138,7 +142,13 @@ export const AccountTableRow = ({
       </Table.Td>
 
       <Table.Td className={classes.cell}>
-        <NormalBalanceBadge isDebit={account.category?.isDebit} />
+        <NormalBalanceBadge
+          isDebit={
+            account.category?.isDebit === undefined
+              ? undefined
+              : resolveEffectiveDebit(account.category.isDebit, Boolean(account.isContra))
+          }
+        />
       </Table.Td>
 
       <Table.Td className={classes.cell}>

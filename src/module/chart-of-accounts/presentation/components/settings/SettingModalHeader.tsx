@@ -17,15 +17,15 @@ export const SettingModalHeader: React.FC<SettingModalHeaderProps> = ({
   title,
   subtitle,
 }) => (
-  <Group gap="sm" wrap="nowrap">
-    <ThemeIcon size={40} radius="md" color={SETTING_TONES[tone].color} variant="light">
+  <Group gap="sm" align="flex-start" wrap="nowrap">
+    <ThemeIcon size={48} radius="md" color={SETTING_TONES[tone].color} variant="light">
       <HeaderIcon size={22} stroke={1.8} />
     </ThemeIcon>
     <div>
-      <Text fw={700} fz="md" c="dark.9" lh={1.25}>
+      <Text fw={700} fz="md" c="dark.9" lh={1.3}>
         {title}
       </Text>
-      <Text fz="xs" c="dimmed">
+      <Text size="sm" fw={400} c="dimmed" lh={1.4}>
         {subtitle}
       </Text>
     </div>

@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { ActionIcon, Box, Button, Group, Paper, Stack, Text, ThemeIcon } from '@mantine/core';
 import {
   IconAlertCircle,
-  IconCloudUpload,
   IconChevronRight,
+  IconCloudUpload,
   IconDownload,
   IconFileSpreadsheet,
   IconTrash,
@@ -18,12 +18,44 @@ interface ImportUploadStepProps {
   onFileChange: (file: File | null) => void;
   onDownloadTemplate: () => void;
   isDownloadingTemplate: boolean;
-  onCancel: () => void;
-  onValidate: () => void;
   isUploading: boolean;
   canDownload?: boolean;
   canUpload?: boolean;
 }
+
+interface ImportUploadActionsProps {
+  onCancel: () => void;
+  onValidate: () => void;
+  isUploading: boolean;
+  disabled: boolean;
+}
+
+/** The buttons of step 1, shown in the footer of the dialog. */
+export const ImportUploadActions: React.FC<ImportUploadActionsProps> = ({
+  onCancel,
+  onValidate,
+  isUploading,
+  disabled,
+}) => {
+  const { t } = useTranslation('chartOfAccounts');
+  return (
+    <>
+      <Button variant="default" radius="md" onClick={onCancel}>
+        {t('settings.import.cancel')}
+      </Button>
+      <Button
+        color="primary"
+        radius="md"
+        rightSection={<IconChevronRight size={16} />}
+        disabled={disabled}
+        onClick={onValidate}
+        loading={isUploading}
+      >
+        {t('settings.import.validate')}
+      </Button>
+    </>
+  );
+};
 
 /** Step 1 of the import wizard: template download and file selection. */
 export const ImportUploadStep: React.FC<ImportUploadStepProps> = ({
@@ -31,8 +63,6 @@ export const ImportUploadStep: React.FC<ImportUploadStepProps> = ({
   onFileChange,
   onDownloadTemplate,
   isDownloadingTemplate,
-  onCancel,
-  onValidate,
   isUploading,
   canDownload = true,
   canUpload = true,
@@ -64,7 +94,7 @@ export const ImportUploadStep: React.FC<ImportUploadStepProps> = ({
       <Paper withBorder radius="lg" p="md" bg="white">
         <Group wrap="nowrap" gap="lg" align="center">
           <Box w={168} visibleFrom="sm" style={{ flexShrink: 0 }}>
-            <SettingHero tone="import" height={104} />
+            <SettingHero tone="import" height={132} />
           </Box>
           <Stack gap={6} style={{ flex: 1 }} align="flex-start">
             <Text fw={700} fz="sm" c="dark.9">
@@ -168,22 +198,6 @@ export const ImportUploadStep: React.FC<ImportUploadStepProps> = ({
           </Group>
         )}
       </Stack>
-
-      <Group justify="flex-end" gap="sm" mt="xs">
-        <Button variant="default" radius="md" onClick={onCancel}>
-          {t('settings.import.cancel')}
-        </Button>
-        <Button
-          color="primary"
-          radius="md"
-          rightSection={<IconChevronRight size={16} />}
-          disabled={!selectedFile || !canUpload}
-          onClick={onValidate}
-          loading={isUploading}
-        >
-          {t('settings.import.validate')}
-        </Button>
-      </Group>
     </Stack>
   );
 };

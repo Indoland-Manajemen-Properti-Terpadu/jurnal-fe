@@ -1,18 +1,5 @@
 import React, { useEffect } from 'react';
-import {
-  Alert,
-  Badge,
-  Button,
-  Group,
-  Paper,
-  ScrollArea,
-  SegmentedControl,
-  SimpleGrid,
-  Stack,
-  Table,
-  Text,
-  TextInput,
-} from '@mantine/core';
+import { Alert, Button, SegmentedControl, Stack, Text, TextInput } from '@mantine/core';
 import { IconAlertTriangle, IconCheck, IconChevronLeft, IconSearch } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
 import type {
@@ -21,64 +8,144 @@ import type {
 } from '@/module/chart-of-accounts/domain/importPreview';
 import { ImportPagination } from '@/components/ui/MasterImport/ImportPagination';
 import { useImportPaging } from '@/components/ui/MasterImport/useImportPaging';
+import {
+  MasterImportPreviewTable,
+  type MasterImportSummaryColumn,
+} from '@/components/ui/MasterImport/MasterImportPreviewTable';
 
 interface ImportPreviewStepProps {
   totalRows: number;
   validCount: number;
   invalidCount: number;
-  canImport?: boolean;
   rows: ImportPreviewRow[];
   filter: ImportFilter;
   onFilterChange: (filter: ImportFilter) => void;
   searchQuery: string;
   onSearchChange: (value: string) => void;
+}
+
+interface ImportPreviewActionsProps {
+  validCount: number;
+  invalidCount: number;
+  canImport?: boolean;
   isCommitting: boolean;
   onBack: () => void;
   onCommit: () => void;
 }
 
-const StatTile = ({ label, value, color }: { label: string; value: number; color: string }) => (
-  <Paper withBorder radius="md" p="sm" bg={`${color}.0`}>
-    <Text fw={700} fz="xl" c={`${color}.9`} style={{ fontVariantNumeric: 'tabular-nums' }}>
-      {value}
-    </Text>
-    <Text fz="xs" c={`${color}.9`}>
-      {label}
-    </Text>
-  </Paper>
-);
-
-/** Step 2 of the import wizard: validation summary, filters and the preview table. */
-export const ImportPreviewStep: React.FC<ImportPreviewStepProps> = ({
-  totalRows,
+/** The buttons of step 2, shown in the footer of the dialog. */
+export const ImportPreviewActions: React.FC<ImportPreviewActionsProps> = ({
   validCount,
   invalidCount,
   canImport = false,
-  rows,
-  filter,
-  onFilterChange,
-  searchQuery,
-  onSearchChange,
   isCommitting,
   onBack,
   onCommit,
 }) => {
   const { t } = useTranslation('chartOfAccounts');
+  return (
+    <>
+      <Button
+        variant="default"
+        radius="md"
+        leftSection={<IconChevronLeft size={16} />}
+        onClick={onBack}
+        disabled={isCommitting}
+      >
+        {t('settings.import.changeFile')}
+      </Button>
+      <Button
+        color="primary"
+        radius="md"
+        rightSection={<IconCheck size={16} />}
+        onClick={onCommit}
+        loading={isCommitting}
+        disabled={!canImport || validCount === 0 || invalidCount > 0}
+      >
+        {t('settings.import.commit', { count: validCount })}
+      </Button>
+    </>
+  );
+};
+
+const text = (value: unknown) => (typeof value === 'string' && value ? value : '');
+
+/** The columns of an account file, grouped so they fit the dialog without sideways scrolling. */
+const usePreviewColumns = (): MasterImportSummaryColumn[] => {
+  const { t } = useTranslation('chartOfAccounts');
+  return [
+    {
+      key: 'accountNumber',
+      title: t('settings.import.colNumber'),
+      render: (values) => (
+        <Text size="sm" fw={600} style={{ whiteSpace: 'nowrap' }}>
+          {text(values.accountNumber) || '—'}
+        </Text>
+      ),
+    },
+    {
+      key: 'name',
+      title: t('settings.import.colName'),
+      render: (values) => {
+        // a formula cell comes back from the server as the text "NaN"
+        const name = !values.isValid && values.name === 'NaN' ? '' : text(values.name);
+        return (
+          <Text size="sm" fw={600}>
+            {name || '—'}
+          </Text>
+        );
+      },
+    },
+    {
+      key: 'category',
+      title: t('settings.import.colCategory'),
+      render: (values) => text(values.categoryName) || text(values.categoryID) || '—',
+    },
+    {
+      key: 'contra',
+      title: t('settings.import.colContra'),
+      render: (values) =>
+        typeof values.isContraText === 'string'
+          ? values.isContraText
+          : t(values.isContra ? 'settings.import.yes' : 'settings.import.no'),
+    },
+    {
+      key: 'tax',
+      title: t('settings.import.colTax'),
+      render: (values) => text(values.defaultTaxName) || text(values.defaultTaxText) || '—',
+    },
+    {
+      key: 'parent',
+      title: t('settings.import.colParent'),
+      render: (values) => text(values.headAccountNumber) || '—',
+    },
+    {
+      key: 'desc',
+      title: t('settings.import.colDescription'),
+      render: (values) => text(values.desc) || '—',
+    },
+  ];
+};
+
+/** Step 2 of the import wizard: filters and the preview table. */
+export const ImportPreviewStep: React.FC<ImportPreviewStepProps> = ({
+  totalRows,
+  validCount,
+  invalidCount,
+  rows,
+  filter,
+  onFilterChange,
+  searchQuery,
+  onSearchChange,
+}) => {
+  const { t } = useTranslation('chartOfAccounts');
+  const { t: tCommon } = useTranslation('common');
+  const summaryColumns = usePreviewColumns();
   const { visible: visibleRows, setPage, paging } = useImportPaging(rows);
   useEffect(() => setPage(1), [filter, searchQuery, setPage]);
 
   return (
     <Stack gap="md">
-      <SimpleGrid cols={3} spacing="sm">
-        <StatTile label={t('settings.import.totalRows')} value={totalRows} color="gray" />
-        <StatTile label={t('settings.import.readyCount')} value={validCount} color="teal" />
-        <StatTile
-          label={t('settings.import.wrongCount')}
-          value={invalidCount}
-          color={invalidCount > 0 ? 'red' : 'gray'}
-        />
-      </SimpleGrid>
-
       <SegmentedControl
         fullWidth
         radius="md"
@@ -111,109 +178,26 @@ export const ImportPreviewStep: React.FC<ImportPreviewStepProps> = ({
         onChange={(e) => onSearchChange(e.currentTarget.value)}
       />
 
-      <Paper withBorder radius="md" style={{ overflow: 'hidden' }}>
-        <ScrollArea.Autosize mah={400} type="auto">
-          <Table highlightOnHover verticalSpacing="xs" fz="xs" miw={1000}>
-            <Table.Thead
-              bg="var(--jurnal-color-table-header)"
-              style={{ position: 'sticky', top: 0, zIndex: 1 }}
-            >
-              <Table.Tr>
-                <Table.Th>{t('settings.import.colRow')}</Table.Th>
-                <Table.Th style={{ minWidth: 220 }}>{t('settings.import.colStatus')}</Table.Th>
-                <Table.Th style={{ width: 130 }}>{t('settings.import.colNumber')}</Table.Th>
-                <Table.Th>{t('settings.import.colName')}</Table.Th>
-                <Table.Th style={{ width: 160 }}>{t('settings.import.colCategory')}</Table.Th>
-                <Table.Th>{t('settings.import.colContra')}</Table.Th>
-                <Table.Th>{t('settings.import.colTax')}</Table.Th>
-                <Table.Th>{t('settings.import.colParent')}</Table.Th>
-                <Table.Th>{t('settings.import.colDescription')}</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {rows.length === 0 ? (
-                <Table.Tr>
-                  <Table.Td colSpan={9} style={{ textAlign: 'center', padding: '24px' }}>
-                    <Text size="xs" c="dimmed">
-                      {t('settings.import.noMatch')}
-                    </Text>
-                  </Table.Td>
-                </Table.Tr>
-              ) : (
-                visibleRows.map((row, idx) => (
-                  <Table.Tr
-                    key={`import-row-${row.item.rowNumber ?? idx}`}
-                    style={{
-                      backgroundColor: row.isValid ? undefined : 'var(--mantine-color-red-0)',
-                    }}
-                  >
-                    <Table.Td>{row.item.rowNumber ?? '—'}</Table.Td>
-                    <Table.Td>
-                      <Badge color={row.isValid ? 'teal' : 'red'} size="sm" variant="light">
-                        {row.isValid ? t('settings.import.valid') : t('settings.import.error')}
-                      </Badge>
-                      {!row.isValid && (
-                        <Stack gap={2} mt={4}>
-                          {(row.errors?.length
-                            ? row.errors
-                            : row.errorFields || [t('settings.import.invalidFormat')]
-                          ).map((message) => (
-                            <Text key={message} fz="xs" c="red.7">
-                              {message}
-                            </Text>
-                          ))}
-                        </Stack>
-                      )}
-                    </Table.Td>
-                    <Table.Td fw={700} c={row.isValid ? 'dark.8' : 'red.9'}>
-                      {row.item.accountNumber || '-'}
-                    </Table.Td>
-                    <Table.Td>
-                      <Text fz="xs" fw={600} c="dark.8">
-                        {row.item.name || '-'}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td c="dimmed">
-                      {row.item.categoryName || row.item.categoryID || '-'}
-                    </Table.Td>
-                    <Table.Td>
-                      {row.item.isContraText ??
-                        (row.item.isContra ? t('settings.import.yes') : t('settings.import.no'))}
-                    </Table.Td>
-                    <Table.Td>{row.item.defaultTaxName || row.item.defaultTaxText || '—'}</Table.Td>
-                    <Table.Td>{row.item.headAccountNumber || '—'}</Table.Td>
-                    <Table.Td>{row.item.desc || '—'}</Table.Td>
-                  </Table.Tr>
-                ))
-              )}
-            </Table.Tbody>
-          </Table>
-        </ScrollArea.Autosize>
-      </Paper>
+      <MasterImportPreviewTable
+        columns={[]}
+        summaryColumns={summaryColumns}
+        scrollWidth={1500}
+        maxHeight="max(220px, calc(90dvh - 545px))"
+        rows={visibleRows.map(({ item, isValid, errors, errorFields }, index) => ({
+          rowNumber: item.rowNumber ?? index,
+          values: { ...item, isValid },
+          errors: isValid
+            ? []
+            : (errors?.length ? errors : errorFields || [t('settings.import.invalidFormat')]).map(
+                (message) => ({ field: '', message })
+              ),
+        }))}
+        rowLabel={tCommon('masterImport.colRow')}
+        errorTitle={tCommon('masterImport.resultColumn')}
+        readyLabel={tCommon('masterImport.rowReady')}
+        noRowsLabel={t('settings.import.noMatch')}
+      />
       <ImportPagination {...paging} />
-
-      <Group justify="space-between" align="center" mt="sm">
-        <Button
-          variant="default"
-          radius="md"
-          leftSection={<IconChevronLeft size={16} />}
-          onClick={onBack}
-          disabled={isCommitting}
-        >
-          {t('settings.import.changeFile')}
-        </Button>
-
-        <Button
-          color="primary"
-          radius="md"
-          rightSection={<IconCheck size={16} />}
-          onClick={onCommit}
-          loading={isCommitting}
-          disabled={!canImport || validCount === 0 || invalidCount > 0}
-        >
-          {t('settings.import.commit', { count: validCount })}
-        </Button>
-      </Group>
     </Stack>
   );
 };
