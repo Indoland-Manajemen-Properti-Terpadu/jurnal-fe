@@ -33,7 +33,10 @@ export const useFirstJournalDay = (enabled: boolean) =>
 
 /** Every account for the table. Under `['accounts']`, so a new or changed account refreshes it. */
 export const useSimpleAccounts = () =>
-  useQuery({ queryKey: ['accounts', 'simple'], queryFn: fetchSimpleAccounts });
+  useQuery({
+    queryKey: ['accounts', 'simple', { includePettyCashAccount: true }],
+    queryFn: fetchSimpleAccounts,
+  });
 
 export const useDraftAccount = () => {
   const { data, isLoading, isError, refetch } = useQuery({

@@ -234,9 +234,20 @@ export const deleteContactGroup = async (groupId: string): Promise<void> => {
 
 /* ---------- Export & Import Contacts ---------- */
 
-export const exportContacts = async (filename = 'data-kontak.xlsx'): Promise<void> => {
+/** The export follows the list on screen: same search, type and archived filter, every page. */
+export type ContactExportFilters = Pick<ContactListParams, 'search' | 'contactType' | 'archived'>;
+
+export const exportContacts = async (
+  filters: ContactExportFilters,
+  filename = 'data-kontak.xlsx'
+): Promise<void> => {
   const response = await apiClient.get(CONTACT_ENDPOINTS.contactExport, {
     responseType: 'blob',
+    params: {
+      archived: filters.archived ?? false,
+      search: filters.search?.trim() || undefined,
+      contactType: filters.contactType || undefined,
+    },
   });
   saveBlob(response, filename);
 };

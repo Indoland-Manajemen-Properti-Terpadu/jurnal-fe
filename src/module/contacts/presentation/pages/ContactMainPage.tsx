@@ -194,7 +194,13 @@ export function ContactMainPage() {
                     <Menu.Item
                       leftSection={<IconDownload size={16} />}
                       disabled={exportContactsMutation.isPending}
-                      onClick={() => exportContactsMutation.mutate()}
+                      onClick={() =>
+                        exportContactsMutation.mutate({
+                          archived: showArchived,
+                          search: debouncedSearch,
+                          contactType: activeTab === 'all' ? undefined : activeTab,
+                        })
+                      }
                     >
                       {t('main.export')}
                     </Menu.Item>

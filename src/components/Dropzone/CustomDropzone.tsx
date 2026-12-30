@@ -32,6 +32,8 @@ interface DropzoneComponentProps extends Partial<DropzoneProps> {
   fileCardBackground?: string;
   fileNameWeight?: number;
   removeColor?: string;
+  /** Keeps the chosen file in place, e.g. while it is being submitted. */
+  removeDisabled?: boolean;
   onRemoveFile?: (fileName: string) => void;
 }
 
@@ -54,6 +56,7 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
   fileCardBackground = themeColors.slate[0],
   fileNameWeight = 500,
   removeColor = 'gray',
+  removeDisabled = false,
   onRemoveFile,
   ...props
 }) => {
@@ -111,6 +114,7 @@ const CustomDropzone: React.FC<DropzoneComponentProps> = ({
             <ActionIcon
               variant="subtle"
               color={removeColor}
+              disabled={removeDisabled}
               onClick={() => onRemoveFile?.(file.name)}
               aria-label={`Hapus ${file.name}`}
             >

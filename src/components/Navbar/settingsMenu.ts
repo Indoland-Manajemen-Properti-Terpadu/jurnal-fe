@@ -57,12 +57,6 @@ export const settingsGroups: SettingsGroup[] = [
         icon: IconUsersGroup,
         menus: NAV_MENU.departments,
       },
-      {
-        key: 'general',
-        path: routes.settings.general,
-        icon: IconSettings,
-        menus: NAV_MENU.settings,
-      },
     ],
   },
   {
@@ -84,6 +78,12 @@ export const settingsGroups: SettingsGroup[] = [
         key: 'numberFormats',
         path: routes.settings.numberFormats,
         icon: IconHash,
+        menus: NAV_MENU.settings,
+      },
+      {
+        key: 'general',
+        path: routes.settings.general,
+        icon: IconSettings,
         menus: NAV_MENU.settings,
       },
       {

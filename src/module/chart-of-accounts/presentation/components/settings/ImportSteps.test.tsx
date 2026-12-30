@@ -37,6 +37,12 @@ describe('import wizard steps (i18n)', () => {
     expect(screen.getByRole('button', { name: /Simpan & Impor \(2 Akun\)/ })).toBeDisabled();
   });
 
+  it('puts the status and its reason next to the row number', () => {
+    render(<ImportPreviewStep {...previewProps} />);
+    const headers = screen.getAllByRole('columnheader').map((cell) => cell.textContent);
+    expect(headers.slice(0, 2)).toEqual(['Baris Excel', 'Status']);
+  });
+
   it('renders the same screen in English', () => {
     setLanguage('en');
     render(<ImportPreviewStep {...previewProps} />);

@@ -93,3 +93,7 @@ The commercial checkbox saves the boolean `is_profit` (default true). Clearing i
 - **Layout:** a single form Paper has the logo and printed fields first, then a divider and the other contacts. A sticky live preview sits beside it on wide screens and below it on narrower screens. The preview follows every keystroke. A bottom save bar appears only when values change; leaving with unsaved changes asks first (`UnsavedChangesGuard`).
 - **Not printed yet:** email and website are saved but the PDFs do not print them yet (said on the fields). The financial reports still print the site name, not this profile. Both are backend matters.
 - **Moved here:** the company address, NPWP and phone that once lived on the general settings page are no longer there (the service ignores them in `PUT /settings/general-settings`); their old values are carried into the profile when it is first opened.
+
+## Goods and service installments (PRO-190)
+
+A milestone term keeps `defaultGoodsInstallments` (goods documents) and `defaultInstallments` (service). The form shows both for a term used by both, and writes a goods-only number to both fields. The tax table shows the DPP fraction under the rate when it is not the full price, and the numbering table's number column is the next number to be used.

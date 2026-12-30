@@ -154,6 +154,9 @@ describe('navigation registry', () => {
       routes.settings.company,
       routes.settings.sites,
       routes.settings.departments,
+    ]);
+    expect(settings?.items[2].children?.slice(0, 2).map((item) => item.link)).toEqual([
+      routes.settings.numberFormats,
       routes.settings.general,
     ]);
   });

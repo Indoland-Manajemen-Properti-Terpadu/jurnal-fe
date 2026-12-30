@@ -363,7 +363,8 @@ const BeginningBalancePage: React.FC = () => {
         rows={rows}
         onClose={() => setIsImportModalOpen(false)}
         onApply={(result) => {
-          setRows((current) => replaceOpeningRows(current, result));
+          // Not a state updater: a refused replacement has to throw back to the dialog.
+          setRows(replaceOpeningRows(rows, result));
           setImportRevision((current) => current + 1);
         }}
       />

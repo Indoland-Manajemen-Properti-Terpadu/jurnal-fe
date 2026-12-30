@@ -7,7 +7,8 @@ export interface OpeningBalanceImportError {
 
 export interface OpeningBalanceImportRow {
   rowNumber: number;
-  values: { accountNumber?: string; debit?: number; credit?: number };
+  /** An amount the server could not read stays as the text written in the file. */
+  values: { accountNumber?: string; debit?: number | string; credit?: number | string };
   errors: OpeningBalanceImportError[];
 }
 
@@ -30,6 +31,14 @@ export interface OpeningBalanceImportApplied {
   balances: Array<{ account: string; debit: number; credit: number }>;
 }
 
+/** The file fills accounts the table does not list, so applying it would lose their amounts. */
+export class UnknownOpeningAccountsError extends Error {
+  constructor(readonly count: number) {
+    super('Opening balance import has accounts that are not in the table');
+    this.name = 'UnknownOpeningAccountsError';
+  }
+}
+
 /** Apply only the server's complete replacement, including zero for omitted accounts. */
 export const replaceOpeningRows = (
   rows: OpeningRow[],
@@ -37,6 +46,11 @@ export const replaceOpeningRows = (
 ): OpeningRow[] => {
   if (result.replaceAll !== true) throw new Error('Opening balance replacement is incomplete');
   const byId = new Map(result.balances.map((line) => [line.account, line]));
+  const known = new Set(rows.map((row) => row.id));
+  const unknown = [...byId.values()].filter(
+    (line) => !known.has(line.account) && (line.debit !== 0 || line.credit !== 0)
+  );
+  if (unknown.length > 0) throw new UnknownOpeningAccountsError(unknown.length);
   return rows.map((row) => ({
     ...row,
     debit: byId.get(row.id)?.debit ?? 0,

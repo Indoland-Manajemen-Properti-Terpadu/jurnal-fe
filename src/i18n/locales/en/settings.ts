@@ -75,6 +75,8 @@ export const settings = {
     stay: 'Stay on this page',
   },
   generalDescription: 'Choose how negative amounts appear and view the saved decimal precision.',
+  decimalPrecision: 'Decimal precision',
+  decimalPrecisionDescription: 'Number of digits after the decimal separator in amounts.',
   currentPrecision: 'Saved precision',
   currentPrecisionDescription: 'Value returned by the general settings service.',
   loadGeneralError: 'Precision could not be loaded. Try opening this page again.',

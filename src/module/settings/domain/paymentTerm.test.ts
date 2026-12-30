@@ -24,6 +24,7 @@ const term = (patch: Partial<PaymentTerm> = {}): PaymentTerm => ({
   defaultAdvancePercent: null,
   billingSplit: 'single',
   defaultInstallments: null,
+  defaultGoodsInstallments: null,
   advanceOutsideInstallments: false,
   periodUnit: null,
   defaultPeriods: null,
@@ -48,6 +49,7 @@ describe('visiblePaymentTermFields', () => {
     expect(visiblePaymentTermFields(form())).toEqual({
       advancePercent: false,
       installments: false,
+      goodsInstallments: false,
       advanceOutsideInstallments: false,
       retention: true,
       retentionDetails: false,

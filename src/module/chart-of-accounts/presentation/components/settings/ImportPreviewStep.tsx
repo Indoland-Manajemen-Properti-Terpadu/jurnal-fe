@@ -99,7 +99,7 @@ export const ImportPreviewStep: React.FC<ImportPreviewStepProps> = ({
           radius="md"
           title={t('settings.import.warnTitle')}
         >
-          {t('settings.import.warnBody', { wrong: invalidCount, valid: validCount })}
+          {t('settings.import.warnBody', { wrong: invalidCount, total: totalRows })}
         </Alert>
       )}
 
@@ -120,6 +120,7 @@ export const ImportPreviewStep: React.FC<ImportPreviewStepProps> = ({
             >
               <Table.Tr>
                 <Table.Th>{t('settings.import.colRow')}</Table.Th>
+                <Table.Th style={{ minWidth: 220 }}>{t('settings.import.colStatus')}</Table.Th>
                 <Table.Th style={{ width: 130 }}>{t('settings.import.colNumber')}</Table.Th>
                 <Table.Th>{t('settings.import.colName')}</Table.Th>
                 <Table.Th style={{ width: 160 }}>{t('settings.import.colCategory')}</Table.Th>
@@ -127,7 +128,6 @@ export const ImportPreviewStep: React.FC<ImportPreviewStepProps> = ({
                 <Table.Th>{t('settings.import.colTax')}</Table.Th>
                 <Table.Th>{t('settings.import.colParent')}</Table.Th>
                 <Table.Th>{t('settings.import.colDescription')}</Table.Th>
-                <Table.Th>{t('settings.import.colStatus')}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -148,6 +148,23 @@ export const ImportPreviewStep: React.FC<ImportPreviewStepProps> = ({
                     }}
                   >
                     <Table.Td>{row.item.rowNumber ?? '—'}</Table.Td>
+                    <Table.Td>
+                      <Badge color={row.isValid ? 'teal' : 'red'} size="sm" variant="light">
+                        {row.isValid ? t('settings.import.valid') : t('settings.import.error')}
+                      </Badge>
+                      {!row.isValid && (
+                        <Stack gap={2} mt={4}>
+                          {(row.errors?.length
+                            ? row.errors
+                            : row.errorFields || [t('settings.import.invalidFormat')]
+                          ).map((message) => (
+                            <Text key={message} fz="xs" c="red.7">
+                              {message}
+                            </Text>
+                          ))}
+                        </Stack>
+                      )}
+                    </Table.Td>
                     <Table.Td fw={700} c={row.isValid ? 'dark.8' : 'red.9'}>
                       {row.item.accountNumber || '-'}
                     </Table.Td>
@@ -166,23 +183,6 @@ export const ImportPreviewStep: React.FC<ImportPreviewStepProps> = ({
                     <Table.Td>{row.item.defaultTaxName || row.item.defaultTaxText || '—'}</Table.Td>
                     <Table.Td>{row.item.headAccountNumber || '—'}</Table.Td>
                     <Table.Td>{row.item.desc || '—'}</Table.Td>
-                    <Table.Td>
-                      <Badge color={row.isValid ? 'teal' : 'red'} size="sm" variant="light">
-                        {row.isValid ? t('settings.import.valid') : t('settings.import.error')}
-                      </Badge>
-                      {!row.isValid && (
-                        <Stack gap={2} mt={4}>
-                          {(row.errors?.length
-                            ? row.errors
-                            : row.errorFields || [t('settings.import.invalidFormat')]
-                          ).map((message) => (
-                            <Text key={message} fz="xs" c="red.7">
-                              {message}
-                            </Text>
-                          ))}
-                        </Stack>
-                      )}
-                    </Table.Td>
                   </Table.Tr>
                 ))
               )}
