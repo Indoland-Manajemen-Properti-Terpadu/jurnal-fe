@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Branch `feat/sales-revamp` (from `develop-frontend`). No commit, push or merge unless the user asks. Steps below say "checkpoint" where a commit would normally go; do not run it without being asked.
+- Branch `feat/sales-revamp` (from `dev`). No commit, push or merge unless the user asks. Steps below say "checkpoint" where a commit would normally go; do not run it without being asked.
 - Money in integer minor units via `@/lib/money` and `domain/saleMoney.ts`; no float arithmetic on money in views.
 - Files at most 400 lines, no `any`, no `console.log`, no `../../../` imports, no cross-feature internals (use `@/module/<feature>` only). Do not import from `@/module/purchases`.
 - Colours: brand blue and neutrals; red only for real overdue or delete confirmation, green only for paid. No hex, no px font sizes (`src/theme/noHardcodedStyles.test.ts`).

@@ -16,7 +16,7 @@ the prototype.
   ```bash
   git -C /Users/proapps/Developer/jurnal-fe fetch origin
   git -C /Users/proapps/Developer/jurnal-fe worktree add -b <type>/<slug> \
-    /Users/proapps/Developer/jurnal-fe/.claude/worktrees/<slug> origin/develop-frontend
+    /Users/proapps/Developer/jurnal-fe/.claude/worktrees/<slug> origin/dev
   ```
 
   Work only inside that worktree, and say which path you used. `.claude/worktrees/` is in

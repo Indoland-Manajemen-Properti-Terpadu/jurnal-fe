@@ -1,6 +1,6 @@
 # Quality Baseline
 
-Recorded on 2026-10-29 at commit `94fe9ca` (`develop-frontend`, identical to `main-frontend`), before Milestone 0 changes. Numbers below are the reference every later milestone is measured against.
+Recorded on 2026-10-29 at commit `94fe9ca` (`dev`, identical to `main-frontend`), before Milestone 0 changes. Numbers below are the reference every later milestone is measured against.
 
 ## Before Milestone 0
 
@@ -50,7 +50,7 @@ Each migration PR is expected to lower these numbers; the baseline can never go 
 
 ## After Milestone 1 (ten modules) and the accounting kernel
 
-Measured on `develop-frontend` on 2026-10-29. Migrated: `costs`, `production`, `fulfillment`, `budgeting`, `landing`, `profile`, `pending-changes`, `purchases`, `assets`, `products`. Not yet: `contacts`, `sales`, `dashboard` (R3).
+Measured on `dev` on 2026-10-29. Migrated: `costs`, `production`, `fulfillment`, `budgeting`, `landing`, `profile`, `pending-changes`, `purchases`, `assets`, `products`. Not yet: `contacts`, `sales`, `dashboard` (R3).
 
 | Metric | After M0 | Now |
 |---|---|---|
@@ -66,7 +66,7 @@ Deploy: the SSH step still fails for `staging` and `main-frontend` (server side,
 
 ## After Milestone 3 (ledger, R2)
 
-Measured on `develop-frontend` on 2026-10-30. `src/module/GeneralJournal` is gone; the seven ledger modules are `chart-of-accounts`, `journal-entries`, `account-ledger`, `bank-statements`, `reconciliation`, `beginning-balances`, `period-closing`, on the accounting kernel `src/lib/accounting`. Not yet: `sales`, `dashboard`, `contacts` (R3).
+Measured on `dev` on 2026-10-30. `src/module/GeneralJournal` is gone; the seven ledger modules are `chart-of-accounts`, `journal-entries`, `account-ledger`, `bank-statements`, `reconciliation`, `beginning-balances`, `period-closing`, on the accounting kernel `src/lib/accounting`. Not yet: `sales`, `dashboard`, `contacts` (R3).
 
 | Metric | After M1 | Now |
 |---|---|---|

@@ -4,7 +4,7 @@
 
 **Goal:** Migrate `src/module/BankCash/PettyCash` (a frontend prototype with in-memory mock state) to `src/module/petty-cash` with English names, i18n, README and tests, the last module of Milestone 2 (release R3).
 
-**Architecture:** One branch `refactor/petty-cash`, one PR into `develop-frontend`, following the Module Migration Procedure of `2026-10-29-m1-small-modules.md` and the shape of the reports and bank-cash plans. The prototype keeps its behavior: state lives in a React context seeded from mock data; no HTTP is added.
+**Architecture:** One branch `refactor/petty-cash`, one PR into `dev`, following the Module Migration Procedure of `2026-10-29-m1-small-modules.md` and the shape of the reports and bank-cash plans. The prototype keeps its behavior: state lives in a React context seeded from mock data; no HTTP is added.
 
 **Tech Stack:** React 18, TypeScript strict, Vite 5, Mantine 8, Vitest, ESLint ratchet, Yarn 4.
 

@@ -4,7 +4,7 @@
 
 **Goal:** Migrate `src/module/SettingMenu/UserManagement` to `src/module/user-management` with English names, i18n, README and tests, the second module of Milestone 4 (release R4).
 
-**Architecture:** One branch `refactor/user-management`, one PR into `develop-frontend`, following the Module Migration Procedure of `2026-10-29-m1-small-modules.md`. Behavior is preserved, including the parts that are still prototypes (role creation and user creation do not call the API, user deletion only logs): they are documented as known gaps, not completed here.
+**Architecture:** One branch `refactor/user-management`, one PR into `dev`, following the Module Migration Procedure of `2026-10-29-m1-small-modules.md`. Behavior is preserved, including the parts that are still prototypes (role creation and user creation do not call the API, user deletion only logs): they are documented as known gaps, not completed here.
 
 **Tech Stack:** React 18, TypeScript strict, Vite 5, Mantine 8, TanStack Query 5, Vitest, ESLint ratchet, Yarn 4.
 

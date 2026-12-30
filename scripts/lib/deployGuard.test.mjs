@@ -23,16 +23,16 @@ describe('isAllowedPromotion', () => {
     expect(isAllowedPromotion('dev', [{ ...merged('dev', 'feat/settings'), merged_at: null }])).toBe(false);
   });
 
-  it('rejects develop-frontend into staging', () => {
-    expect(isAllowedPromotion('staging', [merged('staging', 'develop-frontend')])).toBe(false);
+  it('rejects feat/example into staging', () => {
+    expect(isAllowedPromotion('staging', [merged('staging', 'feat/example')])).toBe(false);
   });
 
   it('allows the hotfix back-merge main-frontend into staging', () => {
     expect(isAllowedPromotion('staging', [merged('staging', 'main-frontend')])).toBe(true);
   });
 
-  it('rejects develop-frontend straight into main-frontend', () => {
-    expect(isAllowedPromotion('main-frontend', [merged('main-frontend', 'develop-frontend')])).toBe(
+  it('rejects feat/example straight into main-frontend', () => {
+    expect(isAllowedPromotion('main-frontend', [merged('main-frontend', 'feat/example')])).toBe(
       false
     );
   });
@@ -47,7 +47,7 @@ describe('isAllowedPromotion', () => {
   });
 
   it('rejects a PR whose base is a different branch', () => {
-    expect(isAllowedPromotion('main-frontend', [merged('staging', 'develop-frontend')])).toBe(
+    expect(isAllowedPromotion('main-frontend', [merged('staging', 'feat/example')])).toBe(
       false
     );
   });

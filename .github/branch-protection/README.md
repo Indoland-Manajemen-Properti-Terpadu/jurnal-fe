@@ -1,15 +1,14 @@
 # Branch protection as code
 
-These files define classic branch protection for the release flow. Protection for `dev` was added on 2026-12-14 during the migration from `develop-frontend`.
+These files define classic branch protection for the release flow. Protection for `dev` was added on 2026-12-14.
 
 | File | Branch | Approvals | Notes |
 |---|---|---|---|
 | `main-frontend.json` | `main-frontend` (production) | 1 | A push here deploys to production |
 | `staging.json` | `staging` | 0 | Pre-production soak |
-| `develop-frontend.json` | `develop-frontend` | 0 | Integration branch |
 | `dev.json` | `dev` | 0 | Integration branch and development deployment |
 
-All four: pull request required, admins included, no force pushes, no deletions, conversations must be resolved.
+All three: pull request required, admins included, no force pushes, no deletions, conversations must be resolved.
 
 ## Apply or re-apply
 
