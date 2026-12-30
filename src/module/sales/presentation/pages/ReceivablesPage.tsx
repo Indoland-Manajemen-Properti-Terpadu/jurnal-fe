@@ -70,6 +70,7 @@ type PaymentTarget = Pick<
   | 'transactionNumber'
   | 'transactionDate'
   | 'finalAmount'
+  | 'returnedAmount'
   | 'remainingAmount'
   | 'outstandingLateFee'
   | 'items'
@@ -87,6 +88,7 @@ const toPaymentTarget = (row: ReceivableInvoiceRow | CustomerInvoiceAction): Pay
     transactionNumber: row.transactionNumber,
     transactionDate: row.transactionDate,
     finalAmount: row.finalAmount,
+    returnedAmount: row.returnedAmount,
     remainingAmount: row.remainingAmount,
     outstandingLateFee: 'outstandingLateFee' in row ? row.outstandingLateFee : 0,
     customer,

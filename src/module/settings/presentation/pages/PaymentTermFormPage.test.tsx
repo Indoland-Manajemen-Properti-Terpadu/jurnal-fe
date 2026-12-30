@@ -117,7 +117,8 @@ describe('<PaymentTermFormPage />', () => {
       expect(screen.getByRole('textbox', { name: /Uang muka \(%\)/ })).toBeVisible();
 
       await choose(user, 'Beberapa termin');
-      expect(screen.getByRole('textbox', { name: /Jumlah termin/ })).toBeVisible();
+      expect(screen.getByRole('textbox', { name: /Jumlah termin barang/ })).toBeVisible();
+      expect(screen.getByRole('textbox', { name: /Jumlah termin jasa/ })).toBeVisible();
       expect(screen.getByRole('switch', { name: /Uang muka di luar termin/ })).toBeVisible();
       expect(screen.getByRole('switch', { name: /Ada retensi/ })).toBeVisible();
 
@@ -161,7 +162,8 @@ describe('<PaymentTermFormPage />', () => {
       await fillName(user, 'Termin Uji');
       await choose(user, 'Sebagian');
       await choose(user, 'Beberapa termin');
-      await setNumber(user, /Jumlah termin/, '1');
+      await setNumber(user, /Jumlah termin barang/, '2');
+      await setNumber(user, /Jumlah termin jasa/, '1');
 
       expect(screen.getByRole('button', { name: 'Simpan Termin' })).toBeDisabled();
       expect(http.post).not.toHaveBeenCalled();
@@ -228,7 +230,8 @@ describe('<PaymentTermFormPage />', () => {
       await choose(user, 'Sebagian');
       await setNumber(user, /Uang muka \(%\)/, '30');
       await choose(user, 'Beberapa termin');
-      await setNumber(user, /Jumlah termin/, '3');
+      await setNumber(user, /Jumlah termin barang/, '2');
+      await setNumber(user, /Jumlah termin jasa/, '3');
       await user.click(screen.getByRole('switch', { name: /Ada retensi/ }));
       await setNumber(user, /Retensi \(%\)/, '5');
       await setNumber(user, /Durasi masa pemeliharaan/, '6');
@@ -243,6 +246,7 @@ describe('<PaymentTermFormPage />', () => {
           defaultAdvancePercent: 30,
           billingSplit: 'milestone',
           defaultInstallments: 3,
+          defaultGoodsInstallments: 2,
           advanceOutsideInstallments: true,
           hasRetention: true,
           defaultRetentionPercent: 5,
@@ -258,7 +262,8 @@ describe('<PaymentTermFormPage />', () => {
       renderPage();
       await fillName(user, 'Net 30');
       await choose(user, 'Beberapa termin');
-      await setNumber(user, /Jumlah termin/, '3');
+      await setNumber(user, /Jumlah termin barang/, '2');
+      await setNumber(user, /Jumlah termin jasa/, '3');
       await user.click(screen.getByRole('switch', { name: /Ada retensi/ }));
       await setNumber(user, /Retensi \(%\)/, '5');
       await setNumber(user, /Durasi masa pemeliharaan/, '6');

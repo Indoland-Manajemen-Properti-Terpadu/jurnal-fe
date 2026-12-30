@@ -103,6 +103,20 @@ describe('<PaymentTermPage />', () => {
   afterEach(() => act(() => useI18nStore.getState().setLanguage('id')));
 
   describe('list', () => {
+    it('shows goods and service installments apart when they differ', async () => {
+      mockList([
+        {
+          ...free,
+          billingSplit: 'milestone',
+          defaultInstallments: 4,
+          defaultGoodsInstallments: 2,
+        },
+      ]);
+      renderPage();
+
+      expect(await screen.findByText('Barang 2 termin · Jasa 4 termin')).toBeInTheDocument();
+    });
+
     it('shows each term with the labels the API summarises and how many documents use it', async () => {
       mockList([used, free]);
       renderPage();

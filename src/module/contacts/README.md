@@ -4,12 +4,12 @@ Contact master data (customers, vendors, employees and other parties): list with
 
 ## Routes (`src/router/routes.ts`)
 
-| Constant                       | Path                                     | Page                                                                              |
-| ------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------------- |
+| Constant                       | Path                                     | Page                                                                                     |
+| ------------------------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `routes.contacts.main`         | `/contact`                               | `ContactMainPage` (list, form modal, groups modal, shared import modal, archive confirm) |
-| `routes.contacts.add`          | `/contact/add`                           | `AddContactPage`                                                                  |
-| `routes.contacts.detail`       | `/contact/:idAccount`                    | `DetailContactPage` (view and edit)                                               |
-| `routes.contacts.transactions` | `/contact/:idAccount/transaction-detail` | `TransactionDetailByContactPage`                                                  |
+| `routes.contacts.add`          | `/contact/add`                           | `AddContactPage`                                                                         |
+| `routes.contacts.detail`       | `/contact/:idAccount`                    | `DetailContactPage` (view and edit)                                                      |
+| `routes.contacts.transactions` | `/contact/:idAccount/transaction-detail` | `TransactionDetailByContactPage`                                                         |
 
 `/kontak` (`routes.legacyPaths.contacts`) redirects to `/contact`. `index.ts` exports the four pages plus `fetchContacts` and `fetchPaymentTerms` (used by sales) and `ContactQuickCreateModal` (the full contact form for another feature, e.g. a new vendor from an asset; `initialContactType` preselects the type). A contact carries `needsReview` when the API created it automatically.
 
@@ -57,3 +57,5 @@ Four imports reach into `@/module/sales` internals and trip `import/no-restricte
 - The empty `catch {}` blocks around `mutateAsync` in `ContactGroupsModal` swallow the rejection on purpose because the mutation hooks show an error notification. `ContactMainPage` (save, archive), `DetailContactPage` (save, archive) and `AddContactPage` call `mutateAsync` with no catch, so failures there are unhandled rejections (the notification still shows and the modal stays open). Left unchanged to keep behavior.
 - Contact import has API, hook and modal coverage (`contactApi.test.ts`, `useContactQueries.test.tsx`, `ContactImportModal.test.tsx`); group modal component tests are still absent.
 - `contactSync` endpoint constant is unused.
+
+The export (`/v1/contacts/export`) sends the list's search, contact type and archived filter, so the file matches what is on screen (PRO-72).

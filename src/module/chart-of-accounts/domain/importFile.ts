@@ -1,10 +1,10 @@
 export const MAX_IMPORT_FILE_BYTES = 5 * 1024 ** 2;
 
-const ACCEPTED_EXTENSIONS = ['.xlsx', '.xls'];
+const ACCEPTED_EXTENSIONS = ['.xlsx', '.xls', '.csv'];
 
 export type ImportFileError = 'type' | 'size';
 
-/** The upload step accepts spreadsheet files up to 5 MB; anything else is rejected before upload. */
+/** The upload step accepts Excel and CSV files up to 5 MB; anything else is rejected before upload. */
 export const validateImportFile = (file: {
   name: string;
   size: number;

@@ -51,6 +51,9 @@ describe('ContactImportModal preview (PRO-186)', () => {
     expect(await screen.findByText('NIK KTP harus 16 digit angka')).toBeTruthy();
     expect(screen.getByText('Identity Number:')).toBeTruthy();
     expect(screen.getByText('6')).toBeTruthy();
+    // The reason sits next to the row number, not after every data column.
+    const headers = screen.getAllByRole('columnheader').map((cell) => cell.textContent);
+    expect(headers[2]).toBe('Identity Number');
     expect(screen.getByRole('button', { name: /Simpan kontak/ })).toBeDisabled();
     expect(mocks.commit).not.toHaveBeenCalled();
   });

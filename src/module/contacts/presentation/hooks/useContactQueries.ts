@@ -15,6 +15,7 @@ import {
   downloadContactTemplate,
   commitContactImport,
   exportContacts,
+  type ContactExportFilters,
   exportSalesByCustomer,
   fetchAccountOptions,
   fetchContact,
@@ -241,7 +242,7 @@ export const useFilteredAccounts = (category: 'AP' | 'AR') =>
 
 export const useExportContacts = () =>
   useMutation({
-    mutationFn: () => exportContacts(),
+    mutationFn: (filters: ContactExportFilters) => exportContacts(filters),
     onSuccess: () => notifySuccess(tr('notify.exported')),
     onError: (error) => notifyError(error, 'notify.exportFailed'),
   });
