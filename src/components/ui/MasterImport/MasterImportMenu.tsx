@@ -4,6 +4,7 @@ import { IconChevronDown, IconDownload, IconPlus, IconUpload } from '@tabler/ico
 import { useTranslation } from '@/i18n';
 import type { MasterImportPreview } from '@/lib/http/masterImport';
 import { MasterImportModal } from './MasterImportModal';
+import type { MasterImportSummaryColumn } from './MasterImportPreviewTable';
 
 interface MasterImportMenuProps {
   addLabel: string;
@@ -11,6 +12,7 @@ interface MasterImportMenuProps {
   canCreate: boolean;
   canRead: boolean;
   onAddOne: () => void;
+  summaryColumns?: MasterImportSummaryColumn[];
   downloadTemplate: () => Promise<void>;
   preview: (file: File) => Promise<MasterImportPreview>;
   commit: (file: File, previewToken: string) => Promise<{ imported: number }>;
@@ -22,6 +24,7 @@ export function MasterImportMenu({
   canCreate,
   canRead,
   onAddOne,
+  summaryColumns,
   downloadTemplate,
   preview,
   commit,
@@ -73,6 +76,8 @@ export function MasterImportMenu({
         onClose={() => setOpened(false)}
         importTitle={importTitle}
         saveLabel={saveLabel}
+        saveCountLabel={(count) => t('masterImport.saveCount', { count, entity })}
+        summaryColumns={summaryColumns}
         canCreate={canCreate}
         canRead={canRead}
         downloadTemplate={downloadTemplate}

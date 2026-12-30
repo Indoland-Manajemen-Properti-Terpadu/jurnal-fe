@@ -230,7 +230,7 @@ export function OpeningBalanceImportModal({ opened, rows, onClose, onApply }: Re
             </Text>
           );
         }}
-        accept={[MIME_TYPES.csv, MIME_TYPES.xlsx]}
+        accept={{ [MIME_TYPES.xlsx]: ['.xlsx'], [MIME_TYPES.csv]: ['.csv'] }}
         maxSize={MAX_BYTES}
         files={file ? [file] : []}
         handleDrop={(files) => files[0] && select(files[0])}

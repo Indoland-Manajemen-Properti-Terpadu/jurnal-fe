@@ -57,6 +57,8 @@ import {
   type ContactFormValues,
   type ContactType,
 } from '@/module/contacts/domain/contact';
+import { useContactImportColumns } from '../components/form/useContactImportColumns';
+import classes from './ContactMainPage.module.css';
 
 const TAB_ICONS: Record<ContactType, Icon> = {
   Pelanggan: IconUserCheck,
@@ -86,6 +88,7 @@ export function ContactMainPage() {
   const canCreate = useMenuRight(CONTACTS_MENU_ID, 'create');
   const canRead = useMenuRight(CONTACTS_MENU_ID, 'read');
   const contactImport = useContactImport();
+  const importColumns = useContactImportColumns();
 
   // Export Mutation
   const exportContactsMutation = useExportContacts();
@@ -213,6 +216,7 @@ export function ContactMainPage() {
                   canCreate={canCreate}
                   canRead={canRead}
                   onAddOne={handleOpenCreate}
+                  summaryColumns={importColumns}
                   {...contactImport}
                 />
               </Group>
@@ -226,7 +230,7 @@ export function ContactMainPage() {
           />
 
           {/* Main Content Tabs */}
-          <Paper withBorder radius="lg" p="md" bg="white" shadow="none">
+          <Paper withBorder radius="lg" p={0} bg="white" shadow="none" className={classes.surface}>
             <Tabs
               value={activeTab}
               onChange={handleTabChange}
@@ -234,7 +238,7 @@ export function ContactMainPage() {
               variant="pills"
               radius="md"
             >
-              <Tabs.List mb="md">
+              <Tabs.List className={classes.tabs}>
                 <Tabs.Tab value="all" leftSection={<IconAddressBook size={16} />}>
                   {t('main.tabs.all')}
                 </Tabs.Tab>
@@ -248,9 +252,9 @@ export function ContactMainPage() {
                 })}
               </Tabs.List>
 
-              <Stack gap="md">
+              <Stack gap={0}>
                 {/* Filter & Search Bar */}
-                <Group justify="flex-start" wrap="wrap" gap="md">
+                <Group className={classes.filters} justify="flex-start" wrap="wrap" gap="md">
                   <TextInput
                     placeholder={t('main.searchPlaceholder')}
                     leftSection={<IconSearch size={16} />}
@@ -286,7 +290,7 @@ export function ContactMainPage() {
                 </Group>
 
                 {/* Main Table */}
-                <Box pos="relative">
+                <Box pos="relative" className={classes.content}>
                   <LoadingOverlay
                     visible={contactsQuery.isFetching && !contactsQuery.isLoading}
                     overlayProps={{ blur: 1 }}

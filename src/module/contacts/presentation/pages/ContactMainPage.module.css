@@ -1,0 +1,17 @@
+.surface {
+  overflow: hidden;
+}
+
+.tabs {
+  padding: var(--jurnal-space-4);
+}
+
+/* The same tinted band the sales lists put behind their search and filters. */
+.filters {
+  padding: var(--jurnal-space-4);
+  background: var(--jurnal-color-table-header);
+}
+
+.content {
+  padding: var(--jurnal-space-4);
+}

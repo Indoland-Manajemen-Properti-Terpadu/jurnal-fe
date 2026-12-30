@@ -1,12 +1,22 @@
-import { ScrollArea, Stack, Table, Text } from '@mantine/core';
+import { Badge, Paper, Stack, Table, Text } from '@mantine/core';
+import type { CSSProperties, ReactNode } from 'react';
 import type { MasterImportColumn, MasterImportRow } from '@/lib/http/masterImport';
 
+/** A hand-picked column that may sum up several fields of the file. */
+export interface MasterImportSummaryColumn {
+  key: string;
+  title: string;
+  render: (values: Record<string, unknown>) => ReactNode;
+}
+
 interface MasterImportPreviewTableProps {
+  /** Every column in the file: shown as they are, and used to name the field an error is about. */
   columns: MasterImportColumn[];
+  summaryColumns?: MasterImportSummaryColumn[];
   rows: MasterImportRow[];
   rowLabel: string;
   errorTitle: string;
-  errorLabel: string;
+  readyLabel: string;
   noRowsLabel: string;
 }
 
@@ -22,45 +32,110 @@ const cellText = (value: unknown): string => {
   }
 };
 
+const ROW_WIDTH = 64;
+const ERROR_WIDTH = 240;
+/** A hand-picked set of columns is meant to fit the dialog, so its result column is narrower. */
+const SUMMARY_ERROR_WIDTH = 170;
+
+/** The row number and the check result stay in view while the columns between them scroll. */
+// Sticky cells need the table itself not to clip, and borders that move with their cell.
+const TABLE_STYLE: CSSProperties = {
+  overflow: 'visible',
+  borderCollapse: 'separate',
+  borderSpacing: 0,
+};
+const ROW_LINE: CSSProperties = { borderBottom: '1px solid var(--mantine-color-gray-3)' };
+const HEADER = 'var(--jurnal-color-table-header)';
+const SURFACE = 'var(--jurnal-color-surface)';
+
+const pinned = (side: 'left' | 'right', width: number, background: string): CSSProperties => ({
+  position: 'sticky',
+  [side]: 0,
+  width,
+  minWidth: width,
+  maxWidth: width,
+  zIndex: 1,
+  background,
+});
+
 export function MasterImportPreviewTable({
   columns,
+  summaryColumns,
   rows,
   rowLabel,
   errorTitle,
-  errorLabel,
+  readyLabel,
   noRowsLabel,
 }: Readonly<MasterImportPreviewTableProps>) {
+  const shown: MasterImportSummaryColumn[] =
+    summaryColumns ??
+    columns.map(({ key, title }) => ({ key, title, render: (values) => cellText(values[key]) }));
+
+  const resultWidth = summaryColumns ? SUMMARY_ERROR_WIDTH : ERROR_WIDTH;
+  const minWidth = summaryColumns
+    ? 720
+    : Math.max(720, ROW_WIDTH + ERROR_WIDTH + shown.length * 150);
+  // the header stays put while the rows scroll
+  const head = (style?: CSSProperties): CSSProperties => ({
+    position: 'sticky',
+    top: 0,
+    ...style,
+    // after the spread: a pinned header must not fall back to the body cells' layer
+    zIndex: style ? 3 : 2,
+  });
+
   return (
-    <ScrollArea h={300} type="auto">
-      <Table.ScrollContainer minWidth={Math.max(720, 160 + columns.length * 150)}>
-        <Table withTableBorder withColumnBorders verticalSpacing="xs" fz="xs" bg="white">
+    <Paper withBorder radius="md" p={0} style={{ overflow: 'hidden' }}>
+      {/* One scroller for both directions: the pinned cells stick to it. */}
+      <Table.ScrollContainer
+        type="native"
+        minWidth={minWidth}
+        style={{ maxHeight: 360, overflow: 'auto' }}
+      >
+        <Table
+          verticalSpacing="sm"
+          horizontalSpacing={summaryColumns ? 'sm' : 'md'}
+          style={TABLE_STYLE}
+          styles={{ th: ROW_LINE, td: ROW_LINE }}
+        >
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>{rowLabel}</Table.Th>
-              <Table.Th miw={220}>{errorTitle}</Table.Th>
-              {columns.map((column) => (
-                <Table.Th key={column.key}>{column.title}</Table.Th>
+              <Table.Th fw={700} style={head(pinned('left', ROW_WIDTH, HEADER))}>
+                {rowLabel}
+              </Table.Th>
+              {shown.map((column) => (
+                <Table.Th key={column.key} fw={700} bg={HEADER} style={head()}>
+                  {column.title}
+                </Table.Th>
               ))}
+              <Table.Th fw={700} style={head(pinned('right', resultWidth, HEADER))}>
+                {errorTitle}
+              </Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {rows.map((row) => (
-              <Table.Tr key={row.rowNumber} bg={row.errors.length > 0 ? 'red.0' : undefined}>
-                <Table.Td>{row.rowNumber}</Table.Td>
-                <Table.Td>
+              <Table.Tr key={row.rowNumber}>
+                <Table.Td style={pinned('left', ROW_WIDTH, SURFACE)}>{row.rowNumber}</Table.Td>
+                {shown.map((column) => (
+                  <Table.Td key={column.key}>{column.render(row.values)}</Table.Td>
+                ))}
+                <Table.Td style={pinned('right', resultWidth, SURFACE)}>
                   {row.errors.length === 0 ? (
-                    <Text c="dimmed">{errorLabel}</Text>
+                    <Badge color="green" variant="light" radius="sm" tt="none">
+                      {readyLabel}
+                    </Badge>
                   ) : (
-                    <Stack gap={2}>
+                    <Stack gap={4}>
                       {row.errors.map((error, index) => {
-                        const field =
-                          columns.find((column) => column.key === error.field)?.title ??
-                          error.field;
+                        const title = columns.find((column) => column.key === error.field)?.title;
                         return (
-                          <Text key={`${error.field}-${index}`} c="red.8">
-                            <Text span fw={700}>
-                              {field}:{' '}
-                            </Text>
+                          <Text key={`${error.field}-${index}`} size="sm" c="red.7">
+                            {title && (
+                              <Text span inherit fw={700}>
+                                {title}:{' '}
+                              </Text>
+                            )}
                             {error.message}
                           </Text>
                         );
@@ -68,14 +143,11 @@ export function MasterImportPreviewTable({
                     </Stack>
                   )}
                 </Table.Td>
-                {columns.map((column) => (
-                  <Table.Td key={column.key}>{cellText(row.values[column.key])}</Table.Td>
-                ))}
               </Table.Tr>
             ))}
             {rows.length === 0 && (
               <Table.Tr>
-                <Table.Td colSpan={columns.length + 2}>
+                <Table.Td colSpan={shown.length + 2}>
                   <Text ta="center" c="dimmed" py="sm">
                     {noRowsLabel}
                   </Text>
@@ -85,7 +157,7 @@ export function MasterImportPreviewTable({
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
-    </ScrollArea>
+    </Paper>
   );
 }
 

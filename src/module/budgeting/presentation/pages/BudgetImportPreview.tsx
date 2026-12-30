@@ -1,12 +1,12 @@
-import { Badge, Group, Pagination, Paper, ScrollArea, Stack, Table, Text } from '@mantine/core';
-import { useState } from 'react';
+import { Badge, Paper, ScrollArea, Stack, Table, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
+import { ImportPagination } from '@/components/ui/MasterImport/ImportPagination';
+import { useImportPaging } from '@/components/ui/MasterImport/useImportPaging';
 import type { BudgetAccount } from '../../domain/budget';
 import { sumAmounts } from '../../domain/budgetDraft';
 import type { BudgetImportPreview as Preview } from '../../domain/budgetImport';
 import { categoryKey } from './budgetEditorMath';
 
-const PAGE_SIZE = 10;
 const monthNames = new Set(
   ['id-ID', 'en-US'].flatMap((locale) =>
     Array.from({ length: 12 }, (_, index) =>
@@ -40,8 +40,7 @@ export function BudgetImportPreview({
   accounts: BudgetAccount[];
 }) {
   const { t, currentLanguage } = useTranslation('budgeting');
-  const [page, setPage] = useState(1);
-  const visible = preview.rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const { visible, paging } = useImportPaging(preview.rows);
   const ready =
     preview.canApply && preview.canImport && preview.invalidRows === 0 && !!preview.previewToken;
   const accountColumn = preview.columns.find((column) => /account|akun/i.test(column.key));
@@ -148,15 +147,7 @@ export function BudgetImportPreview({
           </Table>
         </ScrollArea.Autosize>
       </Paper>
-      {preview.rows.length > PAGE_SIZE && (
-        <Group justify="flex-end">
-          <Pagination
-            value={page}
-            onChange={setPage}
-            total={Math.ceil(preview.rows.length / PAGE_SIZE)}
-          />
-        </Group>
-      )}
+      <ImportPagination {...paging} />
     </Stack>
   );
 }
