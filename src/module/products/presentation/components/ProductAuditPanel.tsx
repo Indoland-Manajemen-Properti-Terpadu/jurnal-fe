@@ -1,5 +1,6 @@
 import { Divider, Group, Image, Paper, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 import { IconInfoCircle } from '@tabler/icons-react';
+import { TagBadges } from '@/components/TagBadge/TagBadge';
 import { useTranslation } from '@/i18n';
 import type { Product } from '@/module/products/domain/product';
 import { formatDate } from '@/module/products/domain/productFormat';
@@ -68,6 +69,9 @@ export function ProductAuditPanel({ product, imageUrl }: Readonly<ProductAuditPa
           </DetailField>
         )}
         <DetailField label={t('detail.category')}>{product.category?.name}</DetailField>
+        <DetailField label={t('detail.tags')}>
+          {product.tags.length ? <TagBadges tags={product.tags} /> : t('detail.noTags')}
+        </DetailField>
         <Divider />
         <DetailField label={t('detail.created')}>{formatDate(product.createdAt)}</DetailField>
         <DetailField label={t('detail.updated')}>{formatDate(product.updatedAt)}</DetailField>

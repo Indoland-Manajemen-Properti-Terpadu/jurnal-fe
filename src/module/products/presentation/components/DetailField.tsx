@@ -10,7 +10,7 @@ export function DetailField({ label, children, action }: Readonly<DetailFieldPro
         {label}
       </Text>
       <Group gap={4} wrap="nowrap" mt={4}>
-        <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>
+        <Text component="div" size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>
           {children || '—'}
         </Text>
         {action}

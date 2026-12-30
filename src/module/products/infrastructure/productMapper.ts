@@ -2,6 +2,7 @@ import type {
   Paginated,
   Product,
   ProductCategory,
+  ProductTag,
   ProductUnit,
   Tax,
 } from '@/module/products/domain/product';
@@ -9,6 +10,7 @@ import type {
   PaginatedDto,
   ProductCategoryDto,
   ProductDto,
+  TagDto,
   TaxDto,
   UnitDto,
   UnitReferenceDto,
@@ -38,6 +40,12 @@ export const mapTax = (dto: TaxDto): Tax => ({
   ...(dto.dppNumerator !== undefined && { dppNumerator: dto.dppNumerator }),
   ...(dto.dppDenominator !== undefined && { dppDenominator: dto.dppDenominator }),
   ...(dto.isActive !== undefined && { isActive: dto.isActive }),
+});
+
+export const mapTag = (dto: TagDto): ProductTag => ({
+  id: dto.id || dto._id || '',
+  name: dto.name || '',
+  color: dto.color || null,
 });
 
 const extractId = (val: unknown): string | null => {
@@ -96,6 +104,8 @@ export const mapProduct = (dto: ProductDto): Product => {
       inventoryAccount: extractId(dto.inventoryInfo?.inventoryAccount),
       minStock: dto.inventoryInfo?.minStock ?? 0,
     },
+    // An id the service did not expand has no name to show, so it is left out.
+    tags: (dto.tags ?? []).flatMap((tag) => (tag?.name ? [mapTag(tag)] : [])),
     countingOpname:
       dto.countingOpname?.id && dto.countingOpname.number
         ? { id: dto.countingOpname.id, number: dto.countingOpname.number }

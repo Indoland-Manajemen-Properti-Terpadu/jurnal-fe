@@ -78,6 +78,12 @@ export type InventoryInfo = {
   minStock: number;
 };
 
+export type ProductTag = {
+  id: string;
+  name: string;
+  color: string | null;
+};
+
 export type Product = {
   id: string;
   name: string;
@@ -88,6 +94,7 @@ export type Product = {
   unit: string | null;
   unitId: string | null;
   category: Pick<ProductCategory, 'id' | 'name'> | null;
+  tags: ProductTag[];
   buyingInfo: BuyingInfo;
   sellingInfo: SellingInfo;
   inventoryInfo: InventoryInfo;
@@ -101,6 +108,8 @@ export type ProductListParams = {
   page: number;
   limit: number;
   search?: string;
+  /** Tag ids; a product with any of them matches. */
+  tag?: string[];
 };
 
 export type ProductFormValues = {
@@ -110,6 +119,8 @@ export type ProductFormValues = {
   /** One unit per product; the API cannot clear it once set. */
   unit: string | null;
   image: File | null;
+  /** Tag names; the service creates the ones it does not know yet. */
+  tags: string[];
   buyingInfo: BuyingInfo;
   sellingInfo: SellingInfo;
   inventoryInfo: InventoryInfo;
