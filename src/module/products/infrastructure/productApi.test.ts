@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_ACCOUNT } from '@/lib/http/endpoints';
-import { fetchProductAccountCategories } from './productApi';
+import { toInitialValues } from '@/module/products/domain/productRules';
+import { fetchProductAccountCategories, updateProduct } from './productApi';
 
-const http = vi.hoisted(() => ({ get: vi.fn() }));
+const http = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn() }));
 
 vi.mock('@/lib/http/apiClient', () => ({ default: http }));
 
@@ -53,5 +54,34 @@ describe('fetchProductAccountCategories', () => {
     await expect(fetchProductAccountCategories()).rejects.toThrow(
       'Invalid chart of accounts response.'
     );
+  });
+});
+
+describe('updateProduct units', () => {
+  const save = async (salesUnit: string | null) => {
+    http.put.mockResolvedValue({ data: { data: { id: 'p1', name: 'A' } } });
+    const values = toInitialValues();
+    await updateProduct('p1', {
+      ...values,
+      name: 'A',
+      unit: 'pcs',
+      buyingInfo: { ...values.buyingInfo, unitId: 'box' },
+      sellingInfo: { ...values.sellingInfo, unitId: salesUnit },
+    });
+    return http.put.mock.lastCall?.[1] as FormData;
+  };
+
+  it('sends the sales and purchase unit beside the base unit', async () => {
+    const form = await save('pack');
+
+    expect(form.get('unit')).toBe('pcs');
+    expect(form.get('buyingInfo[unit]')).toBe('box');
+    expect(form.get('sellingInfo[unit]')).toBe('pack');
+  });
+
+  it('sends the base unit for a section that has no unit of its own', async () => {
+    const form = await save(null);
+
+    expect(form.get('sellingInfo[unit]')).toBe('pcs');
   });
 });
