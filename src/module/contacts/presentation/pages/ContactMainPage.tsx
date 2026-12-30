@@ -158,7 +158,7 @@ export function ContactMainPage() {
 
   // The export follows the same filters as the list, so an empty list means an empty file.
   const handleExport = () => {
-    if (contactsQuery.isSuccess && !contactsQuery.isPlaceholderData && total === 0) {
+    if (contactsQuery.isSuccess && !contactsQuery.isFetching && total === 0) {
       notifyNothingToExport();
       return;
     }
