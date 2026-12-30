@@ -33,6 +33,7 @@ export type CustomerInvoiceAction = {
   transactionDate: string | null;
   dueDate: string | null;
   finalAmount: number;
+  returnedAmount: number;
   remainingAmount: number;
   saleOrderId: string | null;
 };
@@ -89,6 +90,7 @@ export function CustomerReceivablesDrawer({
     transactionDate: invoice.transactionDate,
     dueDate: invoice.dueDate,
     finalAmount: invoice.finalAmount,
+    returnedAmount: invoice.returnedAmount,
     remainingAmount: invoice.remainingAmount,
     saleOrderId: invoice.saleOrderId,
   });

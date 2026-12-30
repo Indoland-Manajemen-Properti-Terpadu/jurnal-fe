@@ -8,6 +8,7 @@ export function SalesPeriodFilter({ allowAll = true }: Readonly<{ allowAll?: boo
   const { t } = useTranslation('sales');
   const { period, range, setPeriod, setRange } = useSalesPeriod(allowAll);
   const options = allowAll ? [...PERIODS, 'all' as const] : PERIODS;
+  const reversed = Boolean(range[0] && range[1] && range[0] > range[1]);
   return (
     <Group gap="xs" wrap="wrap" align="flex-end">
       <Select
@@ -22,6 +23,7 @@ export function SalesPeriodFilter({ allowAll = true }: Readonly<{ allowAll?: boo
         type="date"
         aria-label={t('period.from')}
         value={range[0] || ''}
+        error={reversed}
         onChange={(event) => setRange([event.currentTarget.value || null, range[1]])}
         w={160}
       />
@@ -32,9 +34,15 @@ export function SalesPeriodFilter({ allowAll = true }: Readonly<{ allowAll?: boo
         type="date"
         aria-label={t('period.to')}
         value={range[1] || ''}
+        error={reversed}
         onChange={(event) => setRange([range[0], event.currentTarget.value || null])}
         w={160}
       />
+      {reversed && (
+        <Text size="xs" c="red" w="100%" role="alert">
+          {t('period.reversed')}
+        </Text>
+      )}
     </Group>
   );
 }
