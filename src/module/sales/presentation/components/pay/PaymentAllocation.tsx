@@ -1,7 +1,6 @@
 import {
   ActionIcon,
   Group,
-  NumberInput,
   Paper,
   SegmentedControl,
   Stack,
@@ -10,6 +9,7 @@ import {
   Tooltip,
 } from '@mantine/core';
 import { IconAlertTriangle, IconArrowBarToDown, IconCircleCheck } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { formatIDR } from '@/module/sales/domain/saleFormat';
 import {

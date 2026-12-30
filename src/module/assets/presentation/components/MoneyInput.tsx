@@ -1,4 +1,5 @@
-import { NumberInput, type NumberInputProps } from '@mantine/core';
+import { type NumberInputProps } from '@mantine/core';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 
 export type MoneyInputProps = Omit<NumberInputProps, 'value' | 'onChange'> & {
   value: number;

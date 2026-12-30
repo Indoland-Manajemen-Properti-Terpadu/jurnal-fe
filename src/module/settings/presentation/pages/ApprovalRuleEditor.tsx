@@ -6,7 +6,6 @@ import {
   Button,
   Chip,
   Group,
-  NumberInput,
   Paper,
   Select,
   SimpleGrid,
@@ -18,6 +17,7 @@ import {
 } from '@mantine/core';
 import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { describeApiError } from '@/lib/http/apiError';
 import type {

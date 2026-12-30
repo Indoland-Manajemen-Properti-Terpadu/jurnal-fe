@@ -1,9 +1,10 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Grid, NumberInput, Select, Textarea } from '@mantine/core';
+import { Grid, Select, Textarea } from '@mantine/core';
 import { DateInput } from '@mantine/dates';
 import { IconArrowsExchange, IconCalendar, IconCoins, IconBuildingBank } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useReturnPath } from '@/module/bank-cash/presentation/hooks/useReturnPath';
 import { useTranslation } from '@/i18n';
 import { formatCurrency } from '@/utils/formatCurrency';

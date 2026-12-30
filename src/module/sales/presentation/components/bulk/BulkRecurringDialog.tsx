@@ -1,19 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Button,
-  Grid,
-  MultiSelect,
-  NumberInput,
-  Select,
-  Text,
-  TextInput,
-  Tooltip,
-} from '@mantine/core';
+import { Button, Grid, MultiSelect, Select, Text, TextInput, Tooltip } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { useForm } from '@mantine/form';
 import { IconCalendar, IconRepeat } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import {

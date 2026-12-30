@@ -5,13 +5,13 @@ import {
   Grid,
   Group,
   Drawer,
-  NumberInput,
   Select,
   Stack,
   Text,
   TextInput,
 } from '@mantine/core';
 import { IconBuildingBank, IconInfoCircle, IconReceipt2 } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { UseFormReturnType } from '@mantine/form';
 import {

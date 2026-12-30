@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { NumberInput, Select, Text } from '@mantine/core';
+import { Select, Text } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { todayWib } from '@/module/petty-cash/domain/wibDate';
 import { useTranslation } from '@/i18n';
 import { formatCurrency } from '@/utils/formatCurrency';

@@ -1,15 +1,6 @@
-import {
-  ActionIcon,
-  Alert,
-  Button,
-  Group,
-  NumberInput,
-  Paper,
-  Select,
-  Stack,
-  Text,
-} from '@mantine/core';
+import { ActionIcon, Alert, Button, Group, Paper, Select, Stack, Text } from '@mantine/core';
 import { IconInfoCircle, IconPlus, IconTrash } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { LineIssue, TransferLine } from '@/module/inventory/domain/stockTransfer';
 import { numberFormat } from '@/utils/formatCurrency';
@@ -107,6 +98,8 @@ export function TransferLinesEditor({
                 }
                 min={0}
                 decimalScale={2}
+                thousandSeparator="."
+                decimalSeparator=","
                 hideControls
                 radius="md"
                 w={130}

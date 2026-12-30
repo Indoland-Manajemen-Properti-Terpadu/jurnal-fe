@@ -3,7 +3,6 @@ import {
   Button,
   Grid,
   MultiSelect,
-  NumberInput,
   Paper,
   Select,
   Stack,
@@ -12,6 +11,7 @@ import {
   TextInput,
 } from '@mantine/core';
 import { IconPlus, IconTrash } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import type { PettyCashLookups } from '@/module/petty-cash/domain/pettyCashEntities';
 import {

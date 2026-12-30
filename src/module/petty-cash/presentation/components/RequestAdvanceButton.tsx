@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Alert, Button, NumberInput, Stack, Text, Textarea } from '@mantine/core';
+import { Alert, Button, Stack, Text, Textarea } from '@mantine/core';
 import { IconAlertCircle, IconWallet } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { DialogFrame } from '@/module/petty-cash/presentation/components/DialogFrame';
 import { useTranslation } from '@/i18n';
 import { formatCurrency } from '@/utils/formatCurrency';

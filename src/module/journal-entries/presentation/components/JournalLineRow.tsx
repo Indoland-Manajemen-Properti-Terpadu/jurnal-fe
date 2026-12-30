@@ -1,9 +1,10 @@
 import React from 'react';
-import { ActionIcon, Checkbox, Grid, NumberInput, Select, TextInput, Tooltip } from '@mantine/core';
+import { ActionIcon, Checkbox, Grid, Select, TextInput, Tooltip } from '@mantine/core';
 import { IconChevronDown, IconTrash } from '@tabler/icons-react';
 import { DotsSixVerticalIcon } from '@phosphor-icons/react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import { themeColors } from '@/theme';
 import type { DraftLine } from '../../domain/journalEntry';
