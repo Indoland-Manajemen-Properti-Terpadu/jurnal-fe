@@ -13,14 +13,14 @@ describe('estimateDepreciation', () => {
   it('spreads cost minus residual over the useful life for straight line', () => {
     expect(estimateDepreciation(13000000, 2000000, 4, 'straight_line')).toEqual({
       annual: 2750000,
-      monthly: 229166.67,
+      monthly: 229166,
     });
   });
 
   it('takes twice the straight-line rate of the cost for double declining', () => {
     expect(estimateDepreciation(12500000, 1000000, 5, 'double_declining')).toEqual({
       annual: 5000000,
-      monthly: 416666.67,
+      monthly: 416666,
     });
   });
 
@@ -76,6 +76,10 @@ describe('useful life left', () => {
   it('counts the months left from today and stops at zero', () => {
     expect(remainingLifeMonths(genset, '2026-11-09')).toBe(94);
     expect(remainingLifeMonths(genset, '2040-01-01')).toBe(0);
+  });
+
+  it('never exceeds the useful life while depreciation has yet to start', () => {
+    expect(remainingLifeMonths(genset, '2026-08-20')).toBe(96);
   });
 
   it('has no end without a useful life', () => {

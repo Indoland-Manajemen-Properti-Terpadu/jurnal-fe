@@ -31,7 +31,7 @@ export type AssetActivationFieldsProps = {
   accounts: AccountOption[];
   loadingAccounts?: boolean;
   acquisitionCost: number;
-  /** `YYYY-MM-DD`; depreciation cannot start before it. */
+  /** `YYYY-MM-DD`; depreciation cannot start before its month. */
   acquisitionDate?: string;
 };
 
@@ -306,7 +306,9 @@ export function AssetActivationFields({
                 dateParser={parseAssetDate}
                 clearable
                 size="sm"
-                minDate={acquisitionDate ? new Date(acquisitionDate) : undefined}
+                minDate={
+                  acquisitionDate ? dayjs(acquisitionDate).startOf('month').toDate() : undefined
+                }
                 error={form.errors.depreciationStartDate}
                 leftSection={<IconCalendar size={15} color="var(--mantine-color-dimmed)" />}
                 value={values.depreciationStartDate ? new Date(values.depreciationStartDate) : null}

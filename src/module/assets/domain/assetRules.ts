@@ -90,7 +90,8 @@ export const validateActivation = (
     if (
       acquisitionDate &&
       values.depreciationStartDate &&
-      values.depreciationStartDate < acquisitionDate
+      // by month: the default start is the first day of the acquisition month
+      values.depreciationStartDate.slice(0, 7) < acquisitionDate.slice(0, 7)
     ) {
       errors.depreciationStartDate = 'errStartBeforeAcquisition';
     }

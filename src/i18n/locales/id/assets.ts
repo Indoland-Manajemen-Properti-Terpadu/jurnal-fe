@@ -151,7 +151,8 @@ export const assets = {
   openingAccumLabel: 'Penyusutan sebelum dicatat',
   openingAccumHint: 'Isi bila aset dibeli lebih awal dan sudah tersusut',
   startDateLabel: 'Mulai disusutkan',
-  startDateHint: 'Penyusutan mulai di bulan tanggal ini. Kosongkan untuk memakai tanggal perolehan',
+  startDateHint:
+    'Kosongkan untuk otomatis: perolehan sampai tanggal 15 mulai bulan itu, setelahnya mulai bulan berikutnya',
   yearUnit: 'tahun',
   previewAssetAccount: 'Akun aset',
   previewAccumAccount: 'Akun akumulasi penyusutan',
@@ -346,7 +347,7 @@ export const assets = {
   invalidFieldAsset: 'akun aset',
   invalidFieldAccumulated: 'akun akumulasi penyusutan',
   invalidFieldExpense: 'akun beban penyusutan',
-  errStartBeforeAcquisition: 'Tanggal mulai disusutkan tidak boleh sebelum tanggal perolehan.',
+  errStartBeforeAcquisition: 'Mulai disusutkan tidak boleh sebelum bulan perolehan.',
   errPettyCashAccount:
     'Akun kas kecil tidak bisa dipakai di sini. Pilih akun kas atau bank lain sebagai akun lawan.',
 };
