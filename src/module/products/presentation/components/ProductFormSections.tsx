@@ -17,6 +17,7 @@ import type {
   ProductFormApi,
   SelectOption,
 } from '@/module/products/presentation/hooks/useProductForm';
+import { ProductTagField } from './ProductTagField';
 import { FormSection } from './FormSection';
 
 type SectionProps = {
@@ -160,6 +161,9 @@ export function GeneralSection({
                 </ActionIcon>
               </Tooltip>
             </Group>
+          </Grid.Col>
+          <Grid.Col span={12}>
+            <ProductTagField form={form} />
           </Grid.Col>
           {unit && (
             <Grid.Col span={12}>

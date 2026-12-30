@@ -26,6 +26,7 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import { EmptyState } from '@/components/EmptyState';
+import { TagBadges } from '@/components/TagBadge/TagBadge';
 import { useTranslation } from '@/i18n';
 import type { Product } from '@/module/products/domain/product';
 import { resolveProductImageUrl } from '@/module/products/infrastructure/productApi';
@@ -144,6 +145,7 @@ function ProductRow({
                 </CopyButton>
               )}
             </Group>
+            <TagBadges tags={product.tags} />
           </Box>
         </Group>
       </Table.Td>

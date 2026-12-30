@@ -4,6 +4,7 @@ import { t } from '@/i18n';
 import {
   createCategory,
   createProduct,
+  createTagOption,
   createUnit,
   deleteCategory,
   deleteProduct,
@@ -17,6 +18,7 @@ import {
   fetchCategories,
   fetchProduct,
   fetchProducts,
+  fetchTagOptions,
   fetchTaxes,
   fetchUnits,
   getApiErrorMessage,
@@ -42,6 +44,8 @@ export const productKeys = {
   categories: ['product-categories'] as const,
   units: ['product-units'] as const,
   taxes: ['taxes'] as const,
+  // Under `all`, so saving a product also re-reads the tags it may have created.
+  tagOptions: ['products', 'tag-options'] as const,
   accounts: ['product-account-options'] as const,
   accountCategories: ['product-account-categories'] as const,
 };
@@ -104,6 +108,25 @@ export const useUnits = () =>
 export const useTaxes = () =>
   useQuery({ queryKey: productKeys.taxes, queryFn: fetchTaxes, staleTime: 5 * 60_000 });
 
+export const useTagOptions = () =>
+  useQuery({ queryKey: productKeys.tagOptions, queryFn: fetchTagOptions });
+
+/**
+ * Adds a name to the transaction tags at once. It needs the settings right; without it (or on any
+ * other refusal) the name stays on the form and is created when the product is saved, so there is
+ * nothing to report.
+ */
+export const useCreateTagOption = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createTagOption,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: productKeys.tagOptions });
+      queryClient.invalidateQueries({ queryKey: ['settings', 'tags'] });
+    },
+  });
+};
+
 /** All postable accounts, or only the sales or purchase ones when a type is given. */
 export const useAccountOptions = (type?: AccountListType) =>
   useQuery({
@@ -128,6 +151,8 @@ export const useSaveProduct = (id?: string) => {
       id ? updateProduct(id, values) : createProduct(values),
     onSuccess: (product) => {
       queryClient.invalidateQueries({ queryKey: productKeys.all });
+      // Saving may have created tags; the tag settings page must see them.
+      queryClient.invalidateQueries({ queryKey: ['settings', 'tags'] });
       notifySuccess(
         id
           ? tp('notify.productUpdated', { name: product.name })

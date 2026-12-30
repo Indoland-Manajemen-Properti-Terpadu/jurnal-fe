@@ -10,6 +10,8 @@ export type SettingValidationKey =
   | 'validation.adminFeeMin'
   | 'validation.feeAccountRequired'
   | 'validation.tagNameRequired'
+  | 'validation.tagNameTooLong'
+  | 'validation.tagNameComma'
   | 'validation.prefixRequired'
   | 'validation.startNumberMin';
 
@@ -38,7 +40,12 @@ export const validatePaymentMethodName = (value: string) =>
   required(value, 'validation.paymentMethodNameRequired');
 export const validateAdminFee = (value: number | undefined) =>
   atLeast(value, 0, 'validation.adminFeeMin');
-export const validateTagName = (value: string) => required(value, 'validation.tagNameRequired');
+export const validateTagName = (value: string): SettingValidationKey | null => {
+  const name = value.trim();
+  if (name.length > 40) return 'validation.tagNameTooLong';
+  if (name.includes(',')) return 'validation.tagNameComma';
+  return required(value, 'validation.tagNameRequired');
+};
 export const validateNumberFormatPrefix = (value: string) =>
   required(value, 'validation.prefixRequired');
 export const validateStartNumber = (value: number | undefined) =>

@@ -87,6 +87,8 @@ export const settingsPages = {
     paymentMethodNameRequired: 'Payment method name is required',
     adminFeeMin: 'The admin fee must be 0 or more',
     feeAccountRequired: 'An admin expense account is required when there is an admin fee',
+    tagNameTooLong: 'Tag name can be at most 40 characters',
+    tagNameComma: 'Tag name cannot contain a comma',
     tagNameRequired: 'Tag name is required',
     prefixRequired: 'Number prefix is required',
     startNumberMin: 'The start number must be at least 1',
@@ -347,6 +349,10 @@ export const settingsPages = {
     },
   },
   tag: {
+    colUsed: 'Used by products',
+    usedProducts: '{count} products',
+    unused: 'Not used yet',
+    deleteUsed: 'The tag will be removed from {count} products. The products are not deleted.',
     title: 'Transaction Tags',
     description:
       'Manage labels and analytic markers to categorize transactions across modules (Sales Invoices, Journals, Contacts, Costs).',

@@ -9,6 +9,7 @@ export const toInitialValues = (product?: Product): ProductFormValues => ({
   productCategory: product?.category?.id ?? null,
   unit: product?.unitId ?? null,
   image: null,
+  tags: product?.tags.map((tag) => tag.name) ?? [],
   buyingInfo: product?.buyingInfo ?? {
     isPurchased: true,
     unitPrice: null,

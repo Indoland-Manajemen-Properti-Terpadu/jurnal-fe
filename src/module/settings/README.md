@@ -97,3 +97,7 @@ The commercial checkbox saves the boolean `is_profit` (default true). Clearing i
 ## Goods and service installments (PRO-190)
 
 A milestone term keeps `defaultGoodsInstallments` (goods documents) and `defaultInstallments` (service). The form shows both for a term used by both, and writes a goods-only number to both fields. The tax table shows the DPP fraction under the rate when it is not the full price, and the numbering table's number column is the next number to be used.
+
+## Transaction tags
+
+`fetchTags` reads every page (the service returns ten by default). The service reports `productUsageCount` per tag (no transaction count), shown in the "Dipakai produk" column; deleting a tag takes it off its products, and is refused while a sale uses it. Names: at most 40 characters, no comma, unique. Changing or deleting a tag invalidates `['products']`.
