@@ -149,7 +149,7 @@ export function InventorySection({
               description={t('form.minStockHint')}
               placeholder="0"
               min={0}
-              allowDecimal={false}
+              decimalScale={2}
               thousandSeparator="."
               decimalSeparator=","
               size="sm"

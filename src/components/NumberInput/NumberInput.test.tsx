@@ -41,7 +41,7 @@ describe('NumberInput', () => {
     ['English thousands', EN, '10,000', '10,000', '10000'],
     ['English decimals', EN, '2.5', '2.5', '2.5'],
     ['a dot when there are no thousands', { decimalSeparator: ',' }, '2.5', '2,5', '2.5'],
-    ['a comma when there are no thousands', {}, '2,5', '2.5', '2.5'],
+    ['a comma when there are no thousands', {}, '2,5', '2,5', '2.5'],
   ])('reads %s as typed', async (_, format, keys, shown, value) => {
     render(<Field {...format} />);
 
@@ -64,6 +64,44 @@ describe('NumberInput', () => {
     await userEvent.paste(text);
 
     expect(screen.getByRole('status')).toHaveTextContent(value);
+  });
+
+  it.each([
+    ['decimalScale 0', { ...ID, decimalScale: 0 }, '10.000,50', '10.000', '10000'],
+    ['allowDecimal false', { allowDecimal: false }, '2,5', '2', '2'],
+  ])('keeps whole numbers whole with %s', async (_, format, keys, shown, value) => {
+    render(<Field {...format} />);
+
+    await userEvent.type(screen.getByRole('textbox'), keys);
+    await userEvent.tab();
+
+    expect(screen.getByRole('textbox')).toHaveValue(shown);
+    expect(screen.getByRole('status')).toHaveTextContent(value);
+  });
+
+  it.each(['-', '-0', '2,', ',', '-5'])('never gives the form text for %s', async (keys) => {
+    const onChange = vi.fn();
+    render(<NumberInput {...ID} onChange={onChange} />);
+
+    await userEvent.type(screen.getByRole('textbox'), keys);
+
+    for (const [value] of onChange.mock.calls) {
+      expect(value === '' || Number.isFinite(value)).toBe(true);
+    }
+  });
+
+  it('lets a stored amount with cents be edited down to a whole one', async () => {
+    const Stored = () => {
+      const [value, setValue] = useState<number | string>(10000.55);
+      return <NumberInput {...ID} decimalScale={0} value={value} onChange={setValue} />;
+    };
+    render(<Stored />);
+    const field = screen.getByRole('textbox');
+    expect(field).toHaveValue('10.000,55');
+
+    await userEvent.type(field, '{Backspace}{Backspace}');
+    await userEvent.tab();
+    expect(field).toHaveValue('10.000');
   });
 
   it('stays empty after clearing while the form keeps 0, and shows the 0 on leaving', async () => {

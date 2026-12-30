@@ -5,7 +5,6 @@ import {
   Divider,
   Grid,
   Group,
-  NumberInput,
   Select,
   Text,
   Textarea,
@@ -15,6 +14,7 @@ import { MIME_TYPES } from '@mantine/dropzone';
 import { notifications } from '@mantine/notifications';
 import CustomDropzone from '@/components/Dropzone/CustomDropzone';
 import { ModalFrame } from '@/components/Modals/ModalFrame';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import {
   isRejectedVendor,

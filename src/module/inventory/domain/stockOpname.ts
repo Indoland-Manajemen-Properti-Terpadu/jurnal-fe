@@ -261,7 +261,8 @@ export interface OpnameInput {
 /** One line of a count as it is saved; only what changed is sent. */
 export interface OpnameLineChange {
   product: string;
-  countedQty?: number;
+  /** `null` takes the count back: the line is not counted again. */
+  countedQty?: number | null;
   reason?: OpnameReason | null;
   note?: string;
   unitCost?: number;

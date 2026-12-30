@@ -1,7 +1,6 @@
 import {
   Group,
   Input,
-  NumberInput,
   Select,
   SegmentedControl,
   Stack,
@@ -17,6 +16,7 @@ import {
   IconFileInvoice,
   IconShieldCheck,
 } from '@tabler/icons-react';
+import { NumberInput } from '@/components/NumberInput/NumberInput';
 import { useTranslation } from '@/i18n';
 import {
   validatePaymentTermForm,

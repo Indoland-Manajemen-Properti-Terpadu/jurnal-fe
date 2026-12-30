@@ -38,6 +38,7 @@ const numberProps = {
   decimalSeparator: ',',
   decimalScale: 2,
   min: 0,
+  allowNegative: false,
   hideControls: true,
 } as const;
 

@@ -63,12 +63,11 @@ export function OpnameCountRow({ line, showValues, canCount, canReason, onSave }
   const diff = line.diffQty;
   const costInput = showValues && line.costEditable && (diff ?? 0) > 0 && canReason;
 
+  const isNegative = Number(counted) < 0;
+
   const saveCounted = () => {
-    const typed = toNumber(counted);
-    // A count is never below zero: what the field shows after leaving it is what is sent.
-    const next = typed === null ? null : Math.max(0, typed);
-    if (next !== null && next !== typed) setCounted(next);
-    if (next !== null && next !== line.countedQty) {
+    const next = toNumber(counted);
+    if (next !== line.countedQty && !isNegative) {
       onSave({ product: line.productId, countedQty: next });
     }
   };
@@ -110,8 +109,7 @@ export function OpnameCountRow({ line, showValues, canCount, canReason, onSave }
           onChange={setCounted}
           onBlur={saveCounted}
           disabled={!canCount}
-          min={0}
-          allowNegative={false}
+          error={isNegative ? t('count.negative') : undefined}
           decimalScale={2}
           thousandSeparator="."
           decimalSeparator=","

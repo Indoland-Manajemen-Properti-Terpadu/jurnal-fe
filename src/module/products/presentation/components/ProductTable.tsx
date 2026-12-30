@@ -30,6 +30,7 @@ import { useTranslation } from '@/i18n';
 import type { Product } from '@/module/products/domain/product';
 import { resolveProductImageUrl } from '@/module/products/infrastructure/productApi';
 import { formatPrice } from '@/module/products/domain/productFormat';
+import { numberFormat } from '@/utils/formatCurrency';
 
 const PAGE_SIZES = ['10', '25', '50'];
 const COLUMN_COUNT = 6;
@@ -60,7 +61,9 @@ function InventoryCell({ product }: Readonly<{ product: Product }>) {
         {isTracked ? t('table.tracked') : t('table.notTracked')}
       </Badge>
       <Text size="xs" c="dimmed" mt={4}>
-        {isTracked ? t('table.minStock', { count: minStock }) : t('table.notTrackedHint')}
+        {isTracked
+          ? t('table.minStock', { count: numberFormat(minStock) })
+          : t('table.notTrackedHint')}
       </Text>
     </Box>
   );
