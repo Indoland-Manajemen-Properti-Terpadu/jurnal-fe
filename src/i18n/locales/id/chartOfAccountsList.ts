@@ -99,7 +99,7 @@ export const chartOfAccountsList = {
       subtitle: 'Impor, ekspor, atau pulihkan daftar akun pembukuan Anda',
       importTitle: 'Impor Bagan Akun',
       importDesc: 'Tambahkan banyak akun sekaligus dari berkas spreadsheet.',
-      importMeta: '.xlsx, .xls · maks. 5 MB',
+      importMeta: '.xlsx, .xls, .csv · maks. 5 MB',
       importButton: 'Mulai Impor',
       exportTitle: 'Ekspor Bagan Akun',
       exportDesc: 'Unduh seluruh daftar akun ke berkas Excel untuk analisis atau arsip.',
@@ -124,7 +124,7 @@ export const chartOfAccountsList = {
       step3Desc: 'Akun tersimpan',
       templateTitle: 'Mulai dari template resmi',
       templateDesc:
-        'Isi kolom Nomor Akun, Nama Akun, dan Kategori sesuai template. Pilihan kategori ada di sheet Referensi Akun. Saldo awal diisi di menu Saldo Awal.',
+        'Isi kolom Nomor Akun, Nama Akun, dan Kategori sesuai template. Pilihan kategori ada di sheet Panduan Pengisian. Saldo awal diisi di menu Saldo Awal.',
       templateButton: 'Unduh Template',
       fileLabel: 'Berkas akun',
       fileDesc: 'Format .xlsx, .xls, atau .csv, ukuran maksimal 5 MB',

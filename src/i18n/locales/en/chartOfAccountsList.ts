@@ -99,7 +99,7 @@ export const chartOfAccountsList = {
       subtitle: 'Import, export, or restore your list of accounting accounts',
       importTitle: 'Import Chart of Accounts',
       importDesc: 'Add many accounts at once from a spreadsheet file.',
-      importMeta: '.xlsx, .xls · max. 5 MB',
+      importMeta: '.xlsx, .xls, .csv · max. 5 MB',
       importButton: 'Start Import',
       exportTitle: 'Export Chart of Accounts',
       exportDesc: 'Download the full account list as an Excel file for analysis or archiving.',
@@ -124,7 +124,7 @@ export const chartOfAccountsList = {
       step3Desc: 'Accounts saved',
       templateTitle: 'Start from the official template',
       templateDesc:
-        'Fill in the account number, account name, and category columns as in the template. The category choices are in the account reference sheet. Opening balances are entered in the Opening Balance menu.',
+        'Fill in the account number, account name, and category columns as in the template. The category choices are in the Panduan Pengisian sheet of the template. Opening balances are entered in the Opening Balance menu.',
       templateButton: 'Download Template',
       fileLabel: 'Account file',
       fileDesc: '.xlsx, .xls, or .csv format, 5 MB maximum',
