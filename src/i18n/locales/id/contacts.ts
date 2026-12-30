@@ -151,6 +151,8 @@ export const contacts = {
     groupDeleteFailed: 'Gagal menghapus grup kontak.',
     exported: 'Data kontak berhasil diekspor.',
     exportFailed: 'Gagal mengekspor data kontak.',
+    exportEmptyTitle: 'Tidak ada data',
+    exportEmpty: 'Tidak ada kontak yang cocok untuk diekspor. Ubah pencarian atau filter.',
     templateDownloaded: 'Template impor kontak berhasil diunduh.',
     templateFailed: 'Gagal mengunduh template impor.',
     imported: 'Impor selesai. {count} kontak berhasil diproses.',

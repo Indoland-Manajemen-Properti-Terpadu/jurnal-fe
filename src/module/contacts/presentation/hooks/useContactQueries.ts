@@ -240,6 +240,14 @@ export const useFilteredAccounts = (category: 'AP' | 'AR') =>
 
 /* ---------- Export & Import Contacts Hooks ---------- */
 
+/** An export with nothing to put in it would download a sheet of headings only. */
+export const notifyNothingToExport = () =>
+  notifications.show({
+    color: 'yellow',
+    title: tr('notify.exportEmptyTitle'),
+    message: tr('notify.exportEmpty'),
+  });
+
 export const useExportContacts = () =>
   useMutation({
     mutationFn: (filters: ContactExportFilters) => exportContacts(filters),
