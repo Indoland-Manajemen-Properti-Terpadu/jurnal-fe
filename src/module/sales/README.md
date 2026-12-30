@@ -176,7 +176,7 @@ Every list but the invoice list (which keeps its receivables panel) opens with t
 
 ## Date filter
 
-Ringkasan, faktur, penawaran, pesanan, pembayaran masuk, dan retur memakai `SalesPeriodFilter`. Bawaan Bulan ini; pilihan lain Bulan lalu, Kuartal ini, Tahun ini, Tahun lalu, Tanggal lain, serta Semua tanggal khusus daftar. Tanggal awal dan akhir selalu terlihat dan pilihan tersimpan di URL. Pencarian melepaskan batas periode; API daftar dan ekspor memakai query yang sama. Ringkasan menghitung dokumen pada periode yang dipilih di backend dan menampilkan piutang belum lunas di luar periode. Pembayaran memakai `paymentDate`, dokumen lain `transactionDate`.
+Ringkasan, faktur, penawaran, pesanan, pembayaran masuk, dan retur memakai `SalesPeriodFilter`. Bawaan Bulan ini; pilihan lain Bulan lalu, Kuartal ini, Tahun ini, Tahun lalu, Tanggal lain, serta Semua tanggal khusus daftar. Tanggal awal dan akhir selalu terlihat dan pilihan tersimpan di URL. Pencarian berlaku untuk semua tanggal pada daftar, hitungan tab faktur, dan ekspor. Kartu Piutang tetap mengikuti periode terpilih. Ekspor Penawaran dan Pesanan memakai filter daftar tanpa paginasi dan tanpa parameter `period`. Ringkasan menghitung dokumen pada periode yang dipilih di backend dan menampilkan piutang belum lunas di luar periode. Pembayaran memakai `paymentDate`, dokumen lain `transactionDate`.
 
 ## Dialogs
 

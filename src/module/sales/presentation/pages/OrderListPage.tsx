@@ -63,10 +63,8 @@ export function OrderListPage() {
     tab,
     search: search.trim() || undefined,
     ...(search.trim() ? {} : period.dates),
-    page,
-    limit,
   };
-  const query = useOrders(exportParams);
+  const query = useOrders({ ...exportParams, page, limit });
   const summary = query.data?.summary;
   const isFiltered = Boolean(search.trim()) || period.period !== 'month';
   const goCreate = () => navigate(routes.sales.orderAdd);
@@ -154,15 +152,7 @@ export function OrderListPage() {
                   <SaleListExportMenu
                     kind="orders"
                     count={query.data?.pagination.total ?? 0}
-                    params={{
-                      tab,
-                      search: search.trim() || undefined,
-                      ...(search.trim()
-                        ? { period: 'all' }
-                        : period.period === 'all'
-                          ? { period: 'all' }
-                          : period.dates),
-                    }}
+                    params={exportParams}
                   />
                 </Group>
                 <div className={listStyles.content}>

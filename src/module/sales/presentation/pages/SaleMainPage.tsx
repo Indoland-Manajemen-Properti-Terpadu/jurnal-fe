@@ -81,12 +81,12 @@ export function SaleMainPage() {
   const [bulkOpen, setBulkOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
 
-  const dates = state.search.trim() ? {} : period.dates;
-  const salesQuery = useSales(
-    listParams({ ...state, range: state.search.trim() ? [null, null] : period.range })
-  );
-  const summaryQuery = useSaleReceivables(dates);
-  const countsQuery = useSaleStatusCounts({ search: state.search.trim() || undefined, ...dates });
+  const search = state.search.trim() || undefined;
+  const selectedListParams = listParams({ ...state, range: search ? [null, null] : period.range });
+  const salesQuery = useSales(selectedListParams);
+  // Search spans all documents. The receivables cards always describe the selected period.
+  const summaryQuery = useSaleReceivables(period.dates);
+  const countsQuery = useSaleStatusCounts({ search, ...(search ? {} : period.dates) });
 
   const payMutation = useCreateSalePayment();
   const sendMutation = useSendSale();
@@ -99,10 +99,6 @@ export function SaleMainPage() {
   const counts = countsQuery.data;
   const isFiltered =
     hasActiveFilters({ ...state, range: [null, null] }) || period.period !== 'month';
-  const selectedListParams = listParams({
-    ...state,
-    range: state.search.trim() ? [null, null] : period.range,
-  });
   const exportParams = {
     ...selectedListParams,
     page: undefined,
