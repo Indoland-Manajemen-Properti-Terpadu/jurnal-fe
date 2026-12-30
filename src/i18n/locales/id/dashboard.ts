@@ -179,6 +179,7 @@ export const dashboard = {
   payablesTotal: 'Total utang',
   payablesOverdue: 'Lewat jatuh tempo',
   payablesDueSoon: 'Jatuh tempo 7 hari',
+  payablesNotDue: 'Belum jatuh tempo',
   payablesLater: 'Jatuh tempo lainnya',
   payablesEmpty: 'Tidak ada tagihan yang belum dibayar.',
   btnViewPayables: 'Lihat utang usaha',

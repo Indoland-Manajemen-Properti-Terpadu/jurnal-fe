@@ -180,6 +180,7 @@ export const dashboard = {
   payablesTotal: 'Total payables',
   payablesOverdue: 'Overdue',
   payablesDueSoon: 'Due in 7 days',
+  payablesNotDue: 'Not yet due',
   payablesLater: 'Due later',
   payablesEmpty: 'There are no unpaid bills.',
   btnViewPayables: 'View accounts payable',

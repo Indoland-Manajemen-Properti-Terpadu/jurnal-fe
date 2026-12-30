@@ -20,6 +20,12 @@ const inventoryPath = (counts: SidebarBadgeCounts): string => {
   return counts.transfers > 0 ? routes.inventory.stockMovements : routes.inventory.stockTake;
 };
 
+const salesPath = ({ invoices, quotes, orders }: SidebarBadgeCounts['sales']): string => {
+  if (invoices > 0) return routes.sales.main;
+  if (quotes > 0) return routes.sales.quotations;
+  return orders > 0 ? routes.sales.orders : routes.sales.returns;
+};
+
 /**
  * What waits for the signed-in user, per sidebar module. It reads the sidebar's own counts, which the
  * server already limits to this user's rights, so both always show the same totals.
@@ -27,7 +33,7 @@ const inventoryPath = (counts: SidebarBadgeCounts): string => {
 export const getWorkItems = (counts: SidebarBadgeCounts): WorkItem[] =>
   (
     [
-      { key: 'sales', count: sum(Object.values(counts.sales)), path: routes.sales.main },
+      { key: 'sales', count: sum(Object.values(counts.sales)), path: salesPath(counts.sales) },
       {
         key: 'purchases',
         count: sum(Object.values(counts.purchases)),

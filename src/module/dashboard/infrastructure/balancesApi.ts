@@ -108,7 +108,14 @@ export const fetchDraftInvoiceCount = async (): Promise<number> =>
 export const fetchPayables = async (asOf: string): Promise<PayablesOverview> => {
   const dto = await get<{
     rows?: { vendor?: PartyDto; billCount?: unknown; totalRemaining?: unknown }[];
-    totals?: { billCount?: unknown; totalRemaining?: unknown };
+    totals?: {
+      billCount?: unknown;
+      totalRemaining?: unknown;
+      days1to30?: unknown;
+      days31to60?: unknown;
+      days61to90?: unknown;
+      over90?: unknown;
+    };
     invoices?: {
       vendor?: PartyDto;
       dueDate?: string | null;
@@ -124,12 +131,21 @@ export const fetchPayables = async (asOf: string): Promise<PayablesOverview> => 
       count: toNumber(row.billCount),
       total: toMoney(row.totalRemaining),
     })),
-    (dto.invoices ?? []).map((invoice) => ({
+    dto.invoices?.map((invoice) => ({
       vendorId: invoice.vendor?.id ?? '',
       dueDate: invoice.dueDate ?? '',
       daysOverdue: toNumber(invoice.daysOverdue),
       remainingAmount: toMoney(invoice.remainingAmount),
     })),
-    { amount: toMoney(dto.totals?.totalRemaining), count: toNumber(dto.totals?.billCount) }
+    { amount: toMoney(dto.totals?.totalRemaining), count: toNumber(dto.totals?.billCount) },
+    3,
+    sumAmounts(
+      [
+        dto.totals?.days1to30,
+        dto.totals?.days31to60,
+        dto.totals?.days61to90,
+        dto.totals?.over90,
+      ].map(toMoney)
+    )
   );
 };

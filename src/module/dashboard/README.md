@@ -48,6 +48,7 @@ Namespace `dashboard` (`id` and `en`); `src/i18n/locales/dashboard.test.ts` chec
 - **A bar is always the whole and its segments the parts.** Shares per row are written out ("71% dari total"); no row gets a bar on a grey track, users read that as progress.
 - **Colors carry one meaning** (`components/dashboardTones.ts`): blue plain amounts, green money in or an improvement, yellow slightly late, orange due soon, late or an obligation, red overdue or taking away from profit. Do not add a color without a meaning.
 - **Vendor payables** are split into overdue, due within seven days and the rest (later or without a due date); the three parts add up to the total. Parts below 2% are drawn wider in the bar, the figures stay exact.
+- A payables response without the bill list keeps the overdue amount from the aging totals and shows no due-in-seven-days figure. The sales work row opens the first list with work: invoices, quotations, orders, then returns.
 - **Net profit** covers the month so far and is compared with the same days of the previous month (`getMonthToDate`).
 - **Rights**: figures of a report the role may not read (`JP-SALES`, `JP-SALES-RPT`, `JP-PURCH-RPT`, `JP-GL-PL`) are left out and never requested; the other card of the row takes the full width.
 - Funding shares appear only for a balanced sheet with positive assets and nonnegative liabilities/equity. Negative equity stays visible numerically; missing balance data never claims balanced books.

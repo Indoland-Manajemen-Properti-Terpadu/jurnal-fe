@@ -33,3 +33,15 @@ it('opens the inventory page that holds the work', () => {
   expect(path({})).toBe(routes.inventory.stockMovements);
   expect(path({ transfers: 0 })).toBe(routes.inventory.stockTake);
 });
+
+it('opens the sales list that holds the work', () => {
+  const path = (sales: Partial<SidebarBadgeCounts['sales']>) =>
+    getWorkItems({
+      ...counts,
+      sales: { invoices: 0, quotes: 0, orders: 0, returns: 0, ...sales },
+    }).find((item) => item.key === 'sales')?.path;
+  expect(path({ invoices: 1, quotes: 1 })).toBe(routes.sales.main);
+  expect(path({ quotes: 1 })).toBe(routes.sales.quotations);
+  expect(path({ orders: 1 })).toBe(routes.sales.orders);
+  expect(path({ returns: 1 })).toBe(routes.sales.returns);
+});

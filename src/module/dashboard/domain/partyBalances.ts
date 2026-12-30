@@ -21,10 +21,12 @@ export type ReceivablesOverview = {
 
 export type PayablesOverview = {
   total: AmountCount;
-  overdue: AmountCount;
-  dueSoon: AmountCount;
-  /** The rest of the total: due after seven days or without a due date. */
-  later: AmountCount;
+  /** The counts are missing when the response lists no bills. */
+  overdue: { amount: number; count?: number };
+  /** Missing when the response lists no bills: due dates are then unknown. */
+  dueSoon?: AmountCount;
+  /** The rest of the total. */
+  later: { amount: number; count?: number };
   vendorCount: number;
   topVendors: PartyBalance[];
 };
@@ -47,26 +49,32 @@ const total = (invoices: PayableInvoice[]): AmountCount => ({
 export const buildPayablesOverview = (
   asOf: string,
   vendors: Omit<PartyBalance, 'overdueDays'>[],
-  invoices: PayableInvoice[],
+  invoices: PayableInvoice[] | undefined,
   totals: AmountCount,
-  limit = 3
+  limit = 3,
+  agedOverdue = 0
 ): PayablesOverview => {
   const today = utcDay(asOf);
-  const overdue = invoices.filter((invoice) => invoice.daysOverdue > 0);
-  const dueSoon = invoices.filter((invoice) => {
+  const overdue = (invoices ?? []).filter((invoice) => invoice.daysOverdue > 0);
+  const dueSoon = (invoices ?? []).filter((invoice) => {
     const due = utcDay(invoice.dueDate);
     return invoice.daysOverdue <= 0 && due >= today && due <= today + 7 * DAY_MS;
   });
   const late = total(overdue);
   const soon = total(dueSoon);
+  const rest = (used: number[]) => Math.max(0, subtractAmounts(totals.amount, sumAmounts(used)));
   return {
     total: totals,
-    overdue: late,
-    dueSoon: soon,
-    later: {
-      amount: Math.max(0, subtractAmounts(totals.amount, sumAmounts([late.amount, soon.amount]))),
-      count: Math.max(0, totals.count - late.count - soon.count),
-    },
+    ...(invoices
+      ? {
+          overdue: late,
+          dueSoon: soon,
+          later: {
+            amount: rest([late.amount, soon.amount]),
+            count: Math.max(0, totals.count - late.count - soon.count),
+          },
+        }
+      : { overdue: { amount: agedOverdue }, later: { amount: rest([agedOverdue]) } }),
     vendorCount: vendors.length,
     topVendors: [...vendors]
       .sort((a, b) => b.total - a.total)

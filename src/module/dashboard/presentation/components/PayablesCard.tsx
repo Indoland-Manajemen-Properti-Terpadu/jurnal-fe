@@ -28,8 +28,14 @@ function DueSplit({ data }: Readonly<{ data: PayablesOverview }>) {
   const { t, currentLanguage } = useTranslation('dashboard');
   const parts = [
     { label: t('payablesOverdue'), ...data.overdue, color: tones.danger },
-    { label: t('payablesDueSoon'), ...data.dueSoon, color: tones.warning },
-    { label: t('payablesLater'), ...data.later, color: tones.neutral },
+    ...(data.dueSoon
+      ? [{ label: t('payablesDueSoon'), ...data.dueSoon, color: tones.warning }]
+      : []),
+    {
+      label: t(data.dueSoon ? 'payablesLater' : 'payablesNotDue'),
+      ...data.later,
+      color: tones.neutral,
+    },
   ];
   const widths = ringShares(
     parts.map((part) => part.amount),
@@ -48,7 +54,7 @@ function DueSplit({ data }: Readonly<{ data: PayablesOverview }>) {
           />
         ))}
       </Progress.Root>
-      <SimpleGrid cols={3} spacing="xs">
+      <SimpleGrid cols={parts.length} spacing="xs">
         {parts.map((part) => (
           <Box key={part.label} miw={0}>
             <Group gap={6} wrap="nowrap" align="baseline">
@@ -68,9 +74,11 @@ function DueSplit({ data }: Readonly<{ data: PayablesOverview }>) {
             >
               {formatCompact(part.amount, currentLanguage)}
             </Text>
-            <Text size="xs" c="dimmed">
-              {formatCount(part.count, currentLanguage)} {t('billUnit')}
-            </Text>
+            {part.count !== undefined && (
+              <Text size="xs" c="dimmed">
+                {formatCount(part.count, currentLanguage)} {t('billUnit')}
+              </Text>
+            )}
           </Box>
         ))}
       </SimpleGrid>

@@ -30,3 +30,17 @@ it('lists the largest vendors first with their oldest delay', () => {
   expect(view.vendorCount).toBe(2);
   expect(view.topVendors).toEqual([{ ...vendors[1], overdueDays: 29 }]);
 });
+
+it('keeps what is overdue when the bills are not listed, and claims no due-soon figure', () => {
+  const view = buildPayablesOverview(
+    '2026-12-30',
+    vendors,
+    undefined,
+    { amount: 400.3, count: 3 },
+    3,
+    100.1
+  );
+  expect(view.overdue).toEqual({ amount: 100.1 });
+  expect(view.dueSoon).toBeUndefined();
+  expect(view.later).toEqual({ amount: 300.2 });
+});
