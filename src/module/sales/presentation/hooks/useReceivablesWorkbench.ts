@@ -31,6 +31,8 @@ export const useReceivableCustomers = (params: ReceivableListParams, enabled: bo
     queryFn: () => fetchReceivableCustomers(params),
     enabled,
     staleTime: 30_000,
+    // the old rows stay on screen while the next page or filter loads
+    placeholderData: (previous) => previous,
   });
 
 export const useReceivableInvoices = (params: ReceivableListParams, enabled: boolean) =>
@@ -39,6 +41,8 @@ export const useReceivableInvoices = (params: ReceivableListParams, enabled: boo
     queryFn: () => fetchReceivableInvoices(params),
     enabled,
     staleTime: 30_000,
+    // the old rows stay on screen while the next page or filter loads
+    placeholderData: (previous) => previous,
   });
 
 export const useReceivableCustomerDetail = (id?: string) =>
