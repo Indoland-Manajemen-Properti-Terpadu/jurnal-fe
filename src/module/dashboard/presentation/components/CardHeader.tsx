@@ -8,7 +8,7 @@ export function CardHeader({
 }: Readonly<{ title: string; subtitle?: string; right?: ReactNode }>) {
   return (
     <Group justify="space-between" align="flex-start" mb="md" wrap="wrap" gap="sm">
-      <Box style={{ minWidth: 0, flex: '1 1 14rem' }}>
+      <Box style={{ minWidth: 0, flex: '1 1 10rem' }}>
         <Text fw={700} component="h2" size="md" c="dark.9" lh={1.25}>
           {title}
         </Text>

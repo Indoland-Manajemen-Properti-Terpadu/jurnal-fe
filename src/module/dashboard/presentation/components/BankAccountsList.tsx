@@ -1,13 +1,17 @@
-import { Box, Progress, Skeleton, Stack, Text, UnstyledButton } from '@mantine/core';
+import { Box, Group, Progress, Skeleton, Stack, Text, UnstyledButton } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
 import { useTranslation } from '@/i18n';
-import { sumPositive } from '@/module/dashboard/domain/dashboardTotals';
+import { ringShares, shareLabel, sumPositive } from '@/module/dashboard/domain/dashboardTotals';
 import type { BalanceSheetLine } from '@/module/dashboard/domain/dashboardTypes';
 import styles from './Details.module.css';
 import { DashboardPager, useDashboardPage } from './DashboardPager';
 import classes from './dashboard.module.css';
 import { EmptyHint } from './EmptyHint';
 import { formatIDR } from './dashboardFormat';
+
+/** Dark to light by rank; accounts after the fifth share the last shade. */
+const shades = ['blue.9', 'blue.6', 'blue.4', 'blue.3', 'blue.2', 'gray.4'];
+const shadeOf = (rank: number) => shades[Math.min(rank, shades.length - 1)];
 
 /* ---------- Bank & Cash Account Balances Widget ---------- */
 
@@ -21,7 +25,7 @@ export function BankAccountsList({
   onOpenAccount?: (account: BalanceSheetLine) => void;
 }>) {
   const { rows, pager, setPage } = useDashboardPage(accounts, 4);
-  const { t, currentLanguage } = useTranslation('dashboard');
+  const { t } = useTranslation('dashboard');
 
   if (loading) {
     return (
@@ -40,10 +44,10 @@ export function BankAccountsList({
   const totalBalance = sumPositive(accounts.map((a) => a.balance));
 
   const negative = accounts.filter((a) => a.balance < 0).length;
-  const percent = new Intl.NumberFormat(currentLanguage === 'id' ? 'id-ID' : 'en-US', {
-    style: 'percent',
-    maximumFractionDigits: 1,
-  });
+  const widths = ringShares(
+    accounts.map((account) => account.balance),
+    1
+  );
   return (
     <Stack gap="sm">
       {negative > 0 && (
@@ -51,15 +55,43 @@ export function BankAccountsList({
           {t('negativeAccounts', { count: negative })}
         </Text>
       )}
+      {totalBalance > 0 && (
+        <Stack gap="sm">
+          <Box>
+            <Text size="xs" c="dimmed">
+              {t(negative > 0 ? 'bankTotalPositive' : 'bankTotal')}
+            </Text>
+            <Text size="xl" fw={700} className={styles.money}>
+              {formatIDR(totalBalance)}
+            </Text>
+          </Box>
+          <Progress.Root size={10} radius="sm">
+            {accounts.map((account, rank) => (
+              <Progress.Section
+                key={account.accountId ?? account.accountNumber ?? account.accountName}
+                value={widths[rank]}
+                color={shadeOf(rank)}
+                aria-label={account.accountName}
+                aria-valuetext={shareLabel(account.balance, totalBalance)}
+              />
+            ))}
+          </Progress.Root>
+        </Stack>
+      )}
       <Box>
-        {rows.map((account) => {
-          const ratio = totalBalance > 0 ? Math.max(0, account.balance) / totalBalance : 0;
-          return (
-            <UnstyledButton
-              key={account.accountId ?? account.accountNumber ?? account.accountName}
-              className={styles.account}
-              onClick={() => onOpenAccount?.(account)}
-            >
+        {rows.map((account) => (
+          <UnstyledButton
+            key={account.accountId ?? account.accountNumber ?? account.accountName}
+            className={`${classes.listRow} ${styles.account}`}
+            onClick={() => onOpenAccount?.(account)}
+          >
+            <Group gap="xs" wrap="nowrap" align="baseline" miw={0}>
+              <Box
+                w={10}
+                h={10}
+                bg={account.balance > 0 ? shadeOf(accounts.indexOf(account)) : 'transparent'}
+                style={{ borderRadius: 3, flexShrink: 0 }}
+              />
               <Box miw={0}>
                 <Text size="sm" fw={600} truncate title={account.accountName}>
                   {account.accountName}
@@ -68,19 +100,9 @@ export function BankAccountsList({
                   {account.accountNumber ?? t('bankAccountFallback')}
                 </Text>
               </Box>
-              <Box className={styles.share}>
-                <Progress
-                  size={6}
-                  value={ratio * 100}
-                  color="blue.6"
-                  aria-label={account.accountName}
-                />
-                <Text size="xs" ta="right" c="dimmed">
-                  {ratio > 0 && ratio < 0.001 ? `<${percent.format(0.001)}` : percent.format(ratio)}
-                </Text>
-              </Box>
+            </Group>
+            <Box ta="right">
               <Text
-                ta="right"
                 className={classes.numeric}
                 size="sm"
                 fw={700}
@@ -88,10 +110,15 @@ export function BankAccountsList({
               >
                 {formatIDR(account.balance)}
               </Text>
-              <IconChevronRight size={15} />
-            </UnstyledButton>
-          );
-        })}
+              {account.balance > 0 && (
+                <Text size="xs" c="dimmed">
+                  {t('shareOfTotal', { share: shareLabel(account.balance, totalBalance) })}
+                </Text>
+              )}
+            </Box>
+            <IconChevronRight size={15} />
+          </UnstyledButton>
+        ))}
       </Box>
       <DashboardPager {...pager} onChange={setPage} />
     </Stack>

@@ -52,12 +52,3 @@ export type PeriodDto = {
   endDate?: string | null;
   isActive?: unknown;
 };
-
-export type AuditLogDto = {
-  id?: string;
-  action?: string;
-  journal?: { id?: string; transactionNumber?: number | string };
-  snapshot?: { transactionNumber?: number | string };
-  performedBy?: { name?: string };
-  createdAt?: string | null;
-};
