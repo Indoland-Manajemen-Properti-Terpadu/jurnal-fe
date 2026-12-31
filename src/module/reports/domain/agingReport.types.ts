@@ -111,8 +111,7 @@ export interface AgingReport {
       journalId?: string;
       transactionNumber?: string;
       label?: string;
-      date?: string;
-      journalDate?: string;
+      transactionDate?: string | null;
       amount?: number;
       differenceAmount?: number;
       invoiceIds?: string[];
