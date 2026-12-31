@@ -15,10 +15,21 @@ formats include the company identity, reconciliation, and payable retention.
 The summary uses compact display amounts; table amounts retain the server's
 precision. The reconciliation detail lists the server's control accounts,
 related journal movements, adjustments and explained or unexplained difference.
-The receivable page asks for `detail=summary`: today's rows are the invoice
-balances that Piutang Usaha also reads, so both pages state one total. The
-journals and data warnings are read with `detail=full` when the reconciliation
-detail opens. A past date is still rebuilt from the ledger.
+The page reads three views of one server position (PRO-209): `/overview` for the
+totals, aging buckets and ledger check, `/rows` for one table page of 50, and
+`/invoices` when a row opens. The journals and data warnings are read with
+`detail=full` when the reconciliation detail opens.
+
+The period filter has one date, because aging is a position: a period stands for
+its last day and a running period for today (`domain/agingPeriod.ts`). A change
+applies at once, without an Apply button. An empty, future or unfinished date
+sends no request, and the report stays on its last valid date. While another date
+is calculated the old figures stay visible but dimmed. Bucket, search and page
+narrow the table only; the reconciliation hides then because it covers the whole
+report.
+
+An export of 500 invoices or more is made in the background. Its notification
+links to the page with `?export=<id>`, which downloads the file.
 
 Financial reports: a catalog page and nine report pages (balance sheet, general ledger, trial balance, income statement, income statement vs budget, cash flow, equity changes, business summary, budget management). Formerly `ResultReport`.
 

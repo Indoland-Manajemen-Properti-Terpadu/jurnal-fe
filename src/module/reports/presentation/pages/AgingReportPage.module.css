@@ -1,33 +1,87 @@
-.filter {
+.period {
+  max-width: 420px;
+}
+
+.periodField {
+  flex: 1 1 150px;
   min-width: 0;
-  width: 100%;
 }
 
-.filterGrid {
-  display: grid;
-  grid-template-columns: minmax(150px, 175px) minmax(150px, 175px) minmax(210px, 1fr) auto;
-  align-items: end;
-  gap: var(--mantine-spacing-md);
+.search {
+  flex: 0 1 280px;
+  min-width: 200px;
 }
 
-.workbenchLink {
-  justify-self: end;
-  white-space: nowrap;
+/* The previous figures stay readable, but clearly not final, while the next ones are calculated. */
+.result {
+  transition: opacity 120ms ease;
 }
 
-.summary {
+.result[data-pending] > :not(.status) {
+  opacity: 0.45;
+  transition: opacity 120ms ease 150ms;
+}
+
+.bucket {
+  min-width: 0;
+  padding: 10px 12px;
   border: 1px solid var(--mantine-color-gray-3);
-  border-radius: var(--mantine-radius-lg);
-  overflow: hidden;
-  background: var(--mantine-color-gray-2);
-  gap: 1px;
+  border-radius: var(--mantine-radius-md);
 }
 
-.summaryItem {
-  background: white;
-  padding: var(--mantine-spacing-lg);
-  min-height: 112px;
-  min-width: 0;
+.bucket:hover:not(:disabled) {
+  border-color: var(--mantine-color-primary-4);
+}
+
+.bucket[aria-pressed='true'] {
+  border-color: var(--mantine-color-primary-6);
+  background: var(--mantine-color-primary-0);
+}
+
+.bucket:focus-visible {
+  outline: 2px solid var(--mantine-color-primary-6);
+  outline-offset: 2px;
+}
+
+.bucket:disabled {
+  cursor: default;
+}
+
+.bucketLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+}
+
+.bucketDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.bucketDot[data-bucket='current'] {
+  background: var(--mantine-color-green-5);
+}
+
+.bucketDot[data-bucket='days1to30'] {
+  background: var(--mantine-color-yellow-6);
+}
+
+.bucketDot[data-bucket='days31to60'] {
+  background: var(--mantine-color-orange-6);
+}
+
+.bucketDot[data-bucket='days61to90'] {
+  background: var(--mantine-color-red-4);
+}
+
+.bucketDot[data-bucket='over90'] {
+  background: var(--mantine-color-red-8);
+}
+
+.bucketValue {
+  font-variant-numeric: tabular-nums;
 }
 
 .summaryValue {
@@ -75,7 +129,7 @@
   position: sticky;
   left: 0;
   z-index: 1;
-  min-width: 220px;
+  min-width: 190px;
   max-width: 300px;
   background: white;
   box-shadow: 1px 0 0 var(--mantine-color-gray-2);
@@ -156,81 +210,4 @@
 .reconciliationBody {
   min-width: 0;
   flex: 1;
-}
-
-.journals {
-  margin-top: var(--mantine-spacing-xs);
-  font-size: var(--jurnal-text-sm);
-}
-
-.journals summary {
-  width: fit-content;
-  color: var(--jurnal-color-primary);
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.journals summary:focus-visible {
-  outline: 2px solid var(--mantine-color-primary-6);
-  outline-offset: 2px;
-}
-
-.journalList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 1px;
-  max-height: 240px;
-  margin-top: var(--mantine-spacing-sm);
-  overflow-y: auto;
-  border: 1px solid var(--mantine-color-gray-3);
-  border-radius: var(--mantine-radius-md);
-  background: var(--mantine-color-gray-3);
-  overflow-wrap: anywhere;
-}
-
-.journalList a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
-  background: var(--jurnal-color-surface);
-  color: var(--jurnal-color-primary);
-  text-decoration: none;
-}
-
-.journalList a:hover {
-  text-decoration: underline;
-}
-
-.journalList a:focus-visible {
-  outline: 2px solid var(--mantine-color-primary-6);
-  outline-offset: -2px;
-}
-
-@media (max-width: 1240px) {
-  .filterGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .workbenchLink {
-    grid-column: auto;
-    justify-self: end;
-  }
-}
-
-@media (max-width: 900px) {
-  .filterGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .workbenchLink {
-    justify-self: start;
-  }
-}
-
-@media (min-width: 1800px) {
-  .summary {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
