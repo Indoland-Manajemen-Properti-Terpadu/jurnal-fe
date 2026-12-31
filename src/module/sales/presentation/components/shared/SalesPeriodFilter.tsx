@@ -1,6 +1,7 @@
-import { Group, Select, Text, TextInput } from '@mantine/core';
+import { Group, Select, Text } from '@mantine/core';
 import { useTranslation } from '@/i18n';
 import { useSalesPeriod, type SalesPeriod } from '../../hooks/useSalesPeriod';
+import { PeriodDateInput } from './PeriodDateInput';
 
 const PERIODS: SalesPeriod[] = ['month', 'lastMonth', 'quarter', 'year', 'lastYear', 'custom'];
 
@@ -19,24 +20,20 @@ export function SalesPeriodFilter({ allowAll = true }: Readonly<{ allowAll?: boo
         allowDeselect={false}
         w={180}
       />
-      <TextInput
-        type="date"
-        aria-label={t('period.from')}
-        value={range[0] || ''}
+      <PeriodDateInput
+        label={t('period.from')}
+        value={range[0]}
         error={reversed}
-        onChange={(event) => setRange([event.currentTarget.value || null, range[1]])}
-        w={160}
+        onChange={(value) => setRange([value, range[1]])}
       />
       <Text size="sm" pb={8}>
         s.d.
       </Text>
-      <TextInput
-        type="date"
-        aria-label={t('period.to')}
-        value={range[1] || ''}
+      <PeriodDateInput
+        label={t('period.to')}
+        value={range[1]}
         error={reversed}
-        onChange={(event) => setRange([range[0], event.currentTarget.value || null])}
-        w={160}
+        onChange={(value) => setRange([range[0], value])}
       />
       {reversed && (
         <Text size="xs" c="red" w="100%" role="alert">

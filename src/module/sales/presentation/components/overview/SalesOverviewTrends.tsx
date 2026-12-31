@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/i18n';
 import { routes } from '@/router/routes';
 import type { SalesOverview } from '@/module/sales/domain/salesOverview';
-import type { SalesPeriod } from '../../hooks/useSalesPeriod';
+import { useSalesPeriod, type SalesPeriod } from '../../hooks/useSalesPeriod';
 import {
   formatOverviewCompactMoney,
   formatOverviewCount,
@@ -122,6 +122,7 @@ export function SalesOverviewMonthly({
 export function SalesOverviewQuotes({ data }: Readonly<{ data: SalesOverview }>) {
   const navigate = useNavigate();
   const { t, currentLanguage } = useTranslation('sales');
+  const { linkQuery } = useSalesPeriod(false);
   const completed = data.quotes.accepted + data.quotes.rejected + data.quotes.expired;
   const outcomes = [
     { key: 'accepted', count: data.quotes.accepted, color: 'var(--mantine-color-green-6)' },
@@ -138,7 +139,7 @@ export function SalesOverviewQuotes({ data }: Readonly<{ data: SalesOverview }>)
           size="xs"
           variant="subtle"
           rightSection={<IconChevronRight size={14} />}
-          onClick={() => navigate(routes.sales.quotations)}
+          onClick={() => navigate(`${routes.sales.quotations}?${linkQuery}`)}
         >
           {t('overview.quotes.all')}
         </Button>

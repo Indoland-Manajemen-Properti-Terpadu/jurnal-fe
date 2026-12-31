@@ -13,7 +13,7 @@ import {
 import type { AssetEditRights } from '@/module/assets/domain/assetRules';
 import { AssetVendorField } from '@/module/assets/presentation/components/AssetVendorField';
 import { MoneyInput } from '@/module/assets/presentation/components/MoneyInput';
-import { parseAssetDate } from '@/module/assets/presentation/components/parseAssetDate';
+import { parseDayFirstDate } from '@/utils/parseDayFirstDate';
 
 type FormProp = { form: UseFormReturnType<AssetFormValues> };
 
@@ -59,7 +59,7 @@ export function AssetIdentityFields({
           label={t('acquisitionDateLabel')}
           placeholder={t('datePlaceholder')}
           valueFormat="DD/MM/YYYY"
-          dateParser={parseAssetDate}
+          dateParser={parseDayFirstDate}
           withAsterisk
           maxDate={new Date()}
           disabled={!rights.terms}
@@ -132,7 +132,7 @@ export function AssetSpecFields({ form, editable }: Readonly<FormProp & { editab
           label={t('warrantyLabel')}
           placeholder={t('datePlaceholder')}
           valueFormat="DD/MM/YYYY"
-          dateParser={parseAssetDate}
+          dateParser={parseDayFirstDate}
           clearable
           disabled={!editable}
           leftSection={calendarIcon}
