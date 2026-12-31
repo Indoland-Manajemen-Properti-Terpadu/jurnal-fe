@@ -28,7 +28,15 @@ const full = {
   warnings: ['Dokumen legacy tanpa jurnal'],
   reconciliation: {
     ...summary.reconciliation,
-    journals: [{ journalId: 'j1', transactionNumber: 'JV-9052', amount: 60, accounts: [] }],
+    journals: [
+      {
+        journalId: 'j1',
+        transactionNumber: 'JV-9052',
+        transactionDate: '2026-11-10T00:00:00.000Z',
+        amount: 60,
+        accounts: [],
+      },
+    ],
   },
 } as unknown as AgingReport;
 
@@ -56,6 +64,7 @@ describe('AgingReconciliation', () => {
     expect(getReport).not.toHaveBeenCalled();
     await open();
     expect(await screen.findByText('JV-9052')).toBeInTheDocument();
+    expect(screen.getByText('10/11/2026')).toBeInTheDocument();
     expect(screen.getByText('Dokumen legacy tanpa jurnal')).toBeInTheDocument();
     expect(getReport).toHaveBeenCalledWith(
       { kind: 'receivable', asOf: '2026-12-30', groupBy: 'party', detail: 'full' },

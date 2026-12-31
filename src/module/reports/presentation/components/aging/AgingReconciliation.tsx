@@ -179,7 +179,7 @@ export function AgingReconciliation({
                         const id = journal.journalId ?? journal.id;
                         return (
                           <Table.Tr key={`${id ?? 'journal'}-${index}`}>
-                            <Table.Td>{displayDate(journal.journalDate ?? journal.date)}</Table.Td>
+                            <Table.Td>{displayDate(journal.transactionDate)}</Table.Td>
                             <Table.Td>
                               {id ? (
                                 <Text
