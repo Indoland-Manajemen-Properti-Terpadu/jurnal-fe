@@ -3,9 +3,10 @@ import apiClient from '@/lib/http/apiClient';
 import { agingReportApi } from './agingReportApi';
 import { ReportRequestError } from './reportRequest';
 
-vi.mock('@/lib/http/apiClient', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/lib/http/apiClient', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 
 const get = vi.mocked(apiClient.get);
+const post = vi.mocked(apiClient.post);
 const filters = {
   kind: 'receivable' as const,
   asOf: '2026-09-30',
@@ -75,10 +76,7 @@ describe('agingReportApi', () => {
       data: new Blob(['pdf']),
       headers: { 'content-disposition': 'inline; filename="payable-aging.pdf"' },
     });
-    const result = await agingReportApi.getFile(
-      { kind: 'payable', asOf: '2026-11-04', groupBy: 'invoice' },
-      'print'
-    );
+    const result = await agingReportApi.getFile({ kind: 'payable', asOf: '2026-11-04' }, 'print');
     expect(get).toHaveBeenCalledWith('/v1/reports/payable-aging/print', {
       params: { asOf: '2026-11-04' },
       responseType: 'blob',
@@ -101,6 +99,43 @@ describe('agingReportApi', () => {
       expect(result.filename).toBe(`aging.${type}`);
     }
   );
+
+  it('asks for one table page and the invoices of a row with the same filters', async () => {
+    get.mockResolvedValue({ data: { data: [] } });
+    const table = { ...filters, bucket: 'over90' as const };
+    await agingReportApi.getRows(table, 3);
+    expect(get).toHaveBeenLastCalledWith('/v1/reports/receivable-aging/rows', {
+      params: {
+        asOf: '2026-09-30',
+        groupBy: 'party',
+        search: 'AAG',
+        bucket: 'over90',
+        page: 3,
+        limit: 50,
+      },
+      signal: undefined,
+    });
+    await agingReportApi.getInvoices({ ...table, bucket: null, search: '' }, 'c1');
+    expect(get).toHaveBeenLastCalledWith('/v1/reports/receivable-aging/invoices', {
+      params: { asOf: '2026-09-30', groupBy: 'party', groupId: 'c1' },
+      signal: undefined,
+    });
+  });
+
+  it('starts a background export and downloads the finished file', async () => {
+    post.mockResolvedValueOnce({ data: {} });
+    await agingReportApi.startExport({ kind: 'payable', asOf: '2026-11-30' }, 'pdf');
+    expect(post).toHaveBeenCalledWith('/v1/reports/payable-aging/exports', {
+      asOf: '2026-11-30',
+      format: 'pdf',
+    });
+    get.mockResolvedValueOnce({
+      data: new Blob(['pdf']),
+      headers: { 'content-disposition': 'attachment; filename="umur-hutang.pdf"' },
+    });
+    expect((await agingReportApi.getExportFile('payable', 'e1')).filename).toBe('umur-hutang.pdf');
+    expect(get.mock.calls[0][0]).toBe('/v1/reports/payable-aging/exports/e1/file');
+  });
 
   it('preserves 404 for an undeployed route', async () => {
     get.mockRejectedValueOnce(

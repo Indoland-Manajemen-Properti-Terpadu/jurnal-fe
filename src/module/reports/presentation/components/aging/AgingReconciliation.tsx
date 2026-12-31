@@ -28,7 +28,7 @@ export function AgingReconciliation({
   canViewLedger,
   money,
 }: {
-  report: AgingReport;
+  report: Pick<AgingReport, 'asOf' | 'reconciliation'> & { warnings?: string[] };
   kind: AgingKind;
   canViewLedger: boolean;
   money: (value: number) => string;
@@ -53,7 +53,8 @@ export function AgingReconciliation({
   const journals = reconciliation.journals ?? [];
   const journalPageCount = Math.ceil(journals.length / 50);
   const amount = (value?: number) => (typeof value === 'number' ? money(value) : '–');
-  const warningCounts = detail.warnings.reduce((counts, warning) => {
+  const warnings = detail.warnings ?? [];
+  const warningCounts = warnings.reduce((counts, warning) => {
     counts.set(warning, (counts.get(warning) ?? 0) + 1);
     return counts;
   }, new Map<string, number>());
@@ -241,7 +242,7 @@ export function AgingReconciliation({
           {warningCounts.size > 0 && (
             <Box>
               <Text fw={600} mb="xs">
-                {t('aging.dataIssues', { count: detail.warnings.length })}
+                {t('aging.dataIssues', { count: warnings.length })}
               </Text>
               <Stack gap="xs">
                 {[...warningCounts].map(([message, count]) => (
