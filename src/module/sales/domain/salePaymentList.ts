@@ -139,4 +139,4 @@ export const paymentListParams = (state: SalePaymentListState): SalePaymentListP
 export const hasActivePaymentFilters = (state: SalePaymentListState): boolean =>
   Boolean(state.customer || state.paymentMethod) ||
   Boolean(state.search.trim()) ||
-  Boolean(dateFilter(state.range).startDate);
+  state.range.some(Boolean);

@@ -52,10 +52,11 @@ export function ReceivablesPanel({
   if (!summary) return null;
 
   const view = buildReceivablesView(summary, Date.now());
-  const period =
-    range[0] && range[1]
-      ? `${formatDate(range[0])} – ${formatDate(range[1])}`
-      : t('stats.periodAll');
+  const [from, to] = range;
+  let period = t('stats.periodAll');
+  if (from && to) period = `${formatDate(from)} – ${formatDate(to)}`;
+  else if (from) period = t('period.since', { date: formatDate(from) });
+  else if (to) period = t('period.until', { date: formatDate(to) });
 
   const meta = (part: ReceivablePart): string =>
     [

@@ -2,7 +2,8 @@
 
 PRO-158 adds `/result-reports/business-overview/receivable-aging` and
 `/result-reports/business-overview/payable-aging`. Both read the selected date,
-grouping and search from `/v1/reports/{receivable,payable}-aging`; monetary rows,
+grouping and search from `/v1/reports/{receivable,payable}-aging` (a typed date is read as
+`DD/MM/YYYY`, once it is complete); monetary rows,
 totals, percentages and site-wide reconciliation come from the server. Their
 PDF, XLSX, CSV and print actions use the matching backend routes. The report
 catalog and pages use `JP-GL-AR-AGING` or `JP-GL-AP-AGING` read respectively,

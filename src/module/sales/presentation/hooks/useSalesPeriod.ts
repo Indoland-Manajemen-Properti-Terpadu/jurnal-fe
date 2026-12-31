@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { monthRangeFromKey } from '../../domain/saleDateRange';
-import type { DateRange } from '../../domain/saleListState';
+import { dateFilter, type DateRange } from '../../domain/saleListState';
 
 export type SalesPeriod =
   | 'month'
@@ -71,11 +71,20 @@ export const useSalesPeriod = (allowAll = true) => {
     }
     setParams(copy, { replace: true });
   };
+  const selection = new URLSearchParams({ period });
+  if (period === 'custom') {
+    if (range[0]) selection.set('from', range[0]);
+    if (range[1]) selection.set('to', range[1]);
+  }
   return {
     period,
+    /** The same period for the address of another sales page. */
+    linkQuery: selection.toString(),
+    /** Clearing both dates means every date, for the cards and the list alike. */
+    isAllDates: !range[0] && !range[1],
     range,
     setPeriod: (next: SalesPeriod) => update(next, next === 'custom' ? range : undefined),
     setRange: (next: DateRange) => update('custom', next),
-    dates: range[0] && range[1] ? { startDate: range[0], endDate: range[1] } : {},
+    dates: dateFilter(range),
   };
 };

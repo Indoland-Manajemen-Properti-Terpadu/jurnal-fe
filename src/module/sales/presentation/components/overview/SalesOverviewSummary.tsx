@@ -18,6 +18,7 @@ import {
   formatOverviewMoney,
   overviewMonthLabels,
 } from './salesOverviewFormat';
+import { useSalesPeriod } from '../../hooks/useSalesPeriod';
 import { SegmentBar } from '../shared/SegmentBar';
 import classes from './SalesOverview.module.css';
 
@@ -33,6 +34,7 @@ const awaitingQuotesList = `${routes.sales.quotations}?tab=running&status=SENT`;
 export function SalesOverviewReceivables({ data }: Readonly<{ data: SalesOverview }>) {
   const navigate = useNavigate();
   const { t, currentLanguage } = useTranslation('sales');
+  const { linkQuery } = useSalesPeriod(false);
   const amounts = data.receivables;
   const overdueShare = shareLabel(amounts.overdue, amounts.amount) ?? '0';
 
@@ -73,7 +75,7 @@ export function SalesOverviewReceivables({ data }: Readonly<{ data: SalesOvervie
           variant="default"
           size="sm"
           rightSection={<IconChevronRight size={16} />}
-          onClick={() => navigate(openInvoiceList)}
+          onClick={() => navigate(`${openInvoiceList}&${linkQuery}`)}
         >
           {t('overview.receivables.openList')}
         </Button>
@@ -143,6 +145,7 @@ export function SalesOverviewHighlights({
 }: Readonly<SalesOverviewSummaryProps>) {
   const navigate = useNavigate();
   const { t, currentLanguage } = useTranslation('sales');
+  const { linkQuery, period } = useSalesPeriod(false);
   const monthInfo = overviewMonthLabels(data.asOf, currentLanguage);
   const overdueActions = data.actionCounts.warn + data.actionCounts.stale;
 
@@ -173,12 +176,14 @@ export function SalesOverviewHighlights({
       key: 'cash',
       icon: <IconCash size={18} />,
       tone: 'gray',
-      title: t('overview.highlights.cash', { month: monthInfo.currentMonth }),
+      title: t('overview.highlights.cash', {
+        month: period === 'month' ? monthInfo.currentMonth : t(`period.${period}`),
+      }),
       description: t('overview.highlights.cashDetail', {
         count: formatOverviewCount(data.cash.count, currentLanguage),
       }),
       value: formatOverviewCompactMoney(data.cash.amount, currentLanguage),
-      onClick: () => navigate(`${routes.sales.payments}?month=${monthInfo.monthKey}`),
+      onClick: () => navigate(`${routes.sales.payments}?${linkQuery}`),
     },
   ];
 
@@ -235,6 +240,7 @@ export function SalesOverviewHighlights({
 export function SalesOverviewWorkflow({ data }: Readonly<{ data: SalesOverview }>) {
   const navigate = useNavigate();
   const { t, currentLanguage } = useTranslation('sales');
+  const { linkQuery } = useSalesPeriod(false);
   const stages = [
     {
       key: 'quotes',
@@ -292,7 +298,7 @@ export function SalesOverviewWorkflow({ data }: Readonly<{ data: SalesOverview }
               type="button"
               key={stage.key}
               className={classes.workflowItem}
-              onClick={() => navigate(stage.route)}
+              onClick={() => navigate(`${stage.route}&${linkQuery}`)}
               aria-label={t('overview.workflow.openStage', { stage: label })}
             >
               {content}

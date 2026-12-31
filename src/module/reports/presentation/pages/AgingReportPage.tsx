@@ -18,6 +18,7 @@ import { DateInput } from '@mantine/dates';
 import { useDebouncedValue } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 import {
   IconAlertTriangle,
   IconArrowRight,
@@ -37,6 +38,7 @@ import { ErrorAlert } from '@/components/ErrorAlert';
 import { useTranslation } from '@/i18n';
 import { useMyGrants } from '@/module/user-management';
 import { routes } from '@/router/routes';
+import { parseDayFirstDate } from '@/utils/parseDayFirstDate';
 import {
   formatAgingCompactMoney,
   formatAgingPercent,
@@ -206,12 +208,13 @@ export default function AgingReportPage({ kind }: { kind: AgingKind }) {
                   value={asOf}
                   onChange={(value) => {
                     if (value) {
-                      setAsOf(value);
+                      setAsOf(dayjs(value).format('YYYY-MM-DD'));
                       setExpanded([]);
                     }
                   }}
                   maxDate={new Date(`${jakartaToday()}T00:00:00`)}
                   valueFormat="DD/MM/YYYY"
+                  dateParser={parseDayFirstDate}
                   className={classes.filter}
                 />
                 <Select

@@ -30,7 +30,7 @@ export default function SalesOverviewPage() {
   const navigate = useNavigate();
   const { t, currentLanguage } = useTranslation('sales');
   const period = useSalesPeriod(false);
-  const query = useSalesOverview(period.dates);
+  const query = useSalesOverview(period.isAllDates ? { period: 'all' } : period.dates);
   const retry = () => {
     query.refetch();
   };

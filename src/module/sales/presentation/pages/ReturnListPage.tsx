@@ -73,7 +73,7 @@ export function ReturnListPage() {
     tab,
     search: search.trim() || undefined,
     ...(search.trim() ? {} : period.dates),
-    period: search.trim() || period.period === 'all' ? ('all' as const) : undefined,
+    period: search.trim() || period.isAllDates ? ('all' as const) : undefined,
     page,
     limit,
   };
@@ -174,7 +174,7 @@ export function ReturnListPage() {
                       search: search.trim() || undefined,
                       ...(search.trim()
                         ? { period: 'all' }
-                        : period.period === 'all'
+                        : period.isAllDates
                           ? { period: 'all' }
                           : period.dates),
                     }}

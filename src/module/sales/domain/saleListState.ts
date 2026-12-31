@@ -52,9 +52,11 @@ export const saleListReducer = (state: SaleListState, action: SaleListAction): S
   }
 };
 
-/** The date filter applies only once both ends are chosen. */
-export const dateFilter = (range: DateRange): { startDate?: string; endDate?: string } =>
-  range[0] && range[1] ? { startDate: range[0], endDate: range[1] } : {};
+/** One date alone filters from or up to that day; the side without a date stays open. */
+export const dateFilter = (range: DateRange): { startDate?: string; endDate?: string } => ({
+  ...(range[0] ? { startDate: range[0] } : {}),
+  ...(range[1] ? { endDate: range[1] } : {}),
+});
 
 export const listParams = (state: SaleListState): SaleListParams => {
   const { startDate, endDate } = dateFilter(state.range);
@@ -69,6 +71,4 @@ export const listParams = (state: SaleListState): SaleListParams => {
 };
 
 export const hasActiveFilters = (state: SaleListState): boolean =>
-  state.status !== 'all' ||
-  Boolean(state.search.trim()) ||
-  Boolean(dateFilter(state.range).startDate);
+  state.status !== 'all' || Boolean(state.search.trim()) || state.range.some(Boolean);

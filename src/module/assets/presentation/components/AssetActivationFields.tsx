@@ -22,7 +22,7 @@ import { AccountSelect } from '@/module/assets/presentation/components/AccountSe
 import { MoneyInput } from '@/module/assets/presentation/components/MoneyInput';
 import { useAssetAccountsOfKind } from '@/module/assets/presentation/hooks/useAssetQueries';
 import { formatAssetMoney } from '@/module/assets/presentation/components/formatAssetMoney';
-import { parseAssetDate } from '@/module/assets/presentation/components/parseAssetDate';
+import { parseDayFirstDate } from '@/utils/parseDayFirstDate';
 import { useDecimalPrecision } from '@/module/settings';
 import { formatCurrency } from '@/utils/formatCurrency';
 
@@ -303,7 +303,7 @@ export function AssetActivationFields({
                 description={t('startDateHint')}
                 placeholder={t('datePlaceholder')}
                 valueFormat="DD/MM/YYYY"
-                dateParser={parseAssetDate}
+                dateParser={parseDayFirstDate}
                 clearable
                 size="sm"
                 minDate={
