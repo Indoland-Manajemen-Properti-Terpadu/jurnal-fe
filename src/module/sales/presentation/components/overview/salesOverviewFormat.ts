@@ -74,7 +74,6 @@ export const overviewMonthLabels = (asOf: string, language: SupportedLanguage) =
   );
 
   return {
-    monthKey: `${year}-${String(month + 1).padStart(2, '0')}`,
     currentMonth: monthName(date, language),
     previousMonth: monthName(firstOfPreviousMonth, language),
     currentRange: rangeName(firstOfCurrentMonth, date, language),

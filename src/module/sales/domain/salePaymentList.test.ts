@@ -19,14 +19,14 @@ describe('paymentListParams', () => {
     });
   });
 
-  it('trims the search and waits for both dates', () => {
+  it('trims the search and sends each date that is set', () => {
     const state = {
       ...initialPaymentListState,
       search: '  inv ',
       range: ['2026-11-01', null] as [string | null, string | null],
     };
-    expect(paymentListParams(state)).toMatchObject({ search: 'inv' });
-    expect(paymentListParams(state).startDate).toBeUndefined();
+    expect(paymentListParams(state)).toMatchObject({ search: 'inv', startDate: '2026-11-01' });
+    expect(paymentListParams(state).endDate).toBeUndefined();
     expect(paymentListParams({ ...state, range: ['2026-11-01', '2026-11-30'] }).endDate).toBe(
       '2026-11-30'
     );

@@ -58,7 +58,7 @@ describe('saleListReducer', () => {
 });
 
 describe('listParams', () => {
-  it('uses the tab query and sends dates only when both are set', () => {
+  it('uses the tab query and sends each date that is set', () => {
     expect(listParams(initialListState)).toEqual({
       page: 1,
       limit: 10,
@@ -67,9 +67,10 @@ describe('listParams', () => {
       startDate: undefined,
       endDate: undefined,
     });
-    expect(
-      listParams({ ...initialListState, range: ['2026-11-01', null] }).startDate
-    ).toBeUndefined();
+    expect(listParams({ ...initialListState, range: [null, '2026-11-01'] })).toMatchObject({
+      startDate: undefined,
+      endDate: '2026-11-01',
+    });
     expect(
       listParams({
         ...initialListState,

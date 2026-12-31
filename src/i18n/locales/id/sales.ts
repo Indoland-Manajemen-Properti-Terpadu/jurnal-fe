@@ -20,6 +20,8 @@ export const sales = {
     to: 'Periode: sampai tanggal',
     searchAll: 'Hasil pencarian dari semua tanggal.',
     reversed: 'Tanggal awal tidak boleh setelah tanggal akhir.',
+    since: 'Sejak {date}',
+    until: 'Sampai {date}',
     outside: '{count} faktur belum lunas senilai {amount} di luar periode ini.',
     salesTitle: 'Penjualan {period}',
     export: 'Ekspor',

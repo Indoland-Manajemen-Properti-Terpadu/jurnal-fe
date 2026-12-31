@@ -6,7 +6,6 @@ describe('overviewMonthLabels', () => {
     const labels = overviewMonthLabels('2026-11-30T17:30:00.000Z', 'id');
 
     expect(labels.currentMonth).toBe('Des 2026');
-    expect(labels.monthKey).toBe('2026-12');
     expect(labels.currentRange).toBe('1–1 Des');
     expect(labels.previousComparableRange).toBe('1–1 Nov');
   });

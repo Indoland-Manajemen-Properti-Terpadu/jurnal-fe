@@ -1,5 +1,5 @@
 /** Parse day-first dates entered with either displayed or typed separators. */
-export const parseAssetDate = (value: string): Date | null => {
+export const parseDayFirstDate = (value: string): Date | null => {
   const match = /^(\d{2})([/-])(\d{2})\2(\d{4})$/.exec(value.trim());
   if (!match) return null;
   const [, dayText, , monthText, yearText] = match;

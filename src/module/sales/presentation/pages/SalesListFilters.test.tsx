@@ -2,7 +2,7 @@ import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SaleMainPage } from './SaleMainPage';
 import { OrderListPage } from './OrderListPage';
 import { QuoteListPage } from './QuoteListPage';
@@ -45,6 +45,9 @@ const show = (page: React.ReactNode, query: string) =>
 const period = 'period=custom&from=2026-12-01&to=2026-12-31';
 const dates = { startDate: '2026-12-01', endDate: '2026-12-31' };
 describe('sales list filters', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
   it('searches invoices and tab counts globally without changing the receivables period', async () => {
     show(<SaleMainPage />, period);
     fireEvent.change(screen.getByPlaceholderText(/Cari nomor faktur/), {
@@ -57,6 +60,14 @@ describe('sales list filters', () => {
     );
     expect(queries.counts).toHaveBeenLastCalledWith({ search: 'FQ/01' });
     for (const call of queries.summary.mock.calls) expect(call).toEqual([dates]);
+  });
+  it('keeps the filter when only one date is filled', () => {
+    show(<SaleMainPage />, 'period=custom&to=2026-11-01');
+    expect(queries.sales).toHaveBeenLastCalledWith(
+      expect.objectContaining({ startDate: undefined, endDate: '2026-11-01' })
+    );
+    expect(queries.counts).toHaveBeenLastCalledWith({ search: undefined, endDate: '2026-11-01' });
+    expect(queries.summary).toHaveBeenLastCalledWith({ endDate: '2026-11-01' });
   });
   it('preserves the quote tab and status when searching across dates', async () => {
     show(<QuoteListPage />, `${period}&tab=finished&status=REJECTED`);

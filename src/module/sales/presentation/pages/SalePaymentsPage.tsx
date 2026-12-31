@@ -40,7 +40,9 @@ export function SalePaymentsPage() {
     range: state.search.trim() ? [null, null] : period.range,
   });
   const summaryQuery = useSalePaymentSummary(
-    state.search.trim() ? { period: 'all' } : { ...period.dates, period: period.period }
+    state.search.trim() || period.isAllDates
+      ? { period: 'all' }
+      : { ...period.dates, period: period.period }
   );
   const pagination = query.data?.pagination;
   const isFiltered =
